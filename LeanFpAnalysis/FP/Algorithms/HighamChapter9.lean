@@ -81009,6 +81009,137 @@ theorem higham9_14_rowDiagDom_exists_LUFactSpec_source_h_bound_actual_triangular
   intro fp b hn hγ_lt_one
   exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one hn le_rfl
 
+/-- **Theorem 9.14**, column-dominant `TridiagData` exact-LU package with
+actual triangular solves and the natural `f(gamma_n)` coefficient.
+
+This specializes
+`higham9_14_colDiagDom_exists_LUFactSpec_source_f_bound_actual_triangular_solves_gamma`
+to matrices assembled from tridiagonal source data, discharging the
+tridiagonal-structure hypothesis by construction. -/
+theorem higham9_14_colDiagDom_tridiag_data_exists_LUFactSpec_source_f_bound_actual_triangular_solves_gamma
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n, |L_hat i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+        gammaValid fp n →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_f (gamma fp n) *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_colDiagDom_exists_LUFactSpec_source_f_bound_actual_triangular_solves_gamma
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
+
+/-- **Theorem 9.14**, row-dominant `TridiagData` exact-LU package with
+actual triangular solves and the natural `f(gamma_n)` coefficient. -/
+theorem higham9_14_rowDiagDom_tridiag_data_exists_LUFactSpec_source_f_bound_actual_triangular_solves_gamma
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+        gammaValid fp n →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_f (gamma fp n) *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_rowDiagDom_exists_LUFactSpec_source_f_bound_actual_triangular_solves_gamma
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom
+
+/-- **Theorem 9.14**, column-dominant `TridiagData` exact-LU package with
+actual triangular solves and the final `h(gamma_n)` coefficient. -/
+theorem higham9_14_colDiagDom_tridiag_data_exists_LUFactSpec_source_h_bound_actual_triangular_solves_gamma
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n, |L_hat i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+        gammaValid fp n → gamma fp n < 1 →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_h (gamma fp n) *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_colDiagDom_exists_LUFactSpec_source_h_bound_actual_triangular_solves_gamma
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
+
+/-- **Theorem 9.14**, row-dominant `TridiagData` exact-LU package with
+actual triangular solves and the final `h(gamma_n)` coefficient. -/
+theorem higham9_14_rowDiagDom_tridiag_data_exists_LUFactSpec_source_h_bound_actual_triangular_solves_gamma
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+        gammaValid fp n → gamma fp n < 1 →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_h (gamma fp n) *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_rowDiagDom_exists_LUFactSpec_source_h_bound_actual_triangular_solves_gamma
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom
+
 /-- **Theorem 9.1 support**, Schur-complement inheritance of nonsingular
 leading principal blocks.  If all nonempty leading principal blocks of `A` are
 nonsingular, then every leading principal block of the first Schur complement
