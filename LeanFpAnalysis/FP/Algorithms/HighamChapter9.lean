@@ -29512,6 +29512,92 @@ theorem higham9_14_tridiag_rowDiagDom_source_h_bound_from_LUBackwardError_fl_tri
     fp n A L_hat U_hat b ε (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one
     hn hBE hε_le_gamma le_rfl hLU hdetA hA_tridiag hRowDom
 
+/-- **Theorem 9.14**, column-dominant exact tridiagonal LU actual-solve source
+model at the natural `γ_n` coefficient from an `LUFactSpec`. -/
+theorem higham9_14_tridiag_colDiagDom_source_f_bound_from_LUFactSpec_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hdetA : Matrix.det (Matrix.of A : Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hColDom : IsDiagDominant n A) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        3 * higham9_14_f (gamma fp n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = b i) :=
+  higham9_14_tridiag_colDiagDom_source_f_bound_from_LUFactSpec_fl_triangular_solves
+    fp n A L_hat U_hat b (gamma fp n) (gamma_nonneg fp hn) hn le_rfl
+    hLU hdetA hA_tridiag hColDom
+
+/-- **Theorem 9.14**, row-dominant exact tridiagonal LU actual-solve source
+model at the natural `γ_n` coefficient from an `LUFactSpec`. -/
+theorem higham9_14_tridiag_rowDiagDom_source_f_bound_from_LUFactSpec_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hdetA : Matrix.det (Matrix.of A : Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hRowDom : IsRowDiagDominant n A) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        3 * higham9_14_f (gamma fp n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = b i) :=
+  higham9_14_tridiag_rowDiagDom_source_f_bound_from_LUFactSpec_fl_triangular_solves
+    fp n A L_hat U_hat b (gamma fp n) (gamma_nonneg fp hn) hn le_rfl
+    hLU hdetA hA_tridiag hRowDom
+
+/-- **Theorem 9.14**, column-dominant exact tridiagonal LU actual-solve final
+source model at the natural `γ_n` coefficient from an `LUFactSpec`. -/
+theorem higham9_14_tridiag_colDiagDom_source_h_bound_from_LUFactSpec_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hγ_lt_one : gamma fp n < 1)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hdetA : Matrix.det (Matrix.of A : Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hColDom : IsDiagDominant n A) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        3 * higham9_14_h (gamma fp n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = b i) :=
+  higham9_14_tridiag_colDiagDom_source_h_bound_from_LUFactSpec_fl_triangular_solves
+    fp n A L_hat U_hat b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one
+    hn le_rfl hLU hdetA hA_tridiag hColDom
+
+/-- **Theorem 9.14**, row-dominant exact tridiagonal LU actual-solve final
+source model at the natural `γ_n` coefficient from an `LUFactSpec`. -/
+theorem higham9_14_tridiag_rowDiagDom_source_h_bound_from_LUFactSpec_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hγ_lt_one : gamma fp n < 1)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hdetA : Matrix.det (Matrix.of A : Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hRowDom : IsRowDiagDominant n A) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        3 * higham9_14_h (gamma fp n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = b i) :=
+  higham9_14_tridiag_rowDiagDom_source_h_bound_from_LUFactSpec_fl_triangular_solves
+    fp n A L_hat U_hat b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one
+    hn le_rfl hLU hdetA hA_tridiag hRowDom
+
 /-- **Theorem 9.14**, `TridiagData` column-dominant exact-LU actual-solve
 source model at the natural `γ_n` coefficient from an `LUFactSpec`. -/
 theorem higham9_14_tridiag_data_colDiagDom_source_f_bound_from_LUFactSpec_fl_triangular_solves_gamma
