@@ -19083,6 +19083,43 @@ theorem higham9_19_tridiag_LUFactSpec_of_recurrence {n : ℕ}
   higham9_19_tridiag_LUFactSpec_of_exact_product T l_hat u_hat
     (higham9_19_tridiag_exact_product_of_recurrence T l_hat u_hat hrec)
 
+/-- **Theorem 9.11 / Equation (9.19)**, Bohte solve bound for exact
+tridiagonal recurrence factors assembled from `TridiagData`.
+
+The recurrence supplies an exact `LUFactSpec`, which is weakened to the public
+`LUBackwardError` interface.  The remaining Bohte-specific tridiagonal GEPP
+growth estimate `|Lhat||Uhat| <= 2|A|` is still an explicit source hypothesis. -/
+theorem higham9_11_tridiag_data_bohte_solve_tight_of_exact_recurrence
+    (fp : FPModel) {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (l_hat u_hat : Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hU_diag : ∀ i : Fin n, tridiag_U_matrix u_hat T.c i i ≠ 0)
+    (hrec : higham9_19_TridiagExactLURecurrence T l_hat u_hat)
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |tridiag_L_matrix l_hat i k| *
+          |tridiag_U_matrix u_hat T.c k j| ≤
+        2 * |higham9_18_tridiag_to_matrix T i j|) :
+    let y_hat := fl_forwardSub fp n (tridiag_L_matrix l_hat) b
+    let x_hat := fl_backSub fp n (tridiag_U_matrix u_hat T.c) y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        2 * gamma fp (3 * n) *
+          |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ i, ∑ j : Fin n,
+        (higham9_18_tridiag_to_matrix T i j + ΔA i j) * x_hat j = b i) :=
+  higham9_11_tridiag_data_bohte_solve_tight fp T
+    (tridiag_L_matrix l_hat) (tridiag_U_matrix u_hat T.c) b
+    (fun i => by
+      rw [tridiag_L_diag l_hat i]
+      norm_num)
+    hU_diag
+    (higham9_LUFactSpec_to_LUBackwardError_gamma fp n hn
+      (higham9_19_tridiag_LUFactSpec_of_recurrence T l_hat u_hat hrec))
+    hn hn3 hGrowth
+
 /-- **Theorem 9.12(a)**, explicit tridiagonal-builder SPD algebraic core.
 For factors assembled from equation (9.19)'s `L`/`U` builders, a visible
 positive-`D L^T` certificate gives `|L||U| = |A|` componentwise. -/
