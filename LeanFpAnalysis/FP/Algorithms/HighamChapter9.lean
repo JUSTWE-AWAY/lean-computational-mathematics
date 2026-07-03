@@ -81010,6 +81010,132 @@ theorem higham9_14_rowDiagDom_exists_LUFactSpec_source_h_bound_actual_triangular
   exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one hn le_rfl
 
 /-- **Theorem 9.14**, column-dominant `TridiagData` exact-LU package with
+actual triangular solves and a caller-supplied `f(u)` coefficient. -/
+theorem higham9_14_colDiagDom_tridiag_data_exists_LUFactSpec_source_f_bound_actual_triangular_solves
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n, |L_hat i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+        0 ≤ u → gammaValid fp n → gamma fp n ≤ u →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_f u *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_colDiagDom_exists_LUFactSpec_source_f_bound_actual_triangular_solves
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
+
+/-- **Theorem 9.14**, row-dominant `TridiagData` exact-LU package with
+actual triangular solves and a caller-supplied `f(u)` coefficient. -/
+theorem higham9_14_rowDiagDom_tridiag_data_exists_LUFactSpec_source_f_bound_actual_triangular_solves
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+        0 ≤ u → gammaValid fp n → gamma fp n ≤ u →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_f u *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_rowDiagDom_exists_LUFactSpec_source_f_bound_actual_triangular_solves
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom
+
+/-- **Theorem 9.14**, column-dominant `TridiagData` exact-LU package with
+actual triangular solves and a caller-supplied final `h(u)` coefficient. -/
+theorem higham9_14_colDiagDom_tridiag_data_exists_LUFactSpec_source_h_bound_actual_triangular_solves
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n, |L_hat i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+        0 ≤ u → u < 1 → gammaValid fp n → gamma fp n ≤ u →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_h u *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_colDiagDom_exists_LUFactSpec_source_h_bound_actual_triangular_solves
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
+
+/-- **Theorem 9.14**, row-dominant `TridiagData` exact-LU package with
+actual triangular solves and a caller-supplied final `h(u)` coefficient. -/
+theorem higham9_14_rowDiagDom_tridiag_data_exists_LUFactSpec_source_h_bound_actual_triangular_solves
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+        0 ≤ u → u < 1 → gammaValid fp n → gamma fp n ≤ u →
+        let y_hat := fl_forwardSub fp n L_hat b
+        let x_hat := fl_backSub fp n U_hat y_hat
+        ∃ DeltaA : Fin n → Fin n → ℝ,
+          (∀ i j,
+            |DeltaA i j| ≤
+              3 * higham9_14_h u *
+                |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + DeltaA i j) *
+              x_hat j = b i)) :=
+  higham9_14_rowDiagDom_exists_LUFactSpec_source_h_bound_actual_triangular_solves
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom
+
+/-- **Theorem 9.14**, column-dominant `TridiagData` exact-LU package with
 actual triangular solves and the natural `f(gamma_n)` coefficient.
 
 This specializes
