@@ -17234,6 +17234,59 @@ theorem higham9_9_growthFactorEntry_le_two_of_upper_entry_bound_exists_hAmax
       higham9_9_growthFactorEntry_le_two_of_upper_entry_bound
         hn A U hAmax hU⟩
 
+/-- **Theorem 9.9**, first-step upper-factor entry adapter for the remaining
+column-dominant induction route.  If the recursively produced trailing upper
+factor is already bounded by `2 * maxEntryNorm A` measured against the original
+matrix, then placing the pivot row above it preserves the same bound for
+`luFirstStepU A U₁`. -/
+theorem higham9_9_luFirstStepU_entry_bound_of_tail_entry_bound {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ)
+    (U₁ : Fin m → Fin m → ℝ)
+    (hU₁ : ∀ i j : Fin m,
+      |U₁ i j| ≤ 2 * maxEntryNorm (Nat.succ_pos m) A) :
+    ∀ i j : Fin (m + 1),
+      |luFirstStepU A U₁ i j| ≤ 2 * maxEntryNorm (Nat.succ_pos m) A := by
+  intro i j
+  by_cases hi : i = 0
+  · subst i
+    have hentry : |A 0 j| ≤ maxEntryNorm (Nat.succ_pos m) A :=
+      entry_le_maxEntryNorm (Nat.succ_pos m) A 0 j
+    have hA_nonneg : 0 ≤ maxEntryNorm (Nat.succ_pos m) A :=
+      maxEntryNorm_nonneg (Nat.succ_pos m) A
+    have htwo :
+        maxEntryNorm (Nat.succ_pos m) A ≤
+          2 * maxEntryNorm (Nat.succ_pos m) A := by
+      nlinarith
+    simpa [luFirstStepU] using le_trans hentry htwo
+  · by_cases hj : j = 0
+    · subst j
+      have hnonneg : 0 ≤ 2 * maxEntryNorm (Nat.succ_pos m) A := by
+        have hA_nonneg : 0 ≤ maxEntryNorm (Nat.succ_pos m) A :=
+          maxEntryNorm_nonneg (Nat.succ_pos m) A
+        nlinarith
+      simpa [luFirstStepU, hi] using hnonneg
+    · simpa [luFirstStepU, hi, hj] using hU₁ (i.pred hi) (j.pred hj)
+
+/-- **Theorem 9.9**, growth-factor endpoint for one no-pivot construction
+step.  Once the recursive tail upper factor has the original-source
+`2 * maxEntryNorm A` entry bound, the assembled first-step upper factor has
+Higham's `rho <= 2` max-entry growth bound. -/
+theorem higham9_9_luFirstStepU_growthFactorEntry_le_two_of_tail_entry_bound_exists_hAmax
+    {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ)
+    (U₁ : Fin m → Fin m → ℝ)
+    (hdet :
+      Matrix.det
+        (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) ≠ 0)
+    (hU₁ : ∀ i j : Fin m,
+      |U₁ i j| ≤ 2 * maxEntryNorm (Nat.succ_pos m) A) :
+    ∃ hAmax : 0 < maxEntryNorm (Nat.succ_pos m) A,
+      growthFactorEntry (Nat.succ_pos m) A (luFirstStepU A U₁) hAmax ≤ 2 := by
+  exact
+    higham9_9_growthFactorEntry_le_two_of_upper_entry_bound_exists_hAmax
+      (Nat.succ_pos m) A (luFirstStepU A U₁) hdet
+      (higham9_9_luFirstStepU_entry_bound_of_tail_entry_bound A U₁ hU₁)
+
 /-- **Theorem 9.9**, sharper first-step off-diagonal growth for the
 column-dominant no-pivot route.  In the first Schur complement, off-diagonal
 trailing entries are bounded by the original max-entry norm; only the diagonal
