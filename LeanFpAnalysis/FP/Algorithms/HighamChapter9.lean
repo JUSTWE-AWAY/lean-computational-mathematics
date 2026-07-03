@@ -17234,6 +17234,30 @@ theorem higham9_9_growthFactorEntry_le_two_of_upper_entry_bound_exists_hAmax
       higham9_9_growthFactorEntry_le_two_of_upper_entry_bound
         hn A U hAmax hU⟩
 
+/-- **Theorem 9.9**, first-step lower-factor unit-bound adapter for the
+column-dominant no-pivot route.  Column diagonal dominance bounds the new first
+column multipliers, while the recursive tail lower factor supplies all trailing
+entries. -/
+theorem higham9_9_colDiagDominant_luFirstStepL_unit_bound_of_tail_unit_bound {m : ℕ}
+    {A : Fin (m + 1) → Fin (m + 1) → ℝ}
+    (L₁ : Fin m → Fin m → ℝ)
+    (hDD : IsDiagDominant (m + 1) A)
+    (hdiag : A 0 0 ≠ 0)
+    (hL₁ : ∀ i j : Fin m, |L₁ i j| ≤ 1) :
+    ∀ i j : Fin (m + 1), |luFirstStepL A L₁ i j| ≤ 1 := by
+  intro i j
+  by_cases hi : i = 0
+  · subst i
+    by_cases hj : j = 0
+    · simp [luFirstStepL, hj]
+    · simp [luFirstStepL, hj]
+  · by_cases hj : j = 0
+    · subst j
+      have hratio : |A i 0 / A 0 0| ≤ 1 :=
+        higham9_9_colDiagDominant_entry_ratio_abs_le_one hDD hi hdiag
+      simpa [luFirstStepL, hi] using hratio
+    · simpa [luFirstStepL, hi, hj] using hL₁ (i.pred hi) (j.pred hj)
+
 /-- **Theorem 9.9**, first-step upper-factor entry adapter for the remaining
 column-dominant induction route.  If the recursively produced trailing upper
 factor is already bounded by `2 * maxEntryNorm A` measured against the original
