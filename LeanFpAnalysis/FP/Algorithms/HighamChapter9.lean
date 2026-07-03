@@ -17311,6 +17311,30 @@ theorem higham9_9_luFirstStepU_growthFactorEntry_le_two_of_tail_entry_bound_exis
       (Nat.succ_pos m) A (luFirstStepU A U₁) hdet
       (higham9_9_luFirstStepU_entry_bound_of_tail_entry_bound A U₁ hU₁)
 
+/-- **Theorem 9.9**, one no-pivot construction step with the induction-facing
+factor bounds.  A tail LU factorization of the first Schur complement, a
+unit-bound on the tail lower factor, and an original-source `2 * maxEntryNorm A`
+bound on the tail upper factor assemble into the full first-step LU package
+with the same lower and upper bounds. -/
+theorem higham9_9_colDiagDominant_luFirstStep_bounds_of_tail_bounds {m : ℕ}
+    {A : Fin (m + 1) → Fin (m + 1) → ℝ}
+    {L₁ U₁ : Fin m → Fin m → ℝ}
+    (hDD : IsDiagDominant (m + 1) A)
+    (hdiag : A 0 0 ≠ 0)
+    (hLU₁ : LUFactSpec m (higham9_1_firstSchurComplement A) L₁ U₁)
+    (hL₁ : ∀ i j : Fin m, |L₁ i j| ≤ 1)
+    (hU₁ : ∀ i j : Fin m,
+      |U₁ i j| ≤ 2 * maxEntryNorm (Nat.succ_pos m) A) :
+    LUFactSpec (m + 1) A (luFirstStepL A L₁) (luFirstStepU A U₁) ∧
+      (∀ i j : Fin (m + 1), |luFirstStepL A L₁ i j| ≤ 1) ∧
+        (∀ i j : Fin (m + 1),
+          |luFirstStepU A U₁ i j| ≤ 2 * maxEntryNorm (Nat.succ_pos m) A) := by
+  exact
+    ⟨LUFactSpec.of_firstSchurComplement_explicit hdiag hLU₁,
+      higham9_9_colDiagDominant_luFirstStepL_unit_bound_of_tail_unit_bound
+        L₁ hDD hdiag hL₁,
+      higham9_9_luFirstStepU_entry_bound_of_tail_entry_bound A U₁ hU₁⟩
+
 /-- **Theorem 9.9**, sharper first-step off-diagonal growth for the
 column-dominant no-pivot route.  In the first Schur complement, off-diagonal
 trailing entries are bounded by the original max-entry norm; only the diagonal
