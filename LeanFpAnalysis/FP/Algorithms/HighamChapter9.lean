@@ -20900,6 +20900,56 @@ def higham9_21_tridiag_solve_perturbation_model (n : ℕ)
     ∑ j : Fin n, (U_hat i j + DeltaU i j) * x_hat j = y_hat i) ∧
   ∀ i j : Fin n, |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j|
 
+/-- **Equation (9.20)**, native `Matrix` product form of the tridiagonal LU
+perturbation model. -/
+theorem higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul (n : ℕ)
+    (A L_hat U_hat DeltaA_LU : Matrix (Fin n) (Fin n) ℝ) (u : ℝ) :
+    higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u ↔
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u * ∑ k : Fin n, |L_hat i k| * |U_hat k j| := by
+  constructor
+  · intro h20
+    refine ⟨?_, h20.2⟩
+    ext i j
+    simpa [Matrix.mul_apply, dotProduct] using h20.1 i j
+  · intro h20
+    refine ⟨?_, h20.2⟩
+    intro i j
+    have hentry := congrFun (congrFun h20.1 i) j
+    simpa [Matrix.mul_apply, dotProduct] using hentry
+
+/-- **Equation (9.21)**, native `Matrix.mulVec` form of the triangular-solve
+perturbation model. -/
+theorem higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec (n : ℕ)
+    (L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ) (u : ℝ) :
+    higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u ↔
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j| := by
+  constructor
+  · intro h21
+    rcases h21 with ⟨hforward, hDeltaL, hback, hDeltaU⟩
+    refine ⟨?_, hDeltaL, ?_, hDeltaU⟩
+    · funext i
+      simpa [Matrix.mulVec, dotProduct] using hforward i
+    · funext i
+      simpa [Matrix.mulVec, dotProduct] using hback i
+  · intro h21
+    rcases h21 with ⟨hforward, hDeltaL, hback, hDeltaU⟩
+    refine ⟨?_, hDeltaL, ?_, hDeltaU⟩
+    · intro i
+      simpa [Matrix.mulVec, dotProduct] using congrFun hforward i
+    · intro i
+      simpa [Matrix.mulVec, dotProduct] using congrFun hback i
+
 /-- **Equation (9.20)**, coefficient monotonicity for supplied LU
 perturbation models. -/
 theorem higham9_20_tridiag_lu_perturbation_model_mono
@@ -32141,6 +32191,104 @@ theorem higham9_23_forward_error_firstOrder_cond_product_of_backward_error
   exact higham9_23_forward_error_firstOrder_cond_product hn A A_inv x x_hat b
     ΔA η condU u hu hη hcondU hη_le hΔA hInv hAx hPerturbed hηcond hx
 
+/-- **Equation (9.23)**, Matrix-vector form of the exact denominator forward
+error bound. -/
+theorem higham9_23_matrix_forward_error_exact_condSkeel {n : ℕ} (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ)
+    (ΔA : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+    (hη : 0 ≤ η)
+    (hΔA : ∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hPerturbed : Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    infNormVec (fun i => x i - x_hat i) / infNormVec x ≤
+      η / (1 - η * condSkeel n hn A A_inv) *
+        condSkeel n hn A A_inv := by
+  have hAx_entries : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hAx i
+  have hPerturbed_entries :
+      ∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hPerturbed i
+  exact higham9_23_forward_error_exact_condSkeel hn A A_inv x x_hat b
+    ΔA η hη hΔA hInv hAx_entries hPerturbed_entries hηcond hx
+
+/-- **Equation (9.23)**, Matrix-vector form of the first-order forward-error
+wrapper. -/
+theorem higham9_23_matrix_forward_error_firstOrder_cond_product {n : ℕ}
+    (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ)
+    (ΔA : Matrix (Fin n) (Fin n) ℝ) (η condU u : ℝ)
+    (hu : 0 ≤ u) (hη : 0 ≤ η) (hcondU : 0 ≤ condU)
+    (hη_le : η ≤ 3 * (n : ℝ) * u * condU)
+    (hΔA : ∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hPerturbed : Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    FirstOrderLe u
+      (3 * (n : ℝ) * u * condSkeel n hn A A_inv * condU)
+      (infNormVec (fun i => x i - x_hat i) / infNormVec x) := by
+  have hAx_entries : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hAx i
+  have hPerturbed_entries :
+      ∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hPerturbed i
+  exact higham9_23_forward_error_firstOrder_cond_product hn A A_inv x x_hat b
+    ΔA η condU u hu hη hcondU hη_le hΔA hInv hAx_entries
+    hPerturbed_entries hηcond hx
+
+/-- **Equation (9.23)**, Matrix-vector exact denominator form from an
+existential row-wise backward-error certificate. -/
+theorem higham9_23_matrix_forward_error_exact_condSkeel_of_backward_error
+    {n : ℕ} (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ) (η : ℝ)
+    (hη : 0 ≤ η)
+    (hBackward :
+      ∃ ΔA : Matrix (Fin n) (Fin n) ℝ,
+        (∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|) ∧
+        Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    infNormVec (fun i => x i - x_hat i) / infNormVec x ≤
+      η / (1 - η * condSkeel n hn A A_inv) *
+        condSkeel n hn A A_inv := by
+  obtain ⟨ΔA, hΔA, hPerturbed⟩ := hBackward
+  exact higham9_23_matrix_forward_error_exact_condSkeel hn A A_inv x x_hat b
+    ΔA η hη hΔA hInv hAx hPerturbed hηcond hx
+
+/-- **Equation (9.23)**, Matrix-vector first-order wrapper from an existential
+row-wise backward-error certificate. -/
+theorem higham9_23_matrix_forward_error_firstOrder_cond_product_of_backward_error
+    {n : ℕ} (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ)
+    (η condU u : ℝ)
+    (hu : 0 ≤ u) (hη : 0 ≤ η) (hcondU : 0 ≤ condU)
+    (hη_le : η ≤ 3 * (n : ℝ) * u * condU)
+    (hBackward :
+      ∃ ΔA : Matrix (Fin n) (Fin n) ℝ,
+        (∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|) ∧
+        Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    FirstOrderLe u
+      (3 * (n : ℝ) * u * condSkeel n hn A A_inv * condU)
+      (infNormVec (fun i => x i - x_hat i) / infNormVec x) := by
+  obtain ⟨ΔA, hΔA, hPerturbed⟩ := hBackward
+  exact higham9_23_matrix_forward_error_firstOrder_cond_product
+    hn A A_inv x x_hat b ΔA η condU u hu hη hcondU hη_le hΔA
+    hInv hAx hPerturbed hηcond hx
+
 /-! ## §9.8 Scaling -/
 
 /-- **Equation (9.24)**: two-sided diagonal scaling of the coefficient matrix. -/
@@ -32535,6 +32683,96 @@ theorem higham9_26_stage_entry_abs_le_of_two_norm_uniform_bounds {k : ℕ}
     Real.HolderConjugate.two_two a stage Amax Lmax Umax l u
     hstage hA hL hU hLmax
 
+/-- **Equation (9.26)**, the eliminated row prefix `lᵢ,1:k` as a finite
+vector. -/
+def higham9_26_rowPrefix {n k : ℕ}
+    (L : Matrix (Fin n) (Fin k) ℝ) (i : Fin n) : Fin k → ℝ :=
+  fun r => L i r
+
+/-- **Equation (9.26)**, the eliminated column prefix `u₁:k,j` as a finite
+vector. -/
+def higham9_26_colPrefix {n k : ℕ}
+    (U : Matrix (Fin k) (Fin n) ℝ) (j : Fin n) : Fin k → ℝ :=
+  fun r => U r j
+
+/-- **Equation (9.26)**, Matrix-facing stage-entry Holder bound for the update
+`aᵢⱼ^(k) = aᵢⱼ - Σᵣ lᵢᵣ uᵣⱼ`. -/
+theorem higham9_26_matrix_stage_entry_abs_le {n k : ℕ} {p q : ℝ}
+    (hpq : p.HolderConjugate q)
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j) :
+    |Astage i j| ≤ |A i j| +
+      higham9_26_prefixLpNorm p (higham9_26_rowPrefix L i) *
+        higham9_26_prefixLpNorm q (higham9_26_colPrefix U j) := by
+  exact higham9_26_stage_entry_abs_le hpq
+    (A i j) (Astage i j)
+    (higham9_26_rowPrefix L i) (higham9_26_colPrefix U j)
+    (by simpa [higham9_26_rowPrefix, higham9_26_colPrefix] using hstage)
+
+/-- **Equation (9.26)**, Matrix-facing Euclidean-prefix specialization of the
+stage-entry Holder bound. -/
+theorem higham9_26_matrix_stage_entry_abs_le_two_norm {n k : ℕ}
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j) :
+    |Astage i j| ≤ |A i j| +
+      higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_rowPrefix L i) *
+        higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_colPrefix U j) :=
+  higham9_26_matrix_stage_entry_abs_le
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    Real.HolderConjugate.two_two A Astage L U i j hstage
+
+/-- **Equation (9.26)**, Matrix-facing source-style second inequality with
+explicit uniform bounds for the original entry, row prefix, and column prefix. -/
+theorem higham9_26_matrix_stage_entry_abs_le_of_uniform_bounds {n k : ℕ}
+    {p q : ℝ}
+    (hpq : p.HolderConjugate q)
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n) (Amax Lmax Umax : ℝ)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j)
+    (hA : |A i j| ≤ Amax)
+    (hL : higham9_26_prefixLpNorm p (higham9_26_rowPrefix L i) ≤ Lmax)
+    (hU : higham9_26_prefixLpNorm q (higham9_26_colPrefix U j) ≤ Umax)
+    (hLmax : 0 ≤ Lmax) :
+    |Astage i j| ≤ Amax + Lmax * Umax := by
+  exact higham9_26_stage_entry_abs_le_of_uniform_bounds hpq
+    (A i j) (Astage i j) Amax Lmax Umax
+    (higham9_26_rowPrefix L i) (higham9_26_colPrefix U j)
+    (by simpa [higham9_26_rowPrefix, higham9_26_colPrefix] using hstage)
+    hA hL hU hLmax
+
+/-- **Equation (9.26)**, Matrix-facing Euclidean-prefix specialization of the
+source-style uniform-budget stage-entry bound. -/
+theorem higham9_26_matrix_stage_entry_abs_le_of_two_norm_uniform_bounds
+    {n k : ℕ}
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n) (Amax Lmax Umax : ℝ)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j)
+    (hA : |A i j| ≤ Amax)
+    (hL :
+      higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_rowPrefix L i) ≤ Lmax)
+    (hU :
+      higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_colPrefix U j) ≤ Umax)
+    (hLmax : 0 ≤ Lmax) :
+    |Astage i j| ≤ Amax + Lmax * Umax :=
+  higham9_26_matrix_stage_entry_abs_le_of_uniform_bounds
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    Real.HolderConjugate.two_two A Astage L U i j Amax Lmax Umax
+    hstage hA hL hU hLmax
+
 /-! ## §9.11 Sensitivity -/
 
 /-- **Equation (9.27)**, the perturbation matrix
@@ -32671,6 +32909,20 @@ theorem higham9_15_GMatrix_abs_infNormBound_of_row_sum_bound {n : ℕ}
   intro i
   simpa [absMatrix, abs_abs] using hrows i
 
+/-- **Theorem 9.15 / Equation (9.27)**, native `Matrix`-product row-sum
+contraction bridge for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_15_matrix_mul_abs_infNormBound_of_row_sum_bound {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) {c : ℝ}
+    (hc_nn : 0 ≤ c)
+    (hrows :
+      ∀ i : Fin n, ∑ j : Fin n, |((Linv * ΔA) * Uinv) i j| ≤ c) :
+    infNormBound n (absMatrix n ((Linv * ΔA) * Uinv)) c := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  refine higham9_15_GMatrix_abs_infNormBound_of_row_sum_bound
+    Linv ΔA Uinv hc_nn ?_
+  intro i
+  simpa [higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv] using hrows i
+
 /-- **Theorem 9.15 / Equation (9.27)**, canonical nonnegative resolvent for
 `I - |G|` from a source-shaped row-sum contraction on
 `G = L⁻¹ ΔA U⁻¹`.
@@ -32701,6 +32953,25 @@ theorem higham9_15_GMatrix_nonnegative_resolvent_nonsingInv_of_row_sum_bound
     ch7NonnegativeResolvent_nonsingInv_of_infNormBound n hn
       (absMatrix n (higham9_27_GMatrix Linv ΔA Uinv))
       hG_nonneg c hc_nn hc_lt hbound
+
+/-- **Theorem 9.15 / Equation (9.27)**, native `Matrix`-product canonical
+nonnegative resolvent for `I - |G|` from a row-sum contraction on
+`G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_15_matrix_mul_nonnegative_resolvent_nonsingInv_of_row_sum_bound
+    {n : ℕ} (hn : 0 < n)
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) {c : ℝ}
+    (hc_nn : 0 ≤ c) (hc_lt : c < 1)
+    (hrows :
+      ∀ i : Fin n, ∑ j : Fin n, |((Linv * ΔA) * Uinv) i j| ≤ c) :
+    ch7NonnegativeResolvent n
+      (absMatrix n ((Linv * ΔA) * Uinv))
+      (nonsingInv n
+        (matSub_id n (absMatrix n ((Linv * ΔA) * Uinv)))) := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  refine higham9_15_GMatrix_nonnegative_resolvent_nonsingInv_of_row_sum_bound
+    hn Linv ΔA Uinv hc_nn hc_lt ?_
+  intro i
+  simpa [higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv] using hrows i
 
 /-- **Theorem 9.15 / Equation (9.27)**, scalar denominator monotonicity used to
 pass from exact `G` norms to product upper bounds in the source display. -/
