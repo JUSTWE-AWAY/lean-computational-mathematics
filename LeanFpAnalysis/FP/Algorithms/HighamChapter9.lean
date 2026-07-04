@@ -22802,6 +22802,94 @@ theorem higham9_14_matrix_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamm
   funext i
   simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
 
+/-- **Theorem 9.14**, Matrix-facing LU-backward-error plus actual triangular
+solves with the natural source `f(γ_n)` coefficient. -/
+theorem higham9_14_matrix_source_f_bound_of_LUBackwardError_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (c : ℝ)
+    (hn : gammaValid fp n)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        c * higham9_14_f (gamma fp n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_f_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b c (gamma fp n) (gamma fp n)
+    (gamma_nonneg fp hn) hn hLU le_rfl le_rfl hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing exact-LU factor plus actual triangular
+solves with the natural source `f(γ_n)` coefficient. -/
+theorem higham9_14_matrix_source_f_bound_of_LUFactSpec_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (c : ℝ)
+    (hn : gammaValid fp n)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        c * higham9_14_f (gamma fp n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_f_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b c (gamma fp n) (gamma_nonneg fp hn) hn hLU
+    le_rfl hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing LU-backward-error plus actual triangular
+solves with Higham's final `h(γ_n)` coefficient. -/
+theorem higham9_14_matrix_source_h_bound_of_LUBackwardError_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hγ_lt_one : gamma fp n < 1)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        higham9_14_h (gamma fp n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_h_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b (gamma fp n) (gamma fp n)
+    (gamma_nonneg fp hn) hγ_lt_one hn hLU le_rfl le_rfl hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing exact-LU factor plus actual triangular
+solves with Higham's final `h(γ_n)` coefficient. -/
+theorem higham9_14_matrix_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hγ_lt_one : gamma fp n < 1)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        higham9_14_h (gamma fp n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b (gamma fp n) (gamma_nonneg fp hn)
+    hγ_lt_one hn hLU le_rfl hU_diag hAbsLU_le
+
 /-- **Theorem 9.14**, LU-backward-error plus actual triangular solves with
 optimal growth and final `h(u)` coefficient.
 
