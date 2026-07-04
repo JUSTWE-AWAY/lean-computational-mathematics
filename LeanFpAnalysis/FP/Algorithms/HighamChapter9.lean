@@ -32256,6 +32256,60 @@ theorem higham9_24_scaled_system_iff_original_system {n : ℕ}
         A b (higham9_24_scaledUnknown D2 x) D1 D2 hD1 hscaled
     simpa [higham9_24_unscaledUnknown_scaledUnknown D2 x hD2] using horiginal
 
+/-- **Equation (9.24)**, Matrix-notation forward direction for two-sided
+diagonal scaling. -/
+theorem higham9_24_matrix_scaled_system_equiv {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (b x D1 D2 : Fin n → ℝ)
+    (hD2 : ∀ j : Fin n, D2 j ≠ 0)
+    (hAx : Matrix.mulVec A x = b) :
+    Matrix.mulVec (higham9_24_scaledMatrix D1 D2 A)
+        (higham9_24_scaledUnknown D2 x) =
+      higham9_24_scaledRhs D1 b := by
+  funext i
+  have hAx_entries : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hAx i
+  simpa [Matrix.mulVec, dotProduct] using
+    higham9_24_scaled_system_equiv
+      (A := A) (b := b) (x := x) (D1 := D1) (D2 := D2) hD2 hAx_entries i
+
+/-- **Equation (9.24)**, Matrix-notation reverse direction for two-sided
+diagonal scaling. -/
+theorem higham9_24_matrix_original_system_of_scaled_system {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (b y D1 D2 : Fin n → ℝ)
+    (hD1 : ∀ i : Fin n, D1 i ≠ 0)
+    (hscaled :
+      Matrix.mulVec (higham9_24_scaledMatrix D1 D2 A) y =
+        higham9_24_scaledRhs D1 b) :
+    Matrix.mulVec A (higham9_24_unscaledUnknown D2 y) = b := by
+  funext i
+  have hscaled_entries : ∀ i : Fin n,
+      ∑ j : Fin n, higham9_24_scaledMatrix D1 D2 A i j * y j =
+        higham9_24_scaledRhs D1 b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hscaled i
+  simpa [Matrix.mulVec, dotProduct] using
+    higham9_24_original_system_of_scaled_system
+      (A := A) (b := b) (y := y) (D1 := D1) (D2 := D2) hD1 hscaled_entries i
+
+/-- **Equation (9.24)**, Matrix-notation source-facing equivalence between
+`A *ᵥ x = b` and the two-sided diagonally scaled system. -/
+theorem higham9_24_matrix_scaled_system_iff_original_system {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (b x D1 D2 : Fin n → ℝ)
+    (hD1 : ∀ i : Fin n, D1 i ≠ 0)
+    (hD2 : ∀ j : Fin n, D2 j ≠ 0) :
+    Matrix.mulVec A x = b ↔
+      Matrix.mulVec (higham9_24_scaledMatrix D1 D2 A)
+          (higham9_24_scaledUnknown D2 x) =
+        higham9_24_scaledRhs D1 b := by
+  constructor
+  · exact higham9_24_matrix_scaled_system_equiv A b x D1 D2 hD2
+  · intro hscaled
+    have horiginal :=
+      higham9_24_matrix_original_system_of_scaled_system
+        A b (higham9_24_scaledUnknown D2 x) D1 D2 hD1 hscaled
+    simpa [higham9_24_unscaledUnknown_scaledUnknown D2 x hD2] using horiginal
+
 /-- **Equation (9.25)**: trailing row `∞`-norm used by implicit row scaling. -/
 noncomputable def higham9_25_trailingRowInf {n : ℕ}
     (Astage : Fin n → Fin n → ℝ) (k i : Fin n) : ℝ :=
