@@ -32093,6 +32093,54 @@ theorem higham9_23_forward_error_firstOrder_cond_product {n : ℕ} (hn : 0 < n)
     (higham9_23_forward_error_exact_condSkeel hn A A_inv x x_hat b
       ΔA η hη hΔA hInv hAx hPerturbed hηcond hx)
 
+/-- **Equation (9.23)**, exact denominator form from an already established
+row-wise backward-error certificate.
+
+This source-facing wrapper consumes the existential perturbation package
+produced by Chapter 9 backward-error theorems, so callers do not have to expose
+the witness `ΔA` at the final forward-error surface. -/
+theorem higham9_23_forward_error_exact_condSkeel_of_backward_error {n : ℕ}
+    (hn : 0 < n)
+    (A A_inv : Fin n → Fin n → ℝ) (x x_hat b : Fin n → ℝ) (η : ℝ)
+    (hη : 0 ≤ η)
+    (hBackward :
+      ∃ ΔA : Fin n → Fin n → ℝ,
+        (∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|) ∧
+        (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i))
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    infNormVec (fun i => x i - x_hat i) / infNormVec x ≤
+      η / (1 - η * condSkeel n hn A A_inv) *
+        condSkeel n hn A A_inv := by
+  obtain ⟨ΔA, hΔA, hPerturbed⟩ := hBackward
+  exact higham9_23_forward_error_exact_condSkeel hn A A_inv x x_hat b
+    ΔA η hη hΔA hInv hAx hPerturbed hηcond hx
+
+/-- **Equation (9.23)**, source-shaped first-order forward-error wrapper from
+an existential row-wise backward-error certificate. -/
+theorem higham9_23_forward_error_firstOrder_cond_product_of_backward_error
+    {n : ℕ} (hn : 0 < n)
+    (A A_inv : Fin n → Fin n → ℝ) (x x_hat b : Fin n → ℝ)
+    (η condU u : ℝ)
+    (hu : 0 ≤ u) (hη : 0 ≤ η) (hcondU : 0 ≤ condU)
+    (hη_le : η ≤ 3 * (n : ℝ) * u * condU)
+    (hBackward :
+      ∃ ΔA : Fin n → Fin n → ℝ,
+        (∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|) ∧
+        (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i))
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    FirstOrderLe u
+      (3 * (n : ℝ) * u * condSkeel n hn A A_inv * condU)
+      (infNormVec (fun i => x i - x_hat i) / infNormVec x) := by
+  obtain ⟨ΔA, hΔA, hPerturbed⟩ := hBackward
+  exact higham9_23_forward_error_firstOrder_cond_product hn A A_inv x x_hat b
+    ΔA η condU u hu hη hcondU hη_le hΔA hInv hAx hPerturbed hηcond hx
+
 /-! ## §9.8 Scaling -/
 
 /-- **Equation (9.24)**: two-sided diagonal scaling of the coefficient matrix. -/
@@ -32242,6 +32290,18 @@ theorem higham9_26_stage_entry_abs_le {k : ℕ} {p q : ℝ}
     _ ≤ |a| + |S| := htri
     _ ≤ |a| + higham9_26_prefixLpNorm p l * higham9_26_prefixLpNorm q u := hstep
 
+/-- **Equation (9.26)**, Euclidean-prefix specialization of the stage-entry
+Holder bound. -/
+theorem higham9_26_stage_entry_abs_le_two_norm {k : ℕ}
+    (a stage : ℝ) (l u : Fin k → ℝ)
+    (hstage : stage = a - ∑ r : Fin k, l r * u r) :
+    |stage| ≤ |a| +
+      higham9_26_prefixLpNorm (2 : ℝ) l *
+        higham9_26_prefixLpNorm (2 : ℝ) u :=
+  higham9_26_stage_entry_abs_le
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    Real.HolderConjugate.two_two a stage l u hstage
+
 /-- **Equation (9.26)**, source-style second inequality with explicit uniform
 budgets for the original entry, row-prefix norm, and column-prefix norm. -/
 theorem higham9_26_stage_entry_abs_le_of_uniform_bounds {k : ℕ} {p q : ℝ}
@@ -32258,6 +32318,21 @@ theorem higham9_26_stage_entry_abs_le_of_uniform_bounds {k : ℕ} {p q : ℝ}
       higham9_26_prefixLpNorm p l * higham9_26_prefixLpNorm q u ≤ Lmax * Umax := by
     exact mul_le_mul hL hU (complexVecLpNorm_ofReal_nonneg hpq.symm.pos _) hLmax
   exact hbase.trans (add_le_add hA hprod)
+
+/-- **Equation (9.26)**, Euclidean-prefix specialization of the source-style
+uniform-budget stage-entry bound. -/
+theorem higham9_26_stage_entry_abs_le_of_two_norm_uniform_bounds {k : ℕ}
+    (a stage Amax Lmax Umax : ℝ) (l u : Fin k → ℝ)
+    (hstage : stage = a - ∑ r : Fin k, l r * u r)
+    (hA : |a| ≤ Amax)
+    (hL : higham9_26_prefixLpNorm (2 : ℝ) l ≤ Lmax)
+    (hU : higham9_26_prefixLpNorm (2 : ℝ) u ≤ Umax)
+    (hLmax : 0 ≤ Lmax) :
+    |stage| ≤ Amax + Lmax * Umax :=
+  higham9_26_stage_entry_abs_le_of_uniform_bounds
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    Real.HolderConjugate.two_two a stage Amax Lmax Umax l u
+    hstage hA hL hU hLmax
 
 /-! ## §9.11 Sensitivity -/
 
