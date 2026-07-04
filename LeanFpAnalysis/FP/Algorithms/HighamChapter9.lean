@@ -20900,6 +20900,56 @@ def higham9_21_tridiag_solve_perturbation_model (n : ℕ)
     ∑ j : Fin n, (U_hat i j + DeltaU i j) * x_hat j = y_hat i) ∧
   ∀ i j : Fin n, |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j|
 
+/-- **Equation (9.20)**, native `Matrix` product form of the tridiagonal LU
+perturbation model. -/
+theorem higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul (n : ℕ)
+    (A L_hat U_hat DeltaA_LU : Matrix (Fin n) (Fin n) ℝ) (u : ℝ) :
+    higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u ↔
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u * ∑ k : Fin n, |L_hat i k| * |U_hat k j| := by
+  constructor
+  · intro h20
+    refine ⟨?_, h20.2⟩
+    ext i j
+    simpa [Matrix.mul_apply, dotProduct] using h20.1 i j
+  · intro h20
+    refine ⟨?_, h20.2⟩
+    intro i j
+    have hentry := congrFun (congrFun h20.1 i) j
+    simpa [Matrix.mul_apply, dotProduct] using hentry
+
+/-- **Equation (9.21)**, native `Matrix.mulVec` form of the triangular-solve
+perturbation model. -/
+theorem higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec (n : ℕ)
+    (L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ) (u : ℝ) :
+    higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u ↔
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j| := by
+  constructor
+  · intro h21
+    rcases h21 with ⟨hforward, hDeltaL, hback, hDeltaU⟩
+    refine ⟨?_, hDeltaL, ?_, hDeltaU⟩
+    · funext i
+      simpa [Matrix.mulVec, dotProduct] using hforward i
+    · funext i
+      simpa [Matrix.mulVec, dotProduct] using hback i
+  · intro h21
+    rcases h21 with ⟨hforward, hDeltaL, hback, hDeltaU⟩
+    refine ⟨?_, hDeltaL, ?_, hDeltaU⟩
+    · intro i
+      simpa [Matrix.mulVec, dotProduct] using congrFun hforward i
+    · intro i
+      simpa [Matrix.mulVec, dotProduct] using congrFun hback i
+
 /-- **Equation (9.20)**, coefficient monotonicity for supplied LU
 perturbation models. -/
 theorem higham9_20_tridiag_lu_perturbation_model_mono
