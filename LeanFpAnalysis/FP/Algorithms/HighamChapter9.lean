@@ -23368,6 +23368,102 @@ theorem higham9_14_source_h_bound_of_DoolittleDenseLoopAbsBudgetCertificate_fl_t
     (DoolittleDenseLoopAbsBudgetCertificate.to_LUBackwardError hC hn)
     hγ_le_u hγ_le_u hU_diag hAbsLU_le
 
+/-- **Theorem 9.14**, Matrix-facing dense Doolittle certificate plus actual
+triangular solves with source `f(u)` coefficient. -/
+theorem higham9_14_matrix_source_f_bound_of_DoolittleDenseLoopCertificate_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (c u : ℝ) (hu : 0 ≤ u)
+    (hn : gammaValid fp n)
+    (hC : higham9_2_DoolittleDenseLoopCertificate n A L_hat U_hat fp)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ c * higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_f_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b c (gamma fp n) u hu hn
+    (DoolittleDenseLoopCertificate.to_LUBackwardError hC hn)
+    hγ_le_u hγ_le_u hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing absolute-budget Doolittle certificate plus
+actual triangular solves with source `f(u)` coefficient. -/
+theorem higham9_14_matrix_source_f_bound_of_DoolittleDenseLoopAbsBudgetCertificate_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (BU BL : Matrix (Fin n) (Fin n) ℝ)
+    (c u : ℝ) (hu : 0 ≤ u)
+    (hn : gammaValid fp n)
+    (hC : higham9_2_DoolittleDenseLoopAbsBudgetCertificate n
+      A L_hat U_hat fp BU BL)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ c * higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_f_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b c (gamma fp n) u hu hn
+    (DoolittleDenseLoopAbsBudgetCertificate.to_LUBackwardError hC hn)
+    hγ_le_u hγ_le_u hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing dense Doolittle certificate plus actual
+triangular solves with final `h(u)` coefficient. -/
+theorem higham9_14_matrix_source_h_bound_of_DoolittleDenseLoopCertificate_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (u : ℝ) (hu : 0 ≤ u) (hu_lt_one : u < 1)
+    (hn : gammaValid fp n)
+    (hC : higham9_2_DoolittleDenseLoopCertificate n A L_hat U_hat fp)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_h_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b (gamma fp n) u hu hu_lt_one hn
+    (DoolittleDenseLoopCertificate.to_LUBackwardError hC hn)
+    hγ_le_u hγ_le_u hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing absolute-budget Doolittle certificate plus
+actual triangular solves with final `h(u)` coefficient. -/
+theorem higham9_14_matrix_source_h_bound_of_DoolittleDenseLoopAbsBudgetCertificate_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (BU BL : Matrix (Fin n) (Fin n) ℝ)
+    (u : ℝ) (hu : 0 ≤ u) (hu_lt_one : u < 1)
+    (hn : gammaValid fp n)
+    (hC : higham9_2_DoolittleDenseLoopAbsBudgetCertificate n
+      A L_hat U_hat fp BU BL)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_h_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b (gamma fp n) u hu hu_lt_one hn
+    (DoolittleDenseLoopAbsBudgetCertificate.to_LUBackwardError hC hn)
+    hγ_le_u hγ_le_u hU_diag hAbsLU_le
+
 /-- **Theorem 9.14**, dense Doolittle certificate with a constant-growth
 final `h(u)` bound.
 
