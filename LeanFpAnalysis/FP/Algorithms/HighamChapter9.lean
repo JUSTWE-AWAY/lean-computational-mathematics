@@ -21516,6 +21516,94 @@ theorem higham9_14_source_h_bound_of_9_20_9_21_models_absLUhat_mul_one_sub_bound
     DeltaL hDeltaL_bound hDeltaL_eq
     DeltaU hDeltaU_bound hDeltaU_eq
 
+/-- **Theorem 9.14**, Matrix-model conditional `h(u)` source bound.
+
+This is the native Matrix counterpart of
+`higham9_14_source_h_bound_of_9_20_9_21_models_absLUhat_bound`. -/
+theorem higham9_14_matrix_source_h_bound_of_matrix_models_absLUhat_bound
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u : ℝ) (hu : 0 ≤ u)
+    (hAbsLUhat_bound : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j| / (1 - u))
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_h_bound_of_9_20_9_21_models_absLUhat_bound
+      n A L_hat U_hat y_hat x_hat b u hu hAbsLUhat_bound
+      DeltaA_LU DeltaL DeltaU h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix-model denominator-cleared `h(u)` source bound.
+
+This is the native Matrix counterpart of
+`higham9_14_source_h_bound_of_9_20_9_21_models_absLUhat_mul_one_sub_bound`. -/
+theorem higham9_14_matrix_source_h_bound_of_matrix_models_absLUhat_mul_one_sub_bound
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u : ℝ) (hu : 0 ≤ u) (hu_lt_one : u < 1)
+    (hAbsLUhat_mul_bound : ∀ i j : Fin n,
+      (1 - u) * (∑ k : Fin n, |L_hat i k| * |U_hat k j|) ≤ |A i j|)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_h_bound_of_9_20_9_21_models_absLUhat_mul_one_sub_bound
+      n A L_hat U_hat y_hat x_hat b u hu hu_lt_one hAbsLUhat_mul_bound
+      DeltaA_LU DeltaL DeltaU h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
 /-- **Theorem 9.14**, optimal-growth model bridge to the final `h(u)` bound.
 
 If a special tridiagonal class supplies the exact-arithmetic comparison
