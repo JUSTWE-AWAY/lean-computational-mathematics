@@ -17983,6 +17983,14 @@ theorem higham9_11_bohteBound_bandwidth_four_formula :
   norm_num [higham9_11_bohteBound]
   rfl
 
+/-- **Theorem 9.11**, arithmetic check for Bohte's formal expression at
+`p = 5`: the printed scalar formula evaluates to `480`.  This records only
+the scalar formula value, not a banded-growth theorem or attainability claim. -/
+theorem higham9_11_bohteBound_bandwidth_five_formula :
+    higham9_11_bohteBound 5 = 480 := by
+  norm_num [higham9_11_bohteBound]
+  rfl
+
 /-- **Theorem 9.11**, arithmetic check for the saturated formal expression at
 `p = 0`.  The source theorem is used for positive bandwidths; this endpoint is
 recorded for totality of the formal scalar definition. -/
@@ -19061,6 +19069,119 @@ theorem higham9_11_bandwidth_four_bohte_solve_tight_of_isBanded_growth_le
       fp n 4 4 4 A L_hat U_hat b (by omega) (by omega) hBanded
       ρ_bound
       (by simpa [higham9_11_bohteBound_bandwidth_four_formula] using hρ_le)
+      hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, bandwidth-five Bohte solve bound.
+
+This specializes the printed Bohte expression to the concrete scalar `480`.
+The external banded GEPP growth hypothesis remains explicit. -/
+theorem higham9_11_bandwidth_five_bohte_solve_tight (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        480 * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        480 * gamma fp (3 * n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) := by
+  simpa [higham9_11_bohteBound_bandwidth_five_formula] using
+    higham9_11_bohte_banded_solve_tight fp n 5 A L_hat U_hat b
+      hL_diag hU_diag hLU hn hn3
+      (fun i j => by
+        simpa [higham9_11_bohteBound_bandwidth_five_formula] using hGrowth i j)
+
+/-- **Theorem 9.11**, bandwidth-five Bohte solve bound from any smaller
+componentwise growth constant. -/
+theorem higham9_11_bandwidth_five_bohte_solve_tight_of_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 480)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        480 * gamma fp (3 * n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) := by
+  simpa [higham9_11_bohteBound_bandwidth_five_formula] using
+    higham9_11_bohte_banded_solve_tight_of_growth_le fp n 5
+      A L_hat U_hat b ρ_bound
+      (by simpa [higham9_11_bohteBound_bandwidth_five_formula] using hρ_le)
+      hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, source-facing bandwidth-five Bohte solve wrapper with
+the common-bandwidth structural hypothesis exposed. -/
+theorem higham9_11_bandwidth_five_bohte_solve_tight_of_isBanded
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hBanded : IsBanded n 5 5 A)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        480 * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        480 * gamma fp (3 * n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) := by
+  simpa [higham9_11_bohteBound_bandwidth_five_formula] using
+    higham9_11_bohte_banded_solve_tight_of_isBanded_common fp n 5 5 5
+      A L_hat U_hat b (by omega) (by omega) hBanded
+      hL_diag hU_diag hLU hn hn3
+      (fun i j => by
+        simpa [higham9_11_bohteBound_bandwidth_five_formula] using hGrowth i j)
+
+/-- **Theorem 9.11**, source-facing bandwidth-five Bohte solve wrapper from
+any smaller componentwise growth constant. -/
+theorem higham9_11_bandwidth_five_bohte_solve_tight_of_isBanded_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hBanded : IsBanded n 5 5 A)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 480)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        480 * gamma fp (3 * n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) := by
+  simpa [higham9_11_bohteBound_bandwidth_five_formula] using
+    higham9_11_bohte_banded_solve_tight_of_isBanded_common_growth_le
+      fp n 5 5 5 A L_hat U_hat b (by omega) (by omega) hBanded
+      ρ_bound
+      (by simpa [higham9_11_bohteBound_bandwidth_five_formula] using hρ_le)
       hL_diag hU_diag hLU hn hn3 hGrowth
 
 /-! ## §9.6 Special Tridiagonal Classes -/
