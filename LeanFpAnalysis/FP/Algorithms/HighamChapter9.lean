@@ -33114,6 +33114,55 @@ theorem higham9_15_matrix_lu_inverse_product_identities_of_source_inverse_identi
             simp
   exact ⟨hAinv_prod, hUinv_prod, hLinv_prod⟩
 
+/-- **Theorem 9.15**, Matrix-notation operator-product certificates from the
+three inverse product identities `A⁻¹ = U⁻¹L⁻¹`, `U⁻¹ = A⁻¹L`, and
+`L⁻¹ = U A⁻¹`. -/
+theorem higham9_15_inverse_product_bounds_of_matrix_inverse_products {n : ℕ}
+    (Ainv L U Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hAinv : Ainv = Uinv * Linv)
+    (hUinv : Uinv = Ainv * L)
+    (hLinv : Linv = U * Ainv) :
+    opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) ∧
+      opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) ∧
+      opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
+  have hAinv_rect :
+      (Ainv : Fin n → Fin n → ℝ) = rectMatMul Uinv Linv := by
+    ext i j
+    have h := congrFun (congrFun hAinv i) j
+    simpa [rectMatMul, Matrix.mul_apply] using h
+  have hUinv_rect :
+      (Uinv : Fin n → Fin n → ℝ) = rectMatMul Ainv L := by
+    ext i j
+    have h := congrFun (congrFun hUinv i) j
+    simpa [rectMatMul, Matrix.mul_apply] using h
+  have hLinv_rect :
+      (Linv : Fin n → Fin n → ℝ) = rectMatMul U Ainv := by
+    ext i j
+    have h := congrFun (congrFun hLinv i) j
+    simpa [rectMatMul, Matrix.mul_apply] using h
+  exact higham9_15_inverse_product_bounds_of_inverse_products
+    Ainv L U Linv Uinv hAinv_rect hUinv_rect hLinv_rect
+
+/-- **Theorem 9.15**, Matrix-notation operator-product certificates from the
+source LU factorization and inverse identities. -/
+theorem higham9_15_inverse_product_bounds_of_matrix_lu_inverse_identities
+    {n : ℕ}
+    (A Ainv L U Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : A = L * U)
+    (hAleft : Ainv * A = 1)
+    (hAright : A * Ainv = 1)
+    (hLleft : Linv * L = 1)
+    (hLright : L * Linv = 1)
+    (hUright : U * Uinv = 1) :
+    opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) ∧
+      opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) ∧
+      opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
+  obtain ⟨hAinv_prod, hUinv_prod, hLinv_prod⟩ :=
+    higham9_15_matrix_lu_inverse_product_identities_of_source_inverse_identities
+      A Ainv L U Linv Uinv hLU hAleft hAright hLleft hLright hUright
+  exact higham9_15_inverse_product_bounds_of_matrix_inverse_products
+    Ainv L U Linv Uinv hAinv_prod hUinv_prod hLinv_prod
+
 /-- **Theorem 9.15**, source condition-number chain from the LU factorization
 and two-sided inverse identities.  This is the source-facing form of
 `κ₂(A) <= χ(A) <= κ₂(L)κ₂(A)` and
