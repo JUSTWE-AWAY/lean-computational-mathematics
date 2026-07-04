@@ -32816,6 +32816,47 @@ theorem higham9_27_GMatrix_ratio_le_exact_opNorm2_product_ratio {n : ℕ}
     (opNorm2Le_opNorm2 Linv) (opNorm2Le_opNorm2 ΔA)
     (opNorm2Le_opNorm2 Uinv) heta
 
+/-- **Equation (9.27)**, native `Matrix`-product exact-operator-norm
+Frobenius bridge for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_frobenius_le_exact_opNorm2_product {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) :
+    frobNormRect ((Linv * ΔA) * Uinv) ≤
+      opNorm2 Linv * frobNormRect ΔA * opNorm2 Uinv := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_frobenius_le_exact_opNorm2_product Linv ΔA Uinv
+
+/-- **Equation (9.27)**, native `Matrix`-product exact-operator-norm bound
+for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_opNorm2Le_exact_opNorm2_product {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) :
+    opNorm2Le ((Linv * ΔA) * Uinv)
+      (opNorm2 Linv * opNorm2 ΔA * opNorm2 Uinv) := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_opNorm2Le_exact_opNorm2_product Linv ΔA Uinv
+
+/-- **Equation (9.27)**, native `Matrix`-product exact-operator-norm
+smallness bridge for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_opNorm2_lt_one_of_exact_opNorm2_product_lt_one
+    {n : ℕ} (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (heta : opNorm2 Linv * opNorm2 ΔA * opNorm2 Uinv < 1) :
+    opNorm2 ((Linv * ΔA) * Uinv) < 1 := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_opNorm2_lt_one_of_exact_opNorm2_product_lt_one
+    Linv ΔA Uinv heta
+
+/-- **Equation (9.27)**, native `Matrix`-product exact-operator-norm
+denominator form for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_ratio_le_exact_opNorm2_product_ratio {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (heta : opNorm2 Linv * opNorm2 ΔA * opNorm2 Uinv < 1) :
+    frobNormRect ((Linv * ΔA) * Uinv) /
+        (1 - opNorm2 ((Linv * ΔA) * Uinv)) ≤
+      (opNorm2 Linv * frobNormRect ΔA * opNorm2 Uinv) /
+        (1 - opNorm2 Linv * opNorm2 ΔA * opNorm2 Uinv) := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_ratio_le_exact_opNorm2_product_ratio
+    Linv ΔA Uinv heta
+
 /-- **Theorem 9.15**, componentwise LU perturbation identity. -/
 theorem higham9_15_lu_perturbation_identity (n : ℕ)
     (A L U δA δL δU : Fin n → Fin n → ℝ)
