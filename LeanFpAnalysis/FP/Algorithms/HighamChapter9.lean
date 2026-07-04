@@ -33143,6 +33143,38 @@ theorem higham9_15_inverse_product_bounds_of_matrix_inverse_products {n : ℕ}
   exact higham9_15_inverse_product_bounds_of_inverse_products
     Ainv L U Linv Uinv hAinv_rect hUinv_rect hLinv_rect
 
+/-- **Theorem 9.15**, Matrix-notation product-identity form of the source
+condition-number chain. -/
+theorem higham9_15_chi_condition_chain_of_matrix_inverse_products {n : ℕ}
+    (A Ainv L U Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hAinv : Ainv = Uinv * Linv)
+    (hUinv : Uinv = Ainv * L)
+    (hLinv : Linv = U * Ainv) :
+    kappa2 A Ainv ≤ higham9_15_chi A Linv Uinv ∧
+      higham9_15_chi A Linv Uinv ≤ kappa2 L Linv * kappa2 A Ainv ∧
+      higham9_15_chi A Linv Uinv ≤ kappa2 U Uinv * kappa2 A Ainv := by
+  obtain ⟨hAinv_bound, hUinv_bound, hLinv_bound⟩ :=
+    higham9_15_inverse_product_bounds_of_matrix_inverse_products
+      Ainv L U Linv Uinv hAinv hUinv hLinv
+  exact higham9_15_chi_condition_chain_of_inverse_product_bounds
+    A Ainv L U Linv Uinv hAinv_bound hUinv_bound hLinv_bound
+
+/-- **Theorem 9.15**, Matrix-notation product-identity form of the
+source-shaped min condition-number chain. -/
+theorem higham9_15_chi_condition_chain_min_of_matrix_inverse_products {n : ℕ}
+    (A Ainv L U Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hAinv : Ainv = Uinv * Linv)
+    (hUinv : Uinv = Ainv * L)
+    (hLinv : Linv = U * Ainv) :
+    kappa2 A Ainv ≤ higham9_15_chi A Linv Uinv ∧
+      higham9_15_chi A Linv Uinv ≤
+        min (kappa2 L Linv) (kappa2 U Uinv) * kappa2 A Ainv := by
+  obtain ⟨hAinv_bound, hUinv_bound, hLinv_bound⟩ :=
+    higham9_15_inverse_product_bounds_of_matrix_inverse_products
+      Ainv L U Linv Uinv hAinv hUinv hLinv
+  exact higham9_15_chi_condition_chain_min_of_inverse_product_bounds
+    A Ainv L U Linv Uinv hAinv_bound hUinv_bound hLinv_bound
+
 /-- **Theorem 9.15**, Matrix-notation operator-product certificates from the
 source LU factorization and inverse identities. -/
 theorem higham9_15_inverse_product_bounds_of_matrix_lu_inverse_identities
