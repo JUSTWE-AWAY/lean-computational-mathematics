@@ -32754,6 +32754,25 @@ theorem higham9_15_rectMatMul_opNorm2Le {n : ℕ}
   intro x
   simpa [opNorm2Le, rectOpNorm2Le, matMulVec, rectMatMulVec] using hMN x
 
+/-- **Theorem 9.15**, operator-product certificates from the three source
+inverse product identities `A⁻¹ = U⁻¹L⁻¹`, `U⁻¹ = A⁻¹L`, and
+`L⁻¹ = U A⁻¹`. -/
+theorem higham9_15_inverse_product_bounds_of_inverse_products {n : ℕ}
+    (Ainv L U Linv Uinv : Fin n → Fin n → ℝ)
+    (hAinv : Ainv = rectMatMul Uinv Linv)
+    (hUinv : Uinv = rectMatMul Ainv L)
+    (hLinv : Linv = rectMatMul U Ainv) :
+    opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) ∧
+      opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) ∧
+      opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hAinv]
+    exact higham9_15_rectMatMul_opNorm2Le Uinv Linv
+  · rw [hUinv]
+    exact higham9_15_rectMatMul_opNorm2Le Ainv L
+  · rw [hLinv]
+    exact higham9_15_rectMatMul_opNorm2Le U Ainv
+
 /-- **Theorem 9.15**, lower side of the source condition-number chain:
 `κ₂(A) <= χ(A)` once the chosen inverse candidate has the product bound
 `||A⁻¹||₂ <= ||U⁻¹||₂ ||L⁻¹||₂`. -/
@@ -32883,15 +32902,9 @@ theorem higham9_15_chi_condition_chain_of_inverse_products {n : ℕ}
     kappa2 A Ainv ≤ higham9_15_chi A Linv Uinv ∧
       higham9_15_chi A Linv Uinv ≤ kappa2 L Linv * kappa2 A Ainv ∧
       higham9_15_chi A Linv Uinv ≤ kappa2 U Uinv * kappa2 A Ainv := by
-  have hAinv_cert : opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) := by
-    rw [hAinv]
-    exact higham9_15_rectMatMul_opNorm2Le Uinv Linv
-  have hUinv_cert : opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) := by
-    rw [hUinv]
-    exact higham9_15_rectMatMul_opNorm2Le Ainv L
-  have hLinv_cert : opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
-    rw [hLinv]
-    exact higham9_15_rectMatMul_opNorm2Le U Ainv
+  obtain ⟨hAinv_cert, hUinv_cert, hLinv_cert⟩ :=
+    higham9_15_inverse_product_bounds_of_inverse_products
+      Ainv L U Linv Uinv hAinv hUinv hLinv
   exact higham9_15_chi_condition_chain_of_inverse_product_bounds
     A Ainv L U Linv Uinv hAinv_cert hUinv_cert hLinv_cert
 
@@ -32905,15 +32918,9 @@ theorem higham9_15_chi_condition_chain_min_of_inverse_products {n : ℕ}
     kappa2 A Ainv ≤ higham9_15_chi A Linv Uinv ∧
       higham9_15_chi A Linv Uinv ≤
         min (kappa2 L Linv) (kappa2 U Uinv) * kappa2 A Ainv := by
-  have hAinv_cert : opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) := by
-    rw [hAinv]
-    exact higham9_15_rectMatMul_opNorm2Le Uinv Linv
-  have hUinv_cert : opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) := by
-    rw [hUinv]
-    exact higham9_15_rectMatMul_opNorm2Le Ainv L
-  have hLinv_cert : opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
-    rw [hLinv]
-    exact higham9_15_rectMatMul_opNorm2Le U Ainv
+  obtain ⟨hAinv_cert, hUinv_cert, hLinv_cert⟩ :=
+    higham9_15_inverse_product_bounds_of_inverse_products
+      Ainv L U Linv Uinv hAinv hUinv hLinv
   exact higham9_15_chi_condition_chain_min_of_inverse_product_bounds
     A Ainv L U Linv Uinv hAinv_cert hUinv_cert hLinv_cert
 
@@ -33005,6 +33012,26 @@ theorem higham9_15_lu_inverse_product_identities_of_source_inverse_identities {n
       _ = rectMatMul U Ainv := by
         rw [rectMatMul_id_left]
   exact ⟨hAinv_prod, hUinv_prod, hLinv_prod⟩
+
+/-- **Theorem 9.15**, operator-product certificates from the source LU
+factorization and inverse identities.  This is the reusable certificate layer
+behind the displayed `κ₂(A) <= χ(A) <= min{κ₂(L),κ₂(U)}κ₂(A)` chain. -/
+theorem higham9_15_inverse_product_bounds_of_lu_inverse_identities {n : ℕ}
+    (A Ainv L U Linv Uinv : Fin n → Fin n → ℝ)
+    (hLU : A = rectMatMul L U)
+    (hAleft : rectMatMul Ainv A = idMatrix n)
+    (hAright : rectMatMul A Ainv = idMatrix n)
+    (hLleft : rectMatMul Linv L = idMatrix n)
+    (hLright : rectMatMul L Linv = idMatrix n)
+    (hUright : rectMatMul U Uinv = idMatrix n) :
+    opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) ∧
+      opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) ∧
+      opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
+  obtain ⟨hAinv_prod, hUinv_prod, hLinv_prod⟩ :=
+    higham9_15_lu_inverse_product_identities_of_source_inverse_identities
+      A Ainv L U Linv Uinv hLU hAleft hAright hLleft hLright hUright
+  exact higham9_15_inverse_product_bounds_of_inverse_products
+    Ainv L U Linv Uinv hAinv_prod hUinv_prod hLinv_prod
 
 /-- **Theorem 9.15**, Matrix-notation LU/inverse-identity bridge for the
 source condition-number chain.  This is the matrix API companion to
