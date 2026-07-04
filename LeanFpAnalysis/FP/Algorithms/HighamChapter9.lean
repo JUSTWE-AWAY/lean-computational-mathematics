@@ -32754,6 +32754,25 @@ theorem higham9_15_rectMatMul_opNorm2Le {n : ℕ}
   intro x
   simpa [opNorm2Le, rectOpNorm2Le, matMulVec, rectMatMulVec] using hMN x
 
+/-- **Theorem 9.15**, operator-product certificates from the three source
+inverse product identities `A⁻¹ = U⁻¹L⁻¹`, `U⁻¹ = A⁻¹L`, and
+`L⁻¹ = U A⁻¹`. -/
+theorem higham9_15_inverse_product_bounds_of_inverse_products {n : ℕ}
+    (Ainv L U Linv Uinv : Fin n → Fin n → ℝ)
+    (hAinv : Ainv = rectMatMul Uinv Linv)
+    (hUinv : Uinv = rectMatMul Ainv L)
+    (hLinv : Linv = rectMatMul U Ainv) :
+    opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) ∧
+      opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) ∧
+      opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hAinv]
+    exact higham9_15_rectMatMul_opNorm2Le Uinv Linv
+  · rw [hUinv]
+    exact higham9_15_rectMatMul_opNorm2Le Ainv L
+  · rw [hLinv]
+    exact higham9_15_rectMatMul_opNorm2Le U Ainv
+
 /-- **Theorem 9.15**, lower side of the source condition-number chain:
 `κ₂(A) <= χ(A)` once the chosen inverse candidate has the product bound
 `||A⁻¹||₂ <= ||U⁻¹||₂ ||L⁻¹||₂`. -/
@@ -32883,15 +32902,9 @@ theorem higham9_15_chi_condition_chain_of_inverse_products {n : ℕ}
     kappa2 A Ainv ≤ higham9_15_chi A Linv Uinv ∧
       higham9_15_chi A Linv Uinv ≤ kappa2 L Linv * kappa2 A Ainv ∧
       higham9_15_chi A Linv Uinv ≤ kappa2 U Uinv * kappa2 A Ainv := by
-  have hAinv_cert : opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) := by
-    rw [hAinv]
-    exact higham9_15_rectMatMul_opNorm2Le Uinv Linv
-  have hUinv_cert : opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) := by
-    rw [hUinv]
-    exact higham9_15_rectMatMul_opNorm2Le Ainv L
-  have hLinv_cert : opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
-    rw [hLinv]
-    exact higham9_15_rectMatMul_opNorm2Le U Ainv
+  obtain ⟨hAinv_cert, hUinv_cert, hLinv_cert⟩ :=
+    higham9_15_inverse_product_bounds_of_inverse_products
+      Ainv L U Linv Uinv hAinv hUinv hLinv
   exact higham9_15_chi_condition_chain_of_inverse_product_bounds
     A Ainv L U Linv Uinv hAinv_cert hUinv_cert hLinv_cert
 
@@ -32905,15 +32918,9 @@ theorem higham9_15_chi_condition_chain_min_of_inverse_products {n : ℕ}
     kappa2 A Ainv ≤ higham9_15_chi A Linv Uinv ∧
       higham9_15_chi A Linv Uinv ≤
         min (kappa2 L Linv) (kappa2 U Uinv) * kappa2 A Ainv := by
-  have hAinv_cert : opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) := by
-    rw [hAinv]
-    exact higham9_15_rectMatMul_opNorm2Le Uinv Linv
-  have hUinv_cert : opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) := by
-    rw [hUinv]
-    exact higham9_15_rectMatMul_opNorm2Le Ainv L
-  have hLinv_cert : opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
-    rw [hLinv]
-    exact higham9_15_rectMatMul_opNorm2Le U Ainv
+  obtain ⟨hAinv_cert, hUinv_cert, hLinv_cert⟩ :=
+    higham9_15_inverse_product_bounds_of_inverse_products
+      Ainv L U Linv Uinv hAinv hUinv hLinv
   exact higham9_15_chi_condition_chain_min_of_inverse_product_bounds
     A Ainv L U Linv Uinv hAinv_cert hUinv_cert hLinv_cert
 
@@ -33005,6 +33012,26 @@ theorem higham9_15_lu_inverse_product_identities_of_source_inverse_identities {n
       _ = rectMatMul U Ainv := by
         rw [rectMatMul_id_left]
   exact ⟨hAinv_prod, hUinv_prod, hLinv_prod⟩
+
+/-- **Theorem 9.15**, operator-product certificates from the source LU
+factorization and inverse identities.  This is the reusable certificate layer
+behind the displayed `κ₂(A) <= χ(A) <= min{κ₂(L),κ₂(U)}κ₂(A)` chain. -/
+theorem higham9_15_inverse_product_bounds_of_lu_inverse_identities {n : ℕ}
+    (A Ainv L U Linv Uinv : Fin n → Fin n → ℝ)
+    (hLU : A = rectMatMul L U)
+    (hAleft : rectMatMul Ainv A = idMatrix n)
+    (hAright : rectMatMul A Ainv = idMatrix n)
+    (hLleft : rectMatMul Linv L = idMatrix n)
+    (hLright : rectMatMul L Linv = idMatrix n)
+    (hUright : rectMatMul U Uinv = idMatrix n) :
+    opNorm2Le Ainv (opNorm2 Uinv * opNorm2 Linv) ∧
+      opNorm2Le Uinv (opNorm2 Ainv * opNorm2 L) ∧
+      opNorm2Le Linv (opNorm2 U * opNorm2 Ainv) := by
+  obtain ⟨hAinv_prod, hUinv_prod, hLinv_prod⟩ :=
+    higham9_15_lu_inverse_product_identities_of_source_inverse_identities
+      A Ainv L U Linv Uinv hLU hAleft hAright hLleft hLright hUright
+  exact higham9_15_inverse_product_bounds_of_inverse_products
+    Ainv L U Linv Uinv hAinv_prod hUinv_prod hLinv_prod
 
 /-- **Theorem 9.15**, Matrix-notation LU/inverse-identity bridge for the
 source condition-number chain.  This is the matrix API companion to
@@ -86051,13 +86078,57 @@ theorem higham9_13_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exist
       hn A hdetA hA_tridiag hRowDom hAmax
   exact ⟨hAmax, L, U, hLU, hGrowth, hρ⟩
 
-/-- **Theorem 9.13**, source-data column-dominant exact-LU max-entry growth
-package for matrices assembled from `TridiagData`.
+/-- **Theorem 9.13**, source-data column-dominant exact-LU componentwise
+growth package for matrices assembled from `TridiagData`.
 
 The assembled source matrix is tridiagonal by construction, so this wrapper
 discharges the structural hypothesis in
-`higham9_13_colDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax`
+`higham9_13_colDiagDom_exists_LUFactSpec_growth_bound_3`
 and keeps only nonsingularity plus column diagonal dominance visible. -/
+theorem higham9_13_colDiagDom_tridiag_data_exists_LUFactSpec_growth_bound_3
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L U : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L U ∧
+      (∀ i j : Fin n, |L i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) :=
+  higham9_13_colDiagDom_exists_LUFactSpec_growth_bound_3
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
+
+/-- **Theorem 9.13**, source-data column-dominant exact-LU max-entry growth
+package for matrices assembled from `TridiagData`, with the positive
+denominator supplied explicitly. -/
+theorem higham9_13_colDiagDom_tridiag_data_exists_LUFactSpec_growthFactorEntry_le_three
+    {n : ℕ} (hn : 0 < n)
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T))
+    (hAmax : 0 < maxEntryNorm hn (higham9_18_tridiag_to_matrix T)) :
+    ∃ L U : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L U ∧
+      (∀ i j : Fin n, |L i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      growthFactorEntry hn (higham9_18_tridiag_to_matrix T) U hAmax ≤ 3 :=
+  higham9_13_colDiagDom_exists_LUFactSpec_growthFactorEntry_le_three
+    hn (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom hAmax
+
+/-- **Theorem 9.13**, source-data column-dominant exact-LU max-entry growth
+package for matrices assembled from `TridiagData`, with the positive
+denominator derived from nonsingularity. -/
 theorem higham9_13_colDiagDom_tridiag_data_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax
     {n : ℕ} (hn : 0 < n)
     (T : higham9_18_TridiagData n)
@@ -86078,12 +86149,54 @@ theorem higham9_13_colDiagDom_tridiag_data_exists_LUFactSpec_growthFactorEntry_l
     hn (higham9_18_tridiag_to_matrix T) hdetA
     (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
 
-/-- **Theorem 9.13**, source-data row-dominant exact-LU max-entry growth
+/-- **Theorem 9.13**, source-data row-dominant exact-LU componentwise growth
 package for matrices assembled from `TridiagData`.
 
 This is the row-dominant analogue of
-`higham9_13_colDiagDom_tridiag_data_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax`,
+`higham9_13_colDiagDom_tridiag_data_exists_LUFactSpec_growth_bound_3`,
 again using the built-in tridiagonal structure of the assembled matrix. -/
+theorem higham9_13_rowDiagDom_tridiag_data_exists_LUFactSpec_growth_bound_3
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L U : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L U ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) :=
+  higham9_13_rowDiagDom_exists_LUFactSpec_growth_bound_3
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom
+
+/-- **Theorem 9.13**, source-data row-dominant exact-LU max-entry growth
+package for matrices assembled from `TridiagData`, with the positive
+denominator supplied explicitly. -/
+theorem higham9_13_rowDiagDom_tridiag_data_exists_LUFactSpec_growthFactorEntry_le_three
+    {n : ℕ} (hn : 0 < n)
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T))
+    (hAmax : 0 < maxEntryNorm hn (higham9_18_tridiag_to_matrix T)) :
+    ∃ L U : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L U ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      growthFactorEntry hn (higham9_18_tridiag_to_matrix T) U hAmax ≤ 3 :=
+  higham9_13_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three
+    hn (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom hAmax
+
+/-- **Theorem 9.13**, source-data row-dominant exact-LU max-entry growth
+package for matrices assembled from `TridiagData`, with the positive
+denominator derived from nonsingularity. -/
 theorem higham9_13_rowDiagDom_tridiag_data_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax
     {n : ℕ} (hn : 0 < n)
     (T : higham9_18_TridiagData n)
