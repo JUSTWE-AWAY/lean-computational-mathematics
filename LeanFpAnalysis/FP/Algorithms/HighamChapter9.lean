@@ -18513,6 +18513,39 @@ theorem higham9_11_tridiagonal_bohte_solve_tight_of_isTridiagonal
       (fun i j => by
         simpa [higham9_11_bohteBound_tridiagonal] using hGrowth i j)
 
+/-- **Theorem 9.11**, tridiagonal source-facing Bohte solve wrapper from any
+smaller componentwise growth constant.
+
+This is the `IsTridiagonal` specialization of the bandwidth-one widening
+wrapper: the source shape is converted to `IsBanded n 1 1 A`, and a sharper
+growth estimate is widened to the printed scalar `2`. -/
+theorem higham9_11_tridiagonal_bohte_solve_tight_of_isTridiagonal_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hA_tridiag : IsTridiagonal n A)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 2)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) := by
+  have hBanded : IsBanded n 1 1 A := isBanded_one_one_of_isTridiagonal hA_tridiag
+  exact
+    higham9_11_bandwidth_one_bohte_solve_tight_of_isBanded_growth_le
+      fp n A L_hat U_hat b hBanded ρ_bound hρ_le
+      hL_diag hU_diag hLU hn hn3 hGrowth
+
 /-- **Theorem 9.11**, tridiagonal `p = 1` Bohte solve bound.
 
 This is the printed tridiagonal specialization of
@@ -18541,6 +18574,34 @@ theorem higham9_11_tridiagonal_bohte_solve_tight (fp : FPModel) (n : ℕ)
       hL_diag hU_diag hLU hn hn3
       (fun i j => by
         simpa [higham9_11_bohteBound_tridiagonal] using hGrowth i j)
+
+/-- **Theorem 9.11**, tridiagonal Bohte solve bound from any smaller
+componentwise growth constant.
+
+This source-facing alias exposes the common tridiagonal name while reusing the
+bandwidth-one monotone consumer. -/
+theorem higham9_11_tridiagonal_bohte_solve_tight_of_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Fin n → Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 2)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j, |ΔA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham9_11_bandwidth_one_bohte_solve_tight_of_growth_le fp n
+    A L_hat U_hat b ρ_bound hρ_le hL_diag hU_diag hLU hn hn3 hGrowth
 
 /-- **Theorem 9.11**, pentadiagonal `p = 2` Bohte solve bound.
 
