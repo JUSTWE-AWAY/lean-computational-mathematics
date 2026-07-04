@@ -32543,6 +32543,14 @@ noncomputable def higham9_27_GMatrix {n : ℕ}
     (Linv ΔA Uinv : Fin n → Fin n → ℝ) : Fin n → Fin n → ℝ :=
   rectMatMul (rectMatMul Linv ΔA) Uinv
 
+/-- **Equation (9.27)**, native `Matrix` notation for
+`G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_GMatrix_eq_matrix_mul {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) :
+    higham9_27_GMatrix Linv ΔA Uinv = (Linv * ΔA) * Uinv := by
+  ext i j
+  simp [higham9_27_GMatrix, rectMatMul, Matrix.mul_apply]
+
 /-- **Equation (9.27)**, Frobenius/operator-2 product bridge for
 `G = L⁻¹ ΔA U⁻¹`. This is the norm product on the right-hand side of the
 Barrlund--Sun bound. -/
@@ -32604,6 +32612,46 @@ theorem higham9_27_GMatrix_opNorm2_lt_one_of_product_lt_one {n : ℕ}
     (opNorm2_le_of_opNorm2Le
       (higham9_27_GMatrix Linv ΔA Uinv) heta_nonneg hGopCert)
     heta
+
+/-- **Equation (9.27)**, native `Matrix`-product form of the Frobenius bound
+for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_frobenius_le {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ)
+    {linv2 uinv2 : ℝ} (hlinv2 : 0 ≤ linv2) (huinv2 : 0 ≤ uinv2)
+    (hLinv : opNorm2Le Linv linv2) (hUinv : opNorm2Le Uinv uinv2) :
+    frobNormRect ((Linv * ΔA) * Uinv) ≤
+      linv2 * frobNormRect ΔA * uinv2 := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_frobenius_le Linv ΔA Uinv
+    hlinv2 huinv2 hLinv hUinv
+
+/-- **Equation (9.27)**, native `Matrix`-product form of the operator-2
+product bridge for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_opNorm2Le {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ)
+    {linv2 dA2 uinv2 : ℝ}
+    (hlinv2 : 0 ≤ linv2) (hdA2 : 0 ≤ dA2)
+    (hLinv : opNorm2Le Linv linv2) (hΔA : opNorm2Le ΔA dA2)
+    (hUinv : opNorm2Le Uinv uinv2) :
+    opNorm2Le ((Linv * ΔA) * Uinv) (linv2 * dA2 * uinv2) := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_opNorm2Le Linv ΔA Uinv
+    hlinv2 hdA2 hLinv hΔA hUinv
+
+/-- **Equation (9.27)**, native `Matrix`-product smallness bridge for
+`G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_27_matrix_mul_opNorm2_lt_one_of_product_lt_one {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ)
+    {linv2 dA2 uinv2 : ℝ}
+    (hlinv2 : 0 ≤ linv2) (hdA2 : 0 ≤ dA2) (huinv2 : 0 ≤ uinv2)
+    (hLinv : opNorm2Le Linv linv2)
+    (hΔA : opNorm2Le ΔA dA2)
+    (hUinv : opNorm2Le Uinv uinv2)
+    (heta : linv2 * dA2 * uinv2 < 1) :
+    opNorm2 ((Linv * ΔA) * Uinv) < 1 := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_opNorm2_lt_one_of_product_lt_one
+    Linv ΔA Uinv hlinv2 hdA2 huinv2 hLinv hΔA hUinv heta
 
 /-- **Theorem 9.15 / Equation (9.27)**, row-sum contraction bridge for
 the Barrlund--Sun nonnegative majorant matrix `|G|`.
@@ -32703,6 +32751,24 @@ theorem higham9_27_GMatrix_ratio_le_product_ratio {n : ℕ}
   have hnu_nonneg : 0 ≤ linv2 * frobNormRect ΔA * uinv2 :=
     mul_nonneg (mul_nonneg hlinv2 (frobNormRect_nonneg ΔA)) huinv2
   exact higham9_15_ratio_le_of_norm_bounds heta hGop hGf hnu_nonneg
+
+/-- **Equation (9.27)**, native `Matrix`-product denominator form of the
+`G = L⁻¹ ΔA U⁻¹` norm-product support. -/
+theorem higham9_27_matrix_mul_ratio_le_product_ratio {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ)
+    {linv2 dA2 uinv2 : ℝ}
+    (hlinv2 : 0 ≤ linv2) (hdA2 : 0 ≤ dA2) (huinv2 : 0 ≤ uinv2)
+    (hLinv : opNorm2Le Linv linv2)
+    (hΔA : opNorm2Le ΔA dA2)
+    (hUinv : opNorm2Le Uinv uinv2)
+    (heta : linv2 * dA2 * uinv2 < 1) :
+    frobNormRect ((Linv * ΔA) * Uinv) /
+        (1 - opNorm2 ((Linv * ΔA) * Uinv)) ≤
+      (linv2 * frobNormRect ΔA * uinv2) /
+        (1 - linv2 * dA2 * uinv2) := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  exact higham9_27_GMatrix_ratio_le_product_ratio Linv ΔA Uinv
+    hlinv2 hdA2 huinv2 hLinv hΔA hUinv heta
 
 /-- **Equation (9.27)**, exact-operator-norm Frobenius product bridge for
 `G = L⁻¹ ΔA U⁻¹`. -/
