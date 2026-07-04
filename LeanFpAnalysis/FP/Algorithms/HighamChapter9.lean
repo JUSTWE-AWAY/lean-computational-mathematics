@@ -32761,6 +32761,20 @@ theorem higham9_15_GMatrix_abs_infNormBound_of_row_sum_bound {n : ℕ}
   intro i
   simpa [absMatrix, abs_abs] using hrows i
 
+/-- **Theorem 9.15 / Equation (9.27)**, native `Matrix`-product row-sum
+contraction bridge for `G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_15_matrix_mul_abs_infNormBound_of_row_sum_bound {n : ℕ}
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) {c : ℝ}
+    (hc_nn : 0 ≤ c)
+    (hrows :
+      ∀ i : Fin n, ∑ j : Fin n, |((Linv * ΔA) * Uinv) i j| ≤ c) :
+    infNormBound n (absMatrix n ((Linv * ΔA) * Uinv)) c := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  refine higham9_15_GMatrix_abs_infNormBound_of_row_sum_bound
+    Linv ΔA Uinv hc_nn ?_
+  intro i
+  simpa [higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv] using hrows i
+
 /-- **Theorem 9.15 / Equation (9.27)**, canonical nonnegative resolvent for
 `I - |G|` from a source-shaped row-sum contraction on
 `G = L⁻¹ ΔA U⁻¹`.
@@ -32791,6 +32805,25 @@ theorem higham9_15_GMatrix_nonnegative_resolvent_nonsingInv_of_row_sum_bound
     ch7NonnegativeResolvent_nonsingInv_of_infNormBound n hn
       (absMatrix n (higham9_27_GMatrix Linv ΔA Uinv))
       hG_nonneg c hc_nn hc_lt hbound
+
+/-- **Theorem 9.15 / Equation (9.27)**, native `Matrix`-product canonical
+nonnegative resolvent for `I - |G|` from a row-sum contraction on
+`G = L⁻¹ ΔA U⁻¹`. -/
+theorem higham9_15_matrix_mul_nonnegative_resolvent_nonsingInv_of_row_sum_bound
+    {n : ℕ} (hn : 0 < n)
+    (Linv ΔA Uinv : Matrix (Fin n) (Fin n) ℝ) {c : ℝ}
+    (hc_nn : 0 ≤ c) (hc_lt : c < 1)
+    (hrows :
+      ∀ i : Fin n, ∑ j : Fin n, |((Linv * ΔA) * Uinv) i j| ≤ c) :
+    ch7NonnegativeResolvent n
+      (absMatrix n ((Linv * ΔA) * Uinv))
+      (nonsingInv n
+        (matSub_id n (absMatrix n ((Linv * ΔA) * Uinv)))) := by
+  rw [← higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv]
+  refine higham9_15_GMatrix_nonnegative_resolvent_nonsingInv_of_row_sum_bound
+    hn Linv ΔA Uinv hc_nn hc_lt ?_
+  intro i
+  simpa [higham9_27_GMatrix_eq_matrix_mul Linv ΔA Uinv] using hrows i
 
 /-- **Theorem 9.15 / Equation (9.27)**, scalar denominator monotonicity used to
 pass from exact `G` norms to product upper bounds in the source display. -/
