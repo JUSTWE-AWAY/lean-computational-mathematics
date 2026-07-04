@@ -32141,6 +32141,104 @@ theorem higham9_23_forward_error_firstOrder_cond_product_of_backward_error
   exact higham9_23_forward_error_firstOrder_cond_product hn A A_inv x x_hat b
     ΔA η condU u hu hη hcondU hη_le hΔA hInv hAx hPerturbed hηcond hx
 
+/-- **Equation (9.23)**, Matrix-vector form of the exact denominator forward
+error bound. -/
+theorem higham9_23_matrix_forward_error_exact_condSkeel {n : ℕ} (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ)
+    (ΔA : Matrix (Fin n) (Fin n) ℝ) (η : ℝ)
+    (hη : 0 ≤ η)
+    (hΔA : ∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hPerturbed : Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    infNormVec (fun i => x i - x_hat i) / infNormVec x ≤
+      η / (1 - η * condSkeel n hn A A_inv) *
+        condSkeel n hn A A_inv := by
+  have hAx_entries : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hAx i
+  have hPerturbed_entries :
+      ∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hPerturbed i
+  exact higham9_23_forward_error_exact_condSkeel hn A A_inv x x_hat b
+    ΔA η hη hΔA hInv hAx_entries hPerturbed_entries hηcond hx
+
+/-- **Equation (9.23)**, Matrix-vector form of the first-order forward-error
+wrapper. -/
+theorem higham9_23_matrix_forward_error_firstOrder_cond_product {n : ℕ}
+    (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ)
+    (ΔA : Matrix (Fin n) (Fin n) ℝ) (η condU u : ℝ)
+    (hu : 0 ≤ u) (hη : 0 ≤ η) (hcondU : 0 ≤ condU)
+    (hη_le : η ≤ 3 * (n : ℝ) * u * condU)
+    (hΔA : ∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hPerturbed : Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    FirstOrderLe u
+      (3 * (n : ℝ) * u * condSkeel n hn A A_inv * condU)
+      (infNormVec (fun i => x i - x_hat i) / infNormVec x) := by
+  have hAx_entries : ∀ i : Fin n, ∑ j : Fin n, A i j * x j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hAx i
+  have hPerturbed_entries :
+      ∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i := by
+    intro i
+    simpa [Matrix.mulVec, dotProduct] using congrFun hPerturbed i
+  exact higham9_23_forward_error_firstOrder_cond_product hn A A_inv x x_hat b
+    ΔA η condU u hu hη hcondU hη_le hΔA hInv hAx_entries
+    hPerturbed_entries hηcond hx
+
+/-- **Equation (9.23)**, Matrix-vector exact denominator form from an
+existential row-wise backward-error certificate. -/
+theorem higham9_23_matrix_forward_error_exact_condSkeel_of_backward_error
+    {n : ℕ} (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ) (η : ℝ)
+    (hη : 0 ≤ η)
+    (hBackward :
+      ∃ ΔA : Matrix (Fin n) (Fin n) ℝ,
+        (∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|) ∧
+        Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    infNormVec (fun i => x i - x_hat i) / infNormVec x ≤
+      η / (1 - η * condSkeel n hn A A_inv) *
+        condSkeel n hn A A_inv := by
+  obtain ⟨ΔA, hΔA, hPerturbed⟩ := hBackward
+  exact higham9_23_matrix_forward_error_exact_condSkeel hn A A_inv x x_hat b
+    ΔA η hη hΔA hInv hAx hPerturbed hηcond hx
+
+/-- **Equation (9.23)**, Matrix-vector first-order wrapper from an existential
+row-wise backward-error certificate. -/
+theorem higham9_23_matrix_forward_error_firstOrder_cond_product_of_backward_error
+    {n : ℕ} (hn : 0 < n)
+    (A A_inv : Matrix (Fin n) (Fin n) ℝ) (x x_hat b : Fin n → ℝ)
+    (η condU u : ℝ)
+    (hu : 0 ≤ u) (hη : 0 ≤ η) (hcondU : 0 ≤ condU)
+    (hη_le : η ≤ 3 * (n : ℝ) * u * condU)
+    (hBackward :
+      ∃ ΔA : Matrix (Fin n) (Fin n) ℝ,
+        (∀ i j : Fin n, |ΔA i j| ≤ η * |A i j|) ∧
+        Matrix.mulVec (fun i j => A i j + ΔA i j) x_hat = b)
+    (hInv : IsLeftInverse n A A_inv)
+    (hAx : Matrix.mulVec A x = b)
+    (hηcond : η * condSkeel n hn A A_inv < 1)
+    (hx : 0 < infNormVec x) :
+    FirstOrderLe u
+      (3 * (n : ℝ) * u * condSkeel n hn A A_inv * condU)
+      (infNormVec (fun i => x i - x_hat i) / infNormVec x) := by
+  obtain ⟨ΔA, hΔA, hPerturbed⟩ := hBackward
+  exact higham9_23_matrix_forward_error_firstOrder_cond_product
+    hn A A_inv x x_hat b ΔA η condU u hu hη hcondU hη_le hΔA
+    hInv hAx hPerturbed hηcond hx
+
 /-! ## §9.8 Scaling -/
 
 /-- **Equation (9.24)**: two-sided diagonal scaling of the coefficient matrix. -/
