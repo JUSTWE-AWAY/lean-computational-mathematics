@@ -32158,6 +32158,29 @@ noncomputable def higham9_24_scaledUnknown {n : ℕ}
     (D2 : Fin n → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i => (D2 i)⁻¹ * x i
 
+/-- **Equation (9.24)**: inverse change of variables `x = D₂ y`. -/
+noncomputable def higham9_24_unscaledUnknown {n : ℕ}
+    (D2 : Fin n → ℝ) (y : Fin n → ℝ) : Fin n → ℝ :=
+  fun i => D2 i * y i
+
+/-- **Equation (9.24)**, `x = D₂(D₂⁻¹x)` for componentwise nonsingular
+right scaling. -/
+theorem higham9_24_unscaledUnknown_scaledUnknown {n : ℕ}
+    (D2 x : Fin n → ℝ) (hD2 : ∀ j : Fin n, D2 j ≠ 0) :
+    higham9_24_unscaledUnknown D2 (higham9_24_scaledUnknown D2 x) = x := by
+  funext j
+  unfold higham9_24_unscaledUnknown higham9_24_scaledUnknown
+  field_simp [hD2 j]
+
+/-- **Equation (9.24)**, `D₂⁻¹(D₂y) = y` for componentwise nonsingular
+right scaling. -/
+theorem higham9_24_scaledUnknown_unscaledUnknown {n : ℕ}
+    (D2 y : Fin n → ℝ) (hD2 : ∀ j : Fin n, D2 j ≠ 0) :
+    higham9_24_scaledUnknown D2 (higham9_24_unscaledUnknown D2 y) = y := by
+  funext j
+  unfold higham9_24_scaledUnknown higham9_24_unscaledUnknown
+  field_simp [hD2 j]
+
 /-- **Equation (9.24)**: scaling preserves exact solutions when `D₂` is
 nonsingular componentwise. -/
 theorem higham9_24_scaled_system_equiv {n : ℕ}
@@ -32185,6 +32208,53 @@ theorem higham9_24_scaled_system_equiv {n : ℕ}
           rw [Finset.mul_sum]
     _ = D1 i * b i := by
           rw [hAx i]
+
+/-- **Equation (9.24)**: an exact solution of the scaled system gives an exact
+solution of the original system after the inverse change of variables
+`x = D₂ y`, when `D₁` is componentwise nonsingular. -/
+theorem higham9_24_original_system_of_scaled_system {n : ℕ}
+    (A : Fin n → Fin n → ℝ) (b y D1 D2 : Fin n → ℝ)
+    (hD1 : ∀ i : Fin n, D1 i ≠ 0)
+    (hscaled : ∀ i, ∑ j : Fin n,
+        higham9_24_scaledMatrix D1 D2 A i j * y j =
+        higham9_24_scaledRhs D1 b i) :
+    ∀ i, ∑ j : Fin n,
+        A i j * higham9_24_unscaledUnknown D2 y j = b i := by
+  intro i
+  unfold higham9_24_unscaledUnknown
+  have hscaled_i := hscaled i
+  unfold higham9_24_scaledMatrix higham9_24_scaledRhs at hscaled_i
+  have hsum :
+      (∑ j : Fin n, (D1 i * A i j * D2 j) * y j) =
+        D1 i * ∑ j : Fin n, A i j * (D2 j * y j) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  have hmul :
+      D1 i * (∑ j : Fin n, A i j * (D2 j * y j)) = D1 i * b i := by
+    simpa [hsum] using hscaled_i
+  exact mul_left_cancel₀ (hD1 i) hmul
+
+/-- **Equation (9.24)**: source-facing equivalence between the original system
+`Ax = b` and the two-sided diagonally scaled system
+`(D₁AD₂)(D₂⁻¹x) = D₁b`. -/
+theorem higham9_24_scaled_system_iff_original_system {n : ℕ}
+    (A : Fin n → Fin n → ℝ) (b x D1 D2 : Fin n → ℝ)
+    (hD1 : ∀ i : Fin n, D1 i ≠ 0)
+    (hD2 : ∀ j : Fin n, D2 j ≠ 0) :
+    (∀ i, ∑ j : Fin n, A i j * x j = b i) ↔
+      (∀ i, ∑ j : Fin n,
+          higham9_24_scaledMatrix D1 D2 A i j *
+            higham9_24_scaledUnknown D2 x j =
+          higham9_24_scaledRhs D1 b i) := by
+  constructor
+  · exact higham9_24_scaled_system_equiv A b x D1 D2 hD2
+  · intro hscaled
+    have horiginal :=
+      higham9_24_original_system_of_scaled_system
+        A b (higham9_24_scaledUnknown D2 x) D1 D2 hD1 hscaled
+    simpa [higham9_24_unscaledUnknown_scaledUnknown D2 x hD2] using horiginal
 
 /-- **Equation (9.25)**: trailing row `∞`-norm used by implicit row scaling. -/
 noncomputable def higham9_25_trailingRowInf {n : ℕ}
