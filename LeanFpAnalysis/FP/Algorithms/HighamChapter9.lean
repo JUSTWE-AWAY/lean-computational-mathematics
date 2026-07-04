@@ -32535,6 +32535,96 @@ theorem higham9_26_stage_entry_abs_le_of_two_norm_uniform_bounds {k : ℕ}
     Real.HolderConjugate.two_two a stage Amax Lmax Umax l u
     hstage hA hL hU hLmax
 
+/-- **Equation (9.26)**, the eliminated row prefix `lᵢ,1:k` as a finite
+vector. -/
+def higham9_26_rowPrefix {n k : ℕ}
+    (L : Matrix (Fin n) (Fin k) ℝ) (i : Fin n) : Fin k → ℝ :=
+  fun r => L i r
+
+/-- **Equation (9.26)**, the eliminated column prefix `u₁:k,j` as a finite
+vector. -/
+def higham9_26_colPrefix {n k : ℕ}
+    (U : Matrix (Fin k) (Fin n) ℝ) (j : Fin n) : Fin k → ℝ :=
+  fun r => U r j
+
+/-- **Equation (9.26)**, Matrix-facing stage-entry Holder bound for the update
+`aᵢⱼ^(k) = aᵢⱼ - Σᵣ lᵢᵣ uᵣⱼ`. -/
+theorem higham9_26_matrix_stage_entry_abs_le {n k : ℕ} {p q : ℝ}
+    (hpq : p.HolderConjugate q)
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j) :
+    |Astage i j| ≤ |A i j| +
+      higham9_26_prefixLpNorm p (higham9_26_rowPrefix L i) *
+        higham9_26_prefixLpNorm q (higham9_26_colPrefix U j) := by
+  exact higham9_26_stage_entry_abs_le hpq
+    (A i j) (Astage i j)
+    (higham9_26_rowPrefix L i) (higham9_26_colPrefix U j)
+    (by simpa [higham9_26_rowPrefix, higham9_26_colPrefix] using hstage)
+
+/-- **Equation (9.26)**, Matrix-facing Euclidean-prefix specialization of the
+stage-entry Holder bound. -/
+theorem higham9_26_matrix_stage_entry_abs_le_two_norm {n k : ℕ}
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j) :
+    |Astage i j| ≤ |A i j| +
+      higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_rowPrefix L i) *
+        higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_colPrefix U j) :=
+  higham9_26_matrix_stage_entry_abs_le
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    Real.HolderConjugate.two_two A Astage L U i j hstage
+
+/-- **Equation (9.26)**, Matrix-facing source-style second inequality with
+explicit uniform bounds for the original entry, row prefix, and column prefix. -/
+theorem higham9_26_matrix_stage_entry_abs_le_of_uniform_bounds {n k : ℕ}
+    {p q : ℝ}
+    (hpq : p.HolderConjugate q)
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n) (Amax Lmax Umax : ℝ)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j)
+    (hA : |A i j| ≤ Amax)
+    (hL : higham9_26_prefixLpNorm p (higham9_26_rowPrefix L i) ≤ Lmax)
+    (hU : higham9_26_prefixLpNorm q (higham9_26_colPrefix U j) ≤ Umax)
+    (hLmax : 0 ≤ Lmax) :
+    |Astage i j| ≤ Amax + Lmax * Umax := by
+  exact higham9_26_stage_entry_abs_le_of_uniform_bounds hpq
+    (A i j) (Astage i j) Amax Lmax Umax
+    (higham9_26_rowPrefix L i) (higham9_26_colPrefix U j)
+    (by simpa [higham9_26_rowPrefix, higham9_26_colPrefix] using hstage)
+    hA hL hU hLmax
+
+/-- **Equation (9.26)**, Matrix-facing Euclidean-prefix specialization of the
+source-style uniform-budget stage-entry bound. -/
+theorem higham9_26_matrix_stage_entry_abs_le_of_two_norm_uniform_bounds
+    {n k : ℕ}
+    (A Astage : Matrix (Fin n) (Fin n) ℝ)
+    (L : Matrix (Fin n) (Fin k) ℝ)
+    (U : Matrix (Fin k) (Fin n) ℝ)
+    (i j : Fin n) (Amax Lmax Umax : ℝ)
+    (hstage :
+      Astage i j = A i j - ∑ r : Fin k, L i r * U r j)
+    (hA : |A i j| ≤ Amax)
+    (hL :
+      higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_rowPrefix L i) ≤ Lmax)
+    (hU :
+      higham9_26_prefixLpNorm (2 : ℝ) (higham9_26_colPrefix U j) ≤ Umax)
+    (hLmax : 0 ≤ Lmax) :
+    |Astage i j| ≤ Amax + Lmax * Umax :=
+  higham9_26_matrix_stage_entry_abs_le_of_uniform_bounds
+    (p := (2 : ℝ)) (q := (2 : ℝ))
+    Real.HolderConjugate.two_two A Astage L U i j Amax Lmax Umax
+    hstage hA hL hU hLmax
+
 /-! ## §9.11 Sensitivity -/
 
 /-- **Equation (9.27)**, the perturbation matrix
