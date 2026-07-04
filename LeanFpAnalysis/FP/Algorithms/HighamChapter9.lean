@@ -32262,6 +32262,40 @@ noncomputable def higham9_25_trailingRowInf {n : ℕ}
   Finset.sup' (Finset.univ.filter (fun j : Fin n => k.val ≤ j.val))
     ⟨k, by simp⟩ (fun j => |Astage i j|)
 
+/-- **Equation (9.25)**, the trailing row norm dominates the active pivot-column
+entry because column `k` belongs to the trailing index set. -/
+theorem higham9_25_abs_stage_entry_le_trailingRowInf {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k i : Fin n) :
+    |Astage i k| ≤ higham9_25_trailingRowInf Astage k i := by
+  unfold higham9_25_trailingRowInf
+  exact Finset.le_sup' (fun j : Fin n => |Astage i j|) (by simp)
+
+/-- **Equation (9.25)**, nonnegativity of the trailing row norm. -/
+theorem higham9_25_trailingRowInf_nonneg {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k i : Fin n) :
+    0 ≤ higham9_25_trailingRowInf Astage k i :=
+  le_trans (abs_nonneg (Astage i k))
+    (higham9_25_abs_stage_entry_le_trailingRowInf Astage k i)
+
+/-- **Equation (9.25)**, nonnegativity of the implicit row-scaling pivot ratio. -/
+theorem higham9_25_scaled_pivot_ratio_nonneg {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k i : Fin n) :
+    0 ≤ |Astage i k| / higham9_25_trailingRowInf Astage k i :=
+  div_nonneg (abs_nonneg (Astage i k))
+    (higham9_25_trailingRowInf_nonneg Astage k i)
+
+/-- **Equation (9.25)**, the implicit row-scaling pivot ratio is at most one
+whenever the trailing row norm is nonzero. -/
+theorem higham9_25_scaled_pivot_ratio_le_one {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k i : Fin n)
+    (hrow : higham9_25_trailingRowInf Astage k i ≠ 0) :
+    |Astage i k| / higham9_25_trailingRowInf Astage k i ≤ 1 := by
+  have hden_pos : 0 < higham9_25_trailingRowInf Astage k i :=
+    lt_of_le_of_ne
+      (higham9_25_trailingRowInf_nonneg Astage k i) (Ne.symm hrow)
+  rw [div_le_iff₀ hden_pos]
+  simpa using higham9_25_abs_stage_entry_le_trailingRowInf Astage k i
+
 /-- **Equation (9.25)**: implicit row-scaling pivot rule. -/
 def higham9_25_implicitRowScalingPivotRule {n : ℕ}
     (Astage : Fin n → Fin n → ℝ) (k r : Fin n) : Prop :=
@@ -32271,6 +32305,22 @@ def higham9_25_implicitRowScalingPivotRule {n : ℕ}
     higham9_25_trailingRowInf Astage k i ≠ 0 →
       |Astage i k| / higham9_25_trailingRowInf Astage k i ≤
         |Astage r k| / higham9_25_trailingRowInf Astage k r
+
+/-- **Equation (9.25)**, the selected implicit row-scaling pivot ratio is
+nonnegative. -/
+theorem higham9_25_implicitRowScalingPivotRule_ratio_nonneg {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k r : Fin n)
+    (_hrule : higham9_25_implicitRowScalingPivotRule Astage k r) :
+    0 ≤ |Astage r k| / higham9_25_trailingRowInf Astage k r :=
+  higham9_25_scaled_pivot_ratio_nonneg Astage k r
+
+/-- **Equation (9.25)**, the selected implicit row-scaling pivot ratio is at
+most one. -/
+theorem higham9_25_implicitRowScalingPivotRule_ratio_le_one {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k r : Fin n)
+    (hrule : higham9_25_implicitRowScalingPivotRule Astage k r) :
+    |Astage r k| / higham9_25_trailingRowInf Astage k r ≤ 1 :=
+  higham9_25_scaled_pivot_ratio_le_one Astage k r hrule.2.1
 
 /-- **Equation (9.25)**, finite active-set existence for implicit row scaling.
 
