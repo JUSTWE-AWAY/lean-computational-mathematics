@@ -22040,6 +22040,216 @@ theorem higham9_14_source_h_bound_of_absLU_le_absA_and_9_20_9_21_models_le
       (fun i j => by simpa [one_mul] using hAbsLU_le i j)
       DeltaA_LU DeltaL DeltaU h20 h21)
 
+/-- **Equations (9.20)--(9.22)**, Matrix source-coefficient weakening for
+explicit perturbation models. -/
+theorem higham9_22_matrix_source_f_bound_of_matrix_models_le (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u0 u : ℝ) (hu0 : 0 ≤ u0) (hu0_le_u : u0 ≤ u)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u0 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u0 * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u0 + u0 ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        higham9_14_f u * ∑ k : Fin n, |L_hat i k| * |U_hat k j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u0 :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u0).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u0 :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u0).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_22_source_f_bound_of_9_20_9_21_models_le n A L_hat U_hat
+      y_hat x_hat b u0 u hu0 hu0_le_u DeltaA_LU DeltaL DeltaU
+      h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix constant-growth model source bound under
+coefficient weakening. -/
+theorem higham9_14_matrix_source_f_bound_of_absLU_le_const_absA_and_matrix_models_le
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (c u0 u : ℝ) (hu0 : 0 ≤ u0) (hu0_le_u : u0 ≤ u)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u0 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u0 * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u0 + u0 ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ c * higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u0 :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u0).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u0 :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u0).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_f_bound_of_absLU_le_const_absA_and_9_20_9_21_models_le
+      n A L_hat U_hat y_hat x_hat b c u0 u hu0 hu0_le_u hAbsLU_le
+      DeltaA_LU DeltaL DeltaU h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix constant-growth final source bound under
+coefficient weakening. -/
+theorem higham9_14_matrix_source_h_bound_of_absLU_le_const_absA_and_matrix_models_le
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (c u0 u : ℝ) (hc : 0 ≤ c) (hu0 : 0 ≤ u0) (hu0_le_u : u0 ≤ u)
+    (hu_lt_one : u < 1)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u0 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u0 * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u0 + u0 ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ c * higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u0 :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u0).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u0 :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u0).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_h_bound_of_absLU_le_const_absA_and_9_20_9_21_models_le
+      n A L_hat U_hat y_hat x_hat b c u0 u hc hu0 hu0_le_u
+      hu_lt_one hAbsLU_le DeltaA_LU DeltaL DeltaU h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix optimal-growth model source bound under
+coefficient weakening. -/
+theorem higham9_14_matrix_source_f_bound_of_absLU_le_absA_and_matrix_models_le
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u0 u : ℝ) (hu0 : 0 ≤ u0) (hu0_le_u : u0 ≤ u)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u0 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u0 * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u0 + u0 ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u0 :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u0).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u0 :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u0).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_f_bound_of_absLU_le_absA_and_9_20_9_21_models_le
+      n A L_hat U_hat y_hat x_hat b u0 u hu0 hu0_le_u hAbsLU_le
+      DeltaA_LU DeltaL DeltaU h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix optimal-growth final source bound under
+coefficient weakening. -/
+theorem higham9_14_matrix_source_h_bound_of_absLU_le_absA_and_matrix_models_le
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u0 u : ℝ) (hu0 : 0 ≤ u0) (hu0_le_u : u0 ≤ u)
+    (hu_lt_one : u < 1)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u0 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u0 * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u0 + u0 ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have h20_model :
+      higham9_20_tridiag_lu_perturbation_model n A L_hat U_hat
+        DeltaA_LU u0 :=
+    (higham9_20_tridiag_lu_perturbation_model_iff_matrix_mul
+      n A L_hat U_hat DeltaA_LU u0).2 h20
+  have h21_model :
+      higham9_21_tridiag_solve_perturbation_model n L_hat U_hat
+        y_hat x_hat b DeltaL DeltaU u0 :=
+    (higham9_21_tridiag_solve_perturbation_model_iff_matrix_mulVec
+      n L_hat U_hat y_hat x_hat b DeltaL DeltaU u0).2 h21
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_h_bound_of_absLU_le_absA_and_9_20_9_21_models_le
+      n A L_hat U_hat y_hat x_hat b u0 u hu0 hu0_le_u hu_lt_one
+      hAbsLU_le DeltaA_LU DeltaL DeltaU h20_model h21_model
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
 /-- **Theorem 9.14**, source-model production from LU and triangular-solve
 certificates.
 
@@ -22482,6 +22692,115 @@ theorem higham9_14_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma
   higham9_14_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
     fp n A L_hat U_hat b (gamma fp n) (gamma_nonneg fp hn)
     hγ_lt_one hn hLU le_rfl hU_diag hAbsLU_le
+
+/-- **Theorem 9.14**, Matrix-facing LU-backward-error plus actual triangular
+solves with a constant-growth source `f(u)` coefficient. -/
+theorem higham9_14_matrix_source_f_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (c ε u : ℝ) (hu : 0 ≤ u)
+    (hn : gammaValid fp n)
+    (hLU : LUBackwardError n A L_hat U_hat ε)
+    (hε_le_u : ε ≤ u)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ c * higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  intro y_hat x_hat
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_f_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+      fp n A L_hat U_hat b c ε u hu hn hLU hε_le_u hγ_le_u hU_diag
+      hAbsLU_le
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix-facing exact-LU factor plus actual triangular
+solves with a constant-growth source `f(u)` coefficient. -/
+theorem higham9_14_matrix_source_f_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (c u : ℝ) (hu : 0 ≤ u)
+    (hn : gammaValid fp n)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ c * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ c * higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  intro y_hat x_hat
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_f_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+      fp n A L_hat U_hat b c u hu hn hLU hγ_le_u hU_diag hAbsLU_le
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix-facing LU-backward-error plus actual triangular
+solves with the final `h(u)` coefficient. -/
+theorem higham9_14_matrix_source_h_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (ε u : ℝ) (hu : 0 ≤ u) (hu_lt_one : u < 1)
+    (hn : gammaValid fp n)
+    (hLU : LUBackwardError n A L_hat U_hat ε)
+    (hε_le_u : ε ≤ u)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  intro y_hat x_hat
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_h_bound_of_LUBackwardError_fl_triangular_solves_gamma_le
+      fp n A L_hat U_hat b ε u hu hu_lt_one hn hLU hε_le_u hγ_le_u
+      hU_diag hAbsLU_le
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.14**, Matrix-facing exact-LU factor plus actual triangular
+solves with the final `h(u)` coefficient. -/
+theorem higham9_14_matrix_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (u : ℝ) (hu : 0 ≤ u) (hu_lt_one : u < 1)
+    (hn : gammaValid fp n)
+    (hLU : LUFactSpec n A L_hat U_hat)
+    (hγ_le_u : gamma fp n ≤ u)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hAbsLU_le : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  intro y_hat x_hat
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_14_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+      fp n A L_hat U_hat b u hu hu_lt_one hn hLU hγ_le_u hU_diag
+      hAbsLU_le
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
 
 /-- **Theorem 9.14**, LU-backward-error plus actual triangular solves with
 optimal growth and final `h(u)` coefficient.
