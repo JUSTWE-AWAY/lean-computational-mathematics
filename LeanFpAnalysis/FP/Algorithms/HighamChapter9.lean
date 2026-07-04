@@ -32413,6 +32413,33 @@ theorem higham9_25_exists_implicitRowScalingPivotRule {n : ℕ}
     simp [activeRows, hikFin, hiNorm]
   exact hmax i hi_mem
 
+/-- **Equation (9.25)**, a nonzero active pivot-column entry makes the
+corresponding trailing row norm nonzero. -/
+theorem higham9_25_trailingRowInf_ne_zero_of_stage_entry_ne_zero {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k i : Fin n)
+    (hentry : Astage i k ≠ 0) :
+    higham9_25_trailingRowInf Astage k i ≠ 0 := by
+  have hentry_pos : 0 < |Astage i k| := abs_pos.mpr hentry
+  have hrow_pos : 0 < higham9_25_trailingRowInf Astage k i :=
+    lt_of_lt_of_le hentry_pos
+      (higham9_25_abs_stage_entry_le_trailingRowInf Astage k i)
+  exact ne_of_gt hrow_pos
+
+/-- **Equation (9.25)**, source-facing finite pivot-choice existence from a
+nonzero active pivot-column entry. -/
+theorem higham9_25_exists_implicitRowScalingPivotRule_of_active_column_nonzero
+    {n : ℕ}
+    (Astage : Fin n → Fin n → ℝ) (k : Fin n)
+    (hactive :
+      ∃ i : Fin n,
+        k.val ≤ i.val ∧ Astage i k ≠ 0) :
+    ∃ r : Fin n, higham9_25_implicitRowScalingPivotRule Astage k r := by
+  rcases hactive with ⟨i, hik, hentry⟩
+  exact higham9_25_exists_implicitRowScalingPivotRule Astage k
+    ⟨i, hik,
+      higham9_25_trailingRowInf_ne_zero_of_stage_entry_ne_zero
+        Astage k i hentry⟩
+
 /-! ## §9.10 A posteriori stability tests -/
 
 /-- **Equation (9.26)**, finite real prefix `p`-norm, implemented through the
