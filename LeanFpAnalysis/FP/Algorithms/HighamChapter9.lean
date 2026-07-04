@@ -86308,6 +86308,90 @@ theorem higham9_14_rowDiagDom_exists_LUFactSpec_fu_bound {n : ℕ}
     ΔU hΔU_bound hΔU_eq
     hGrowth
 
+/-- **Theorem 9.14**, column-dominant `TridiagData` exact-LU absorbed-bound
+package.
+
+This is the source-data form of
+`higham9_14_colDiagDom_exists_LUFactSpec_fu_bound`: the matrix assembled from
+`TridiagData` is tridiagonal by construction, so callers only supply
+nonsingularity and column diagonal dominance. -/
+theorem higham9_14_colDiagDom_tridiag_data_exists_LUFactSpec_fu_bound
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hColDom : IsDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n, |L_hat i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ y_hat x_hat b : Fin n → ℝ,
+        ∀ fp : FPModel, gammaValid fp 2 → gammaValid fp 6 →
+        ∀ ΔA_LU : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔA_LU i j| ≤
+            gamma fp 2 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|) →
+          (∀ i j,
+            ∑ k : Fin n, L_hat i k * U_hat k j =
+              higham9_18_tridiag_to_matrix T i j + ΔA_LU i j) →
+        ∀ ΔL : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔL i j| ≤ gamma fp 2 * |L_hat i j|) →
+          (∀ i, ∑ j : Fin n, (L_hat i j + ΔL i j) * y_hat j = b i) →
+        ∀ ΔU : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔU i j| ≤ gamma fp 2 * |U_hat i j|) →
+          (∀ i, ∑ j : Fin n, (U_hat i j + ΔU i j) * x_hat j = y_hat i) →
+        ∃ ΔA : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔA i j| ≤
+            3 * gamma fp 6 * |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + ΔA i j) * x_hat j =
+              b i)) :=
+  higham9_14_colDiagDom_exists_LUFactSpec_fu_bound
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hColDom
+
+/-- **Theorem 9.14**, row-dominant `TridiagData` exact-LU absorbed-bound
+package. -/
+theorem higham9_14_rowDiagDom_tridiag_data_exists_LUFactSpec_fu_bound
+    {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (hdetA :
+      Matrix.det
+        (Matrix.of (higham9_18_tridiag_to_matrix T) :
+          Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+    (hRowDom : IsRowDiagDominant n (higham9_18_tridiag_to_matrix T)) :
+    ∃ L_hat U_hat : Fin n → Fin n → ℝ,
+      LUFactSpec n (higham9_18_tridiag_to_matrix T) L_hat U_hat ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+          3 * |higham9_18_tridiag_to_matrix T i j|) ∧
+      (∀ y_hat x_hat b : Fin n → ℝ,
+        ∀ fp : FPModel, gammaValid fp 2 → gammaValid fp 6 →
+        ∀ ΔA_LU : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔA_LU i j| ≤
+            gamma fp 2 * ∑ k : Fin n, |L_hat i k| * |U_hat k j|) →
+          (∀ i j,
+            ∑ k : Fin n, L_hat i k * U_hat k j =
+              higham9_18_tridiag_to_matrix T i j + ΔA_LU i j) →
+        ∀ ΔL : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔL i j| ≤ gamma fp 2 * |L_hat i j|) →
+          (∀ i, ∑ j : Fin n, (L_hat i j + ΔL i j) * y_hat j = b i) →
+        ∀ ΔU : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔU i j| ≤ gamma fp 2 * |U_hat i j|) →
+          (∀ i, ∑ j : Fin n, (U_hat i j + ΔU i j) * x_hat j = y_hat i) →
+        ∃ ΔA : Fin n → Fin n → ℝ,
+          (∀ i j, |ΔA i j| ≤
+            3 * gamma fp 6 * |higham9_18_tridiag_to_matrix T i j|) ∧
+          (∀ i, ∑ j : Fin n,
+            (higham9_18_tridiag_to_matrix T i j + ΔA i j) * x_hat j =
+              b i)) :=
+  higham9_14_rowDiagDom_exists_LUFactSpec_fu_bound
+    (higham9_18_tridiag_to_matrix T) hdetA
+    (higham9_18_tridiag_to_matrix_isTridiagonal T) hRowDom
+
 /-- **Theorem 9.14**, column-dominant source-data exact-LU `f(u)` package.
 
 For a nonsingular column-diagonally-dominant tridiagonal source matrix,
