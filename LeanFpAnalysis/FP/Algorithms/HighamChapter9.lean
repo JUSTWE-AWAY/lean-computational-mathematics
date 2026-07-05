@@ -20948,6 +20948,112 @@ theorem higham9_12_spd_tridiag_builder_lu_backward_error_of_recurrence
     (higham9_19_tridiag_exact_product_of_recurrence T l_hat u_hat hrec)
     hd_pos hDLT
 
+/-- **Theorem 9.12(a)**, native Matrix form of the SPD LU backward-error
+handoff once the optimal componentwise growth inequality has been supplied. -/
+theorem higham9_12_matrix_spd_lu_backward_error (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (ε : ℝ) (hε : 0 ≤ ε)
+    (hSPD : IsSymPosDef n A)
+    (hLU : LUBackwardError n A L_hat U_hat ε)
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ |A i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ ε * |A i j|) ∧
+      matMul n L_hat U_hat = fun i j => A i j + DeltaA i j := by
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_12_spd_lu_backward_error n A L_hat U_hat ε hε hSPD hLU
+      hGrowth
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  ext i j
+  simpa [matMul] using hDeltaA_eq i j
+
+/-- **Theorem 9.12(a)**, native Matrix form of the SPD tridiagonal
+backward-error handoff from a positive-`D L^T` certificate. -/
+theorem higham9_12_matrix_spd_tridiag_lu_backward_error_of_positive_DLT
+    (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ)
+    (ε : ℝ) (hε : 0 ≤ ε)
+    (hSPD : IsSymPosDef n A)
+    (hLU : LUBackwardError n A L_hat U_hat ε)
+    (hStruct : IsTridiagLU n L_hat U_hat)
+    (hLU_eq : matMul n L_hat U_hat = A)
+    (hd_pos : ∀ k : Fin n, 0 < d k)
+    (hDLT : ∀ k j : Fin n, U_hat k j = d k * L_hat j k) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ ε * |A i j|) ∧
+      matMul n L_hat U_hat = fun i j => A i j + DeltaA i j := by
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_12_spd_tridiag_lu_backward_error_of_positive_DLT n
+      A L_hat U_hat d ε hε hSPD hLU hStruct
+      (fun i j => by
+        have hentry :=
+          congrArg (fun M : Fin n → Fin n → ℝ => M i j) hLU_eq
+        simpa [matMul] using hentry)
+      hd_pos hDLT
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  ext i j
+  simpa [matMul] using hDeltaA_eq i j
+
+/-- **Theorem 9.12(a)**, native Matrix form of the tridiagonal-builder SPD
+backward-error handoff from a positive-`D L^T` certificate. -/
+theorem higham9_12_matrix_spd_tridiag_builder_lu_backward_error_of_positive_DLT
+    (n : ℕ)
+    (T : higham9_18_TridiagData n) (l_hat u_hat d : Fin n → ℝ)
+    (ε : ℝ) (hε : 0 ≤ ε)
+    (hSPD : IsSymPosDef n (higham9_18_tridiag_to_matrix T))
+    (hLU : LUBackwardError n (higham9_18_tridiag_to_matrix T)
+      (tridiag_L_matrix l_hat) (tridiag_U_matrix u_hat T.c) ε)
+    (hLU_exact :
+      matMul n (tridiag_L_matrix l_hat)
+          (tridiag_U_matrix u_hat T.c) =
+        higham9_18_tridiag_to_matrix T)
+    (hd_pos : ∀ k : Fin n, 0 < d k)
+    (hDLT : ∀ k j : Fin n,
+      tridiag_U_matrix u_hat T.c k j = d k * tridiag_L_matrix l_hat j k) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        ε * |higham9_18_tridiag_to_matrix T i j|) ∧
+      matMul n (tridiag_L_matrix l_hat)
+          (tridiag_U_matrix u_hat T.c) =
+        fun i j => higham9_18_tridiag_to_matrix T i j + DeltaA i j := by
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_12_spd_tridiag_builder_lu_backward_error_of_positive_DLT n
+      T l_hat u_hat d ε hε hSPD hLU
+      (fun i j => by
+        have hentry :=
+          congrArg (fun M : Fin n → Fin n → ℝ => M i j) hLU_exact
+        simpa [matMul] using hentry)
+      hd_pos hDLT
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  ext i j
+  simpa [matMul] using hDeltaA_eq i j
+
+/-- **Theorem 9.12(a)**, native Matrix form of the exact-recurrence
+tridiagonal-builder SPD backward-error handoff. -/
+theorem higham9_12_matrix_spd_tridiag_builder_lu_backward_error_of_recurrence
+    (n : ℕ)
+    (T : higham9_18_TridiagData n) (l_hat u_hat d : Fin n → ℝ)
+    (ε : ℝ) (hε : 0 ≤ ε)
+    (hSPD : IsSymPosDef n (higham9_18_tridiag_to_matrix T))
+    (hLU : LUBackwardError n (higham9_18_tridiag_to_matrix T)
+      (tridiag_L_matrix l_hat) (tridiag_U_matrix u_hat T.c) ε)
+    (hrec : higham9_19_TridiagExactLURecurrence T l_hat u_hat)
+    (hd_pos : ∀ k : Fin n, 0 < d k)
+    (hDLT : ∀ k j : Fin n,
+      tridiag_U_matrix u_hat T.c k j = d k * tridiag_L_matrix l_hat j k) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        ε * |higham9_18_tridiag_to_matrix T i j|) ∧
+      matMul n (tridiag_L_matrix l_hat)
+          (tridiag_U_matrix u_hat T.c) =
+        fun i j => higham9_18_tridiag_to_matrix T i j + DeltaA i j := by
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_12_spd_tridiag_builder_lu_backward_error_of_recurrence n
+      T l_hat u_hat d ε hε hSPD hLU hrec hd_pos hDLT
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  ext i j
+  simpa [matMul] using hDeltaA_eq i j
+
 /-- **Theorem 9.13**, structural transpose adapter: tridiagonality is preserved
 and reflected by the real matrix transpose.  This supplies the row/column
 orientation bridge needed before the remaining row-dominant tridiagonal growth
