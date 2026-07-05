@@ -98936,6 +98936,91 @@ theorem higham9_12_checkerboard_totalNonnegative_exists_LUFactSpec_growthFactorE
       higham9_12_checkerboard_totalNonnegative_exists_LUFactSpec_growthFactorEntry_le_one_of_principalBlock_inequalities
         hn A hTNJ hdetJ hineqJ hAmax⟩
 
+/-- **Problem 9.8 / Theorem 9.12**, Matrix-facing checkerboard
+total-nonnegative exact-certificate growth consequence. -/
+theorem higham9_12_matrix_checkerboard_totalNonnegative_LUFactSpec_growthFactorEntry_le_one_of_principalBlock_inequalities
+    {n : ℕ} (hn : 0 < n)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k))
+    (hLU : LUFactSpec n A L_hat U_hat) :
+    growthFactorEntry hn A U_hat hAmax ≤ 1 := by
+  refine
+    higham9_12_checkerboard_totalNonnegative_LUFactSpec_growthFactorEntry_le_one_of_principalBlock_inequalities
+      hn A L_hat U_hat hAmax hTNJ ?_ ?_ hLU
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hineqJ k hk hk0
+
+/-- **Problem 9.8 / Theorem 9.12**, Matrix-facing checkerboard growth package
+with a supplied positive max-entry denominator. -/
+theorem higham9_12_matrix_checkerboard_totalNonnegative_exists_LUFactSpec_growthFactorEntry_le_one_of_principalBlock_inequalities
+    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k))
+    (hAmax : 0 < maxEntryNorm hn A) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j|) ∧
+        growthFactorEntry hn A U_hat hAmax ≤ 1 := by
+  refine
+    higham9_12_checkerboard_totalNonnegative_exists_LUFactSpec_growthFactorEntry_le_one_of_principalBlock_inequalities
+      hn A hTNJ ?_ ?_ hAmax
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hineqJ k hk hk0
+
+/-- **Problem 9.8 / Theorem 9.12**, Matrix-facing checkerboard growth package
+with the positive max-entry denominator derived from `det(J A J) > 0`. -/
+theorem higham9_12_matrix_checkerboard_totalNonnegative_exists_LUFactSpec_growthFactorEntry_le_one_exists_hAmax
+    {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k)) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+      ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+        LUFactSpec n A L_hat U_hat ∧
+          (∀ i j : Fin n,
+            ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j|) ∧
+          growthFactorEntry hn A U_hat hAmax ≤ 1 := by
+  refine
+    higham9_12_checkerboard_totalNonnegative_exists_LUFactSpec_growthFactorEntry_le_one_exists_hAmax
+      hn A hTNJ ?_ ?_
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hineqJ k hk hk0
+
 /-- **Problem 9.8 / Theorem 9.14**, checkerboard total-nonnegative
 rounded-stage source `f(u)` bound from an exact supplied stage certificate. -/
 theorem higham9_14_checkerboard_totalNonnegative_source_f_bound_of_RectDoolittleRoundedStageTrace_square_fl_triangular_solves_gamma_le
