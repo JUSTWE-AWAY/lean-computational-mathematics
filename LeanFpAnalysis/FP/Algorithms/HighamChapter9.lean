@@ -98812,6 +98812,112 @@ theorem higham9_8_checkerboard_totalNonnegative_LUFactSpec_abs_product_eq_abs_of
         hTNJ (Nat.le_of_lt hk) hdetJ (hineqJ k hk hk0)
   · exact hLU
 
+/-- **Problem 9.8**, Matrix-facing total-nonnegative checkerboard conjugate
+route with positive proper leading principal blocks. -/
+theorem higham9_8_matrix_abs_lu_product_eq_abs_of_checkerboard_totalNonnegative_and_pos
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hleadJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        0 < Matrix.det
+          (higham9_2_leadingPrincipalBlock
+            (higham9_8_checkerboardConjugate A) k)) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A
+        (higham9_8_checkerboardConjugate L)
+        (higham9_8_checkerboardConjugate U) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n,
+          |higham9_8_checkerboardConjugate L i k| *
+            |higham9_8_checkerboardConjugate U k j| = |A i j|) := by
+  refine
+    higham9_8_abs_lu_product_eq_abs_of_checkerboard_totalNonnegative_and_pos
+      A hTNJ ?_ ?_
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hleadJ k hk hk0
+
+/-- **Problem 9.8**, Matrix-facing checkerboard route with the Appendix A
+principal-block determinant inequality exposed. -/
+theorem higham9_8_matrix_abs_lu_product_eq_abs_of_checkerboard_principalBlock_inequalities
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k)) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A
+        (higham9_8_checkerboardConjugate L)
+        (higham9_8_checkerboardConjugate U) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n,
+          |higham9_8_checkerboardConjugate L i k| *
+            |higham9_8_checkerboardConjugate U k j| = |A i j|) := by
+  refine
+    higham9_8_abs_lu_product_eq_abs_of_checkerboard_principalBlock_inequalities
+      A hTNJ ?_ ?_
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hineqJ k hk hk0
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing uniqueness-upgraded
+checkerboard route with positive leading principal blocks. -/
+theorem higham9_8_matrix_checkerboard_totalNonnegative_LUFactSpec_abs_product_eq_abs_of_pos
+    {n : ℕ} (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hleadJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        0 < Matrix.det
+          (higham9_2_leadingPrincipalBlock
+            (higham9_8_checkerboardConjugate A) k))
+    (hLU : LUFactSpec n A L_hat U_hat) :
+    ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j| := by
+  refine
+    higham9_8_checkerboard_totalNonnegative_LUFactSpec_abs_product_eq_abs_of_pos
+      A L_hat U_hat hTNJ ?_ ?_ hLU
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hleadJ k hk hk0
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing uniqueness-upgraded
+checkerboard route with the Appendix A determinant inequality exposed. -/
+theorem higham9_8_matrix_checkerboard_totalNonnegative_LUFactSpec_abs_product_eq_abs_of_principalBlock_inequalities
+    {n : ℕ} (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k))
+    (hLU : LUFactSpec n A L_hat U_hat) :
+    ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j| := by
+  refine
+    higham9_8_checkerboard_totalNonnegative_LUFactSpec_abs_product_eq_abs_of_principalBlock_inequalities
+      A L_hat U_hat hTNJ ?_ ?_ hLU
+  · simpa using hdetJ
+  · intro k hk hk0
+    simpa using hineqJ k hk hk0
+
 /-- **Problem 9.8 / Theorem 9.12**, checkerboard total-nonnegative
 exact-certificate growth consequence: every exact no-pivot LU certificate of
 `A` has final max-entry growth at most one once the checkerboard route supplies
