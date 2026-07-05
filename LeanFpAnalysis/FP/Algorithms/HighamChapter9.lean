@@ -20706,6 +20706,71 @@ theorem higham9_11_tridiag_data_bohte_solve_tight_of_exact_recurrence
       (higham9_19_tridiag_LUFactSpec_of_recurrence T l_hat u_hat hrec))
     hn hn3 hGrowth
 
+/-- **Theorem 9.11 / equation (9.18)**, native Matrix form of the source-data
+tridiagonal Bohte solve wrapper. -/
+theorem higham9_11_matrix_tridiag_data_bohte_solve_tight
+    (fp : FPModel) {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n (higham9_18_tridiag_to_matrix T)
+      L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        2 * |higham9_18_tridiag_to_matrix T i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) *
+          |higham9_18_tridiag_to_matrix T i j|) ∧
+      Matrix.mulVec
+        (fun i j => higham9_18_tridiag_to_matrix T i j + DeltaA i j)
+        x_hat = b := by
+  intro y_hat x_hat
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_11_tridiag_data_bohte_solve_tight fp T L_hat U_hat b
+      hL_diag hU_diag hLU hn hn3 hGrowth
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
+/-- **Theorem 9.11 / Equation (9.19)**, native Matrix form of the Bohte solve
+bound for exact tridiagonal recurrence factors assembled from `TridiagData`. -/
+theorem higham9_11_matrix_tridiag_data_bohte_solve_tight_of_exact_recurrence
+    (fp : FPModel) {n : ℕ}
+    (T : higham9_18_TridiagData n)
+    (l_hat u_hat : Fin n → ℝ)
+    (b : Fin n → ℝ)
+    (hU_diag : ∀ i : Fin n, tridiag_U_matrix u_hat T.c i i ≠ 0)
+    (hrec : higham9_19_TridiagExactLURecurrence T l_hat u_hat)
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |tridiag_L_matrix l_hat i k| *
+          |tridiag_U_matrix u_hat T.c k j| ≤
+        2 * |higham9_18_tridiag_to_matrix T i j|) :
+    let y_hat := fl_forwardSub fp n (tridiag_L_matrix l_hat) b
+    let x_hat := fl_backSub fp n (tridiag_U_matrix u_hat T.c) y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) *
+          |higham9_18_tridiag_to_matrix T i j|) ∧
+      Matrix.mulVec
+        (fun i j => higham9_18_tridiag_to_matrix T i j + DeltaA i j)
+        x_hat = b := by
+  intro y_hat x_hat
+  obtain ⟨DeltaA, hDeltaA_bound, hDeltaA_eq⟩ :=
+    higham9_11_tridiag_data_bohte_solve_tight_of_exact_recurrence
+      fp T l_hat u_hat b hU_diag hrec hn hn3 hGrowth
+  refine ⟨DeltaA, hDeltaA_bound, ?_⟩
+  funext i
+  simpa [Matrix.mulVec, dotProduct] using hDeltaA_eq i
+
 /-- **Theorem 9.12(a)**, explicit tridiagonal-builder SPD algebraic core.
 For factors assembled from equation (9.19)'s `L`/`U` builders, a visible
 positive-`D L^T` certificate gives `|L||U| = |A|` componentwise. -/
