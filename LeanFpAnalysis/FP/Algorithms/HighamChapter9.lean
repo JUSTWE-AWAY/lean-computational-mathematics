@@ -18820,6 +18820,220 @@ theorem higham9_11_tridiagonal_bohte_solve_tight_of_growth_le
   higham9_11_bandwidth_one_bohte_solve_tight_of_growth_le fp n
     A L_hat U_hat b ρ_bound hρ_le hL_diag hU_diag hLU hn hn3 hGrowth
 
+/-- **Theorem 9.11**, native Matrix form of the bandwidth-one Bohte solve
+bound. -/
+theorem higham9_11_matrix_bandwidth_one_bohte_solve_tight
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        2 * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  simpa [higham9_11_bohteBound_bandwidth_one_formula] using
+    higham9_11_matrix_bohte_banded_solve_tight fp n 1 A L_hat U_hat b
+      hL_diag hU_diag hLU hn hn3
+      (fun i j => by
+        simpa [higham9_11_bohteBound_bandwidth_one_formula] using hGrowth i j)
+
+/-- **Theorem 9.11**, native Matrix form of the bandwidth-one Bohte solve
+bound from any smaller componentwise growth constant. -/
+theorem higham9_11_matrix_bandwidth_one_bohte_solve_tight_of_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 2)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  simpa [higham9_11_bohteBound_bandwidth_one_formula] using
+    higham9_11_matrix_bohte_banded_solve_tight_of_growth_le fp n 1
+      A L_hat U_hat b ρ_bound
+      (by simpa [higham9_11_bohteBound_bandwidth_one_formula] using hρ_le)
+      hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, native Matrix form of the bandwidth-one Bohte solve
+wrapper with the common-bandwidth structural hypothesis exposed. -/
+theorem higham9_11_matrix_bandwidth_one_bohte_solve_tight_of_isBanded
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hBanded : IsBanded n 1 1 A)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        2 * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  simpa [higham9_11_bohteBound_tridiagonal] using
+    higham9_11_matrix_bohte_banded_solve_tight_of_isBanded_common
+      fp n 1 1 1 A L_hat U_hat b (by omega) (by omega) hBanded
+      hL_diag hU_diag hLU hn hn3
+      (fun i j => by
+        simpa [higham9_11_bohteBound_tridiagonal] using hGrowth i j)
+
+/-- **Theorem 9.11**, native Matrix form of the bandwidth-one Bohte solve
+wrapper from any smaller componentwise growth constant. -/
+theorem higham9_11_matrix_bandwidth_one_bohte_solve_tight_of_isBanded_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hBanded : IsBanded n 1 1 A)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 2)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  simpa [higham9_11_bohteBound_bandwidth_one_formula] using
+    higham9_11_matrix_bohte_banded_solve_tight_of_isBanded_common_growth_le
+      fp n 1 1 1 A L_hat U_hat b (by omega) (by omega) hBanded
+      ρ_bound
+      (by simpa [higham9_11_bohteBound_bandwidth_one_formula] using hρ_le)
+      hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, native Matrix form of the tridiagonal Bohte solve
+wrapper with an explicit `IsTridiagonal` source hypothesis. -/
+theorem higham9_11_matrix_tridiagonal_bohte_solve_tight_of_isTridiagonal
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hA_tridiag : IsTridiagonal n A)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤ 2 * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have hBanded : IsBanded n 1 1 A := isBanded_one_one_of_isTridiagonal hA_tridiag
+  exact
+    higham9_11_matrix_bandwidth_one_bohte_solve_tight_of_isBanded
+      fp n A L_hat U_hat b hBanded hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, native Matrix form of the tridiagonal Bohte solve
+wrapper from any smaller componentwise growth constant. -/
+theorem higham9_11_matrix_tridiagonal_bohte_solve_tight_of_isTridiagonal_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hA_tridiag : IsTridiagonal n A)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 2)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b := by
+  have hBanded : IsBanded n 1 1 A := isBanded_one_one_of_isTridiagonal hA_tridiag
+  exact
+    higham9_11_matrix_bandwidth_one_bohte_solve_tight_of_isBanded_growth_le
+      fp n A L_hat U_hat b hBanded ρ_bound hρ_le
+      hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, native Matrix form of the tridiagonal `p = 1` Bohte
+solve bound. -/
+theorem higham9_11_matrix_tridiagonal_bohte_solve_tight
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        2 * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_11_matrix_bandwidth_one_bohte_solve_tight fp n
+    A L_hat U_hat b hL_diag hU_diag hLU hn hn3 hGrowth
+
+/-- **Theorem 9.11**, native Matrix form of the tridiagonal Bohte solve bound
+from any smaller componentwise growth constant. -/
+theorem higham9_11_matrix_tridiagonal_bohte_solve_tight_of_growth_le
+    (fp : FPModel) (n : ℕ)
+    (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (b : Fin n → ℝ)
+    (ρ_bound : ℝ)
+    (hρ_le : ρ_bound ≤ 2)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n)
+    (hn3 : gammaValid fp (3 * n))
+    (hGrowth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| ≤
+        ρ_bound * |A i j|) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        2 * gamma fp (3 * n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_11_matrix_bandwidth_one_bohte_solve_tight_of_growth_le fp n
+    A L_hat U_hat b ρ_bound hρ_le hL_diag hU_diag hLU hn hn3 hGrowth
+
 /-- **Theorem 9.11**, pentadiagonal `p = 2` Bohte solve bound.
 
 This specializes the printed Bohte expression to the concrete scalar `7`.
