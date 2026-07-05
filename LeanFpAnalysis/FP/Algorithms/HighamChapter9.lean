@@ -100745,6 +100745,99 @@ theorem higham9_8_nonsingInv_totalNonnegative_LUFactSpec_abs_product_eq_abs
   rw [hsame.1, hsame.2]
   simpa [L₀_hat, U₀_hat] using hOpt₀ i j
 
+/-- **Problem 9.8**, Matrix-facing nonsingular-inverse checkerboard route with
+positive proper leading principal blocks. -/
+theorem higham9_8_matrix_abs_lu_product_eq_abs_of_nonsingInv_checkerboard_pos
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0)
+    (hleadJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        0 < Matrix.det
+          (higham9_2_leadingPrincipalBlock
+            (higham9_8_checkerboardConjugate (nonsingInv n A)) k)) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A)
+        (higham9_8_checkerboardConjugate L)
+        (higham9_8_checkerboardConjugate U) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n,
+          |higham9_8_checkerboardConjugate L i k| *
+            |higham9_8_checkerboardConjugate U k j| =
+              |nonsingInv n A i j|) := by
+  refine
+    higham9_8_abs_lu_product_eq_abs_of_nonsingInv_checkerboard_pos
+      A hTN ?_ ?_
+  · simpa using hdet
+  · intro k hk hk0
+    simpa using hleadJ k hk hk0
+
+/-- **Problem 9.8**, Matrix-facing nonsingular-inverse route with the
+principal-block determinant inequalities exposed. -/
+theorem higham9_8_matrix_abs_lu_product_eq_abs_of_nonsingInv_principalBlock_inequalities
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0)
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate (nonsingInv n A)) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate (nonsingInv n A)) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate (nonsingInv n A)) k)) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A)
+        (higham9_8_checkerboardConjugate L)
+        (higham9_8_checkerboardConjugate U) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n,
+          |higham9_8_checkerboardConjugate L i k| *
+            |higham9_8_checkerboardConjugate U k j| =
+              |nonsingInv n A i j|) := by
+  refine
+    higham9_8_abs_lu_product_eq_abs_of_nonsingInv_principalBlock_inequalities
+      A hTN ?_ ?_
+  · simpa using hdet
+  · intro k hk hk0
+    simpa using hineqJ k hk hk0
+
+/-- **Problem 9.8**, Matrix-facing fully source-facing nonsingular-inverse
+total-nonnegative route. -/
+theorem higham9_8_matrix_abs_lu_product_eq_abs_of_nonsingInv_totalNonnegative
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A)
+        (higham9_8_checkerboardConjugate L)
+        (higham9_8_checkerboardConjugate U) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n,
+          |higham9_8_checkerboardConjugate L i k| *
+            |higham9_8_checkerboardConjugate U k j| =
+              |nonsingInv n A i j|) := by
+  refine
+    higham9_8_abs_lu_product_eq_abs_of_nonsingInv_totalNonnegative
+      A hTN ?_
+  simpa using hdet
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing uniqueness-upgraded
+nonsingular-inverse total-nonnegative route. -/
+theorem higham9_8_matrix_nonsingInv_totalNonnegative_LUFactSpec_abs_product_eq_abs
+    {n : ℕ} (A L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0)
+    (hLU : LUFactSpec n (nonsingInv n A) L_hat U_hat) :
+    ∀ i j : Fin n,
+      ∑ k : Fin n, |L_hat i k| * |U_hat k j| =
+        |nonsingInv n A i j| := by
+  refine
+    higham9_8_nonsingInv_totalNonnegative_LUFactSpec_abs_product_eq_abs
+      A L_hat U_hat hTN ?_ hLU
+  simpa using hdet
+
 /-- **Problem 9.8 / Theorem 9.14**, nonsingular-inverse total-nonnegative
 rounded-stage source `f(u)` bound from an exact supplied stage certificate. -/
 theorem higham9_14_nonsingInv_totalNonnegative_source_f_bound_of_RectDoolittleRoundedStageTrace_square_fl_triangular_solves_gamma_le
