@@ -35153,6 +35153,145 @@ theorem higham9_14_matrix_mmatrix_lu_source_f_bound_of_models_gamma
     n A L_hat U_hat y_hat x_hat b (gamma fp n) (gamma_nonneg fp hn)
     hM hLU hL_nn hU_nn DeltaA_LU DeltaL DeltaU h20 h21
 
+/-- **Theorem 9.14**, Matrix-facing sign-equivalent model-consuming final
+bound from the source sign-equivalence predicate. -/
+theorem higham9_14_matrix_sign_equiv_source_h_bound_of_IsSignEquiv_models
+    (n : ℕ)
+    (A B L_B U_B L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hAB : IsSignEquiv n A B)
+    (hB_growth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_B i k| * |U_B k j| = |B i j|)
+    (hL_abs : ∀ i k : Fin n, |L_hat i k| = |L_B i k|)
+    (hU_abs : ∀ k j : Fin n, |U_hat k j| = |U_B k j|)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u : ℝ) (hu : 0 ≤ u) (hu_lt_one : u < 1)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_h_bound_of_absLU_le_absA_and_matrix_models
+    n A L_hat U_hat y_hat x_hat b u hu hu_lt_one
+    (fun i j =>
+      le_of_eq
+        (higham9_12_sign_equiv_optimal_growth_of_IsSignEquiv
+          n A B L_B U_B L_hat U_hat hAB hB_growth hL_abs hU_abs i j))
+    DeltaA_LU DeltaL DeltaU h20 h21
+
+/-- **Theorem 9.14**, Matrix-facing sign-equivalent model-consuming
+`f(u)` bound from the source sign-equivalence predicate. -/
+theorem higham9_14_matrix_sign_equiv_source_f_bound_of_IsSignEquiv_models
+    (n : ℕ)
+    (A B L_B U_B L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hAB : IsSignEquiv n A B)
+    (hB_growth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_B i k| * |U_B k j| = |B i j|)
+    (hL_abs : ∀ i k : Fin n, |L_hat i k| = |L_B i k|)
+    (hU_abs : ∀ k j : Fin n, |U_hat k j| = |U_B k j|)
+    (y_hat x_hat b : Fin n → ℝ)
+    (u : ℝ) (hu : 0 ≤ u)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            u * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ u * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤ (2 * u + u ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤ higham9_14_f u * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_source_f_bound_of_absLU_le_absA_and_matrix_models
+    n A L_hat U_hat y_hat x_hat b u hu
+    (fun i j =>
+      le_of_eq
+        (higham9_12_sign_equiv_optimal_growth_of_IsSignEquiv
+          n A B L_B U_B L_hat U_hat hAB hB_growth hL_abs hU_abs i j))
+    DeltaA_LU DeltaL DeltaU h20 h21
+
+/-- **Theorem 9.14**, Matrix-facing sign-equivalent model-consuming final
+bound specialized to the natural `γ_n` coefficient. -/
+theorem higham9_14_matrix_sign_equiv_source_h_bound_of_IsSignEquiv_models_gamma
+    (fp : FPModel) (n : ℕ)
+    (A B L_B U_B L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hAB : IsSignEquiv n A B)
+    (hB_growth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_B i k| * |U_B k j| = |B i j|)
+    (hL_abs : ∀ i k : Fin n, |L_hat i k| = |L_B i k|)
+    (hU_abs : ∀ k j : Fin n, |U_hat k j| = |U_B k j|)
+    (y_hat x_hat b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (hγ_lt_one : gamma fp n < 1)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            gamma fp n * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ gamma fp n * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤
+            (2 * gamma fp n + (gamma fp n) ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        higham9_14_h (gamma fp n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_sign_equiv_source_h_bound_of_IsSignEquiv_models
+    n A B L_B U_B L_hat U_hat hAB hB_growth hL_abs hU_abs
+    y_hat x_hat b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one
+    DeltaA_LU DeltaL DeltaU h20 h21
+
+/-- **Theorem 9.14**, Matrix-facing sign-equivalent model-consuming
+`f(γ_n)` bound. -/
+theorem higham9_14_matrix_sign_equiv_source_f_bound_of_IsSignEquiv_models_gamma
+    (fp : FPModel) (n : ℕ)
+    (A B L_B U_B L_hat U_hat : Matrix (Fin n) (Fin n) ℝ)
+    (hAB : IsSignEquiv n A B)
+    (hB_growth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_B i k| * |U_B k j| = |B i j|)
+    (hL_abs : ∀ i k : Fin n, |L_hat i k| = |L_B i k|)
+    (hU_abs : ∀ k j : Fin n, |U_hat k j| = |U_B k j|)
+    (y_hat x_hat b : Fin n → ℝ)
+    (hn : gammaValid fp n)
+    (DeltaA_LU DeltaL DeltaU : Matrix (Fin n) (Fin n) ℝ)
+    (h20 :
+      (L_hat * U_hat = fun i j => A i j + DeltaA_LU i j) ∧
+        ∀ i j : Fin n,
+          |DeltaA_LU i j| ≤
+            gamma fp n * ∑ k : Fin n, |L_hat i k| * |U_hat k j|)
+    (h21 :
+      Matrix.mulVec (fun i j => L_hat i j + DeltaL i j) y_hat = b ∧
+        (∀ i j : Fin n, |DeltaL i j| ≤ gamma fp n * |L_hat i j|) ∧
+        Matrix.mulVec (fun i j => U_hat i j + DeltaU i j) x_hat = y_hat ∧
+        ∀ i j : Fin n,
+          |DeltaU i j| ≤
+            (2 * gamma fp n + (gamma fp n) ^ 2) * |U_hat i j|) :
+    ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+      (∀ i j, |DeltaA i j| ≤
+        higham9_14_f (gamma fp n) * |A i j|) ∧
+      Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b :=
+  higham9_14_matrix_sign_equiv_source_f_bound_of_IsSignEquiv_models
+    n A B L_B U_B L_hat U_hat hAB hB_growth hL_abs hU_abs
+    y_hat x_hat b (gamma fp n) (gamma_nonneg fp hn)
+    DeltaA_LU DeltaL DeltaU h20 h21
+
 /-- **Theorem 9.14**, M-matrix LU model-consuming `f(γ_n)` bound. -/
 theorem higham9_14_mmatrix_lu_source_f_bound_of_models_gamma
     (fp : FPModel) (n : ℕ)
