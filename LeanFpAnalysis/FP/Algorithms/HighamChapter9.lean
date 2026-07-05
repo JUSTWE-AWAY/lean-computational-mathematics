@@ -100065,6 +100065,166 @@ theorem higham9_14_matrix_checkerboard_totalNonnegative_exists_source_h_bound_of
   exact hModel y_hat x_hat b (gamma fp n) (gamma_nonneg fp hn)
     hγ_lt_one DeltaA_LU DeltaL DeltaU h20 h21
 
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing checkerboard
+total-nonnegative source-existence package with actual triangular solves. -/
+theorem higham9_14_matrix_checkerboard_totalNonnegative_exists_source_f_bound_actual_triangular_solves
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k)) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+          0 ≤ u → gammaValid fp n → gamma fp n ≤ u →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j, |DeltaA i j| ≤ higham9_14_f u * |A i j|) ∧
+            Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, _hModel⟩ :=
+    higham9_14_matrix_checkerboard_totalNonnegative_exists_source_f_bound_of_models
+      A hTNJ hdetJ hineqJ
+  have hdetA_pos : 0 < Matrix.det A := by
+    have hdetJ_of :
+        0 < Matrix.det
+          (Matrix.of (higham9_8_checkerboardConjugate A) :
+            Matrix (Fin n) (Fin n) ℝ) := by
+      simpa using hdetJ
+    simpa [higham9_8_checkerboardConjugate_det_eq A] using hdetJ_of
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b u hu hn hγ_le_u
+  simpa [one_mul] using
+    (higham9_14_matrix_source_f_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+      fp n A L_hat U_hat b 1 u hu hn hLU hγ_le_u
+      (hLU.det_ne_zero_iff_U_diag_ne_zero.mp (ne_of_gt hdetA_pos))
+      (fun i j => by simpa [one_mul] using le_of_eq (hOpt i j)))
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing checkerboard
+total-nonnegative source-existence package with actual triangular solves and
+final `h(u)` bound. -/
+theorem higham9_14_matrix_checkerboard_totalNonnegative_exists_source_h_bound_actual_triangular_solves
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k)) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+          0 ≤ u → u < 1 → gammaValid fp n → gamma fp n ≤ u →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j, |DeltaA i j| ≤ higham9_14_h u * |A i j|) ∧
+            Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, _hModel⟩ :=
+    higham9_14_matrix_checkerboard_totalNonnegative_exists_source_h_bound_of_models
+      A hTNJ hdetJ hineqJ
+  have hdetA_pos : 0 < Matrix.det A := by
+    have hdetJ_of :
+        0 < Matrix.det
+          (Matrix.of (higham9_8_checkerboardConjugate A) :
+            Matrix (Fin n) (Fin n) ℝ) := by
+      simpa using hdetJ
+    simpa [higham9_8_checkerboardConjugate_det_eq A] using hdetJ_of
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b u hu hu_lt_one hn hγ_le_u
+  exact higham9_14_matrix_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+    fp n A L_hat U_hat b u hu hu_lt_one hn hLU hγ_le_u
+    (hLU.det_ne_zero_iff_U_diag_ne_zero.mp (ne_of_gt hdetA_pos))
+    (fun i j => le_of_eq (hOpt i j))
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing checkerboard
+total-nonnegative source-existence actual-solve package at `γ_n`. -/
+theorem higham9_14_matrix_checkerboard_totalNonnegative_exists_source_f_bound_actual_triangular_solves_gamma
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k)) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+          gammaValid fp n →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j,
+              |DeltaA i j| ≤ higham9_14_f (gamma fp n) * |A i j|) ∧
+            Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, hSolve⟩ :=
+    higham9_14_matrix_checkerboard_totalNonnegative_exists_source_f_bound_actual_triangular_solves
+      A hTNJ hdetJ hineqJ
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b hn
+  exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hn le_rfl
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing checkerboard
+total-nonnegative source-existence actual-solve package with final `h(γ_n)`. -/
+theorem higham9_14_matrix_checkerboard_totalNonnegative_exists_source_h_bound_actual_triangular_solves_gamma
+    {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTNJ : higham9_6_IsTotallyNonnegative
+      (higham9_8_checkerboardConjugate A))
+    (hdetJ : 0 < Matrix.det (higham9_8_checkerboardConjugate A))
+    (hineqJ :
+      ∀ k : ℕ, k < n → k ≠ 0 →
+        Matrix.det (higham9_8_checkerboardConjugate A) ≤
+          Matrix.det
+              (higham9_2_leadingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k) *
+            Matrix.det
+              (higham9_6_trailingPrincipalBlock
+                (higham9_8_checkerboardConjugate A) k)) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| = |A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+          gammaValid fp n → gamma fp n < 1 →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j,
+              |DeltaA i j| ≤ higham9_14_h (gamma fp n) * |A i j|) ∧
+            Matrix.mulVec (fun i j => A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, hSolve⟩ :=
+    higham9_14_matrix_checkerboard_totalNonnegative_exists_source_h_bound_actual_triangular_solves
+      A hTNJ hdetJ hineqJ
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b hn hγ_lt_one
+  exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one hn le_rfl
+
 /-- **Problem 9.8 / Theorem 9.14**, checkerboard total-nonnegative
 source-existence package with actual triangular solves. -/
 theorem higham9_14_checkerboard_totalNonnegative_exists_source_f_bound_actual_triangular_solves
@@ -101262,6 +101422,132 @@ theorem higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_h_bound_of_m
   intro fp y_hat x_hat b hn hγ_lt_one DeltaA_LU DeltaL DeltaU h20 h21
   exact hModel y_hat x_hat b (gamma fp n) (gamma_nonneg fp hn)
     hγ_lt_one DeltaA_LU DeltaL DeltaU h20 h21
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing nonsingular-inverse
+total-nonnegative source-existence package with actual triangular solves. -/
+theorem higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_f_bound_actual_triangular_solves
+    {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A) L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| =
+            |nonsingInv n A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+          0 ≤ u → gammaValid fp n → gamma fp n ≤ u →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j, |DeltaA i j| ≤
+              higham9_14_f u * |nonsingInv n A i j|) ∧
+            Matrix.mulVec
+              (fun i j => nonsingInv n A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, _hModel⟩ :=
+    higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_f_bound_of_models
+      A hTN hdet
+  have hdetInv : Matrix.det (nonsingInv n A) ≠ 0 := by
+    simpa using
+      (higham9_nonsingInv_det_ne_zero_of_det_ne_zero A (by simpa using hdet))
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b u hu hn hγ_le_u
+  simpa [one_mul] using
+    (higham9_14_matrix_source_f_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+      fp n (nonsingInv n A) L_hat U_hat b 1 u hu hn hLU hγ_le_u
+      (hLU.det_ne_zero_iff_U_diag_ne_zero.mp hdetInv)
+      (fun i j => by simpa [one_mul] using le_of_eq (hOpt i j)))
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing nonsingular-inverse
+total-nonnegative source-existence package with actual triangular solves and
+final `h(u)` bound. -/
+theorem higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_h_bound_actual_triangular_solves
+    {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A) L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| =
+            |nonsingInv n A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ, ∀ u : ℝ,
+          0 ≤ u → u < 1 → gammaValid fp n → gamma fp n ≤ u →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j, |DeltaA i j| ≤
+              higham9_14_h u * |nonsingInv n A i j|) ∧
+            Matrix.mulVec
+              (fun i j => nonsingInv n A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, _hModel⟩ :=
+    higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_h_bound_of_models
+      A hTN hdet
+  have hdetInv : Matrix.det (nonsingInv n A) ≠ 0 := by
+    simpa using
+      (higham9_nonsingInv_det_ne_zero_of_det_ne_zero A (by simpa using hdet))
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b u hu hu_lt_one hn hγ_le_u
+  exact higham9_14_matrix_source_h_bound_of_LUFactSpec_fl_triangular_solves_gamma_le
+    fp n (nonsingInv n A) L_hat U_hat b u hu hu_lt_one hn hLU hγ_le_u
+    (hLU.det_ne_zero_iff_U_diag_ne_zero.mp hdetInv)
+    (fun i j => le_of_eq (hOpt i j))
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing nonsingular-inverse
+total-nonnegative source-existence actual-solve package at `γ_n`. -/
+theorem higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_f_bound_actual_triangular_solves_gamma
+    {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A) L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| =
+            |nonsingInv n A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+          gammaValid fp n →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j, |DeltaA i j| ≤
+              higham9_14_f (gamma fp n) * |nonsingInv n A i j|) ∧
+            Matrix.mulVec
+              (fun i j => nonsingInv n A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, hSolve⟩ :=
+    higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_f_bound_actual_triangular_solves
+      A hTN hdet
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b hn
+  exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hn le_rfl
+
+/-- **Problem 9.8 / Theorem 9.14**, Matrix-facing nonsingular-inverse
+total-nonnegative source-existence actual-solve package with final `h(γ_n)`. -/
+theorem higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_h_bound_actual_triangular_solves_gamma
+    {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hTN : higham9_6_IsTotallyNonnegative A)
+    (hdet : Matrix.det A ≠ 0) :
+    ∃ L_hat U_hat : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n (nonsingInv n A) L_hat U_hat ∧
+        (∀ i j : Fin n,
+          ∑ k : Fin n, |L_hat i k| * |U_hat k j| =
+            |nonsingInv n A i j|) ∧
+        (∀ fp : FPModel, ∀ b : Fin n → ℝ,
+          gammaValid fp n → gamma fp n < 1 →
+          let y_hat := fl_forwardSub fp n L_hat b
+          let x_hat := fl_backSub fp n U_hat y_hat
+          ∃ DeltaA : Matrix (Fin n) (Fin n) ℝ,
+            (∀ i j, |DeltaA i j| ≤
+              higham9_14_h (gamma fp n) * |nonsingInv n A i j|) ∧
+            Matrix.mulVec
+              (fun i j => nonsingInv n A i j + DeltaA i j) x_hat = b) := by
+  obtain ⟨L_hat, U_hat, hLU, hOpt, hSolve⟩ :=
+    higham9_14_matrix_nonsingInv_totalNonnegative_exists_source_h_bound_actual_triangular_solves
+      A hTN hdet
+  refine ⟨L_hat, U_hat, hLU, hOpt, ?_⟩
+  intro fp b hn hγ_lt_one
+  exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one hn le_rfl
 
 /-- **Problem 9.8 / Theorem 9.14**, actual-solve `f(u)` source bound for the
 nonsingular-inverse total-nonnegative class.
