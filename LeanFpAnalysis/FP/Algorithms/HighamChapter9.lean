@@ -20554,6 +20554,75 @@ theorem higham9_12_sign_equiv_growthFactorEntry_le_one_of_IsSignEquiv_det_ne_zer
         hn A B L_B U_B L_A U_A hAB hB_growth hLBdiag_abs hAmax
         hLA_abs hUA_abs⟩
 
+/-- **Theorem 9.12(b/c)**, native Matrix form of nonnegative-LU no-growth
+with the positive max-entry denominator derived from source nonsingularity. -/
+theorem higham9_12_matrix_nonneg_lu_growthFactorEntry_le_one_of_det_ne_zero
+    {n : ℕ} (hn : 0 < n)
+    (A L U : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hNonneg : HasNonnegLUFactors n A L U) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+      growthFactorEntry hn A U hAmax ≤ 1 :=
+  higham9_12_nonneg_lu_growthFactorEntry_le_one_of_det_ne_zero
+    hn A L U (by simpa using hdetA) hNonneg
+
+/-- **Theorem 9.12(c)**, native Matrix form of the M-matrix no-growth
+endpoint with the positive max-entry denominator derived from source
+nonsingularity. -/
+theorem higham9_12_matrix_mmatrix_lu_growthFactorEntry_le_one_of_det_ne_zero
+    {n : ℕ} (hn : 0 < n)
+    (A L U : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hM : IsMMatrix n A)
+    (hLU : LUFactSpec n A L U)
+    (hL_nn : ∀ i k : Fin n, 0 ≤ L i k)
+    (hU_nn : ∀ k j : Fin n, 0 ≤ U k j) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+      growthFactorEntry hn A U hAmax ≤ 1 :=
+  higham9_12_mmatrix_lu_growthFactorEntry_le_one_of_det_ne_zero
+    hn A L U (by simpa using hdetA) hM hLU hL_nn hU_nn
+
+/-- **Theorem 9.12(d)**, native Matrix form of sign-equivalent no-growth
+with explicit sign-diagonal witnesses and nonsingular source denominator. -/
+theorem higham9_12_matrix_sign_equiv_growthFactorEntry_le_one_of_det_ne_zero
+    {n : ℕ} (hn : 0 < n)
+    (B L_B U_B D₁ D₂ : Matrix (Fin n) (Fin n) ℝ)
+    (hD₁ : IsSignDiag n D₁) (hD₂ : IsSignDiag n D₂)
+    (hB_growth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_B i k| * |U_B k j| = |B i j|)
+    (hLBdiag_abs : ∀ i : Fin n, |L_B i i| = 1)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_eq : ∀ i j : Fin n,
+      A i j = ∑ k₁ : Fin n, D₁ i k₁ * (∑ k₂ : Fin n, B k₁ k₂ * D₂ k₂ j))
+    (L_A U_A : Matrix (Fin n) (Fin n) ℝ)
+    (hLA_abs : ∀ i k : Fin n, |L_A i k| = |L_B i k|)
+    (hUA_abs : ∀ k j : Fin n, |U_A k j| = |U_B k j|) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+      growthFactorEntry hn A U_A hAmax ≤ 1 :=
+  higham9_12_sign_equiv_growthFactorEntry_le_one_of_det_ne_zero
+    hn B L_B U_B D₁ D₂ hD₁ hD₂ hB_growth hLBdiag_abs
+    A (by simpa using hdetA) hA_eq L_A U_A hLA_abs hUA_abs
+
+/-- **Theorem 9.12(d)**, native Matrix form of source-predicate
+sign-equivalent no-growth with the positive denominator derived from
+source nonsingularity. -/
+theorem higham9_12_matrix_sign_equiv_growthFactorEntry_le_one_of_IsSignEquiv_det_ne_zero
+    {n : ℕ} (hn : 0 < n)
+    (A B L_B U_B L_A U_A : Matrix (Fin n) (Fin n) ℝ)
+    (hAB : IsSignEquiv n A B)
+    (hB_growth : ∀ i j : Fin n,
+      ∑ k : Fin n, |L_B i k| * |U_B k j| = |B i j|)
+    (hLBdiag_abs : ∀ i : Fin n, |L_B i i| = 1)
+    (hdetA : Matrix.det A ≠ 0)
+    (hLA_abs : ∀ i k : Fin n, |L_A i k| = |L_B i k|)
+    (hUA_abs : ∀ k j : Fin n, |U_A k j| = |U_B k j|) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+      growthFactorEntry hn A U_A hAmax ≤ 1 :=
+  higham9_12_sign_equiv_growthFactorEntry_le_one_of_IsSignEquiv_det_ne_zero
+    hn A B L_B U_B L_A U_A hAB hB_growth hLBdiag_abs
+    (by simpa using hdetA) hLA_abs hUA_abs
+
 /-! ## §9.6 Tridiagonal Matrices -/
 
 /-- **Equations (9.18)--(9.19)**: tridiagonal source data. -/
