@@ -92202,6 +92202,120 @@ theorem higham9_13_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exist
       hn A hdetA hA_tridiag hRowDom hAmax
   exact ⟨hAmax, L, U, hLU, hGrowth, hρ⟩
 
+/-- **Theorem 9.13**, native Matrix form of the column-dominant
+tridiagonal exact-LU componentwise growth package. -/
+theorem higham9_13_matrix_colDiagDom_exists_LUFactSpec_growth_bound_3
+    {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hColDom : IsDiagDominant n A) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L U ∧
+      (∀ i j : Fin n, |L i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤ 3 * |A i j|) := by
+  obtain ⟨L, U, hLU, hL_bound, hGrowth⟩ :=
+    higham9_13_colDiagDom_exists_LUFactSpec_growth_bound_3
+      A (by simpa using hdetA) hA_tridiag hColDom
+  exact ⟨L, U, hLU, hL_bound, hGrowth⟩
+
+/-- **Theorem 9.13**, native Matrix form of the column-dominant
+tridiagonal exact-LU max-entry growth package. -/
+theorem higham9_13_matrix_colDiagDom_exists_LUFactSpec_growthFactorEntry_le_three
+    {n : ℕ} (hn : 0 < n)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hColDom : IsDiagDominant n A)
+    (hAmax : 0 < maxEntryNorm hn A) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L U ∧
+      (∀ i j : Fin n, |L i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤ 3 * |A i j|) ∧
+      growthFactorEntry hn A U hAmax ≤ 3 := by
+  obtain ⟨L, U, hLU, hL_bound, hGrowth, hρ⟩ :=
+    higham9_13_colDiagDom_exists_LUFactSpec_growthFactorEntry_le_three
+      hn A (by simpa using hdetA) hA_tridiag hColDom hAmax
+  exact ⟨L, U, hLU, hL_bound, hGrowth, hρ⟩
+
+/-- **Theorem 9.13**, native Matrix form of the column-dominant
+tridiagonal growth package with the positive denominator derived from
+nonsingularity. -/
+theorem higham9_13_matrix_colDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax
+    {n : ℕ} (hn : 0 < n)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hColDom : IsDiagDominant n A) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L U ∧
+      (∀ i j : Fin n, |L i j| ≤ 1) ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤ 3 * |A i j|) ∧
+      growthFactorEntry hn A U hAmax ≤ 3 := by
+  obtain ⟨hAmax, L, U, hLU, hL_bound, hGrowth, hρ⟩ :=
+    higham9_13_colDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax
+      hn A (by simpa using hdetA) hA_tridiag hColDom
+  exact ⟨hAmax, L, U, hLU, hL_bound, hGrowth, hρ⟩
+
+/-- **Theorem 9.13**, native Matrix form of the row-dominant tridiagonal
+exact-LU componentwise growth package. -/
+theorem higham9_13_matrix_rowDiagDom_exists_LUFactSpec_growth_bound_3
+    {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hRowDom : IsRowDiagDominant n A) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L U ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤ 3 * |A i j|) := by
+  obtain ⟨L, U, hLU, hGrowth⟩ :=
+    higham9_13_rowDiagDom_exists_LUFactSpec_growth_bound_3
+      A (by simpa using hdetA) hA_tridiag hRowDom
+  exact ⟨L, U, hLU, hGrowth⟩
+
+/-- **Theorem 9.13**, native Matrix form of the row-dominant tridiagonal
+exact-LU max-entry growth package. -/
+theorem higham9_13_matrix_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three
+    {n : ℕ} (hn : 0 < n)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hRowDom : IsRowDiagDominant n A)
+    (hAmax : 0 < maxEntryNorm hn A) :
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L U ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤ 3 * |A i j|) ∧
+      growthFactorEntry hn A U hAmax ≤ 3 := by
+  obtain ⟨L, U, hLU, hGrowth, hρ⟩ :=
+    higham9_13_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three
+      hn A (by simpa using hdetA) hA_tridiag hRowDom hAmax
+  exact ⟨L, U, hLU, hGrowth, hρ⟩
+
+/-- **Theorem 9.13**, native Matrix form of the row-dominant tridiagonal
+growth package with the positive denominator derived from nonsingularity. -/
+theorem higham9_13_matrix_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax
+    {n : ℕ} (hn : 0 < n)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (hdetA : Matrix.det A ≠ 0)
+    (hA_tridiag : IsTridiagonal n A)
+    (hRowDom : IsRowDiagDominant n A) :
+    ∃ hAmax : 0 < maxEntryNorm hn A,
+    ∃ L U : Matrix (Fin n) (Fin n) ℝ,
+      LUFactSpec n A L U ∧
+      (∀ i j : Fin n,
+        ∑ k : Fin n, |L i k| * |U k j| ≤ 3 * |A i j|) ∧
+      growthFactorEntry hn A U hAmax ≤ 3 := by
+  obtain ⟨hAmax, L, U, hLU, hGrowth, hρ⟩ :=
+    higham9_13_rowDiagDom_exists_LUFactSpec_growthFactorEntry_le_three_exists_hAmax
+      hn A (by simpa using hdetA) hA_tridiag hRowDom
+  exact ⟨hAmax, L, U, hLU, hGrowth, hρ⟩
+
 /-- **Theorem 9.13**, source-data column-dominant exact-LU componentwise
 growth package for matrices assembled from `TridiagData`.
 
