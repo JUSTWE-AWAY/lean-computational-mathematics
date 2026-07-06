@@ -12117,6 +12117,144 @@ lemma higham9_14_completePivotWilkinsonBound_pos {n : ℕ} (hn : 0 < n) :
   exact mul_pos (Real.sqrt_pos_of_pos hnR)
     (Real.sqrt_pos_of_pos (higham9_14_completePivotWilkinsonProduct_pos n))
 
+/-- **Theorem 9.15 / Equation (9.14)**, Wilkinson's complete-pivoting growth-factor
+upper bound — analytic core (Wilkinson [1229, 1961]; the book gives only a
+citation).  Given positive "pivots" `p 1, …, p n` satisfying the Hadamard
+determinant constraint `∏_{i=1}^k p i ≤ √(k^k) · (p k)^k` for every `k`
+(exactly `higham9_14_abs_prod_leadingPivots_le_of_entries_le` combined with the
+complete-pivoting fact that the `k`-th iterate's max entry is `p k`), the ratio
+`p 1 / p n` is bounded by Wilkinson's product
+`√n · (2·3^{1/2}⋯n^{1/(n-1)})^{1/2}` (`higham9_14_completePivotWilkinsonBound n`).
+
+This is Wilkinson's actual one-page proof: writing `q k = log (p k)` and
+`T k = (∑_{i≤k} q i)/k`, the constraint gives `T m - T (m+1) ≤ log(m+1)/(2m)`,
+which telescopes to `q 1 - q n ≤ (1/2)(log n + ∑_{k=2}^n log k/(k-1)) =
+log(bound)`.  The pivot constraint is an explicit hypothesis: under complete
+pivoting it is discharged by the Hadamard bound above together with the
+identification of the growth factor as `max_k p k / p n`; the remaining
+Gaussian-elimination iterate model (the completely-pivoted Schur-complement
+chain) is the only piece of the source row (9.14) not yet formalized. -/
+theorem higham9_14_wilkinson_ratio_bound {n : ℕ} (hn : 1 ≤ n)
+    (p : ℕ → ℝ) (hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k)
+    (hpiv : ∀ k, 1 ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc 1 k, p i ≤ Real.sqrt ((k : ℝ) ^ k) * (p k) ^ k) :
+    p 1 / p n ≤ higham9_14_completePivotWilkinsonBound n := by
+  classical
+  set q : ℕ → ℝ := fun k => Real.log (p k) with hq
+  set Ssum : ℕ → ℝ := fun k => ∑ i ∈ Finset.Icc 1 k, q i with hSsum
+  set T : ℕ → ℝ := fun k => Ssum k / (k : ℝ) with hT
+  have hSsucc : ∀ m : ℕ, Ssum (m + 1) = Ssum m + q (m + 1) := by
+    intro m
+    simp only [hSsum]
+    rw [Finset.sum_Icc_succ_top (by omega : (1 : ℕ) ≤ m + 1)]
+  have hlog : ∀ k, 1 ≤ k → k ≤ n → Ssum k ≤ (k : ℝ) / 2 * Real.log k + k * q k := by
+    intro k hk1 hkn
+    have hmem : ∀ i ∈ Finset.Icc 1 k, 0 < p i := by
+      intro i hi
+      exact hpos i (Finset.mem_Icc.mp hi).1 (le_trans (Finset.mem_Icc.mp hi).2 hkn)
+    have hprodpos : 0 < ∏ i ∈ Finset.Icc 1 k, p i := Finset.prod_pos hmem
+    have hkpos : (0 : ℝ) < (k : ℝ) ^ k := by positivity
+    have hsqrtpos : 0 < Real.sqrt ((k : ℝ) ^ k) := Real.sqrt_pos.mpr hkpos
+    have hpkpos : 0 < (p k) ^ k := pow_pos (hpos k hk1 hkn) k
+    have hlogle : Real.log (∏ i ∈ Finset.Icc 1 k, p i)
+        ≤ Real.log (Real.sqrt ((k : ℝ) ^ k) * (p k) ^ k) :=
+      Real.log_le_log hprodpos (hpiv k hk1 hkn)
+    have hLHS : Real.log (∏ i ∈ Finset.Icc 1 k, p i) = Ssum k := by
+      rw [Real.log_prod (fun i hi => ne_of_gt (hmem i hi)), hSsum]
+    have hRHS : Real.log (Real.sqrt ((k : ℝ) ^ k) * (p k) ^ k)
+        = (k : ℝ) / 2 * Real.log k + k * q k := by
+      rw [Real.log_mul (ne_of_gt hsqrtpos) (ne_of_gt hpkpos),
+        Real.log_sqrt (le_of_lt hkpos), Real.log_pow, Real.log_pow, hq]
+      push_cast
+      ring
+    rw [hLHS, hRHS] at hlogle
+    exact hlogle
+  have hstep : ∀ m : ℕ, 1 ≤ m → m + 1 ≤ n →
+      T m - T (m + 1) ≤ Real.log ((m : ℝ) + 1) / (2 * (m : ℝ)) := by
+    intro m hm1 hmn
+    have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm1
+    have hm1R : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+    have hc := hlog (m + 1) (by omega) hmn
+    rw [hSsucc m] at hc
+    push_cast at hc
+    have hTm : T m * (m : ℝ) = Ssum m := by
+      simp only [hT]; field_simp
+    have hTm1 : T (m + 1) * ((m : ℝ) + 1) = Ssum (m + 1) := by
+      simp only [hT]; push_cast; field_simp
+    rw [hSsucc m] at hTm1
+    rw [le_div_iff₀ (by positivity : (0 : ℝ) < 2 * (m : ℝ))]
+    nlinarith [hc, hTm, hTm1, hmR, hm1R, mul_pos hmR hm1R]
+  have hlast : T n - q n ≤ Real.log n / 2 := by
+    have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+    have hc := hlog n hn (le_refl n)
+    have hTn : T n * (n : ℝ) = Ssum n := by simp only [hT]; field_simp
+    nlinarith [hc, hTn, hnR]
+  set F : ℕ → ℝ := fun j => T (j + 1) with hF
+  have htele : F 0 - F (n - 1) = ∑ j ∈ Finset.range (n - 1), (F j - F (j + 1)) :=
+    (Finset.sum_range_sub' F (n - 1)).symm
+  have hsum_le : ∑ j ∈ Finset.range (n - 1), (F j - F (j + 1))
+      ≤ ∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1)) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjlt : j < n - 1 := Finset.mem_range.mp hj
+    have hstepj := hstep (j + 1) (by omega) (by omega)
+    have hcast1 : ((j : ℝ) + 1 + 1) = (j : ℝ) + 2 := by ring
+    simp only [hF]
+    push_cast at hstepj ⊢
+    rw [hcast1] at hstepj
+    convert hstepj using 2
+  have hF0 : F 0 = q 1 := by
+    simp [hF, hT, hSsum]
+  have hFn : F (n - 1) = T n := by
+    simp only [hF]
+    congr 1
+    omega
+  have hmain : q 1 - q n
+      ≤ (∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1)))
+        + Real.log n / 2 := by
+    have h1 : q 1 - T n
+        ≤ ∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1)) := by
+      rw [← hF0, ← hFn, htele]; exact hsum_le
+    linarith [h1, hlast]
+  have hbound_pos : 0 < higham9_14_completePivotWilkinsonBound n :=
+    higham9_14_completePivotWilkinsonBound_pos hn
+  have hprod_pos : 0 < higham9_14_completePivotWilkinsonProduct n :=
+    higham9_14_completePivotWilkinsonProduct_pos n
+  have hprodlog : Real.log (higham9_14_completePivotWilkinsonProduct n)
+      = ∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / ((j : ℝ) + 1) := by
+    rw [higham9_14_completePivotWilkinsonProduct,
+      Real.log_prod (fun k hk => by have := (Finset.mem_Icc.mp hk).1; positivity),
+      ← Finset.Ico_succ_right_eq_Icc, Order.succ_eq_add_one,
+      Finset.sum_Ico_eq_sum_range, show n + 1 - 2 = n - 1 from by omega]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [Real.log_rpow (by positivity)]
+    push_cast
+    rw [show (2 : ℝ) + (j : ℝ) - 1 = (j : ℝ) + 1 from by ring]
+    ring
+  have hlogbound : Real.log (higham9_14_completePivotWilkinsonBound n)
+      = Real.log n / 2
+        + (∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1))) := by
+    rw [higham9_14_completePivotWilkinsonBound,
+      Real.log_mul (ne_of_gt (Real.sqrt_pos.mpr (by exact_mod_cast hn)))
+        (ne_of_gt (Real.sqrt_pos.mpr hprod_pos)),
+      Real.log_sqrt (by positivity), Real.log_sqrt (le_of_lt hprod_pos),
+      hprodlog, Finset.sum_div]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [div_div, mul_comm ((j : ℝ) + 1) 2]
+  have hp1 : 0 < p 1 := hpos 1 (le_refl 1) hn
+  have hpn : 0 < p n := hpos n hn (le_refl n)
+  have hlogratio : Real.log (p 1 / p n)
+      ≤ Real.log (higham9_14_completePivotWilkinsonBound n) := by
+    rw [Real.log_div (ne_of_gt hp1) (ne_of_gt hpn), hlogbound]
+    have hqq : q 1 - q n = Real.log (p 1) - Real.log (p n) := by simp [hq]
+    rw [← hqq]
+    linarith [hmain]
+  have hfin := Real.exp_le_exp.mpr hlogratio
+  rwa [Real.exp_log (by positivity), Real.exp_log hbound_pos] at hfin
+
 /-- **Equation (9.14)**, scalar product lower bound.
 
 Every factor in Wilkinson's displayed complete-pivoting product is at least
