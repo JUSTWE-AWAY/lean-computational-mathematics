@@ -11878,6 +11878,141 @@ theorem higham9_11_complete_pivoting_lower_bound_consequence_le (n : ℕ)
     (n : ℝ) + 1 ≤ g2n := by
   linarith
 
+/-- **Foundation for equation (9.14): leading principal minor = product of the
+first `k` pivots.**  For an exact LU certificate `A = L U` with `L` unit lower
+triangular and `U` upper triangular, the determinant of the `k × k` leading
+principal submatrix of `A` equals the product of the first `k` diagonal entries
+of `U` (the first `k` pivots).
+
+This is the "pivot-to-leading-minor" relation named in the Chapter 9 report as
+the next step of the Wilkinson complete-pivoting upper bound (9.14): combined
+with the Hadamard determinant inequality `higham9_hadamard_det_sq_le_prod_row_sq`
+(applied to each completely-pivoted leading submatrix) it converts pivot
+magnitudes into the `2·3^{1/2}⋯` product.  The proof uses that the leading `k × k`
+block of `L·U` is the product of the leading `k × k` blocks of `L` and `U` — the
+tail terms (index `≥ k`) vanish because `L` is lower triangular — so the block
+determinant factors as `(∏ pivots of L_k)·(∏ pivots of U_k) = ∏ U_ii`. -/
+theorem higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk : k ≤ n) :
+    Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk) (Fin.castLE hk)) =
+      ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  set Lk : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of L : Matrix (Fin n) (Fin n) ℝ).submatrix e e with hLk
+  set Uk : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of U : Matrix (Fin n) (Fin n) ℝ).submatrix e e with hUk
+  set Ak : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix e e with hAk
+  -- The leading `k × k` block of `A = L U` is the product of the leading blocks.
+  have hprod : Ak = Lk * Uk := by
+    ext i j
+    have hAij : Ak i j = ∑ p : Fin n, L (e i) p * U p (e j) := by
+      simp only [hAk, Matrix.submatrix_apply, Matrix.of_apply]
+      rw [← hLU.product_eq (e i) (e j)]
+    have hLUij : (Lk * Uk) i j = ∑ m : Fin k, L (e i) (e m) * U (e m) (e j) := by
+      simp only [hLk, hUk, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.of_apply]
+    rw [hAij, hLUij]
+    -- Reindex the `Fin k` sum as a sum over the image of `e`, then extend to
+    -- `Fin n`; the extra terms vanish since `L` is lower triangular.
+    rw [show (∑ m : Fin k, L (e i) (e m) * U (e m) (e j))
+          = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, L (e i) p * U p (e j) from
+        (Finset.sum_map Finset.univ ⟨e, hinj⟩
+          (fun p => L (e i) p * U p (e j))).symm]
+    refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+    intro p _ hp
+    have hpk : k ≤ p.val := by
+      by_contra hlt
+      push_neg at hlt
+      exact hp (Finset.mem_map.mpr
+        ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+          apply Fin.ext; simp [he, Fin.coe_castLE]⟩)
+    have hlt : (e i).val < p.val := by
+      have h1 : (e i).val = i.val := by simp [he, Fin.coe_castLE]
+      have h2 : i.val < k := i.isLt
+      omega
+    rw [hLU.L_upper_zero (e i) p hlt, zero_mul]
+  -- `L_k` is unit lower triangular, `U_k` upper triangular.
+  have hLtri : Matrix.BlockTriangular Lk OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have : (e a).val < (e b).val := by simp [he, Fin.coe_castLE]; exact hab'
+    simp only [hLk, Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.L_upper_zero (e a) (e b) this
+  have hUtri : Matrix.BlockTriangular Uk id := by
+    intro a b hab
+    have hab' : b.val < a.val := by simpa using hab
+    have : (e b).val < (e a).val := by simp [he, Fin.coe_castLE]; exact hab'
+    simp only [hUk, Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.U_lower_zero (e a) (e b) this
+  have hLdet : Lk.det = 1 := by
+    rw [Matrix.det_of_lowerTriangular _ hLtri]
+    refine Finset.prod_eq_one ?_
+    intro i _
+    simp only [hLk, Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.L_diag (e i)
+  calc
+    Ak.det = (Lk * Uk).det := by rw [hprod]
+    _ = Lk.det * Uk.det := Matrix.det_mul _ _
+    _ = Uk.det := by rw [hLdet, one_mul]
+    _ = ∏ i : Fin k, Uk i i := Matrix.det_of_upperTriangular hUtri
+    _ = ∏ i : Fin k, U (e i) (e i) := by
+        apply Finset.prod_congr rfl
+        intro i _
+        simp only [hUk, Matrix.submatrix_apply, Matrix.of_apply]
+
+/-- **Foundation for equation (9.14): Hadamard pivot-product bound.**  If every
+entry of the `k × k` leading principal submatrix of `A` is bounded in magnitude
+by `M`, then the magnitude of the product of the first `k` pivots is bounded by
+`sqrt(k^k) · M^k`.
+
+This is the Hadamard step of Wilkinson's complete-pivoting analysis (9.14): the
+leading-minor identity `higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag`
+turns the pivot product into the determinant of the leading submatrix, and
+`higham9_hadamard_det_sq_le_pow_maxEntryNorm` bounds that squared determinant by
+`k^k · M^{2k}`.  The entry bound `M` is left as an explicit hypothesis: it is
+supplied, under complete pivoting, by the (still open, research-grade) per-stage
+invariant that every active-submatrix entry stays below the current pivot.  This
+lemma is therefore an honest reduction of the (9.14) upper bound to that entry
+invariant, not a proof of the full bound. -/
+theorem higham9_14_abs_prod_leadingPivots_le_of_entries_le {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk : k ≤ n) (hkpos : 0 < k) {M : ℝ}
+    (hM : ∀ i j : Fin k,
+      |A (Fin.castLE hk i) (Fin.castLE hk j)| ≤ M) :
+    |∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i)|
+      ≤ Real.sqrt ((k : ℝ) ^ k) * M ^ k := by
+  classical
+  set B : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+      (Fin.castLE hk) (Fin.castLE hk) with hB
+  have hdet : B.det = ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) :=
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk
+  have hMnn : 0 ≤ M := le_trans (abs_nonneg _) (hM ⟨0, hkpos⟩ ⟨0, hkpos⟩)
+  have hmax : maxEntryNorm hkpos B ≤ M := by
+    refine maxEntryNorm_le_of_entry_le_bound hkpos B M ?_
+    intro i j
+    simpa [hB, Matrix.submatrix_apply, Matrix.of_apply] using hM i j
+  have hhad := higham9_hadamard_det_sq_le_pow_maxEntryNorm hkpos B
+  have hpow : (maxEntryNorm hkpos B) ^ (2 * k) ≤ M ^ (2 * k) :=
+    pow_le_pow_left₀ (maxEntryNorm_nonneg hkpos B) hmax (2 * k)
+  have hstep : (B.det) ^ 2 ≤ (k : ℝ) ^ k * M ^ (2 * k) :=
+    hhad.trans (by
+      exact mul_le_mul_of_nonneg_left hpow (by positivity))
+  have habs : |B.det| ≤ Real.sqrt ((k : ℝ) ^ k * M ^ (2 * k)) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt hstep
+  have hrhs : Real.sqrt ((k : ℝ) ^ k * M ^ (2 * k))
+      = Real.sqrt ((k : ℝ) ^ k) * M ^ k := by
+    rw [Real.sqrt_mul (by positivity), show 2 * k = k * 2 from by ring, pow_mul,
+      Real.sqrt_sq (pow_nonneg hMnn k)]
+  rw [hdet, hrhs] at habs
+  exact habs
+
 /-- **Equation (9.14)**, Wilkinson's scalar product inside the complete-pivoting
 growth upper bound:
 `2 * 3^(1/2) * ... * n^(1/(n-1))`.
