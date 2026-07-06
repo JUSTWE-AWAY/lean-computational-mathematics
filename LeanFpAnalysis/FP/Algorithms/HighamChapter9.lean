@@ -8980,6 +8980,41 @@ theorem higham9_hadamard_det_sq_le_prod_row_sq {n : ℕ}
   calc (A.det) ^ 2 ≤ ∏ i, G i i := hbound
     _ = ∏ i, ∑ j, (A i j) ^ 2 := Finset.prod_congr rfl (fun i _ => hGii i)
 
+/-- **Hadamard's determinant inequality, max-entry form**:
+`(det A)^2 ≤ n^n · (maxEntryNorm A)^(2n)`.  This is the form used in the
+section-9.4 complete-pivoting growth analysis: every entry of a leading
+submatrix produced by complete pivoting is bounded by the largest entry of the
+original matrix, so the squared determinant of each `k × k` leading submatrix is
+at most `k^k` times the `2k`-th power of that maximal entry. -/
+theorem higham9_hadamard_det_sq_le_pow_maxEntryNorm {n : ℕ} (hn : 0 < n)
+    (A : Matrix (Fin n) (Fin n) ℝ) :
+    (A.det) ^ 2 ≤ (n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n) := by
+  have h1 := higham9_hadamard_det_sq_le_prod_row_sq A
+  have hrow : ∀ i : Fin n,
+      ∑ j, (A i j) ^ 2 ≤ (n : ℝ) * (maxEntryNorm hn A) ^ 2 := by
+    intro i
+    calc ∑ j, (A i j) ^ 2
+        ≤ ∑ _j : Fin n, (maxEntryNorm hn A) ^ 2 := by
+          apply Finset.sum_le_sum
+          intro j _
+          rw [← sq_abs (A i j)]
+          gcongr
+          exact entry_le_maxEntryNorm hn A i j
+      _ = (n : ℝ) * (maxEntryNorm hn A) ^ 2 := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have h2 : ∏ i, ∑ j, (A i j) ^ 2
+      ≤ ∏ _i : Fin n, (n : ℝ) * (maxEntryNorm hn A) ^ 2 := by
+    apply Finset.prod_le_prod
+    · intro i _; exact Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    · intro i _; exact hrow i
+  have h3 : ∏ _i : Fin n, (n : ℝ) * (maxEntryNorm hn A) ^ 2
+      = (n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n) := by
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow, ← pow_mul,
+      mul_comm 2 n]
+  calc (A.det) ^ 2 ≤ ∏ i, ∑ j, (A i j) ^ 2 := h1
+    _ ≤ ∏ _i : Fin n, (n : ℝ) * (maxEntryNorm hn A) ^ 2 := h2
+    _ = (n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n) := h3
+
 end HadamardDeterminantInequality
 
 /-! ## Section 9.4 application, Hadamard matrix growth lower bound
