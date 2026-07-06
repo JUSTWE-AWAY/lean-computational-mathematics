@@ -8841,6 +8841,111 @@ theorem higham9_8_growth_factor_ge_theta_of_completePermutedLUFactSpec_right_inv
   exact higham9_8_growth_factor_ge_theta_real (Nat.succ_pos m) A A_inv U
     hA hAinv u hu_pos hu_entry hu_inv_le
 
+/-! ## Section 9.4 application, Hadamard matrix growth lower bound
+
+Higham, 2nd ed., section 9.4 (printed p. 170): a Hadamard matrix `H_n` has
+entries `±1` with mutually orthogonal rows, so `H_n H_nᵀ = n I` and
+`H_n⁻¹ = n⁻¹ H_nᵀ`.  Applying Theorem 9.8 with `α = max|h_{ij}| = 1` and
+`β = max|(H_n⁻¹)_{ij}| = 1/n` gives `θ = (αβ)⁻¹ = n`, hence the growth factor
+for GE without pivoting satisfies `ρ_n ≥ n`.  This is the third of the three
+section-9.4 illustrations of Theorem 9.8 (the sine matrix `S_n`, eq. (9.12),
+and the Fourier/Vandermonde matrix `V_n`, eq. (9.13), are formalized below and
+above respectively).  We state it for any real matrix satisfying the Hadamard
+identities; existence of Hadamard matrices for a given `n` is a separate
+combinatorial fact and is not asserted here. -/
+
+/-- **Theorem 9.8 application (section 9.4)**, the scaled-transpose inverse
+`n⁻¹ Hᵀ` of a Hadamard matrix. -/
+noncomputable def higham9_8_hadamardInv (n : ℕ) (H : Fin n → Fin n → ℝ) :
+    Fin n → Fin n → ℝ :=
+  fun i j => (1 / (n : ℝ)) * H j i
+
+/-- **Theorem 9.8 application (section 9.4)**, the max-entry norm of a Hadamard
+matrix is `1`, since every entry has absolute value `1`. -/
+theorem higham9_8_hadamard_maxEntryNorm_eq_one {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ) (hpm : ∀ i j : Fin n, |H i j| = 1) :
+    maxEntryNorm hn H = 1 := by
+  refine le_antisymm ?_ ?_
+  · exact maxEntryNorm_le_of_entry_le_bound hn H 1 (fun i j => le_of_eq (hpm i j))
+  · calc (1 : ℝ) = |H ⟨0, hn⟩ ⟨0, hn⟩| := (hpm _ _).symm
+      _ ≤ maxEntryNorm hn H := entry_le_maxEntryNorm hn H _ _
+
+/-- **Theorem 9.8 application (section 9.4)**, the max-entry norm of the
+scaled-transpose Hadamard inverse is `1/n`, since every entry has absolute
+value `1/n`. -/
+theorem higham9_8_hadamardInv_maxEntryNorm_eq_inv {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ) (hpm : ∀ i j : Fin n, |H i j| = 1) :
+    maxEntryNorm hn (higham9_8_hadamardInv n H) = 1 / (n : ℝ) := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have habs : ∀ i j : Fin n, |higham9_8_hadamardInv n H i j| = 1 / (n : ℝ) := by
+    intro i j
+    simp only [higham9_8_hadamardInv, abs_mul]
+    rw [hpm j i, mul_one, abs_of_nonneg (one_div_nonneg.mpr hnpos.le)]
+  refine le_antisymm ?_ ?_
+  · exact maxEntryNorm_le_of_entry_le_bound hn _ (1 / (n : ℝ))
+      (fun i j => le_of_eq (habs i j))
+  · calc 1 / (n : ℝ)
+        = |higham9_8_hadamardInv n H ⟨0, hn⟩ ⟨0, hn⟩| := (habs _ _).symm
+      _ ≤ maxEntryNorm hn (higham9_8_hadamardInv n H) :=
+        entry_le_maxEntryNorm hn _ _ _
+
+/-- **Theorem 9.8 application (section 9.4)**, `n⁻¹ Hᵀ` is a right inverse of a
+Hadamard matrix, from the row-orthogonality identity `H Hᵀ = n I`. -/
+theorem higham9_8_hadamardInv_isRightInverse {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ)
+    (horth : ∀ i j : Fin n,
+      ∑ k : Fin n, H i k * H j k = if i = j then (n : ℝ) else 0) :
+    IsRightInverse n H (higham9_8_hadamardInv n H) := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  intro i j
+  have hfac : ∑ k : Fin n, H i k * higham9_8_hadamardInv n H k j
+      = (1 / (n : ℝ)) * ∑ k : Fin n, H i k * H j k := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    simp only [higham9_8_hadamardInv]
+    ring
+  rw [hfac, horth i j]
+  by_cases hij : i = j
+  · simp only [if_pos hij]
+    exact one_div_mul_cancel hnpos.ne'
+  · simp only [if_neg hij, mul_zero]
+
+/-- **Theorem 9.8 application (section 9.4)**, the Theorem 9.8 lower-bound
+candidate `θ = (αβ)⁻¹` equals `n` for a Hadamard matrix and its scaled-transpose
+inverse, matching Higham's `ρ_n ≥ n`. -/
+theorem higham9_8_hadamard_theta_candidate_eq_card {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ) (hpm : ∀ i j : Fin n, |H i j| = 1) :
+    1 / (maxEntryNorm hn H * maxEntryNorm hn (higham9_8_hadamardInv n H))
+      = (n : ℝ) := by
+  rw [higham9_8_hadamard_maxEntryNorm_eq_one hn H hpm,
+    higham9_8_hadamardInv_maxEntryNorm_eq_inv hn H hpm, one_mul, one_div_one_div]
+
+/-- **Theorem 9.8 application (section 9.4)**, Higham's growth-factor bound
+`ρ_n ≥ n` for a Hadamard matrix: for any real matrix `H` with `±1` entries and
+`H Hᵀ = n I` that admits an LU factorization `H = L U`, the entrywise growth
+factor of `U` over `H` is at least `n`.  This instantiates Theorem 9.8
+(`higham9_8_growth_factor_ge_theta_of_lu_right_inverse`) with the explicit
+inverse `n⁻¹ Hᵀ`, where `θ = (αβ)⁻¹ = n`. -/
+theorem higham9_8_hadamard_growthFactorEntry_ge_card_of_lu_right_inverse
+    {m : ℕ} (H L U : Fin (m + 1) → Fin (m + 1) → ℝ)
+    (hpm : ∀ i j : Fin (m + 1), |H i j| = 1)
+    (horth : ∀ i j : Fin (m + 1),
+      ∑ k : Fin (m + 1), H i k * H j k = if i = j then ((m + 1 : ℕ) : ℝ) else 0)
+    (hLU : LUFactSpec (m + 1) H L U)
+    (hApos : 0 < maxEntryNorm (Nat.succ_pos m) H) :
+    ((m + 1 : ℕ) : ℝ) ≤ growthFactorEntry (Nat.succ_pos m) H U hApos := by
+  have hcard : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos m
+  have hAinvpos :
+      0 < maxEntryNorm (Nat.succ_pos m) (higham9_8_hadamardInv (m + 1) H) := by
+    rw [higham9_8_hadamardInv_maxEntryNorm_eq_inv (Nat.succ_pos m) H hpm]
+    exact one_div_pos.mpr hcard
+  have hright : IsRightInverse (m + 1) H (higham9_8_hadamardInv (m + 1) H) :=
+    higham9_8_hadamardInv_isRightInverse (Nat.succ_pos m) H horth
+  have hbridge :=
+    higham9_8_growth_factor_ge_theta_of_lu_right_inverse H
+      (higham9_8_hadamardInv (m + 1) H) L U hLU hright hApos hAinvpos
+  rwa [higham9_8_hadamard_theta_candidate_eq_card (Nat.succ_pos m) H hpm] at hbridge
+
 /-! ## Equation (9.12), sine matrix lower-bound witness -/
 
 /-- **Equation (9.12)**, the real sine matrix
