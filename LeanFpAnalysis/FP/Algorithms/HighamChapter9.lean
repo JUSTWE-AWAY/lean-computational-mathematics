@@ -12049,6 +12049,32 @@ theorem higham9_14_leadingSubmatrix_det_succ {n : ℕ}
     Finset.prod_congr rfl (fun i _ => by rw [Fin.castLE_castSucc])
   rw [hprodeq, mul_comm]
 
+/-- **Foundation for equation (9.14): full-matrix Hadamard pivot-product bound.**
+The magnitude of the product of all pivots (equivalently `|det A|`) is bounded
+by `sqrt(n^n) · (maxEntryNorm A)^n`.  This is the `k = n` specialization of the
+Hadamard growth bound, stated directly via the full-determinant identity
+`LUFactSpec.det_eq_prod_U_diag`, giving a clean growth-factor-facing surface
+(the entry bound is the concrete `maxEntryNorm A`, so no extra hypothesis is
+needed). -/
+theorem higham9_14_abs_prod_pivots_le_maxEntryNorm {n : ℕ} (hn : 0 < n)
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U) :
+    |∏ i : Fin n, U i i| ≤ Real.sqrt ((n : ℝ) ^ n) * (maxEntryNorm hn A) ^ n := by
+  have hdet : (Matrix.of A : Matrix (Fin n) (Fin n) ℝ).det = ∏ i, U i i :=
+    hLU.det_eq_prod_U_diag
+  have hMnn : 0 ≤ maxEntryNorm hn A := maxEntryNorm_nonneg hn A
+  have hhad := higham9_hadamard_det_sq_le_pow_maxEntryNorm hn
+    (Matrix.of A : Matrix (Fin n) (Fin n) ℝ)
+  have habs : |(Matrix.of A : Matrix (Fin n) (Fin n) ℝ).det|
+      ≤ Real.sqrt ((n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n)) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt hhad
+  have hrhs : Real.sqrt ((n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n))
+      = Real.sqrt ((n : ℝ) ^ n) * (maxEntryNorm hn A) ^ n := by
+    rw [Real.sqrt_mul (by positivity), show 2 * n = n * 2 from by ring, pow_mul,
+      Real.sqrt_sq (pow_nonneg hMnn n)]
+  rw [hdet, hrhs] at habs
+  exact habs
+
 /-- **Equation (9.14)**, Wilkinson's scalar product inside the complete-pivoting
 growth upper bound:
 `2 * 3^(1/2) * ... * n^(1/(n-1))`.
