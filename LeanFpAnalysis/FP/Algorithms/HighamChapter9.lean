@@ -8841,6 +8841,287 @@ theorem higham9_8_growth_factor_ge_theta_of_completePermutedLUFactSpec_right_inv
   exact higham9_8_growth_factor_ge_theta_real (Nat.succ_pos m) A A_inv U
     hA hAinv u hu_pos hu_entry hu_inv_le
 
+/-! ## Foundation for equation (9.14): Hadamard's determinant inequality
+
+Higham, 2nd ed., section 9.4, states Wilkinson's complete-pivoting growth-factor
+upper bound (9.14) `ρ_n^c ≤ n^{1/2}(2·3^{1/2}⋯n^{1/(n-1)})^{1/2}` with only a
+citation (Wilkinson [1229, 1961]).  The classical proof route relies on
+Hadamard's determinant inequality, which is not available in Mathlib.  The
+lemmas below establish that inequality (via the eigenvalue/AM-GM proof for the
+Gram matrix) as the reusable foundation for the (9.14) row.  These are general
+real-matrix facts; they are stated here so the Chapter 9 growth analysis can
+consume them. -/
+
+section HadamardDeterminantInequality
+
+open Matrix
+
+/-- AM-GM consequence: for nonnegative reals `z i` (`i : Fin n`) whose sum is
+`n`, the product `∏ z i ≤ 1`.  This is the arithmetic core of Hadamard's
+determinant inequality applied to a correlation matrix. -/
+theorem higham9_amgm_prod_le_one_of_sum_eq_card {n : ℕ} (hn : 0 < n)
+    (z : Fin n → ℝ) (hz : ∀ i, 0 ≤ z i) (hsum : ∑ i, z i = n) :
+    ∏ i, z i ≤ 1 := by
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hw : ∀ i ∈ (Finset.univ : Finset (Fin n)), (0 : ℝ) ≤ (1 / (n : ℝ)) := by
+    intro i _; positivity
+  have hw' : ∑ _i : Fin n, (1 / (n : ℝ)) = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have hgm := Real.geom_mean_le_arith_mean_weighted Finset.univ
+    (fun _ => (1 / (n : ℝ))) z hw hw' (fun i _ => hz i)
+  have hrhs : ∑ i : Fin n, (1 / (n : ℝ)) * z i = 1 := by
+    rw [← Finset.mul_sum, hsum]; field_simp
+  rw [hrhs] at hgm
+  have hprodnn : 0 ≤ ∏ i, z i ^ (1 / (n : ℝ)) := by
+    apply Finset.prod_nonneg; intro i _; exact Real.rpow_nonneg (hz i) _
+  have hpow : (∏ i, z i ^ (1 / (n : ℝ))) ^ n = ∏ i, z i := by
+    rw [← Finset.prod_pow]
+    apply Finset.prod_congr rfl
+    intro i _
+    rw [← Real.rpow_natCast (z i ^ (1 / (n : ℝ))) n, ← Real.rpow_mul (hz i)]
+    rw [one_div, inv_mul_cancel₀ (by exact_mod_cast hn.ne'), Real.rpow_one]
+  calc ∏ i, z i = (∏ i, z i ^ (1 / (n : ℝ))) ^ n := hpow.symm
+    _ ≤ 1 ^ n := by gcongr
+    _ = 1 := one_pow n
+
+/-- **Hadamard's inequality for positive definite matrices**: the determinant of
+a real positive definite matrix is at most the product of its diagonal entries.
+Proof via congruence to a unit-diagonal (correlation) matrix, whose eigenvalues
+are nonnegative and sum to `n`, so their product (the determinant) is `≤ 1`. -/
+theorem higham9_posDef_det_le_prod_diag {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
+    (hM : M.PosDef) : M.det ≤ ∏ i, M i i := by
+  rcases Nat.eq_zero_or_pos n with hn0 | hn
+  · subst hn0; simp
+  have hpos : ∀ i, 0 < M i i := fun i => hM.diag_pos
+  set d : Fin n → ℝ := fun i => (Real.sqrt (M i i))⁻¹ with hd
+  set D : Matrix (Fin n) (Fin n) ℝ := diagonal d with hD
+  have hdsq : ∀ i, d i * d i = (M i i)⁻¹ := by
+    intro i
+    have hs : Real.sqrt (M i i) * Real.sqrt (M i i) = M i i :=
+      Real.mul_self_sqrt (hpos i).le
+    simp only [hd]
+    rw [← mul_inv, hs]
+  set C : Matrix (Fin n) (Fin n) ℝ := D * M * D with hC
+  have hCij : ∀ i j, C i j = d i * M i j * d j := by
+    intro i j
+    simp [hC, hD, Matrix.mul_apply, Matrix.diagonal_apply, Finset.sum_ite_eq]
+  have hCii : ∀ i, C i i = 1 := by
+    intro i
+    rw [hCij i i]
+    calc d i * M i i * d i = d i * d i * M i i := by ring
+      _ = (M i i)⁻¹ * M i i := by rw [hdsq i]
+      _ = 1 := inv_mul_cancel₀ (hpos i).ne'
+  have hstar : (star d) = d := by ext i; simp
+  have hCpsd : C.PosSemidef := by
+    have h1 := hM.posSemidef.conjTranspose_mul_mul_same D
+    rw [hD, diagonal_conjTranspose, hstar] at h1
+    rw [hC, hD]; exact h1
+  have hCherm : C.IsHermitian := hCpsd.1
+  have hprodd : (∏ i, d i) * (∏ i, d i) = (∏ i, M i i)⁻¹ := by
+    rw [← Finset.prod_mul_distrib, ← Finset.prod_inv_distrib]
+    exact Finset.prod_congr rfl (fun i _ => hdsq i)
+  have hdetC : C.det = M.det * (∏ i, M i i)⁻¹ := by
+    rw [hC, det_mul, det_mul, det_diagonal]
+    calc (∏ i, d i) * M.det * (∏ i, d i)
+        = M.det * ((∏ i, d i) * (∏ i, d i)) := by ring
+      _ = M.det * (∏ i, M i i)⁻¹ := by rw [hprodd]
+  have hdetC_eig : C.det = ∏ i, hCherm.eigenvalues i := by
+    rw [hCherm.det_eq_prod_eigenvalues]
+    simp only [RCLike.ofReal_real_eq_id, id]
+  have htraceC_eig : C.trace = ∑ i, hCherm.eigenvalues i := by
+    rw [hCherm.trace_eq_sum_eigenvalues]
+    simp only [RCLike.ofReal_real_eq_id, id]
+  have htraceC : C.trace = (n : ℝ) := by
+    simp only [Matrix.trace, Matrix.diag_apply]
+    rw [Finset.sum_congr rfl (fun i _ => hCii i)]
+    simp
+  have hsum_eig : ∑ i, hCherm.eigenvalues i = (n : ℝ) := by
+    rw [← htraceC_eig, htraceC]
+  have hprod_eig : ∏ i, hCherm.eigenvalues i ≤ 1 :=
+    higham9_amgm_prod_le_one_of_sum_eq_card hn _
+      (fun i => hCpsd.eigenvalues_nonneg i) hsum_eig
+  have hdetC_le : C.det ≤ 1 := by rw [hdetC_eig]; exact hprod_eig
+  have hprodpos : 0 < ∏ i, M i i := Finset.prod_pos (fun i _ => hpos i)
+  rw [hdetC] at hdetC_le
+  have h := mul_le_mul_of_nonneg_right hdetC_le hprodpos.le
+  rwa [mul_assoc, inv_mul_cancel₀ hprodpos.ne', mul_one, one_mul] at h
+
+/-- **Hadamard's determinant inequality (real, squared row form)**: for any real
+square matrix, the square of the determinant is at most the product of the
+squared Euclidean row norms.  This is the form used to bound growth factors in
+the section-9.4 complete-pivoting analysis, applied to leading submatrices. -/
+theorem higham9_hadamard_det_sq_le_prod_row_sq {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) :
+    (A.det) ^ 2 ≤ ∏ i, ∑ j, (A i j) ^ 2 := by
+  have hrhs_nonneg : 0 ≤ ∏ i, ∑ j, (A i j) ^ 2 :=
+    Finset.prod_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => sq_nonneg _))
+  rcases eq_or_ne A.det 0 with h0 | h0
+  · rw [h0]; simpa using hrhs_nonneg
+  have hAT : Aᴴ = Aᵀ := conjTranspose_eq_transpose_of_trivial A
+  set G := A * Aᵀ with hG
+  have hGpsd : G.PosSemidef := by
+    have h := posSemidef_self_mul_conjTranspose A
+    rwa [hAT] at h
+  have hAunit : IsUnit A :=
+    (Matrix.isUnit_iff_isUnit_det A).mpr (isUnit_iff_ne_zero.mpr h0)
+  have hATunit : IsUnit Aᵀ := by
+    rw [Matrix.isUnit_iff_isUnit_det, det_transpose]
+    exact isUnit_iff_ne_zero.mpr h0
+  have hGpd : G.PosDef := (hGpsd.posDef_iff_isUnit).mpr (hAunit.mul hATunit)
+  have hdetG : G.det = (A.det) ^ 2 := by rw [hG, det_mul, det_transpose]; ring
+  have hGii : ∀ i, G i i = ∑ j, (A i j) ^ 2 := by
+    intro i
+    rw [hG, Matrix.mul_apply]
+    apply Finset.sum_congr rfl; intro j _
+    rw [Matrix.transpose_apply]; ring
+  have hbound := higham9_posDef_det_le_prod_diag G hGpd
+  rw [hdetG] at hbound
+  calc (A.det) ^ 2 ≤ ∏ i, G i i := hbound
+    _ = ∏ i, ∑ j, (A i j) ^ 2 := Finset.prod_congr rfl (fun i _ => hGii i)
+
+/-- **Hadamard's determinant inequality, max-entry form**:
+`(det A)^2 ≤ n^n · (maxEntryNorm A)^(2n)`.  This is the form used in the
+section-9.4 complete-pivoting growth analysis: every entry of a leading
+submatrix produced by complete pivoting is bounded by the largest entry of the
+original matrix, so the squared determinant of each `k × k` leading submatrix is
+at most `k^k` times the `2k`-th power of that maximal entry. -/
+theorem higham9_hadamard_det_sq_le_pow_maxEntryNorm {n : ℕ} (hn : 0 < n)
+    (A : Matrix (Fin n) (Fin n) ℝ) :
+    (A.det) ^ 2 ≤ (n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n) := by
+  have h1 := higham9_hadamard_det_sq_le_prod_row_sq A
+  have hrow : ∀ i : Fin n,
+      ∑ j, (A i j) ^ 2 ≤ (n : ℝ) * (maxEntryNorm hn A) ^ 2 := by
+    intro i
+    calc ∑ j, (A i j) ^ 2
+        ≤ ∑ _j : Fin n, (maxEntryNorm hn A) ^ 2 := by
+          apply Finset.sum_le_sum
+          intro j _
+          rw [← sq_abs (A i j)]
+          gcongr
+          exact entry_le_maxEntryNorm hn A i j
+      _ = (n : ℝ) * (maxEntryNorm hn A) ^ 2 := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have h2 : ∏ i, ∑ j, (A i j) ^ 2
+      ≤ ∏ _i : Fin n, (n : ℝ) * (maxEntryNorm hn A) ^ 2 := by
+    apply Finset.prod_le_prod
+    · intro i _; exact Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    · intro i _; exact hrow i
+  have h3 : ∏ _i : Fin n, (n : ℝ) * (maxEntryNorm hn A) ^ 2
+      = (n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n) := by
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow, ← pow_mul,
+      mul_comm 2 n]
+  calc (A.det) ^ 2 ≤ ∏ i, ∑ j, (A i j) ^ 2 := h1
+    _ ≤ ∏ _i : Fin n, (n : ℝ) * (maxEntryNorm hn A) ^ 2 := h2
+    _ = (n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n) := h3
+
+end HadamardDeterminantInequality
+
+/-! ## Section 9.4 application, Hadamard matrix growth lower bound
+
+Higham, 2nd ed., section 9.4 (printed p. 170): a Hadamard matrix `H_n` has
+entries `±1` with mutually orthogonal rows, so `H_n H_nᵀ = n I` and
+`H_n⁻¹ = n⁻¹ H_nᵀ`.  Applying Theorem 9.8 with `α = max|h_{ij}| = 1` and
+`β = max|(H_n⁻¹)_{ij}| = 1/n` gives `θ = (αβ)⁻¹ = n`, hence the growth factor
+for GE without pivoting satisfies `ρ_n ≥ n`.  This is the third of the three
+section-9.4 illustrations of Theorem 9.8 (the sine matrix `S_n`, eq. (9.12),
+and the Fourier/Vandermonde matrix `V_n`, eq. (9.13), are formalized below and
+above respectively).  We state it for any real matrix satisfying the Hadamard
+identities; existence of Hadamard matrices for a given `n` is a separate
+combinatorial fact and is not asserted here. -/
+
+/-- **Theorem 9.8 application (section 9.4)**, the scaled-transpose inverse
+`n⁻¹ Hᵀ` of a Hadamard matrix. -/
+noncomputable def higham9_8_hadamardInv (n : ℕ) (H : Fin n → Fin n → ℝ) :
+    Fin n → Fin n → ℝ :=
+  fun i j => (1 / (n : ℝ)) * H j i
+
+/-- **Theorem 9.8 application (section 9.4)**, the max-entry norm of a Hadamard
+matrix is `1`, since every entry has absolute value `1`. -/
+theorem higham9_8_hadamard_maxEntryNorm_eq_one {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ) (hpm : ∀ i j : Fin n, |H i j| = 1) :
+    maxEntryNorm hn H = 1 := by
+  refine le_antisymm ?_ ?_
+  · exact maxEntryNorm_le_of_entry_le_bound hn H 1 (fun i j => le_of_eq (hpm i j))
+  · calc (1 : ℝ) = |H ⟨0, hn⟩ ⟨0, hn⟩| := (hpm _ _).symm
+      _ ≤ maxEntryNorm hn H := entry_le_maxEntryNorm hn H _ _
+
+/-- **Theorem 9.8 application (section 9.4)**, the max-entry norm of the
+scaled-transpose Hadamard inverse is `1/n`, since every entry has absolute
+value `1/n`. -/
+theorem higham9_8_hadamardInv_maxEntryNorm_eq_inv {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ) (hpm : ∀ i j : Fin n, |H i j| = 1) :
+    maxEntryNorm hn (higham9_8_hadamardInv n H) = 1 / (n : ℝ) := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have habs : ∀ i j : Fin n, |higham9_8_hadamardInv n H i j| = 1 / (n : ℝ) := by
+    intro i j
+    simp only [higham9_8_hadamardInv, abs_mul]
+    rw [hpm j i, mul_one, abs_of_nonneg (one_div_nonneg.mpr hnpos.le)]
+  refine le_antisymm ?_ ?_
+  · exact maxEntryNorm_le_of_entry_le_bound hn _ (1 / (n : ℝ))
+      (fun i j => le_of_eq (habs i j))
+  · calc 1 / (n : ℝ)
+        = |higham9_8_hadamardInv n H ⟨0, hn⟩ ⟨0, hn⟩| := (habs _ _).symm
+      _ ≤ maxEntryNorm hn (higham9_8_hadamardInv n H) :=
+        entry_le_maxEntryNorm hn _ _ _
+
+/-- **Theorem 9.8 application (section 9.4)**, `n⁻¹ Hᵀ` is a right inverse of a
+Hadamard matrix, from the row-orthogonality identity `H Hᵀ = n I`. -/
+theorem higham9_8_hadamardInv_isRightInverse {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ)
+    (horth : ∀ i j : Fin n,
+      ∑ k : Fin n, H i k * H j k = if i = j then (n : ℝ) else 0) :
+    IsRightInverse n H (higham9_8_hadamardInv n H) := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  intro i j
+  have hfac : ∑ k : Fin n, H i k * higham9_8_hadamardInv n H k j
+      = (1 / (n : ℝ)) * ∑ k : Fin n, H i k * H j k := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    simp only [higham9_8_hadamardInv]
+    ring
+  rw [hfac, horth i j]
+  by_cases hij : i = j
+  · simp only [if_pos hij]
+    exact one_div_mul_cancel hnpos.ne'
+  · simp only [if_neg hij, mul_zero]
+
+/-- **Theorem 9.8 application (section 9.4)**, the Theorem 9.8 lower-bound
+candidate `θ = (αβ)⁻¹` equals `n` for a Hadamard matrix and its scaled-transpose
+inverse, matching Higham's `ρ_n ≥ n`. -/
+theorem higham9_8_hadamard_theta_candidate_eq_card {n : ℕ} (hn : 0 < n)
+    (H : Fin n → Fin n → ℝ) (hpm : ∀ i j : Fin n, |H i j| = 1) :
+    1 / (maxEntryNorm hn H * maxEntryNorm hn (higham9_8_hadamardInv n H))
+      = (n : ℝ) := by
+  rw [higham9_8_hadamard_maxEntryNorm_eq_one hn H hpm,
+    higham9_8_hadamardInv_maxEntryNorm_eq_inv hn H hpm, one_mul, one_div_one_div]
+
+/-- **Theorem 9.8 application (section 9.4)**, Higham's growth-factor bound
+`ρ_n ≥ n` for a Hadamard matrix: for any real matrix `H` with `±1` entries and
+`H Hᵀ = n I` that admits an LU factorization `H = L U`, the entrywise growth
+factor of `U` over `H` is at least `n`.  This instantiates Theorem 9.8
+(`higham9_8_growth_factor_ge_theta_of_lu_right_inverse`) with the explicit
+inverse `n⁻¹ Hᵀ`, where `θ = (αβ)⁻¹ = n`. -/
+theorem higham9_8_hadamard_growthFactorEntry_ge_card_of_lu_right_inverse
+    {m : ℕ} (H L U : Fin (m + 1) → Fin (m + 1) → ℝ)
+    (hpm : ∀ i j : Fin (m + 1), |H i j| = 1)
+    (horth : ∀ i j : Fin (m + 1),
+      ∑ k : Fin (m + 1), H i k * H j k = if i = j then ((m + 1 : ℕ) : ℝ) else 0)
+    (hLU : LUFactSpec (m + 1) H L U)
+    (hApos : 0 < maxEntryNorm (Nat.succ_pos m) H) :
+    ((m + 1 : ℕ) : ℝ) ≤ growthFactorEntry (Nat.succ_pos m) H U hApos := by
+  have hcard : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos m
+  have hAinvpos :
+      0 < maxEntryNorm (Nat.succ_pos m) (higham9_8_hadamardInv (m + 1) H) := by
+    rw [higham9_8_hadamardInv_maxEntryNorm_eq_inv (Nat.succ_pos m) H hpm]
+    exact one_div_pos.mpr hcard
+  have hright : IsRightInverse (m + 1) H (higham9_8_hadamardInv (m + 1) H) :=
+    higham9_8_hadamardInv_isRightInverse (Nat.succ_pos m) H horth
+  have hbridge :=
+    higham9_8_growth_factor_ge_theta_of_lu_right_inverse H
+      (higham9_8_hadamardInv (m + 1) H) L U hLU hright hApos hAinvpos
+  rwa [higham9_8_hadamard_theta_candidate_eq_card (Nat.succ_pos m) H hpm] at hbridge
+
 /-! ## Equation (9.12), sine matrix lower-bound witness -/
 
 /-- **Equation (9.12)**, the real sine matrix
