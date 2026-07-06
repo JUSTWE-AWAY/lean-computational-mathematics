@@ -12013,6 +12013,42 @@ theorem higham9_14_abs_prod_leadingPivots_le_of_entries_le {n : ℕ}
   rw [hdet, hrhs] at habs
   exact habs
 
+/-- **Foundation for equation (9.14): consecutive leading-minor / pivot
+relation.**  The determinant of the `(k+1) × (k+1)` leading principal submatrix
+equals the `(k+1)`-th pivot times the determinant of the `k × k` leading
+principal submatrix.
+
+This is the classical "the `k`-th pivot is the ratio of consecutive leading
+principal minors" step of Wilkinson's complete-pivoting analysis, stated as a
+division-free product identity (so no nonsingularity hypothesis is needed).  It
+is the recursion that turns the leading-minor bound
+`higham9_14_abs_prod_leadingPivots_le_of_entries_le` into a per-pivot bound and
+ultimately the Wilkinson product. -/
+theorem higham9_14_leadingSubmatrix_det_succ {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) :
+    Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) =
+      U (Fin.castLE hk1 (Fin.last k)) (Fin.castLE hk1 (Fin.last k)) *
+        Matrix.det
+          ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+            (Fin.castLE (Nat.le_of_succ_le hk1))
+            (Fin.castLE (Nat.le_of_succ_le hk1))) := by
+  rw [higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk1,
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU
+      (Nat.le_of_succ_le hk1),
+    Fin.prod_univ_castSucc
+      (f := fun i : Fin (k + 1) => U (Fin.castLE hk1 i) (Fin.castLE hk1 i))]
+  have hprodeq :
+      (∏ i : Fin k,
+          U (Fin.castLE hk1 i.castSucc) (Fin.castLE hk1 i.castSucc))
+        = ∏ i : Fin k,
+            U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+              (Fin.castLE (Nat.le_of_succ_le hk1) i) :=
+    Finset.prod_congr rfl (fun i _ => by rw [Fin.castLE_castSucc])
+  rw [hprodeq, mul_comm]
+
 /-- **Equation (9.14)**, Wilkinson's scalar product inside the complete-pivoting
 growth upper bound:
 `2 * 3^(1/2) * ... * n^(1/(n-1))`.
