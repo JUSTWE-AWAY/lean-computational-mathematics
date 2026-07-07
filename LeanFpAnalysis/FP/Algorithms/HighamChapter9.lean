@@ -40743,6 +40743,54 @@ theorem higham9_15_selfMajorant_path_small_branch {g : ℝ}
   · rw [hst] at h
     linarith
 
+/-- **Theorem 9.1 / Theorem 9.15 support**: any exact LU certificate over a
+matrix whose leading principal minors are all nonzero has nonzero pivots
+(the product of the first `k` pivots is the `k`-th leading minor). -/
+theorem higham9_1_LUFactSpec_pivots_ne_zero_of_leading_minors_ne_zero {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (hminors : ∀ (k : ℕ) (hk : k ≤ n),
+      Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hk) (Fin.castLE hk)) ≠ 0)
+    (i : Fin n) : U i i ≠ 0 := by
+  have hk : i.val + 1 ≤ n := i.isLt
+  have hdet := higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk
+  have hne := hminors (i.val + 1) hk
+  rw [hdet] at hne
+  have hfac := Finset.prod_ne_zero_iff.mp hne
+    (⟨i.val, by omega⟩ : Fin (i.val + 1)) (Finset.mem_univ _)
+  have hcast : Fin.castLE hk (⟨i.val, by omega⟩ : Fin (i.val + 1)) = i := by
+    apply Fin.ext
+    simp
+  rw [hcast] at hfac
+  exact hfac
+
+/-- **Theorem 9.15 / Equation (9.27)**: any exact LU certificate of the
+perturbed matrix `A + ΔA` has nonzero pivots, under the Barrlund smallness
+hypothesis on `G = L⁻¹·ΔA·U⁻¹`.  This composes the perturbed-leading-minor
+nonsingularity with the pivot/minor product identity, and supplies the
+pivot-nonzeroness hypothesis needed by uniqueness
+(`higham9_1_lu_unique_of_pivots_ne_zero`) for the factorization path
+`A + t·ΔA` of the Barrlund homotopy. -/
+theorem higham9_15_perturbed_LUFactSpec_pivots_ne_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + ΔA i j) L' U')
+    (i : Fin n) : U' i i ≠ 0 := by
+  refine higham9_1_LUFactSpec_pivots_ne_zero_of_leading_minors_ne_zero
+    hLU' (fun k hk => ?_) i
+  have h := higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
+    hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk
+  exact h
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
