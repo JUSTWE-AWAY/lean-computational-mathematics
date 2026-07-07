@@ -1536,6 +1536,185 @@ theorem higham9_1_lu_exists_of_firstSchurComplement {m : ℕ}
       LUFactSpec (m + 1) A L U :=
   LUFactSpec.of_firstSchurComplement hpivot hS
 
+/-- **Theorem 9.1 support: Schur-complement determinant identity.**
+For a nonzero pivot `A 0 0`, the determinant factors through the first
+Schur complement: `det A = A 0 0 · det (luFirstSchurComplement A)`.
+Proof: one exact elimination step `E · A = R` with `E` unit lower
+triangular and `R` having a zero first column below the pivot, then
+first-column Laplace expansion of `R`. -/
+theorem higham9_1_det_eq_pivot_mul_firstSchurComplement_det {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ) (hpiv : A 0 0 ≠ 0) :
+    (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det
+      = A 0 0 *
+        (Matrix.of (luFirstSchurComplement A) : Matrix (Fin m) (Fin m) ℝ).det := by
+  classical
+  set E : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
+    Matrix.of (fun i j : Fin (m + 1) =>
+      if i = j then (1 : ℝ) else if j = 0 then -(A i 0 / A 0 0) else 0) with hE
+  set R : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
+    Matrix.of (fun i j : Fin (m + 1) =>
+      if i = 0 then A 0 j
+      else if j = 0 then 0 else A i j - A i 0 * A 0 j / A 0 0) with hR
+  have hEtri : Matrix.BlockTriangular E OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have hne : a ≠ b := fun h => by rw [h] at hab'; omega
+    have hb0 : b ≠ 0 := by
+      intro h
+      rw [h] at hab'
+      simp at hab'
+    simp only [hE, Matrix.of_apply, if_neg hne, if_neg hb0]
+  have hEdet : E.det = 1 := by
+    rw [Matrix.det_of_lowerTriangular _ hEtri]
+    refine Finset.prod_eq_one (fun i _ => ?_)
+    simp [hE]
+  have hprod : E * Matrix.of A = R := by
+    ext i j
+    simp only [Matrix.mul_apply, hE, hR, Matrix.of_apply]
+    by_cases hi : i = 0
+    · subst hi
+      rw [Finset.sum_eq_single (0 : Fin (m + 1))
+        (fun t _ ht => by
+          rw [if_neg (Ne.symm ht), if_neg ht, zero_mul])
+        (fun h => absurd (Finset.mem_univ _) h)]
+      simp
+    · have hne0i : (0 : Fin (m + 1)) ≠ i := Ne.symm hi
+      rw [← Finset.sum_subset
+        (Finset.subset_univ ({0, i} : Finset (Fin (m + 1))))
+        (fun t _ ht => by
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
+          rw [if_neg (fun h => ht.2 h.symm), if_neg ht.1, zero_mul])]
+      rw [Finset.sum_pair hne0i]
+      by_cases hj : j = 0
+      · subst hj
+        simp [hi]
+        field_simp
+        ring
+      · simp [hi, hj]
+        field_simp
+        ring
+  have hdetR : (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det = R.det := by
+    calc (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det
+        = E.det * (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det := by
+          rw [hEdet, one_mul]
+      _ = (E * Matrix.of A).det := (Matrix.det_mul _ _).symm
+      _ = R.det := by rw [hprod]
+  have hsub : R.submatrix (Fin.succAbove 0) Fin.succ
+      = (Matrix.of (luFirstSchurComplement A) : Matrix (Fin m) (Fin m) ℝ) := by
+    ext i j
+    simp only [Matrix.submatrix_apply, hR, Matrix.of_apply, Fin.zero_succAbove,
+      luFirstSchurComplement]
+    rw [if_neg (Fin.succ_ne_zero i), if_neg (Fin.succ_ne_zero j)]
+  have hRdet : R.det
+      = A 0 0 *
+        (Matrix.of (luFirstSchurComplement A) : Matrix (Fin m) (Fin m) ℝ).det := by
+    rw [Matrix.det_succ_column_zero]
+    rw [Finset.sum_eq_single (0 : Fin (m + 1))
+      (fun t _ ht => by
+        have h1 : R t 0 = 0 := by
+          simp [hR, ht]
+        rw [h1]
+        ring)
+      (fun h => absurd (Finset.mem_univ _) h)]
+    have hR00 : R 0 0 = A 0 0 := by
+      simp [hR]
+    rw [hR00, hsub]
+    simp
+  rw [hdetR, hRdet]
+
+/-- **Theorem 9.1 support**: the first Schur complement commutes with taking
+leading principal blocks. -/
+theorem higham9_1_firstSchurComplement_leadingSubmatrix_comm {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ)
+    {k : ℕ} (hk1 : k + 1 ≤ m + 1) (hk : k ≤ m) (i j : Fin k) :
+    luFirstSchurComplement
+      (fun a b : Fin (k + 1) => A (Fin.castLE hk1 a) (Fin.castLE hk1 b)) i j
+      = luFirstSchurComplement A (Fin.castLE hk i) (Fin.castLE hk j) := by
+  simp only [luFirstSchurComplement]
+  have hsi : Fin.castLE hk1 i.succ = (Fin.castLE hk i).succ := Fin.ext (by simp)
+  have hsj : Fin.castLE hk1 j.succ = (Fin.castLE hk j).succ := Fin.ext (by simp)
+  have h0 : Fin.castLE hk1 (0 : Fin (k + 1)) = (0 : Fin (m + 1)) :=
+    Fin.ext (by simp)
+  rw [hsi, hsj, h0]
+
+/-- **Theorem 9.1 support: leading-minor Schur identity.**  For a nonzero
+pivot, the `(k+1)`-st leading minor of `A` is the pivot times the `k`-th
+leading minor of the first Schur complement. -/
+theorem higham9_1_leadingSubmatrix_det_eq_pivot_mul_schur {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ) (hpiv : A 0 0 ≠ 0)
+    {k : ℕ} (hk1 : k + 1 ≤ m + 1) (hk : k ≤ m) :
+    Matrix.det ((Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).submatrix
+        (Fin.castLE hk1) (Fin.castLE hk1))
+      = A 0 0 * Matrix.det
+          ((Matrix.of (luFirstSchurComplement A) :
+              Matrix (Fin m) (Fin m) ℝ).submatrix
+            (Fin.castLE hk) (Fin.castLE hk)) := by
+  have h0 : Fin.castLE hk1 (0 : Fin (k + 1)) = (0 : Fin (m + 1)) :=
+    Fin.ext (by simp)
+  have hpiv' : (fun a b : Fin (k + 1) =>
+      A (Fin.castLE hk1 a) (Fin.castLE hk1 b)) 0 0 ≠ 0 := by
+    simpa [h0] using hpiv
+  have h1 := higham9_1_det_eq_pivot_mul_firstSchurComplement_det
+    (fun a b : Fin (k + 1) => A (Fin.castLE hk1 a) (Fin.castLE hk1 b)) hpiv'
+  have hL : (Matrix.of (fun a b : Fin (k + 1) =>
+      A (Fin.castLE hk1 a) (Fin.castLE hk1 b))
+      : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ)
+      = (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1) := rfl
+  have hS : (Matrix.of (luFirstSchurComplement
+      (fun a b : Fin (k + 1) => A (Fin.castLE hk1 a) (Fin.castLE hk1 b)))
+      : Matrix (Fin k) (Fin k) ℝ)
+      = (Matrix.of (luFirstSchurComplement A) :
+          Matrix (Fin m) (Fin m) ℝ).submatrix
+          (Fin.castLE hk) (Fin.castLE hk) := by
+    ext i j
+    simp only [Matrix.of_apply, Matrix.submatrix_apply]
+    exact higham9_1_firstSchurComplement_leadingSubmatrix_comm A hk1 hk i j
+  rw [hL, hS] at h1
+  rw [h1]
+  congr 1
+
+/-- **Theorem 9.1 (existence direction): LU existence from nonvanishing
+leading principal minors.**  If every leading principal minor of `A` is
+nonzero, then `A` has an exact unit-lower/upper LU certificate.  This is the
+classical existence statement of Theorem 9.1, proved by induction on the
+dimension through the first Schur complement (whose leading minors are
+nonzero by the leading-minor Schur identity). -/
+theorem higham9_1_lu_exists_of_leading_minors_ne_zero : ∀ {n : ℕ}
+    (A : Fin n → Fin n → ℝ),
+    (∀ (k : ℕ) (hk : k ≤ n),
+      Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hk) (Fin.castLE hk)) ≠ 0) →
+    ∃ L U : Fin n → Fin n → ℝ, LUFactSpec n A L U := by
+  intro n
+  induction n with
+  | zero =>
+      intro A _
+      exact ⟨A, A, ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
+        fun i => i.elim0⟩⟩
+  | succ m ih =>
+      intro A hminors
+      have h1le : (1 : ℕ) ≤ m + 1 := by omega
+      have hpiv : A 0 0 ≠ 0 := by
+        have h1 := hminors 1 h1le
+        rw [Matrix.det_fin_one] at h1
+        have h0 : Fin.castLE h1le (0 : Fin 1) = (0 : Fin (m + 1)) :=
+          Fin.ext (by simp)
+        simpa [h0] using h1
+      have hSminors : ∀ (k : ℕ) (hk : k ≤ m),
+          Matrix.det ((Matrix.of (luFirstSchurComplement A) :
+              Matrix (Fin m) (Fin m) ℝ).submatrix
+            (Fin.castLE hk) (Fin.castLE hk)) ≠ 0 := by
+        intro k hk
+        have hk1 : k + 1 ≤ m + 1 := by omega
+        have hid := higham9_1_leadingSubmatrix_det_eq_pivot_mul_schur
+          A hpiv hk1 hk
+        have hnz := hminors (k + 1) hk1
+        rw [hid] at hnz
+        exact (mul_ne_zero_iff.mp hnz).2
+      obtain ⟨L₁, U₁, hS⟩ := ih (luFirstSchurComplement A) hSminors
+      exact higham9_1_lu_exists_of_firstSchurComplement hpiv hS
+
 /-- Sum truncation over a leading `Fin k` prefix when all later terms vanish.
 This is the small finite-sum adapter used to pass exact LU certificates to
 leading principal blocks. -/
@@ -40790,6 +40969,32 @@ theorem higham9_15_perturbed_LUFactSpec_pivots_ne_zero {n : ℕ}
   have h := higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
     hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk
   exact h
+
+/-- **Theorem 9.15 / Equation (9.27): the perturbed matrix retains an LU
+factorization.**  Under Barrlund's smallness hypothesis on
+`G = L⁻¹·ΔA·U⁻¹`, the matrix `A + ΔA` has an exact unit-lower/upper LU
+certificate.  Applied to `t·ΔA` for `t ∈ [0,1]` (the hypothesis is monotone
+in `t`), the whole Barrlund homotopy path `A + t·ΔA` carries LU
+factorizations — with nonzero pivots by
+`higham9_15_perturbed_LUFactSpec_pivots_ne_zero`, hence unique by
+`higham9_1_lu_unique_of_pivots_ne_zero`. -/
+theorem higham9_15_perturbed_lu_exists {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + ΔA i j) L' U' :=
+  higham9_1_lu_exists_of_leading_minors_ne_zero
+    (fun i j => A i j + ΔA i j)
+    (fun _ hk => higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
+      hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk)
 
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
