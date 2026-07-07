@@ -12482,6 +12482,90 @@ theorem higham9_14_completePivotWilkinsonBound_monotone :
   intro n m hnm
   exact higham9_14_completePivotWilkinsonBound_le_of_le hnm
 
+/-- **Equation (9.14)**, Wilkinson's complete-pivoting max-pivot bound —
+sequence level.  If positive "pivots" `p 1, …, p n` satisfy the segment
+Hadamard constraint `∏_{i=m}^{k} p i ≤ √(j^j) · (p m)^j` with `j = k - m + 1`
+for every `1 ≤ m ≤ k ≤ n` (under complete pivoting this is the Hadamard
+determinant bound applied to the leading `j × j` block of the stage-`m`
+reduced matrix, whose largest-magnitude entry is the pivot `p m`), then EVERY
+pivot — not only the last — satisfies
+`p k / p 1 ≤ higham9_14_completePivotWilkinsonBound n`.
+
+The proof applies the analytic core `higham9_14_wilkinson_ratio_bound` to the
+reversed truncated sequence `t ↦ p (k + 1 - t)` of length `k`, whose length-`j`
+prefix constraints are exactly the `[k+1-j, k]` segment instances of `hpiv`,
+and then enlarges the resulting `WilkinsonBound k` to `WilkinsonBound n` by
+`higham9_14_completePivotWilkinsonBound_le_of_le`.  Together with the
+growth-factor identification `rho_n^c = max_k p k / p 1`, this is the full
+sequence-level content of the (9.14) upper bound; only the
+Gaussian-elimination iterate model discharging `hpiv` remains matrix-level. -/
+theorem higham9_14_wilkinson_max_pivot_bound {n : ℕ}
+    (p : ℕ → ℝ) (hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k)
+    (hpiv : ∀ m k, 1 ≤ m → m ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc m k, p i
+        ≤ Real.sqrt (((k - m + 1 : ℕ) : ℝ) ^ (k - m + 1)) * p m ^ (k - m + 1))
+    {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
+    p k / p 1 ≤ higham9_14_completePivotWilkinsonBound n := by
+  classical
+  set r : ℕ → ℝ := fun t => p (k + 1 - t) with hr
+  have hrpos : ∀ t, 1 ≤ t → t ≤ k → 0 < r t := by
+    intro t ht1 htk
+    exact hpos (k + 1 - t) (by omega) (by omega)
+  have hrpiv : ∀ j, 1 ≤ j → j ≤ k →
+      ∏ t ∈ Finset.Icc 1 j, r t
+        ≤ Real.sqrt ((j : ℝ) ^ j) * r j ^ j := by
+    intro j hj1 hjk
+    have hm1 : 1 ≤ k + 1 - j := by omega
+    have hmk : k + 1 - j ≤ k := by omega
+    have hj_eq : k - (k + 1 - j) + 1 = j := by omega
+    have hseg := hpiv (k + 1 - j) k hm1 hmk hkn
+    rw [hj_eq] at hseg
+    have hprod_eq : ∏ t ∈ Finset.Icc 1 j, r t
+        = ∏ i ∈ Finset.Icc (k + 1 - j) k, p i := by
+      refine Finset.prod_nbij' (fun t => k + 1 - t) (fun i => k + 1 - i)
+        ?_ ?_ ?_ ?_ ?_
+      · intro t ht
+        simp only [Finset.mem_Icc] at ht ⊢
+        omega
+      · intro i hi
+        simp only [Finset.mem_Icc] at hi ⊢
+        omega
+      · intro t ht
+        simp only [Finset.mem_Icc] at ht
+        show k + 1 - (k + 1 - t) = t
+        omega
+      · intro i hi
+        simp only [Finset.mem_Icc] at hi
+        show k + 1 - (k + 1 - i) = i
+        omega
+      · intro t ht
+        rfl
+    rw [hprod_eq]
+    simpa [hr] using hseg
+  have hcore := higham9_14_wilkinson_ratio_bound (n := k) hk1 r hrpos hrpiv
+  have hr1 : r 1 = p k := by simp [hr]
+  have hrk : r k = p 1 := by
+    have hkk : k + 1 - k = 1 := by omega
+    simp [hr, hkk]
+  rw [hr1, hrk] at hcore
+  exact hcore.trans (higham9_14_completePivotWilkinsonBound_le_of_le hkn)
+
+/-- **Equation (9.14)**, product form of the sequence-level max-pivot bound:
+every pivot is bounded by Wilkinson's displayed complete-pivoting RHS times
+the first pivot.  This is the shape consumed by max-entry growth-factor
+adapters (`p 1` is the max entry of the original matrix under complete
+pivoting, `p k` the max entry of the stage-`k` reduced matrix). -/
+theorem higham9_14_wilkinson_pivot_le_bound_mul {n : ℕ} (hn : 1 ≤ n)
+    (p : ℕ → ℝ) (hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k)
+    (hpiv : ∀ m k, 1 ≤ m → m ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc m k, p i
+        ≤ Real.sqrt (((k - m + 1 : ℕ) : ℝ) ^ (k - m + 1)) * p m ^ (k - m + 1))
+    {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
+    p k ≤ higham9_14_completePivotWilkinsonBound n * p 1 := by
+  have h := higham9_14_wilkinson_max_pivot_bound p hpos hpiv hk1 hkn
+  have hp1 : 0 < p 1 := hpos 1 le_rfl hn
+  exact (div_le_iff₀ hp1).mp h
+
 /-- **Problem 9.11 / equation (9.15)**, the source growth-function set
 underlying `g(n) = sup_A rho_n^c(A)`, parameterized by the still-separate
 complete-pivoting growth map `rhoC`. -/
