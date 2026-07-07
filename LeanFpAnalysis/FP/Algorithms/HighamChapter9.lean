@@ -40996,6 +40996,56 @@ theorem higham9_15_perturbed_lu_exists {n : ℕ}
     (fun _ hk => higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
       hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk)
 
+/-- **Theorem 9.15 support**: each leading principal minor is continuous
+along the perturbation path `t ↦ A + t·ΔA`. -/
+theorem higham9_15_leading_minor_path_continuous {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk : k ≤ n) :
+    Continuous (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det) := by
+  apply Continuous.matrix_det
+  apply continuous_matrix
+  intro i j
+  simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul]
+  fun_prop
+
+/-- **Theorem 9.15 support**: the ratio of consecutive leading minors (the
+`(k+1)`-st pivot of any exact LU certificate) is continuous on any parameter
+set where the `k`-th leading minor does not vanish — e.g. on `[0, 1]` under
+Barrlund's smallness hypothesis, by
+`higham9_15_perturbed_leading_minor_ne_zero`. -/
+theorem higham9_15_pivot_ratio_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n) (hk : k ≤ n)
+    {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk1) (Fin.castLE hk1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det) s :=
+  ((higham9_15_leading_minor_path_continuous A ΔA hk1).continuousOn).div
+    ((higham9_15_leading_minor_path_continuous A ΔA hk).continuousOn) hden
+
+/-- **Theorem 9.1 / Theorem 9.15 support**: in any exact LU certificate,
+each pivot is the ratio of consecutive leading principal minors (when the
+smaller one is nonzero).  Together with
+`higham9_15_pivot_ratio_path_continuousOn` and uniqueness, the pivots of the
+factorization path `A + t·ΔA` are continuous functions of `t`. -/
+theorem higham9_1_pivot_eq_leading_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) ≠ 0) :
+    U (Fin.castLE hk1 (Fin.last k)) (Fin.castLE hk1 (Fin.last k))
+      = Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) /
+        Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) := by
+  rw [higham9_14_leadingSubmatrix_det_succ hLU hk1]
+  rw [mul_div_assoc, div_self hden, mul_one]
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
