@@ -41299,6 +41299,109 @@ theorem higham9_15_borderedMinor_eq_L_mul_pivots {n : ℕ}
     (fun a => hLU.L_diag a) (fun a b hab => hLU.L_upper_zero a b hab) hk1 i]
   rfl
 
+/-- **Theorem 9.15 support**: any minor (arbitrary row/column selections) is
+continuous along the perturbation path `t ↦ A + t·ΔA`.  Specializes to the
+bordered minors of the `L`/`U` entry formulas and to the leading minors. -/
+theorem higham9_15_minor_path_continuous {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ}
+    (f g : Fin k → Fin n) :
+    Continuous (fun t : ℝ => ((A + t • ΔA).submatrix f g).det) := by
+  apply Continuous.matrix_det
+  apply continuous_matrix
+  intro i j
+  simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul]
+  fun_prop
+
+/-- **Theorem 9.15 support**: the `U`-entry path map — the bordered minor
+divided by the pivot product (equivalently, by the leading minor) — is
+continuous on any parameter set where the leading minor does not vanish.
+By `higham9_15_borderedMinor_eq_pivots_mul_U` and
+`higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag`, this map equals
+`t ↦ U(t) k j` for the unique factorization path `A + t·ΔA`. -/
+theorem higham9_15_U_entry_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n)
+    (j : Fin n) {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hk1))
+        (Fin.castLE (Nat.le_of_succ_le hk1))).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk1)
+          (higham9_15_borderedCols hk1 j)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))).det) s :=
+  ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn).div
+    ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn) hden
+
+/-- **Theorem 9.15 support**: the `L`-entry path map — the bordered-rows
+minor divided by the `(k+1)`-st leading minor — is continuous on any
+parameter set where that leading minor does not vanish.  By
+`higham9_15_borderedMinor_eq_L_mul_pivots` and the leading-minor identity,
+this map equals `t ↦ L(t) i k` for the unique factorization path. -/
+theorem higham9_15_L_entry_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n)
+    (i : Fin n) {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE hk1)
+        (Fin.castLE hk1)).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (higham9_15_borderedRows hk1 i)
+          (Fin.castLE hk1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hk1)
+          (Fin.castLE hk1)).det) s :=
+  ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn).div
+    ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn) hden
+
+/-- **Theorem 9.15 support: the `U`-entry minor-ratio formula.**  In any
+exact LU certificate over a matrix whose `k`-th leading minor is nonzero,
+`U k j` equals the bordered minor divided by the leading minor. -/
+theorem higham9_15_U_entry_eq_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (j : Fin n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) ≠ 0) :
+    U ⟨k, hk1⟩ j
+      = ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)).det /
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))).det := by
+  rw [higham9_15_borderedMinor_eq_pivots_mul_U hLU hk1 j,
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU
+      (Nat.le_of_succ_le hk1)]
+  have hprod : (∏ i : Fin k,
+      U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+        (Fin.castLE (Nat.le_of_succ_le hk1) i)) ≠ 0 := by
+    rw [← higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU
+      (Nat.le_of_succ_le hk1)]
+    exact hden
+  rw [mul_comm, mul_div_assoc, div_self hprod, mul_one]
+
+/-- **Theorem 9.15 support: the `L`-entry minor-ratio formula.**  In any
+exact LU certificate over a matrix whose `(k+1)`-st leading minor is
+nonzero, `L i k` equals the bordered-rows minor divided by that leading
+minor. -/
+theorem higham9_15_L_entry_eq_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (i : Fin n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) ≠ 0) :
+    L i ⟨k, hk1⟩
+      = ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (higham9_15_borderedRows hk1 i) (Fin.castLE hk1)).det /
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)).det := by
+  rw [higham9_15_borderedMinor_eq_L_mul_pivots hLU hk1 i,
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk1]
+  have hprod : (∏ c : Fin (k + 1),
+      U (Fin.castLE hk1 c) (Fin.castLE hk1 c)) ≠ 0 := by
+    rw [← higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk1]
+    exact hden
+  rw [mul_div_assoc, div_self hprod, mul_one]
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
