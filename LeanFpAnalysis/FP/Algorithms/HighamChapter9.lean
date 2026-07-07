@@ -40518,6 +40518,152 @@ theorem higham9_15_perturbed_leading_minor_eq {n : ℕ}
   exact higham9_15_leadingSubmatrix_det_triple L (1 + Linv * ΔA * Uinv) U
     hL_diag hL hU hk
 
+/-- **Theorem 9.15 support**: an operator-2-norm bound transfers to every
+leading principal submatrix (zero-padding argument). -/
+theorem higham9_15_opNorm2Le_leadingSubmatrix {n : ℕ}
+    (M : Fin n → Fin n → ℝ) {c : ℝ} (hM : opNorm2Le M c)
+    {k : ℕ} (hk : k ≤ n) :
+    opNorm2Le (fun i j : Fin k => M (Fin.castLE hk i) (Fin.castLE hk j)) c := by
+  classical
+  intro x
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  set xhat : Fin n → ℝ :=
+    fun p => if h : p.val < k then x ⟨p.val, h⟩ else 0 with hxhat
+  have hxhat_e : ∀ i : Fin k, xhat (e i) = x i := by
+    intro i
+    have h : (e i).val < k := by simp [he]
+    simp only [hxhat]
+    rw [dif_pos h]
+    congr 1
+  have hxhat_zero : ∀ p : Fin n,
+      p ∉ (Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩ → xhat p = 0 := by
+    intro p hp
+    have hpk : k ≤ p.val := by
+      by_contra hlt
+      push_neg at hlt
+      exact hp (Finset.mem_map.mpr
+        ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+          apply Fin.ext; simp [he]⟩)
+    simp only [hxhat]
+    rw [dif_neg (by omega)]
+  have hSq : vecNorm2Sq xhat = vecNorm2Sq x := by
+    unfold vecNorm2Sq
+    rw [← Finset.sum_subset
+      (Finset.subset_univ ((Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩))
+      (fun p _ hp => by rw [hxhat_zero p hp]; ring)]
+    rw [Finset.sum_map]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    simp only [Function.Embedding.coeFn_mk]
+    rw [hxhat_e i]
+  have hxnorm : vecNorm2 xhat = vecNorm2 x := by
+    unfold vecNorm2
+    rw [hSq]
+  have hcoord : ∀ i : Fin k,
+      matMulVec k (fun a b : Fin k => M (e a) (e b)) x i
+        = matMulVec n M xhat (e i) := by
+    intro i
+    unfold matMulVec
+    rw [← Finset.sum_subset
+      (Finset.subset_univ ((Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩))
+      (fun p _ hp => by rw [hxhat_zero p hp]; ring)]
+    rw [Finset.sum_map]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    simp only [Function.Embedding.coeFn_mk]
+    rw [hxhat_e j]
+  have hnormle :
+      vecNorm2 (matMulVec k (fun a b : Fin k => M (e a) (e b)) x)
+        ≤ vecNorm2 (matMulVec n M xhat) := by
+    unfold vecNorm2
+    apply Real.sqrt_le_sqrt
+    unfold vecNorm2Sq
+    calc (∑ i : Fin k,
+            matMulVec k (fun a b : Fin k => M (e a) (e b)) x i ^ 2)
+        = ∑ i : Fin k, matMulVec n M xhat (e i) ^ 2 :=
+          Finset.sum_congr rfl (fun i _ => by rw [hcoord i])
+      _ = ∑ p ∈ (Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩,
+            matMulVec n M xhat p ^ 2 := by
+          rw [Finset.sum_map]
+          rfl
+      _ ≤ ∑ p : Fin n, matMulVec n M xhat p ^ 2 :=
+          Finset.sum_le_sum_of_subset_of_nonneg
+            (Finset.subset_univ _) (fun p _ _ => sq_nonneg _)
+  calc vecNorm2 (matMulVec k (fun a b : Fin k => M (e a) (e b)) x)
+      ≤ vecNorm2 (matMulVec n M xhat) := hnormle
+    _ ≤ c * vecNorm2 xhat := hM xhat
+    _ = c * vecNorm2 x := by rw [hxnorm]
+
+/-- **Theorem 9.15 support**: `I + B` is nonsingular whenever `B` has an
+operator-2-norm bound below one (no nonzero kernel vector survives the
+contraction). -/
+theorem higham9_15_det_one_add_ne_zero_of_opNorm2Le_lt_one {k : ℕ}
+    (B : Fin k → Fin k → ℝ) {c : ℝ} (hc : c < 1)
+    (hB : opNorm2Le B c) :
+    ((1 : Matrix (Fin k) (Fin k) ℝ) + Matrix.of B).det ≠ 0 := by
+  classical
+  intro hdet
+  obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  rw [Matrix.add_mulVec, Matrix.one_mulVec] at hv
+  have hBv : ∀ i : Fin k, matMulVec k B v i = -(v i) := by
+    intro i
+    have hcoord := congrFun hv i
+    simp only [Pi.add_apply, Pi.zero_apply] at hcoord
+    have hmv : (Matrix.of B).mulVec v i = matMulVec k B v i := rfl
+    rw [hmv] at hcoord
+    linarith
+  have h1 : vecNorm2 (matMulVec k B v) = vecNorm2 v := by
+    unfold vecNorm2
+    congr 1
+    unfold vecNorm2Sq
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [hBv i]
+    ring
+  have h2 := hB v
+  rw [h1] at h2
+  have hvpos : 0 < vecNorm2 v := by
+    rcases (vecNorm2_nonneg v).lt_or_eq with h | h
+    · exact h
+    · exact absurd (funext ((vecNorm2_eq_zero_iff v).mp h.symm)) hv0
+  nlinarith
+
+/-- **Theorem 9.15 / Equation (9.27): perturbed leading minors are
+nonsingular.**  If `A = L·U` with unit-lower `L`, upper `U`, nonzero pivots,
+and the normalized perturbation `G = L⁻¹·ΔA·U⁻¹` has an operator-2-norm
+bound below one, then every leading principal minor of `A + ΔA` is nonzero —
+so the perturbed matrix retains an LU factorization.  This is the existence
+leg of the Barrlund homotopy for (9.27): applied to `t·ΔA` for `t ∈ [0, 1]`
+(the hypothesis is monotone in `t`), the entire path `A + t·ΔA` keeps
+nonsingular leading minors. -/
+theorem higham9_15_perturbed_leading_minor_ne_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {k : ℕ} (hk : k ≤ n) :
+    ((A + ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det ≠ 0 := by
+  classical
+  rw [higham9_15_perturbed_leading_minor_eq A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hk]
+  apply mul_ne_zero
+  · have hsub1 : ((1 + Linv * ΔA * Uinv).submatrix
+        (Fin.castLE hk) (Fin.castLE hk))
+        = 1 + Matrix.of (fun i j : Fin k =>
+            (Linv * ΔA * Uinv) (Fin.castLE hk i) (Fin.castLE hk j)) := by
+      ext i j
+      simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.one_apply,
+        Matrix.of_apply, (Fin.castLE_injective hk).eq_iff]
+    rw [hsub1]
+    exact higham9_15_det_one_add_ne_zero_of_opNorm2Le_lt_one _ hc
+      (higham9_15_opNorm2Le_leadingSubmatrix
+        (fun i j : Fin n => (Linv * ΔA * Uinv) i j) hG hk)
+  · exact Finset.prod_ne_zero_iff.mpr (fun i _ => hpivnz _)
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
