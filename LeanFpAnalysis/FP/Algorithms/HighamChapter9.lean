@@ -23183,6 +23183,20 @@ theorem higham9_14_f_nonneg {u : ℝ} (hu : 0 ≤ u) :
   have hu3 : 0 ≤ u ^ 3 := pow_nonneg hu 3
   nlinarith
 
+/-- **Equation (9.22)**, monotonicity of the source scalar
+`f(u)=4u+3u²+u³` on the nonnegative real line. -/
+theorem higham9_14_f_mono_nonneg {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
+    higham9_14_f u ≤ higham9_14_f v := by
+  unfold higham9_14_f
+  have hv : 0 ≤ v := hu.trans huv
+  have hsq : u ^ 2 ≤ v ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr huv) (add_nonneg hv hu)]
+  have hcube : u ^ 3 ≤ v ^ 3 := by
+    have htail : 0 ≤ v ^ 2 + v * u + u ^ 2 := by
+      nlinarith [sq_nonneg v, mul_nonneg hv hu, sq_nonneg u]
+    nlinarith [mul_nonneg (sub_nonneg.mpr huv) htail]
+  nlinarith
+
 /-- **Theorem 9.14**, denominator-cleared form of the source relation between
 `f(u)` and `h(u)`. -/
 theorem higham9_14_h_mul_one_sub_eq_f {u : ℝ} (hden : 1 - u ≠ 0) :
