@@ -40377,6 +40377,147 @@ theorem higham9_15_normalized_Gtilde_factorization_matrix {n : ℕ}
       rw [hA]
     _ = 1 - LhatInv * ΔA * UhatInv := hbase
 
+/-- **Theorem 9.15 support**: the leading `k × k` block of a product `L * X`
+with lower-triangular left factor is the product of the leading blocks. -/
+theorem higham9_15_leadingSubmatrix_mul_of_lower_left {n : ℕ}
+    (L X : Matrix (Fin n) (Fin n) ℝ)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    {k : ℕ} (hk : k ≤ n) :
+    (L * X).submatrix (Fin.castLE hk) (Fin.castLE hk)
+      = L.submatrix (Fin.castLE hk) (Fin.castLE hk)
+        * X.submatrix (Fin.castLE hk) (Fin.castLE hk) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, L (e i) (e m) * X (e m) (e j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, L (e i) p * X p (e j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => L (e i) p * X p (e j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e i).val < p.val := by
+    have h1 : (e i).val = i.val := by simp [he]
+    have h2 : i.val < k := i.isLt
+    omega
+  rw [hL (e i) p hlt, zero_mul]
+
+/-- **Theorem 9.15 support**: the leading `k × k` block of a product `X * U`
+with upper-triangular right factor is the product of the leading blocks. -/
+theorem higham9_15_leadingSubmatrix_mul_of_upper_right {n : ℕ}
+    (X U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk : k ≤ n) :
+    (X * U).submatrix (Fin.castLE hk) (Fin.castLE hk)
+      = X.submatrix (Fin.castLE hk) (Fin.castLE hk)
+        * U.submatrix (Fin.castLE hk) (Fin.castLE hk) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, X (e i) (e m) * U (e m) (e j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, X (e i) p * U p (e j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => X (e i) p * U p (e j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e j).val < p.val := by
+    have h1 : (e j).val = j.val := by simp [he]
+    have h2 : j.val < k := j.isLt
+    omega
+  rw [hU p (e j) hlt, mul_zero]
+
+/-- **Theorem 9.15 support**: determinant of the leading block of a
+unit-lower × middle × upper product. -/
+theorem higham9_15_leadingSubmatrix_det_triple {n : ℕ}
+    (L M U : Matrix (Fin n) (Fin n) ℝ)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk : k ≤ n) :
+    ((L * M * U).submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+      = (M.submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+        * ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  rw [higham9_15_leadingSubmatrix_mul_of_upper_right (L * M) U hU hk,
+    higham9_15_leadingSubmatrix_mul_of_lower_left L M hL hk,
+    Matrix.det_mul, Matrix.det_mul]
+  have hLtri : Matrix.BlockTriangular (L.submatrix e e) OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have : (e a).val < (e b).val := by simp [he]; exact hab'
+    simp only [Matrix.submatrix_apply]
+    exact hL (e a) (e b) this
+  have hUtri : Matrix.BlockTriangular (U.submatrix e e) id := by
+    intro a b hab
+    have hab' : b.val < a.val := by simpa using hab
+    have : (e b).val < (e a).val := by simp [he]; exact hab'
+    simp only [Matrix.submatrix_apply]
+    exact hU (e a) (e b) this
+  have hLdet : (L.submatrix e e).det = 1 := by
+    rw [Matrix.det_of_lowerTriangular _ hLtri]
+    refine Finset.prod_eq_one ?_
+    intro i _
+    simp only [Matrix.submatrix_apply]
+    exact hL_diag (e i)
+  have hUdet : (U.submatrix e e).det
+      = ∏ i : Fin k, U (e i) (e i) := by
+    rw [Matrix.det_of_upperTriangular hUtri]
+    exact Finset.prod_congr rfl (fun i _ => by simp only [Matrix.submatrix_apply])
+  rw [hLdet, hUdet, one_mul]
+
+/-- **Theorem 9.15 / Equation (9.27) foundation: perturbed leading minors.**
+If `A = L·U` with `L` unit lower and `U` upper triangular, and `Linv`/`Uinv`
+are inverse certificates, then for `G = Linv·ΔA·Uinv` the perturbed matrix
+factors as `A + ΔA = L·(I + G)·U`, so every leading principal minor of
+`A + ΔA` equals the corresponding leading minor of `I + G` times the product
+of the first `k` pivots of `U`.
+
+This is the existence engine of the Barrlund homotopy for (9.27): whenever
+the leading minors of `I + G` are nonzero (e.g. from `‖G‖₂ < 1`) and the
+pivots are nonzero, the perturbed matrix keeps nonsingular leading minors,
+hence retains an LU factorization. -/
+theorem higham9_15_perturbed_leading_minor_eq {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    {k : ℕ} (hk : k ≤ n) :
+    ((A + ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+      = ((1 + Linv * ΔA * Uinv).submatrix
+          (Fin.castLE hk) (Fin.castLE hk)).det
+        * ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) := by
+  have hLL : L * Linv = 1 := mul_eq_one_comm.mp hLinv
+  have hUU : Uinv * U = 1 := mul_eq_one_comm.mp hUinv
+  have hfact : A + ΔA = L * (1 + Linv * ΔA * Uinv) * U := by
+    calc A + ΔA
+        = L * U + (L * Linv) * ΔA * (Uinv * U) := by
+          rw [hLL, hUU, hLU]
+          noncomm_ring
+      _ = L * (1 + Linv * ΔA * Uinv) * U := by
+          noncomm_ring
+  rw [hfact]
+  exact higham9_15_leadingSubmatrix_det_triple L (1 + Linv * ΔA * Uinv) U
+    hL_diag hL hU hk
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
