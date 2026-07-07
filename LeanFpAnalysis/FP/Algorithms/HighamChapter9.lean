@@ -40996,6 +40996,182 @@ theorem higham9_15_perturbed_lu_exists {n : ℕ}
     (fun _ hk => higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
       hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk)
 
+/-- **Theorem 9.15 support**: each leading principal minor is continuous
+along the perturbation path `t ↦ A + t·ΔA`. -/
+theorem higham9_15_leading_minor_path_continuous {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk : k ≤ n) :
+    Continuous (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det) := by
+  apply Continuous.matrix_det
+  apply continuous_matrix
+  intro i j
+  simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul]
+  fun_prop
+
+/-- **Theorem 9.15 support**: the ratio of consecutive leading minors (the
+`(k+1)`-st pivot of any exact LU certificate) is continuous on any parameter
+set where the `k`-th leading minor does not vanish — e.g. on `[0, 1]` under
+Barrlund's smallness hypothesis, by
+`higham9_15_perturbed_leading_minor_ne_zero`. -/
+theorem higham9_15_pivot_ratio_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n) (hk : k ≤ n)
+    {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk1) (Fin.castLE hk1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det) s :=
+  ((higham9_15_leading_minor_path_continuous A ΔA hk1).continuousOn).div
+    ((higham9_15_leading_minor_path_continuous A ΔA hk).continuousOn) hden
+
+/-- **Theorem 9.1 / Theorem 9.15 support**: in any exact LU certificate,
+each pivot is the ratio of consecutive leading principal minors (when the
+smaller one is nonzero).  Together with
+`higham9_15_pivot_ratio_path_continuousOn` and uniqueness, the pivots of the
+factorization path `A + t·ΔA` are continuous functions of `t`. -/
+theorem higham9_1_pivot_eq_leading_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) ≠ 0) :
+    U (Fin.castLE hk1 (Fin.last k)) (Fin.castLE hk1 (Fin.last k))
+      = Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) /
+        Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) := by
+  rw [higham9_14_leadingSubmatrix_det_succ hLU hk1]
+  rw [mul_div_assoc, div_self hden, mul_one]
+
+/-- **Theorem 9.15 support**: the leading-rows block of a product `L * X`
+with lower-triangular left factor factors through the leading block of `L`,
+for an arbitrary column selection `g`. -/
+theorem higham9_15_leadingRows_mul_of_lower_left {n : ℕ}
+    (L X : Matrix (Fin n) (Fin n) ℝ)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    {k : ℕ} (hk : k ≤ n) (g : Fin k → Fin n) :
+    (L * X).submatrix (Fin.castLE hk) g
+      = L.submatrix (Fin.castLE hk) (Fin.castLE hk)
+        * X.submatrix (Fin.castLE hk) g := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, L (e i) (e m) * X (e m) (g j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, L (e i) p * X p (g j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => L (e i) p * X p (g j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e i).val < p.val := by
+    have h1 : (e i).val = i.val := by simp [he]
+    have h2 : i.val < k := i.isLt
+    omega
+  rw [hL (e i) p hlt, zero_mul]
+
+/-- The bordered column selector: the first `k` columns are the leading ones
+and the last column is `j`. -/
+def higham9_15_borderedCols {n : ℕ} {k : ℕ} (hk1 : k + 1 ≤ n)
+    (j : Fin n) : Fin (k + 1) → Fin n :=
+  fun c => if h : c.val < k then ⟨c.val, by omega⟩ else j
+
+@[simp] lemma higham9_15_borderedCols_last {n : ℕ} {k : ℕ}
+    (hk1 : k + 1 ≤ n) (j : Fin n) :
+    higham9_15_borderedCols hk1 j (Fin.last k) = j := by
+  simp [higham9_15_borderedCols]
+
+lemma higham9_15_borderedCols_castSucc {n : ℕ} {k : ℕ}
+    (hk1 : k + 1 ≤ n) (j : Fin n) (c : Fin k) :
+    higham9_15_borderedCols hk1 j c.castSucc
+      = ⟨c.val, by have := c.isLt; omega⟩ := by
+  simp [higham9_15_borderedCols, c.isLt]
+
+/-- **Theorem 9.15 support**: determinant of the bordered `U`-block.  Taking
+the first `k + 1` rows of upper-triangular `U` with the first `k` columns and
+an arbitrary bordering column `j` gives determinant
+`(∏_{i<k} U i i) · U k j`. -/
+theorem higham9_15_borderedU_det {n : ℕ}
+    (U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (j : Fin n) :
+    (U.submatrix (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)).det
+      = (∏ i : Fin k, U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+          (Fin.castLE (Nat.le_of_succ_le hk1) i))
+        * U ⟨k, hk1⟩ j := by
+  classical
+  have htri : Matrix.BlockTriangular
+      (U.submatrix (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)) id := by
+    intro a b hab
+    have hab' : b.val < a.val := by simpa using hab
+    have hbk : b.val < k := by have := a.isLt; omega
+    simp only [Matrix.submatrix_apply]
+    have hcol : higham9_15_borderedCols hk1 j b = ⟨b.val, by omega⟩ := by
+      simp [higham9_15_borderedCols, hbk]
+    rw [hcol]
+    exact hU _ _ (by simpa using hab')
+  rw [Matrix.det_of_upperTriangular htri]
+  rw [Fin.prod_univ_castSucc (f := fun c : Fin (k + 1) =>
+    (U.submatrix (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)) c c)]
+  congr 1
+  · refine Finset.prod_congr rfl (fun c _ => ?_)
+    simp only [Matrix.submatrix_apply]
+    rw [higham9_15_borderedCols_castSucc]
+    rfl
+  · simp only [Matrix.submatrix_apply, higham9_15_borderedCols_last]
+    rfl
+
+/-- **Theorem 9.15 support: bordered-minor identity for the `U` entries.**
+For an exact LU certificate, the bordered minor of `A` (first `k + 1` rows,
+first `k` columns plus column `j`) equals the product of the first `k`
+pivots times `U k j`.  With the pivot product nonzero this expresses every
+entry of row `k` of `U` as a ratio of minors of `A` — the Cramer-style
+formula that makes the factor entries continuous along the Barrlund
+homotopy path. -/
+theorem higham9_15_borderedMinor_eq_pivots_mul_U {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (j : Fin n) :
+    ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)).det
+      = (∏ i : Fin k, U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+          (Fin.castLE (Nat.le_of_succ_le hk1) i))
+        * U ⟨k, hk1⟩ j := by
+  classical
+  have hfact : (Matrix.of A : Matrix (Fin n) (Fin n) ℝ)
+      = (Matrix.of L : Matrix (Fin n) (Fin n) ℝ)
+        * (Matrix.of U : Matrix (Fin n) (Fin n) ℝ) := by
+    ext a b
+    simpa [Matrix.mul_apply] using (hLU.product_eq a b).symm
+  rw [hfact, higham9_15_leadingRows_mul_of_lower_left
+    (Matrix.of L) (Matrix.of U)
+    (fun a b hab => hLU.L_upper_zero a b hab) hk1
+    (higham9_15_borderedCols hk1 j), Matrix.det_mul]
+  have hLdet : ((Matrix.of L : Matrix (Fin n) (Fin n) ℝ).submatrix
+      (Fin.castLE hk1) (Fin.castLE hk1)).det = 1 := by
+    have hLtri : Matrix.BlockTriangular
+        ((Matrix.of L : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) OrderDual.toDual := by
+      intro a b hab
+      have hab' : a.val < b.val := by simpa using hab
+      simp only [Matrix.submatrix_apply, Matrix.of_apply]
+      exact hLU.L_upper_zero _ _ (by simpa using hab')
+    rw [Matrix.det_of_lowerTriangular _ hLtri]
+    refine Finset.prod_eq_one (fun c _ => ?_)
+    simp only [Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.L_diag _
+  rw [hLdet, one_mul]
+  exact higham9_15_borderedU_det (Matrix.of U)
+    (fun a b hab => hLU.U_lower_zero a b hab) hk1 j
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
