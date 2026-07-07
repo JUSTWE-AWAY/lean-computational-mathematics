@@ -40664,6 +40664,85 @@ theorem higham9_15_perturbed_leading_minor_ne_zero {n : ℕ}
         (fun i j : Fin n => (Linv * ΔA * Uinv) i j) hG hk)
   · exact Finset.prod_ne_zero_iff.mpr (fun i _ => hpivnz _)
 
+/-- **Theorem 9.15 support (scalar)**: points satisfying the quadratic
+self-majorant `s ≤ g + s²` avoid the open band between the two roots of
+`x² - x + g`. -/
+theorem higham9_15_selfMajorant_band_avoidance {g s : ℝ}
+    (hglt : g < 1 / 4)
+    (hs : s ≤ g + s ^ 2) :
+    s ≤ (1 - Real.sqrt (1 - 4 * g)) / 2
+      ∨ (1 + Real.sqrt (1 - 4 * g)) / 2 ≤ s := by
+  set d : ℝ := Real.sqrt (1 - 4 * g) with hd
+  have hd_sq : d ^ 2 = 1 - 4 * g := by
+    rw [hd, Real.sq_sqrt (by linarith)]
+  have hd_pos : 0 < d := by
+    rw [hd]
+    exact Real.sqrt_pos.mpr (by linarith)
+  by_contra hcon
+  push_neg at hcon
+  obtain ⟨h1, h2⟩ := hcon
+  -- (1 - d)/2 < s < (1 + d)/2 means (s - (1-d)/2)((1+d)/2 - s) > 0,
+  -- i.e. s² - s + g < 0, contradicting s ≤ g + s².
+  nlinarith [mul_pos (by linarith : 0 < s - (1 - d) / 2)
+    (by linarith : 0 < (1 + d) / 2 - s)]
+
+/-- **Theorem 9.15 support (scalar homotopy)**: a continuous self-majorized
+path starting at zero stays on the small branch.  If `s : [0,1] → ℝ` is
+continuous on `[0,1]`, `s 0 = 0`, and every point satisfies the quadratic
+self-majorant `s t ≤ g + (s t)²` with `0 ≤ g < 1/4`, then the endpoint obeys
+`s 1 ≤ (1 - √(1-4g))/2` — the small root of `x² - x + g`.
+
+This is the connectedness/branch-selection leg of the rigorous Barrlund-type
+perturbation bound for (9.27): along the homotopy `A + t·ΔA`, the combined
+normalized factor-perturbation size satisfies the quadratic self-majorant,
+is continuous, and starts at zero, so it can never jump across the forbidden
+band to the large branch. -/
+theorem higham9_15_selfMajorant_path_small_branch {g : ℝ}
+    (hg0 : 0 ≤ g) (hglt : g < 1 / 4)
+    (s : ℝ → ℝ)
+    (hcont : ContinuousOn s (Set.Icc 0 1))
+    (h0 : s 0 = 0)
+    (hmaj : ∀ t ∈ Set.Icc (0 : ℝ) 1, s t ≤ g + s t ^ 2) :
+    s 1 ≤ (1 - Real.sqrt (1 - 4 * g)) / 2 := by
+  set d : ℝ := Real.sqrt (1 - 4 * g) with hd
+  have hd_pos : 0 < d := by
+    rw [hd]
+    exact Real.sqrt_pos.mpr (by linarith)
+  have hd_le_one : d ≤ 1 := by
+    rw [hd]
+    calc Real.sqrt (1 - 4 * g) ≤ Real.sqrt 1 :=
+          Real.sqrt_le_sqrt (by linarith)
+      _ = 1 := Real.sqrt_one
+  by_contra hcon
+  push_neg at hcon
+  -- s 1 is above the small root; band avoidance forces it onto the large
+  -- branch, so by the intermediate value theorem some point of the path sits
+  -- inside the forbidden band — contradiction.
+  have h1mem : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+    constructor <;> norm_num
+  have h0mem : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+    constructor <;> norm_num
+  have hbig : (1 + d) / 2 ≤ s 1 := by
+    rcases higham9_15_selfMajorant_band_avoidance hglt (hmaj 1 h1mem) with h | h
+    · exact absurd h (not_le.mpr hcon)
+    · exact h
+  -- the midpoint value 1/2 lies strictly inside the forbidden band
+  have hmid_lo : (1 - d) / 2 < 1 / 2 := by linarith
+  have hmid_hi : (1 / 2 : ℝ) < (1 + d) / 2 := by linarith
+  have hs0_lt : s 0 < 1 / 2 := by
+    rw [h0]; norm_num
+  have hs1_ge : (1 / 2 : ℝ) ≤ s 1 := le_trans (le_of_lt hmid_hi) hbig
+  -- IVT on [0,1]
+  obtain ⟨t, htmem, hst⟩ :=
+    intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1) hcont
+      (Set.mem_Icc.mpr ⟨le_of_lt hs0_lt, hs1_ge⟩ : (1 / 2 : ℝ) ∈ Set.Icc (s 0) (s 1))
+  have hband := higham9_15_selfMajorant_band_avoidance hglt (hmaj t htmem)
+  rcases hband with h | h
+  · rw [hst] at h
+    linarith
+  · rw [hst] at h
+    linarith
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
