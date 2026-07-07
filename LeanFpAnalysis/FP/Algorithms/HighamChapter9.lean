@@ -41402,6 +41402,90 @@ theorem higham9_15_L_entry_eq_minor_ratio {n : ℕ}
     exact hden
   rw [mul_div_assoc, div_self hprod, mul_one]
 
+/-- **Theorem 9.15 support**: an `opNorm2Le` certificate is stable under
+scalar scaling by `t` with `|t| ≤ 1`. -/
+theorem higham9_15_opNorm2Le_smul_of_abs_le_one {n : ℕ}
+    {M : Fin n → Fin n → ℝ} {c : ℝ} (hM : opNorm2Le M c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    opNorm2Le (fun i j => t * M i j) c := by
+  intro x
+  have hMx := hM x
+  have hscale : matMulVec n (fun i j => t * M i j) x
+      = fun i => t * matMulVec n M x i := by
+    funext i
+    unfold matMulVec
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun j _ => by ring)
+  rw [hscale]
+  have habs : vecNorm2 (fun i => t * matMulVec n M x i)
+      = |t| * vecNorm2 (matMulVec n M x) := by
+    unfold vecNorm2 vecNorm2Sq
+    rw [show (∑ i : Fin n, (t * matMulVec n M x i) ^ 2)
+          = t ^ 2 * ∑ i : Fin n, matMulVec n M x i ^ 2 from by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun i _ => by ring)]
+    rw [Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs]
+  rw [habs]
+  calc |t| * vecNorm2 (matMulVec n M x)
+      ≤ 1 * vecNorm2 (matMulVec n M x) :=
+        mul_le_mul_of_nonneg_right ht (vecNorm2_nonneg _)
+    _ = vecNorm2 (matMulVec n M x) := one_mul _
+    _ ≤ c * vecNorm2 x := hMx
+
+/-- **Theorem 9.15 support**: the scaled-perturbation smallness certificate
+for the Barrlund homotopy path.  If `G = Linv·ΔA·Uinv` has an `opNorm2Le`
+certificate below one, so does `Linv·(t•ΔA)·Uinv` for every `|t| ≤ 1`. -/
+theorem higham9_15_path_G_opNorm2Le {n : ℕ}
+    (ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ) {c : ℝ}
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    opNorm2Le (fun i j : Fin n => (Linv * (t • ΔA) * Uinv) i j) c := by
+  have hentry : ∀ i j : Fin n,
+      (Linv * (t • ΔA) * Uinv) i j = t * (Linv * ΔA * Uinv) i j := by
+    intro i j
+    simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun p _ => ?_)
+    rw [show (∑ x, Linv i x * (t * ΔA x p))
+          = t * ∑ x, Linv i x * ΔA x p from by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun q _ => by ring)]
+    ring
+  have hres := higham9_15_opNorm2Le_smul_of_abs_le_one hG ht
+  intro x
+  have := hres x
+  rw [show matMulVec n (fun i j : Fin n => (Linv * (t • ΔA) * Uinv) i j) x
+      = matMulVec n (fun i j => t * (Linv * ΔA * Uinv) i j) x from by
+    funext i
+    unfold matMulVec
+    exact Finset.sum_congr rfl (fun j _ => by
+      show (Linv * (t • ΔA) * Uinv) i j * x j
+        = t * (Linv * ΔA * Uinv) i j * x j
+      rw [hentry i j, mul_assoc])]
+  exact this
+
+/-- **Theorem 9.15 / Equation (9.27)**: existence along the whole homotopy
+path, in the scaled form.  Under Barrlund's smallness certificate for
+`G = Linv·ΔA·Uinv`, every `A + t·ΔA` with `|t| ≤ 1` has an exact LU
+certificate. -/
+theorem higham9_15_path_lu_exists {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U' :=
+  higham9_15_perturbed_lu_exists A L U (t • ΔA) Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc
+    (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG ht)
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
