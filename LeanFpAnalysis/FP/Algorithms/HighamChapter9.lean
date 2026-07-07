@@ -1536,6 +1536,185 @@ theorem higham9_1_lu_exists_of_firstSchurComplement {m : ℕ}
       LUFactSpec (m + 1) A L U :=
   LUFactSpec.of_firstSchurComplement hpivot hS
 
+/-- **Theorem 9.1 support: Schur-complement determinant identity.**
+For a nonzero pivot `A 0 0`, the determinant factors through the first
+Schur complement: `det A = A 0 0 · det (luFirstSchurComplement A)`.
+Proof: one exact elimination step `E · A = R` with `E` unit lower
+triangular and `R` having a zero first column below the pivot, then
+first-column Laplace expansion of `R`. -/
+theorem higham9_1_det_eq_pivot_mul_firstSchurComplement_det {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ) (hpiv : A 0 0 ≠ 0) :
+    (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det
+      = A 0 0 *
+        (Matrix.of (luFirstSchurComplement A) : Matrix (Fin m) (Fin m) ℝ).det := by
+  classical
+  set E : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
+    Matrix.of (fun i j : Fin (m + 1) =>
+      if i = j then (1 : ℝ) else if j = 0 then -(A i 0 / A 0 0) else 0) with hE
+  set R : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
+    Matrix.of (fun i j : Fin (m + 1) =>
+      if i = 0 then A 0 j
+      else if j = 0 then 0 else A i j - A i 0 * A 0 j / A 0 0) with hR
+  have hEtri : Matrix.BlockTriangular E OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have hne : a ≠ b := fun h => by rw [h] at hab'; omega
+    have hb0 : b ≠ 0 := by
+      intro h
+      rw [h] at hab'
+      simp at hab'
+    simp only [hE, Matrix.of_apply, if_neg hne, if_neg hb0]
+  have hEdet : E.det = 1 := by
+    rw [Matrix.det_of_lowerTriangular _ hEtri]
+    refine Finset.prod_eq_one (fun i _ => ?_)
+    simp [hE]
+  have hprod : E * Matrix.of A = R := by
+    ext i j
+    simp only [Matrix.mul_apply, hE, hR, Matrix.of_apply]
+    by_cases hi : i = 0
+    · subst hi
+      rw [Finset.sum_eq_single (0 : Fin (m + 1))
+        (fun t _ ht => by
+          rw [if_neg (Ne.symm ht), if_neg ht, zero_mul])
+        (fun h => absurd (Finset.mem_univ _) h)]
+      simp
+    · have hne0i : (0 : Fin (m + 1)) ≠ i := Ne.symm hi
+      rw [← Finset.sum_subset
+        (Finset.subset_univ ({0, i} : Finset (Fin (m + 1))))
+        (fun t _ ht => by
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
+          rw [if_neg (fun h => ht.2 h.symm), if_neg ht.1, zero_mul])]
+      rw [Finset.sum_pair hne0i]
+      by_cases hj : j = 0
+      · subst hj
+        simp [hi]
+        field_simp
+        ring
+      · simp [hi, hj]
+        field_simp
+        ring
+  have hdetR : (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det = R.det := by
+    calc (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det
+        = E.det * (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det := by
+          rw [hEdet, one_mul]
+      _ = (E * Matrix.of A).det := (Matrix.det_mul _ _).symm
+      _ = R.det := by rw [hprod]
+  have hsub : R.submatrix (Fin.succAbove 0) Fin.succ
+      = (Matrix.of (luFirstSchurComplement A) : Matrix (Fin m) (Fin m) ℝ) := by
+    ext i j
+    simp only [Matrix.submatrix_apply, hR, Matrix.of_apply, Fin.zero_succAbove,
+      luFirstSchurComplement]
+    rw [if_neg (Fin.succ_ne_zero i), if_neg (Fin.succ_ne_zero j)]
+  have hRdet : R.det
+      = A 0 0 *
+        (Matrix.of (luFirstSchurComplement A) : Matrix (Fin m) (Fin m) ℝ).det := by
+    rw [Matrix.det_succ_column_zero]
+    rw [Finset.sum_eq_single (0 : Fin (m + 1))
+      (fun t _ ht => by
+        have h1 : R t 0 = 0 := by
+          simp [hR, ht]
+        rw [h1]
+        ring)
+      (fun h => absurd (Finset.mem_univ _) h)]
+    have hR00 : R 0 0 = A 0 0 := by
+      simp [hR]
+    rw [hR00, hsub]
+    simp
+  rw [hdetR, hRdet]
+
+/-- **Theorem 9.1 support**: the first Schur complement commutes with taking
+leading principal blocks. -/
+theorem higham9_1_firstSchurComplement_leadingSubmatrix_comm {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ)
+    {k : ℕ} (hk1 : k + 1 ≤ m + 1) (hk : k ≤ m) (i j : Fin k) :
+    luFirstSchurComplement
+      (fun a b : Fin (k + 1) => A (Fin.castLE hk1 a) (Fin.castLE hk1 b)) i j
+      = luFirstSchurComplement A (Fin.castLE hk i) (Fin.castLE hk j) := by
+  simp only [luFirstSchurComplement]
+  have hsi : Fin.castLE hk1 i.succ = (Fin.castLE hk i).succ := Fin.ext (by simp)
+  have hsj : Fin.castLE hk1 j.succ = (Fin.castLE hk j).succ := Fin.ext (by simp)
+  have h0 : Fin.castLE hk1 (0 : Fin (k + 1)) = (0 : Fin (m + 1)) :=
+    Fin.ext (by simp)
+  rw [hsi, hsj, h0]
+
+/-- **Theorem 9.1 support: leading-minor Schur identity.**  For a nonzero
+pivot, the `(k+1)`-st leading minor of `A` is the pivot times the `k`-th
+leading minor of the first Schur complement. -/
+theorem higham9_1_leadingSubmatrix_det_eq_pivot_mul_schur {m : ℕ}
+    (A : Fin (m + 1) → Fin (m + 1) → ℝ) (hpiv : A 0 0 ≠ 0)
+    {k : ℕ} (hk1 : k + 1 ≤ m + 1) (hk : k ≤ m) :
+    Matrix.det ((Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).submatrix
+        (Fin.castLE hk1) (Fin.castLE hk1))
+      = A 0 0 * Matrix.det
+          ((Matrix.of (luFirstSchurComplement A) :
+              Matrix (Fin m) (Fin m) ℝ).submatrix
+            (Fin.castLE hk) (Fin.castLE hk)) := by
+  have h0 : Fin.castLE hk1 (0 : Fin (k + 1)) = (0 : Fin (m + 1)) :=
+    Fin.ext (by simp)
+  have hpiv' : (fun a b : Fin (k + 1) =>
+      A (Fin.castLE hk1 a) (Fin.castLE hk1 b)) 0 0 ≠ 0 := by
+    simpa [h0] using hpiv
+  have h1 := higham9_1_det_eq_pivot_mul_firstSchurComplement_det
+    (fun a b : Fin (k + 1) => A (Fin.castLE hk1 a) (Fin.castLE hk1 b)) hpiv'
+  have hL : (Matrix.of (fun a b : Fin (k + 1) =>
+      A (Fin.castLE hk1 a) (Fin.castLE hk1 b))
+      : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ)
+      = (Matrix.of A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1) := rfl
+  have hS : (Matrix.of (luFirstSchurComplement
+      (fun a b : Fin (k + 1) => A (Fin.castLE hk1 a) (Fin.castLE hk1 b)))
+      : Matrix (Fin k) (Fin k) ℝ)
+      = (Matrix.of (luFirstSchurComplement A) :
+          Matrix (Fin m) (Fin m) ℝ).submatrix
+          (Fin.castLE hk) (Fin.castLE hk) := by
+    ext i j
+    simp only [Matrix.of_apply, Matrix.submatrix_apply]
+    exact higham9_1_firstSchurComplement_leadingSubmatrix_comm A hk1 hk i j
+  rw [hL, hS] at h1
+  rw [h1]
+  congr 1
+
+/-- **Theorem 9.1 (existence direction): LU existence from nonvanishing
+leading principal minors.**  If every leading principal minor of `A` is
+nonzero, then `A` has an exact unit-lower/upper LU certificate.  This is the
+classical existence statement of Theorem 9.1, proved by induction on the
+dimension through the first Schur complement (whose leading minors are
+nonzero by the leading-minor Schur identity). -/
+theorem higham9_1_lu_exists_of_leading_minors_ne_zero : ∀ {n : ℕ}
+    (A : Fin n → Fin n → ℝ),
+    (∀ (k : ℕ) (hk : k ≤ n),
+      Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hk) (Fin.castLE hk)) ≠ 0) →
+    ∃ L U : Fin n → Fin n → ℝ, LUFactSpec n A L U := by
+  intro n
+  induction n with
+  | zero =>
+      intro A _
+      exact ⟨A, A, ⟨fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
+        fun i => i.elim0⟩⟩
+  | succ m ih =>
+      intro A hminors
+      have h1le : (1 : ℕ) ≤ m + 1 := by omega
+      have hpiv : A 0 0 ≠ 0 := by
+        have h1 := hminors 1 h1le
+        rw [Matrix.det_fin_one] at h1
+        have h0 : Fin.castLE h1le (0 : Fin 1) = (0 : Fin (m + 1)) :=
+          Fin.ext (by simp)
+        simpa [h0] using h1
+      have hSminors : ∀ (k : ℕ) (hk : k ≤ m),
+          Matrix.det ((Matrix.of (luFirstSchurComplement A) :
+              Matrix (Fin m) (Fin m) ℝ).submatrix
+            (Fin.castLE hk) (Fin.castLE hk)) ≠ 0 := by
+        intro k hk
+        have hk1 : k + 1 ≤ m + 1 := by omega
+        have hid := higham9_1_leadingSubmatrix_det_eq_pivot_mul_schur
+          A hpiv hk1 hk
+        have hnz := hminors (k + 1) hk1
+        rw [hid] at hnz
+        exact (mul_ne_zero_iff.mp hnz).2
+      obtain ⟨L₁, U₁, hS⟩ := ih (luFirstSchurComplement A) hSminors
+      exact higham9_1_lu_exists_of_firstSchurComplement hpiv hS
+
 /-- Sum truncation over a leading `Fin k` prefix when all later terms vanish.
 This is the small finite-sum adapter used to pass exact LU certificates to
 leading principal blocks. -/
@@ -11878,6 +12057,203 @@ theorem higham9_11_complete_pivoting_lower_bound_consequence_le (n : ℕ)
     (n : ℝ) + 1 ≤ g2n := by
   linarith
 
+/-- **Foundation for equation (9.14): leading principal minor = product of the
+first `k` pivots.**  For an exact LU certificate `A = L U` with `L` unit lower
+triangular and `U` upper triangular, the determinant of the `k × k` leading
+principal submatrix of `A` equals the product of the first `k` diagonal entries
+of `U` (the first `k` pivots).
+
+This is the "pivot-to-leading-minor" relation named in the Chapter 9 report as
+the next step of the Wilkinson complete-pivoting upper bound (9.14): combined
+with the Hadamard determinant inequality `higham9_hadamard_det_sq_le_prod_row_sq`
+(applied to each completely-pivoted leading submatrix) it converts pivot
+magnitudes into the `2·3^{1/2}⋯` product.  The proof uses that the leading `k × k`
+block of `L·U` is the product of the leading `k × k` blocks of `L` and `U` — the
+tail terms (index `≥ k`) vanish because `L` is lower triangular — so the block
+determinant factors as `(∏ pivots of L_k)·(∏ pivots of U_k) = ∏ U_ii`. -/
+theorem higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk : k ≤ n) :
+    Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk) (Fin.castLE hk)) =
+      ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  set Lk : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of L : Matrix (Fin n) (Fin n) ℝ).submatrix e e with hLk
+  set Uk : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of U : Matrix (Fin n) (Fin n) ℝ).submatrix e e with hUk
+  set Ak : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix e e with hAk
+  -- The leading `k × k` block of `A = L U` is the product of the leading blocks.
+  have hprod : Ak = Lk * Uk := by
+    ext i j
+    have hAij : Ak i j = ∑ p : Fin n, L (e i) p * U p (e j) := by
+      simp only [hAk, Matrix.submatrix_apply, Matrix.of_apply]
+      rw [← hLU.product_eq (e i) (e j)]
+    have hLUij : (Lk * Uk) i j = ∑ m : Fin k, L (e i) (e m) * U (e m) (e j) := by
+      simp only [hLk, hUk, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.of_apply]
+    rw [hAij, hLUij]
+    -- Reindex the `Fin k` sum as a sum over the image of `e`, then extend to
+    -- `Fin n`; the extra terms vanish since `L` is lower triangular.
+    rw [show (∑ m : Fin k, L (e i) (e m) * U (e m) (e j))
+          = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, L (e i) p * U p (e j) from
+        (Finset.sum_map Finset.univ ⟨e, hinj⟩
+          (fun p => L (e i) p * U p (e j))).symm]
+    refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+    intro p _ hp
+    have hpk : k ≤ p.val := by
+      by_contra hlt
+      push_neg at hlt
+      exact hp (Finset.mem_map.mpr
+        ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+          apply Fin.ext; simp [he, Fin.coe_castLE]⟩)
+    have hlt : (e i).val < p.val := by
+      have h1 : (e i).val = i.val := by simp [he, Fin.coe_castLE]
+      have h2 : i.val < k := i.isLt
+      omega
+    rw [hLU.L_upper_zero (e i) p hlt, zero_mul]
+  -- `L_k` is unit lower triangular, `U_k` upper triangular.
+  have hLtri : Matrix.BlockTriangular Lk OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have : (e a).val < (e b).val := by simp [he, Fin.coe_castLE]; exact hab'
+    simp only [hLk, Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.L_upper_zero (e a) (e b) this
+  have hUtri : Matrix.BlockTriangular Uk id := by
+    intro a b hab
+    have hab' : b.val < a.val := by simpa using hab
+    have : (e b).val < (e a).val := by simp [he, Fin.coe_castLE]; exact hab'
+    simp only [hUk, Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.U_lower_zero (e a) (e b) this
+  have hLdet : Lk.det = 1 := by
+    rw [Matrix.det_of_lowerTriangular _ hLtri]
+    refine Finset.prod_eq_one ?_
+    intro i _
+    simp only [hLk, Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.L_diag (e i)
+  calc
+    Ak.det = (Lk * Uk).det := by rw [hprod]
+    _ = Lk.det * Uk.det := Matrix.det_mul _ _
+    _ = Uk.det := by rw [hLdet, one_mul]
+    _ = ∏ i : Fin k, Uk i i := Matrix.det_of_upperTriangular hUtri
+    _ = ∏ i : Fin k, U (e i) (e i) := by
+        apply Finset.prod_congr rfl
+        intro i _
+        simp only [hUk, Matrix.submatrix_apply, Matrix.of_apply]
+
+/-- **Foundation for equation (9.14): Hadamard pivot-product bound.**  If every
+entry of the `k × k` leading principal submatrix of `A` is bounded in magnitude
+by `M`, then the magnitude of the product of the first `k` pivots is bounded by
+`sqrt(k^k) · M^k`.
+
+This is the Hadamard step of Wilkinson's complete-pivoting analysis (9.14): the
+leading-minor identity `higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag`
+turns the pivot product into the determinant of the leading submatrix, and
+`higham9_hadamard_det_sq_le_pow_maxEntryNorm` bounds that squared determinant by
+`k^k · M^{2k}`.  The entry bound `M` is left as an explicit hypothesis: it is
+supplied, under complete pivoting, by the (still open, research-grade) per-stage
+invariant that every active-submatrix entry stays below the current pivot.  This
+lemma is therefore an honest reduction of the (9.14) upper bound to that entry
+invariant, not a proof of the full bound. -/
+theorem higham9_14_abs_prod_leadingPivots_le_of_entries_le {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk : k ≤ n) (hkpos : 0 < k) {M : ℝ}
+    (hM : ∀ i j : Fin k,
+      |A (Fin.castLE hk i) (Fin.castLE hk j)| ≤ M) :
+    |∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i)|
+      ≤ Real.sqrt ((k : ℝ) ^ k) * M ^ k := by
+  classical
+  set B : Matrix (Fin k) (Fin k) ℝ :=
+    (Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+      (Fin.castLE hk) (Fin.castLE hk) with hB
+  have hdet : B.det = ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) :=
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk
+  have hMnn : 0 ≤ M := le_trans (abs_nonneg _) (hM ⟨0, hkpos⟩ ⟨0, hkpos⟩)
+  have hmax : maxEntryNorm hkpos B ≤ M := by
+    refine maxEntryNorm_le_of_entry_le_bound hkpos B M ?_
+    intro i j
+    simpa [hB, Matrix.submatrix_apply, Matrix.of_apply] using hM i j
+  have hhad := higham9_hadamard_det_sq_le_pow_maxEntryNorm hkpos B
+  have hpow : (maxEntryNorm hkpos B) ^ (2 * k) ≤ M ^ (2 * k) :=
+    pow_le_pow_left₀ (maxEntryNorm_nonneg hkpos B) hmax (2 * k)
+  have hstep : (B.det) ^ 2 ≤ (k : ℝ) ^ k * M ^ (2 * k) :=
+    hhad.trans (by
+      exact mul_le_mul_of_nonneg_left hpow (by positivity))
+  have habs : |B.det| ≤ Real.sqrt ((k : ℝ) ^ k * M ^ (2 * k)) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt hstep
+  have hrhs : Real.sqrt ((k : ℝ) ^ k * M ^ (2 * k))
+      = Real.sqrt ((k : ℝ) ^ k) * M ^ k := by
+    rw [Real.sqrt_mul (by positivity), show 2 * k = k * 2 from by ring, pow_mul,
+      Real.sqrt_sq (pow_nonneg hMnn k)]
+  rw [hdet, hrhs] at habs
+  exact habs
+
+/-- **Foundation for equation (9.14): consecutive leading-minor / pivot
+relation.**  The determinant of the `(k+1) × (k+1)` leading principal submatrix
+equals the `(k+1)`-th pivot times the determinant of the `k × k` leading
+principal submatrix.
+
+This is the classical "the `k`-th pivot is the ratio of consecutive leading
+principal minors" step of Wilkinson's complete-pivoting analysis, stated as a
+division-free product identity (so no nonsingularity hypothesis is needed).  It
+is the recursion that turns the leading-minor bound
+`higham9_14_abs_prod_leadingPivots_le_of_entries_le` into a per-pivot bound and
+ultimately the Wilkinson product. -/
+theorem higham9_14_leadingSubmatrix_det_succ {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) :
+    Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) =
+      U (Fin.castLE hk1 (Fin.last k)) (Fin.castLE hk1 (Fin.last k)) *
+        Matrix.det
+          ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+            (Fin.castLE (Nat.le_of_succ_le hk1))
+            (Fin.castLE (Nat.le_of_succ_le hk1))) := by
+  rw [higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk1,
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU
+      (Nat.le_of_succ_le hk1),
+    Fin.prod_univ_castSucc
+      (f := fun i : Fin (k + 1) => U (Fin.castLE hk1 i) (Fin.castLE hk1 i))]
+  have hprodeq :
+      (∏ i : Fin k,
+          U (Fin.castLE hk1 i.castSucc) (Fin.castLE hk1 i.castSucc))
+        = ∏ i : Fin k,
+            U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+              (Fin.castLE (Nat.le_of_succ_le hk1) i) :=
+    Finset.prod_congr rfl (fun i _ => by rw [Fin.castLE_castSucc])
+  rw [hprodeq, mul_comm]
+
+/-- **Foundation for equation (9.14): full-matrix Hadamard pivot-product bound.**
+The magnitude of the product of all pivots (equivalently `|det A|`) is bounded
+by `sqrt(n^n) · (maxEntryNorm A)^n`.  This is the `k = n` specialization of the
+Hadamard growth bound, stated directly via the full-determinant identity
+`LUFactSpec.det_eq_prod_U_diag`, giving a clean growth-factor-facing surface
+(the entry bound is the concrete `maxEntryNorm A`, so no extra hypothesis is
+needed). -/
+theorem higham9_14_abs_prod_pivots_le_maxEntryNorm {n : ℕ} (hn : 0 < n)
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U) :
+    |∏ i : Fin n, U i i| ≤ Real.sqrt ((n : ℝ) ^ n) * (maxEntryNorm hn A) ^ n := by
+  have hdet : (Matrix.of A : Matrix (Fin n) (Fin n) ℝ).det = ∏ i, U i i :=
+    hLU.det_eq_prod_U_diag
+  have hMnn : 0 ≤ maxEntryNorm hn A := maxEntryNorm_nonneg hn A
+  have hhad := higham9_hadamard_det_sq_le_pow_maxEntryNorm hn
+    (Matrix.of A : Matrix (Fin n) (Fin n) ℝ)
+  have habs : |(Matrix.of A : Matrix (Fin n) (Fin n) ℝ).det|
+      ≤ Real.sqrt ((n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n)) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt hhad
+  have hrhs : Real.sqrt ((n : ℝ) ^ n * (maxEntryNorm hn A) ^ (2 * n))
+      = Real.sqrt ((n : ℝ) ^ n) * (maxEntryNorm hn A) ^ n := by
+    rw [Real.sqrt_mul (by positivity), show 2 * n = n * 2 from by ring, pow_mul,
+      Real.sqrt_sq (pow_nonneg hMnn n)]
+  rw [hdet, hrhs] at habs
+  exact habs
+
 /-- **Equation (9.14)**, Wilkinson's scalar product inside the complete-pivoting
 growth upper bound:
 `2 * 3^(1/2) * ... * n^(1/(n-1))`.
@@ -11919,6 +12295,144 @@ lemma higham9_14_completePivotWilkinsonBound_pos {n : ℕ} (hn : 0 < n) :
   have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
   exact mul_pos (Real.sqrt_pos_of_pos hnR)
     (Real.sqrt_pos_of_pos (higham9_14_completePivotWilkinsonProduct_pos n))
+
+/-- **Theorem 9.15 / Equation (9.14)**, Wilkinson's complete-pivoting growth-factor
+upper bound — analytic core (Wilkinson [1229, 1961]; the book gives only a
+citation).  Given positive "pivots" `p 1, …, p n` satisfying the Hadamard
+determinant constraint `∏_{i=1}^k p i ≤ √(k^k) · (p k)^k` for every `k`
+(exactly `higham9_14_abs_prod_leadingPivots_le_of_entries_le` combined with the
+complete-pivoting fact that the `k`-th iterate's max entry is `p k`), the ratio
+`p 1 / p n` is bounded by Wilkinson's product
+`√n · (2·3^{1/2}⋯n^{1/(n-1)})^{1/2}` (`higham9_14_completePivotWilkinsonBound n`).
+
+This is Wilkinson's actual one-page proof: writing `q k = log (p k)` and
+`T k = (∑_{i≤k} q i)/k`, the constraint gives `T m - T (m+1) ≤ log(m+1)/(2m)`,
+which telescopes to `q 1 - q n ≤ (1/2)(log n + ∑_{k=2}^n log k/(k-1)) =
+log(bound)`.  The pivot constraint is an explicit hypothesis: under complete
+pivoting it is discharged by the Hadamard bound above together with the
+identification of the growth factor as `max_k p k / p n`; the remaining
+Gaussian-elimination iterate model (the completely-pivoted Schur-complement
+chain) is the only piece of the source row (9.14) not yet formalized. -/
+theorem higham9_14_wilkinson_ratio_bound {n : ℕ} (hn : 1 ≤ n)
+    (p : ℕ → ℝ) (hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k)
+    (hpiv : ∀ k, 1 ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc 1 k, p i ≤ Real.sqrt ((k : ℝ) ^ k) * (p k) ^ k) :
+    p 1 / p n ≤ higham9_14_completePivotWilkinsonBound n := by
+  classical
+  set q : ℕ → ℝ := fun k => Real.log (p k) with hq
+  set Ssum : ℕ → ℝ := fun k => ∑ i ∈ Finset.Icc 1 k, q i with hSsum
+  set T : ℕ → ℝ := fun k => Ssum k / (k : ℝ) with hT
+  have hSsucc : ∀ m : ℕ, Ssum (m + 1) = Ssum m + q (m + 1) := by
+    intro m
+    simp only [hSsum]
+    rw [Finset.sum_Icc_succ_top (by omega : (1 : ℕ) ≤ m + 1)]
+  have hlog : ∀ k, 1 ≤ k → k ≤ n → Ssum k ≤ (k : ℝ) / 2 * Real.log k + k * q k := by
+    intro k hk1 hkn
+    have hmem : ∀ i ∈ Finset.Icc 1 k, 0 < p i := by
+      intro i hi
+      exact hpos i (Finset.mem_Icc.mp hi).1 (le_trans (Finset.mem_Icc.mp hi).2 hkn)
+    have hprodpos : 0 < ∏ i ∈ Finset.Icc 1 k, p i := Finset.prod_pos hmem
+    have hkpos : (0 : ℝ) < (k : ℝ) ^ k := by positivity
+    have hsqrtpos : 0 < Real.sqrt ((k : ℝ) ^ k) := Real.sqrt_pos.mpr hkpos
+    have hpkpos : 0 < (p k) ^ k := pow_pos (hpos k hk1 hkn) k
+    have hlogle : Real.log (∏ i ∈ Finset.Icc 1 k, p i)
+        ≤ Real.log (Real.sqrt ((k : ℝ) ^ k) * (p k) ^ k) :=
+      Real.log_le_log hprodpos (hpiv k hk1 hkn)
+    have hLHS : Real.log (∏ i ∈ Finset.Icc 1 k, p i) = Ssum k := by
+      rw [Real.log_prod (fun i hi => ne_of_gt (hmem i hi)), hSsum]
+    have hRHS : Real.log (Real.sqrt ((k : ℝ) ^ k) * (p k) ^ k)
+        = (k : ℝ) / 2 * Real.log k + k * q k := by
+      rw [Real.log_mul (ne_of_gt hsqrtpos) (ne_of_gt hpkpos),
+        Real.log_sqrt (le_of_lt hkpos), Real.log_pow, Real.log_pow, hq]
+      push_cast
+      ring
+    rw [hLHS, hRHS] at hlogle
+    exact hlogle
+  have hstep : ∀ m : ℕ, 1 ≤ m → m + 1 ≤ n →
+      T m - T (m + 1) ≤ Real.log ((m : ℝ) + 1) / (2 * (m : ℝ)) := by
+    intro m hm1 hmn
+    have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm1
+    have hm1R : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+    have hc := hlog (m + 1) (by omega) hmn
+    rw [hSsucc m] at hc
+    push_cast at hc
+    have hTm : T m * (m : ℝ) = Ssum m := by
+      simp only [hT]; field_simp
+    have hTm1 : T (m + 1) * ((m : ℝ) + 1) = Ssum (m + 1) := by
+      simp only [hT]; push_cast; field_simp
+    rw [hSsucc m] at hTm1
+    rw [le_div_iff₀ (by positivity : (0 : ℝ) < 2 * (m : ℝ))]
+    nlinarith [hc, hTm, hTm1, hmR, hm1R, mul_pos hmR hm1R]
+  have hlast : T n - q n ≤ Real.log n / 2 := by
+    have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+    have hc := hlog n hn (le_refl n)
+    have hTn : T n * (n : ℝ) = Ssum n := by simp only [hT]; field_simp
+    nlinarith [hc, hTn, hnR]
+  set F : ℕ → ℝ := fun j => T (j + 1) with hF
+  have htele : F 0 - F (n - 1) = ∑ j ∈ Finset.range (n - 1), (F j - F (j + 1)) :=
+    (Finset.sum_range_sub' F (n - 1)).symm
+  have hsum_le : ∑ j ∈ Finset.range (n - 1), (F j - F (j + 1))
+      ≤ ∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1)) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjlt : j < n - 1 := Finset.mem_range.mp hj
+    have hstepj := hstep (j + 1) (by omega) (by omega)
+    have hcast1 : ((j : ℝ) + 1 + 1) = (j : ℝ) + 2 := by ring
+    simp only [hF]
+    push_cast at hstepj ⊢
+    rw [hcast1] at hstepj
+    convert hstepj using 2
+  have hF0 : F 0 = q 1 := by
+    simp [hF, hT, hSsum]
+  have hFn : F (n - 1) = T n := by
+    simp only [hF]
+    congr 1
+    omega
+  have hmain : q 1 - q n
+      ≤ (∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1)))
+        + Real.log n / 2 := by
+    have h1 : q 1 - T n
+        ≤ ∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1)) := by
+      rw [← hF0, ← hFn, htele]; exact hsum_le
+    linarith [h1, hlast]
+  have hbound_pos : 0 < higham9_14_completePivotWilkinsonBound n :=
+    higham9_14_completePivotWilkinsonBound_pos hn
+  have hprod_pos : 0 < higham9_14_completePivotWilkinsonProduct n :=
+    higham9_14_completePivotWilkinsonProduct_pos n
+  have hprodlog : Real.log (higham9_14_completePivotWilkinsonProduct n)
+      = ∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / ((j : ℝ) + 1) := by
+    rw [higham9_14_completePivotWilkinsonProduct,
+      Real.log_prod (fun k hk => by have := (Finset.mem_Icc.mp hk).1; positivity),
+      ← Finset.Ico_succ_right_eq_Icc, Order.succ_eq_add_one,
+      Finset.sum_Ico_eq_sum_range, show n + 1 - 2 = n - 1 from by omega]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [Real.log_rpow (by positivity)]
+    push_cast
+    rw [show (2 : ℝ) + (j : ℝ) - 1 = (j : ℝ) + 1 from by ring]
+    ring
+  have hlogbound : Real.log (higham9_14_completePivotWilkinsonBound n)
+      = Real.log n / 2
+        + (∑ j ∈ Finset.range (n - 1), Real.log ((j : ℝ) + 2) / (2 * ((j : ℝ) + 1))) := by
+    rw [higham9_14_completePivotWilkinsonBound,
+      Real.log_mul (ne_of_gt (Real.sqrt_pos.mpr (by exact_mod_cast hn)))
+        (ne_of_gt (Real.sqrt_pos.mpr hprod_pos)),
+      Real.log_sqrt (by positivity), Real.log_sqrt (le_of_lt hprod_pos),
+      hprodlog, Finset.sum_div]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [div_div, mul_comm ((j : ℝ) + 1) 2]
+  have hp1 : 0 < p 1 := hpos 1 (le_refl 1) hn
+  have hpn : 0 < p n := hpos n hn (le_refl n)
+  have hlogratio : Real.log (p 1 / p n)
+      ≤ Real.log (higham9_14_completePivotWilkinsonBound n) := by
+    rw [Real.log_div (ne_of_gt hp1) (ne_of_gt hpn), hlogbound]
+    have hqq : q 1 - q n = Real.log (p 1) - Real.log (p n) := by simp [hq]
+    rw [← hqq]
+    linarith [hmain]
+  have hfin := Real.exp_le_exp.mpr hlogratio
+  rwa [Real.exp_log (by positivity), Real.exp_log hbound_pos] at hfin
 
 /-- **Equation (9.14)**, scalar product lower bound.
 
@@ -12146,6 +12660,339 @@ theorem higham9_14_completePivotWilkinsonBound_monotone :
     Monotone higham9_14_completePivotWilkinsonBound := by
   intro n m hnm
   exact higham9_14_completePivotWilkinsonBound_le_of_le hnm
+
+/-- **Equation (9.14)**, Wilkinson's complete-pivoting max-pivot bound —
+sequence level.  If positive "pivots" `p 1, …, p n` satisfy the segment
+Hadamard constraint `∏_{i=m}^{k} p i ≤ √(j^j) · (p m)^j` with `j = k - m + 1`
+for every `1 ≤ m ≤ k ≤ n` (under complete pivoting this is the Hadamard
+determinant bound applied to the leading `j × j` block of the stage-`m`
+reduced matrix, whose largest-magnitude entry is the pivot `p m`), then EVERY
+pivot — not only the last — satisfies
+`p k / p 1 ≤ higham9_14_completePivotWilkinsonBound n`.
+
+The proof applies the analytic core `higham9_14_wilkinson_ratio_bound` to the
+reversed truncated sequence `t ↦ p (k + 1 - t)` of length `k`, whose length-`j`
+prefix constraints are exactly the `[k+1-j, k]` segment instances of `hpiv`,
+and then enlarges the resulting `WilkinsonBound k` to `WilkinsonBound n` by
+`higham9_14_completePivotWilkinsonBound_le_of_le`.  Together with the
+growth-factor identification `rho_n^c = max_k p k / p 1`, this is the full
+sequence-level content of the (9.14) upper bound; only the
+Gaussian-elimination iterate model discharging `hpiv` remains matrix-level. -/
+theorem higham9_14_wilkinson_max_pivot_bound {n : ℕ}
+    (p : ℕ → ℝ) (hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k)
+    (hpiv : ∀ m k, 1 ≤ m → m ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc m k, p i
+        ≤ Real.sqrt (((k - m + 1 : ℕ) : ℝ) ^ (k - m + 1)) * p m ^ (k - m + 1))
+    {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
+    p k / p 1 ≤ higham9_14_completePivotWilkinsonBound n := by
+  classical
+  set r : ℕ → ℝ := fun t => p (k + 1 - t) with hr
+  have hrpos : ∀ t, 1 ≤ t → t ≤ k → 0 < r t := by
+    intro t ht1 htk
+    exact hpos (k + 1 - t) (by omega) (by omega)
+  have hrpiv : ∀ j, 1 ≤ j → j ≤ k →
+      ∏ t ∈ Finset.Icc 1 j, r t
+        ≤ Real.sqrt ((j : ℝ) ^ j) * r j ^ j := by
+    intro j hj1 hjk
+    have hm1 : 1 ≤ k + 1 - j := by omega
+    have hmk : k + 1 - j ≤ k := by omega
+    have hj_eq : k - (k + 1 - j) + 1 = j := by omega
+    have hseg := hpiv (k + 1 - j) k hm1 hmk hkn
+    rw [hj_eq] at hseg
+    have hprod_eq : ∏ t ∈ Finset.Icc 1 j, r t
+        = ∏ i ∈ Finset.Icc (k + 1 - j) k, p i := by
+      refine Finset.prod_nbij' (fun t => k + 1 - t) (fun i => k + 1 - i)
+        ?_ ?_ ?_ ?_ ?_
+      · intro t ht
+        simp only [Finset.mem_Icc] at ht ⊢
+        omega
+      · intro i hi
+        simp only [Finset.mem_Icc] at hi ⊢
+        omega
+      · intro t ht
+        simp only [Finset.mem_Icc] at ht
+        show k + 1 - (k + 1 - t) = t
+        omega
+      · intro i hi
+        simp only [Finset.mem_Icc] at hi
+        show k + 1 - (k + 1 - i) = i
+        omega
+      · intro t ht
+        rfl
+    rw [hprod_eq]
+    simpa [hr] using hseg
+  have hcore := higham9_14_wilkinson_ratio_bound (n := k) hk1 r hrpos hrpiv
+  have hr1 : r 1 = p k := by simp [hr]
+  have hrk : r k = p 1 := by
+    have hkk : k + 1 - k = 1 := by omega
+    simp [hr, hkk]
+  rw [hr1, hrk] at hcore
+  exact hcore.trans (higham9_14_completePivotWilkinsonBound_le_of_le hkn)
+
+/-- **Equation (9.14)**, product form of the sequence-level max-pivot bound:
+every pivot is bounded by Wilkinson's displayed complete-pivoting RHS times
+the first pivot.  This is the shape consumed by max-entry growth-factor
+adapters (`p 1` is the max entry of the original matrix under complete
+pivoting, `p k` the max entry of the stage-`k` reduced matrix). -/
+theorem higham9_14_wilkinson_pivot_le_bound_mul {n : ℕ} (hn : 1 ≤ n)
+    (p : ℕ → ℝ) (hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k)
+    (hpiv : ∀ m k, 1 ≤ m → m ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc m k, p i
+        ≤ Real.sqrt (((k - m + 1 : ℕ) : ℝ) ^ (k - m + 1)) * p m ^ (k - m + 1))
+    {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
+    p k ≤ higham9_14_completePivotWilkinsonBound n * p 1 := by
+  have h := higham9_14_wilkinson_max_pivot_bound p hpos hpiv hk1 hkn
+  have hp1 : 0 < p 1 := hpos 1 le_rfl hn
+  exact (div_le_iff₀ hp1).mp h
+
+/-- Index embedding for the stage-`m` Gaussian-elimination iterate: position
+`i` of the trailing `(n - m) × (n - m)` block sits at row/column `m + i` of
+the full matrix. -/
+def higham9_14_geShift {n : ℕ} (m : ℕ) (hm : m ≤ n) :
+    Fin (n - m) → Fin n :=
+  fun i => ⟨m + i.val, by have := i.isLt; omega⟩
+
+@[simp] lemma higham9_14_geShift_val {n : ℕ} (m : ℕ) (hm : m ≤ n)
+    (i : Fin (n - m)) :
+    (higham9_14_geShift m hm i).val = m + i.val := rfl
+
+/-- The stage-`m` Gaussian-elimination iterate (reduced matrix / Schur
+complement) of an LU factorization: `S_m = L₂₂ · U₂₂`, the product of the
+trailing `(n - m) × (n - m)` blocks of `L` and `U`. -/
+noncomputable def higham9_14_geIterate {n : ℕ}
+    (L U : Fin n → Fin n → ℝ) (m : ℕ) (hm : m ≤ n) :
+    Fin (n - m) → Fin (n - m) → ℝ :=
+  fun i j => ∑ t : Fin (n - m),
+    L (higham9_14_geShift m hm i) (higham9_14_geShift m hm t) *
+      U (higham9_14_geShift m hm t) (higham9_14_geShift m hm j)
+
+/-- The trailing blocks of `L` and `U` form an exact LU certificate for the
+stage-`m` iterate. -/
+theorem higham9_14_geIterate_LUFactSpec {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (m : ℕ) (hm : m ≤ n) :
+    LUFactSpec (n - m) (higham9_14_geIterate L U m hm)
+      (fun i j => L (higham9_14_geShift m hm i) (higham9_14_geShift m hm j))
+      (fun i j => U (higham9_14_geShift m hm i) (higham9_14_geShift m hm j)) where
+  L_diag i := hLU.L_diag _
+  L_upper_zero i j hij :=
+    hLU.L_upper_zero _ _ (by simp only [higham9_14_geShift_val]; omega)
+  U_lower_zero i j hij :=
+    hLU.U_lower_zero _ _ (by simp only [higham9_14_geShift_val]; omega)
+  product_eq i j := rfl
+
+/-- The stage-`0` iterate is the original matrix. -/
+theorem higham9_14_geIterate_zero_apply {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (i j : Fin (n - 0)) :
+    higham9_14_geIterate L U 0 (Nat.zero_le n) i j
+      = A ⟨i.val, lt_of_lt_of_le i.isLt (Nat.sub_le n 0)⟩
+          ⟨j.val, lt_of_lt_of_le j.isLt (Nat.sub_le n 0)⟩ := by
+  have hsh : ∀ x : Fin (n - 0), higham9_14_geShift 0 (Nat.zero_le n) x
+      = (⟨x.val, lt_of_lt_of_le x.isLt (Nat.sub_le n 0)⟩ : Fin n) :=
+    fun x => Fin.ext (by simp)
+  unfold higham9_14_geIterate
+  simp only [hsh]
+  exact hLU.product_eq _ _
+
+/-- Row `0` of the stage-`m` iterate is row `m` of `U` restricted to the
+trailing columns: eliminating the first `m` rows and columns leaves the
+current pivot row unchanged. -/
+theorem higham9_14_geIterate_row_zero {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {m : ℕ} (hm : m < n) (hpos : 0 < n - m) (c : Fin (n - m)) :
+    higham9_14_geIterate L U m (Nat.le_of_lt hm) ⟨0, hpos⟩ c
+      = U ⟨m, hm⟩ (higham9_14_geShift m (Nat.le_of_lt hm) c) := by
+  unfold higham9_14_geIterate
+  rw [Finset.sum_eq_single (⟨0, hpos⟩ : Fin (n - m))
+    (fun t _ ht => by
+      have htpos : 0 < t.val := Nat.pos_of_ne_zero (fun h0 => ht (Fin.ext h0))
+      rw [hLU.L_upper_zero _ _
+        (by simp only [higham9_14_geShift_val]; omega), zero_mul])
+    (fun h => absurd (Finset.mem_univ _) h)]
+  have h0 : higham9_14_geShift m (Nat.le_of_lt hm) ⟨0, hpos⟩
+      = (⟨m, hm⟩ : Fin n) := Fin.ext (by simp)
+  rw [h0, hLU.L_diag, one_mul]
+
+/-- **Equation (9.14), segment constraint from an entry bound on the
+stage-`m` iterate.**  If every entry of the stage-`m` iterate is bounded in
+magnitude by `M`, the product of the `j` consecutive pivots
+`U_{m,m}, …, U_{m+j-1,m+j-1}` is bounded by `√(j^j) · M^j`. -/
+theorem higham9_14_completePivot_segment_pivot_bound {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {m : ℕ} (hm : m ≤ n) {j : ℕ} (hj1 : 0 < j) (hjn : j ≤ n - m)
+    {M : ℝ}
+    (hM : ∀ i c : Fin (n - m), |higham9_14_geIterate L U m hm i c| ≤ M) :
+    |∏ t : Fin j, U (higham9_14_geShift m hm (Fin.castLE hjn t))
+        (higham9_14_geShift m hm (Fin.castLE hjn t))|
+      ≤ Real.sqrt ((j : ℝ) ^ j) * M ^ j := by
+  have hspec := higham9_14_geIterate_LUFactSpec hLU m hm
+  exact higham9_14_abs_prod_leadingPivots_le_of_entries_le hspec hjn hj1
+    (fun i c => hM _ _)
+
+/-- **Equation (9.14), Wilkinson's complete-pivoting growth-factor upper
+bound** (Wilkinson [1229, 1961]; Higham §9.4 states the bound without proof).
+
+For an exact LU certificate `A = L·U` with nonzero pivots whose
+Gaussian-elimination iterates satisfy the complete-pivoting invariant — every
+entry of the stage-`m` reduced matrix `S_m = L₂₂U₂₂` is bounded in magnitude
+by the stage-`m` pivot `|U_{m,m}|` (the defining property of complete
+pivoting: the pivot is chosen as a largest-magnitude entry of the reduced
+matrix) — the max-entry growth factor satisfies Wilkinson's displayed bound
+`rho_n^c ≤ √n · (2 · 3^{1/2} ⋯ n^{1/(n-1)})^{1/2}`.
+
+Proof assembly: the pivot magnitudes `p k = |U_{k-1,k-1}|` satisfy the
+segment Hadamard constraints via
+`higham9_14_completePivot_segment_pivot_bound` (Hadamard determinant bound on
+the leading blocks of each iterate, whose entries the invariant bounds by the
+stage pivot), so `higham9_14_wilkinson_pivot_le_bound_mul` bounds every pivot
+by `WilkinsonBound n · p 1`; row `m` of `U` consists of row-`0` entries of the
+stage-`m` iterate (`higham9_14_geIterate_row_zero`), each bounded by `p (m+1)`
+via the invariant, and `p 1 = |A_{0,0}| ≤ maxEntryNorm A`, so every entry of
+`U` is bounded by `WilkinsonBound n · maxEntryNorm A`. -/
+theorem higham9_14_completePivot_growthFactorEntry_le_wilkinsonBound {n : ℕ}
+    (hn : 0 < n) {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    (hCP : ∀ (m : ℕ) (hm : m < n) (i j : Fin (n - m)),
+      |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+        ≤ |U ⟨m, hm⟩ ⟨m, hm⟩|)
+    (hA : 0 < maxEntryNorm hn A) :
+    growthFactorEntry hn A U hA ≤ higham9_14_completePivotWilkinsonBound n := by
+  classical
+  have hn1 : 1 ≤ n := hn
+  have hbound_nonneg := higham9_14_completePivotWilkinsonBound_nonneg n
+  -- the 1-indexed pivot-magnitude sequence
+  set p : ℕ → ℝ :=
+    fun k => if h : k - 1 < n then |U ⟨k - 1, h⟩ ⟨k - 1, h⟩| else 1 with hp
+  have hpval : ∀ k, ∀ (h : k - 1 < n),
+      p k = |U ⟨k - 1, h⟩ ⟨k - 1, h⟩| := by
+    intro k h
+    simp [hp, dif_pos h]
+  have hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k := by
+    intro k hk1 hkn
+    rw [hpval k (by omega)]
+    exact abs_pos.mpr (hpivnz _)
+  -- segment Hadamard constraint for the pivot sequence
+  have hpiv : ∀ m k, 1 ≤ m → m ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc m k, p i
+        ≤ Real.sqrt (((k - m + 1 : ℕ) : ℝ) ^ (k - m + 1))
+            * p m ^ (k - m + 1) := by
+    intro m k hm1 hmk hkn
+    have hstage : m - 1 < n := by omega
+    have hstage_le : m - 1 ≤ n := Nat.le_of_lt hstage
+    have hj1 : 0 < k - m + 1 := by omega
+    have hjn : k - m + 1 ≤ n - (m - 1) := by omega
+    have hMdef : ∀ i c : Fin (n - (m - 1)),
+        |higham9_14_geIterate L U (m - 1) hstage_le i c| ≤ p m := by
+      intro i c
+      rw [hpval m (by omega)]
+      exact hCP (m - 1) hstage i c
+    have hseg := higham9_14_completePivot_segment_pivot_bound hLU hstage_le
+      hj1 hjn hMdef
+    -- convert the Icc product to the Fin product
+    have h1 : ∏ i ∈ Finset.Icc m k, p i
+        = ∏ i ∈ Finset.range (k - m + 1), p (m + i) := by
+      rw [← Finset.Ico_succ_right_eq_Icc, Order.succ_eq_add_one,
+        Finset.prod_Ico_eq_prod_range,
+        show k + 1 - m = k - m + 1 from by omega]
+    have h2 : ∏ i ∈ Finset.range (k - m + 1), p (m + i)
+        = ∏ t : Fin (k - m + 1), p (m + t.val) :=
+      (Fin.prod_univ_eq_prod_range (fun i => p (m + i)) (k - m + 1)).symm
+    have h3 : ∀ t : Fin (k - m + 1), p (m + t.val)
+        = |U (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))
+            (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))| := by
+      intro t
+      have hlt : m + t.val - 1 < n := by have := t.isLt; omega
+      rw [hpval (m + t.val) hlt]
+      have hidx : (⟨m + t.val - 1, hlt⟩ : Fin n)
+          = higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t) := by
+        apply Fin.ext
+        simp only [higham9_14_geShift_val, Fin.val_castLE]
+        omega
+      rw [hidx]
+    have h4 : ∏ t : Fin (k - m + 1), p (m + t.val)
+        = |∏ t : Fin (k - m + 1),
+            U (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))
+              (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))| := by
+      rw [Finset.abs_prod]
+      exact Finset.prod_congr rfl (fun t _ => h3 t)
+    rw [h1, h2, h4]
+    exact hseg
+  -- the first pivot is an entry of `A`
+  have hA00 : A ⟨0, hn⟩ ⟨0, hn⟩ = U ⟨0, hn⟩ ⟨0, hn⟩ := by
+    rw [← hLU.product_eq ⟨0, hn⟩ ⟨0, hn⟩]
+    rw [Finset.sum_eq_single (⟨0, hn⟩ : Fin n)
+      (fun t _ ht => by
+        have htpos : 0 < t.val := Nat.pos_of_ne_zero (fun h0 => ht (Fin.ext h0))
+        rw [hLU.L_upper_zero _ _ htpos, zero_mul])
+      (fun h => absurd (Finset.mem_univ _) h)]
+    rw [hLU.L_diag, one_mul]
+  have hp1_le : p 1 ≤ maxEntryNorm hn A := by
+    rw [hpval 1 (by omega)]
+    show |U ⟨0, hn⟩ ⟨0, hn⟩| ≤ maxEntryNorm hn A
+    rw [← hA00]
+    exact entry_le_maxEntryNorm hn A _ _
+  -- every entry of `U` is bounded by the Wilkinson bound times `maxEntryNorm A`
+  have hentry : ∀ i j : Fin n,
+      |U i j| ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := by
+    intro i j
+    rcases lt_or_ge j.val i.val with hlt | hge
+    · rw [hLU.U_lower_zero i j hlt, abs_zero]
+      exact mul_nonneg hbound_nonneg (le_of_lt hA)
+    · have hstage : i.val < n := i.isLt
+      have hposnm : 0 < n - i.val := by omega
+      have hc_lt : j.val - i.val < n - i.val := by have := j.isLt; omega
+      set c : Fin (n - i.val) := ⟨j.val - i.val, hc_lt⟩ with hc
+      have hshift : higham9_14_geShift i.val (Nat.le_of_lt hstage) c = j := by
+        apply Fin.ext
+        simp only [higham9_14_geShift_val, hc]
+        omega
+      have hrow := higham9_14_geIterate_row_zero hLU hstage hposnm c
+      rw [hshift] at hrow
+      have hUij : |U i j| ≤ |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩| := by
+        have hUeq : U i j = U ⟨i.val, hstage⟩ j := rfl
+        rw [hUeq, ← hrow]
+        exact hCP i.val hstage ⟨0, hposnm⟩ c
+      have hpk : p (i.val + 1) = |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩| := by
+        rw [hpval (i.val + 1) (by omega)]
+        rfl
+      have hUii_le : |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩|
+          ≤ higham9_14_completePivotWilkinsonBound n * p 1 := by
+        rw [← hpk]
+        exact higham9_14_wilkinson_pivot_le_bound_mul hn1 p hpos hpiv
+          (by omega) (by have := i.isLt; omega)
+      calc |U i j| ≤ |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩| := hUij
+        _ ≤ higham9_14_completePivotWilkinsonBound n * p 1 := hUii_le
+        _ ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A :=
+            mul_le_mul_of_nonneg_left hp1_le hbound_nonneg
+  exact growthFactorEntry_le_of_entry_bound_factor hn A U _ hA hentry
+
+/-- **Equation (9.14), all-iterates form of Wilkinson's complete-pivoting
+growth bound.**  Higham's growth factor (Definition 9.6) maximizes over the
+entries of every intermediate reduced matrix, not only the final `U`; under
+the complete-pivoting invariant, every entry of every stage-`m` iterate is
+bounded by `WilkinsonBound n · maxEntryNorm A`, so the all-iterates growth
+factor satisfies the same displayed bound as the `U`-entry version. -/
+theorem higham9_14_completePivot_iterate_entry_le_wilkinsonBound_mul {n : ℕ}
+    (hn : 0 < n) {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    (hCP : ∀ (m : ℕ) (hm : m < n) (i j : Fin (n - m)),
+      |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+        ≤ |U ⟨m, hm⟩ ⟨m, hm⟩|)
+    (hA : 0 < maxEntryNorm hn A)
+    {m : ℕ} (hm : m < n) (i j : Fin (n - m)) :
+    |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+      ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := by
+  have hmain := higham9_14_completePivot_growthFactorEntry_le_wilkinsonBound
+    hn hLU hpivnz hCP hA
+  have hUmax : maxEntryNorm hn U
+      ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := by
+    unfold growthFactorEntry at hmain
+    rwa [div_le_iff₀ hA] at hmain
+  calc |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+      ≤ |U ⟨m, hm⟩ ⟨m, hm⟩| := hCP m hm i j
+    _ ≤ maxEntryNorm hn U := entry_le_maxEntryNorm hn U _ _
+    _ ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := hUmax
 
 /-- **Problem 9.11 / equation (9.15)**, the source growth-function set
 underlying `g(n) = sup_A rho_n^c(A)`, parameterized by the still-separate
@@ -39709,6 +40556,1063 @@ theorem higham9_15_normalized_Gtilde_factorization_matrix {n : ℕ}
       rw [hA]
     _ = 1 - LhatInv * ΔA * UhatInv := hbase
 
+/-- **Theorem 9.15 support**: the leading `k × k` block of a product `L * X`
+with lower-triangular left factor is the product of the leading blocks. -/
+theorem higham9_15_leadingSubmatrix_mul_of_lower_left {n : ℕ}
+    (L X : Matrix (Fin n) (Fin n) ℝ)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    {k : ℕ} (hk : k ≤ n) :
+    (L * X).submatrix (Fin.castLE hk) (Fin.castLE hk)
+      = L.submatrix (Fin.castLE hk) (Fin.castLE hk)
+        * X.submatrix (Fin.castLE hk) (Fin.castLE hk) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, L (e i) (e m) * X (e m) (e j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, L (e i) p * X p (e j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => L (e i) p * X p (e j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e i).val < p.val := by
+    have h1 : (e i).val = i.val := by simp [he]
+    have h2 : i.val < k := i.isLt
+    omega
+  rw [hL (e i) p hlt, zero_mul]
+
+/-- **Theorem 9.15 support**: the leading `k × k` block of a product `X * U`
+with upper-triangular right factor is the product of the leading blocks. -/
+theorem higham9_15_leadingSubmatrix_mul_of_upper_right {n : ℕ}
+    (X U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk : k ≤ n) :
+    (X * U).submatrix (Fin.castLE hk) (Fin.castLE hk)
+      = X.submatrix (Fin.castLE hk) (Fin.castLE hk)
+        * U.submatrix (Fin.castLE hk) (Fin.castLE hk) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, X (e i) (e m) * U (e m) (e j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, X (e i) p * U p (e j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => X (e i) p * U p (e j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e j).val < p.val := by
+    have h1 : (e j).val = j.val := by simp [he]
+    have h2 : j.val < k := j.isLt
+    omega
+  rw [hU p (e j) hlt, mul_zero]
+
+/-- **Theorem 9.15 support**: determinant of the leading block of a
+unit-lower × middle × upper product. -/
+theorem higham9_15_leadingSubmatrix_det_triple {n : ℕ}
+    (L M U : Matrix (Fin n) (Fin n) ℝ)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk : k ≤ n) :
+    ((L * M * U).submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+      = (M.submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+        * ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  rw [higham9_15_leadingSubmatrix_mul_of_upper_right (L * M) U hU hk,
+    higham9_15_leadingSubmatrix_mul_of_lower_left L M hL hk,
+    Matrix.det_mul, Matrix.det_mul]
+  have hLtri : Matrix.BlockTriangular (L.submatrix e e) OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have : (e a).val < (e b).val := by simp [he]; exact hab'
+    simp only [Matrix.submatrix_apply]
+    exact hL (e a) (e b) this
+  have hUtri : Matrix.BlockTriangular (U.submatrix e e) id := by
+    intro a b hab
+    have hab' : b.val < a.val := by simpa using hab
+    have : (e b).val < (e a).val := by simp [he]; exact hab'
+    simp only [Matrix.submatrix_apply]
+    exact hU (e a) (e b) this
+  have hLdet : (L.submatrix e e).det = 1 := by
+    rw [Matrix.det_of_lowerTriangular _ hLtri]
+    refine Finset.prod_eq_one ?_
+    intro i _
+    simp only [Matrix.submatrix_apply]
+    exact hL_diag (e i)
+  have hUdet : (U.submatrix e e).det
+      = ∏ i : Fin k, U (e i) (e i) := by
+    rw [Matrix.det_of_upperTriangular hUtri]
+    exact Finset.prod_congr rfl (fun i _ => by simp only [Matrix.submatrix_apply])
+  rw [hLdet, hUdet, one_mul]
+
+/-- **Theorem 9.15 / Equation (9.27) foundation: perturbed leading minors.**
+If `A = L·U` with `L` unit lower and `U` upper triangular, and `Linv`/`Uinv`
+are inverse certificates, then for `G = Linv·ΔA·Uinv` the perturbed matrix
+factors as `A + ΔA = L·(I + G)·U`, so every leading principal minor of
+`A + ΔA` equals the corresponding leading minor of `I + G` times the product
+of the first `k` pivots of `U`.
+
+This is the existence engine of the Barrlund homotopy for (9.27): whenever
+the leading minors of `I + G` are nonzero (e.g. from `‖G‖₂ < 1`) and the
+pivots are nonzero, the perturbed matrix keeps nonsingular leading minors,
+hence retains an LU factorization. -/
+theorem higham9_15_perturbed_leading_minor_eq {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    {k : ℕ} (hk : k ≤ n) :
+    ((A + ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det
+      = ((1 + Linv * ΔA * Uinv).submatrix
+          (Fin.castLE hk) (Fin.castLE hk)).det
+        * ∏ i : Fin k, U (Fin.castLE hk i) (Fin.castLE hk i) := by
+  have hLL : L * Linv = 1 := mul_eq_one_comm.mp hLinv
+  have hUU : Uinv * U = 1 := mul_eq_one_comm.mp hUinv
+  have hfact : A + ΔA = L * (1 + Linv * ΔA * Uinv) * U := by
+    calc A + ΔA
+        = L * U + (L * Linv) * ΔA * (Uinv * U) := by
+          rw [hLL, hUU, hLU]
+          noncomm_ring
+      _ = L * (1 + Linv * ΔA * Uinv) * U := by
+          noncomm_ring
+  rw [hfact]
+  exact higham9_15_leadingSubmatrix_det_triple L (1 + Linv * ΔA * Uinv) U
+    hL_diag hL hU hk
+
+/-- **Theorem 9.15 support**: an operator-2-norm bound transfers to every
+leading principal submatrix (zero-padding argument). -/
+theorem higham9_15_opNorm2Le_leadingSubmatrix {n : ℕ}
+    (M : Fin n → Fin n → ℝ) {c : ℝ} (hM : opNorm2Le M c)
+    {k : ℕ} (hk : k ≤ n) :
+    opNorm2Le (fun i j : Fin k => M (Fin.castLE hk i) (Fin.castLE hk j)) c := by
+  classical
+  intro x
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  set xhat : Fin n → ℝ :=
+    fun p => if h : p.val < k then x ⟨p.val, h⟩ else 0 with hxhat
+  have hxhat_e : ∀ i : Fin k, xhat (e i) = x i := by
+    intro i
+    have h : (e i).val < k := by simp [he]
+    simp only [hxhat]
+    rw [dif_pos h]
+    congr 1
+  have hxhat_zero : ∀ p : Fin n,
+      p ∉ (Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩ → xhat p = 0 := by
+    intro p hp
+    have hpk : k ≤ p.val := by
+      by_contra hlt
+      push_neg at hlt
+      exact hp (Finset.mem_map.mpr
+        ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+          apply Fin.ext; simp [he]⟩)
+    simp only [hxhat]
+    rw [dif_neg (by omega)]
+  have hSq : vecNorm2Sq xhat = vecNorm2Sq x := by
+    unfold vecNorm2Sq
+    rw [← Finset.sum_subset
+      (Finset.subset_univ ((Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩))
+      (fun p _ hp => by rw [hxhat_zero p hp]; ring)]
+    rw [Finset.sum_map]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    simp only [Function.Embedding.coeFn_mk]
+    rw [hxhat_e i]
+  have hxnorm : vecNorm2 xhat = vecNorm2 x := by
+    unfold vecNorm2
+    rw [hSq]
+  have hcoord : ∀ i : Fin k,
+      matMulVec k (fun a b : Fin k => M (e a) (e b)) x i
+        = matMulVec n M xhat (e i) := by
+    intro i
+    unfold matMulVec
+    rw [← Finset.sum_subset
+      (Finset.subset_univ ((Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩))
+      (fun p _ hp => by rw [hxhat_zero p hp]; ring)]
+    rw [Finset.sum_map]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    simp only [Function.Embedding.coeFn_mk]
+    rw [hxhat_e j]
+  have hnormle :
+      vecNorm2 (matMulVec k (fun a b : Fin k => M (e a) (e b)) x)
+        ≤ vecNorm2 (matMulVec n M xhat) := by
+    unfold vecNorm2
+    apply Real.sqrt_le_sqrt
+    unfold vecNorm2Sq
+    calc (∑ i : Fin k,
+            matMulVec k (fun a b : Fin k => M (e a) (e b)) x i ^ 2)
+        = ∑ i : Fin k, matMulVec n M xhat (e i) ^ 2 :=
+          Finset.sum_congr rfl (fun i _ => by rw [hcoord i])
+      _ = ∑ p ∈ (Finset.univ : Finset (Fin k)).map ⟨e, hinj⟩,
+            matMulVec n M xhat p ^ 2 := by
+          rw [Finset.sum_map]
+          rfl
+      _ ≤ ∑ p : Fin n, matMulVec n M xhat p ^ 2 :=
+          Finset.sum_le_sum_of_subset_of_nonneg
+            (Finset.subset_univ _) (fun p _ _ => sq_nonneg _)
+  calc vecNorm2 (matMulVec k (fun a b : Fin k => M (e a) (e b)) x)
+      ≤ vecNorm2 (matMulVec n M xhat) := hnormle
+    _ ≤ c * vecNorm2 xhat := hM xhat
+    _ = c * vecNorm2 x := by rw [hxnorm]
+
+/-- **Theorem 9.15 support**: `I + B` is nonsingular whenever `B` has an
+operator-2-norm bound below one (no nonzero kernel vector survives the
+contraction). -/
+theorem higham9_15_det_one_add_ne_zero_of_opNorm2Le_lt_one {k : ℕ}
+    (B : Fin k → Fin k → ℝ) {c : ℝ} (hc : c < 1)
+    (hB : opNorm2Le B c) :
+    ((1 : Matrix (Fin k) (Fin k) ℝ) + Matrix.of B).det ≠ 0 := by
+  classical
+  intro hdet
+  obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  rw [Matrix.add_mulVec, Matrix.one_mulVec] at hv
+  have hBv : ∀ i : Fin k, matMulVec k B v i = -(v i) := by
+    intro i
+    have hcoord := congrFun hv i
+    simp only [Pi.add_apply, Pi.zero_apply] at hcoord
+    have hmv : (Matrix.of B).mulVec v i = matMulVec k B v i := rfl
+    rw [hmv] at hcoord
+    linarith
+  have h1 : vecNorm2 (matMulVec k B v) = vecNorm2 v := by
+    unfold vecNorm2
+    congr 1
+    unfold vecNorm2Sq
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [hBv i]
+    ring
+  have h2 := hB v
+  rw [h1] at h2
+  have hvpos : 0 < vecNorm2 v := by
+    rcases (vecNorm2_nonneg v).lt_or_eq with h | h
+    · exact h
+    · exact absurd (funext ((vecNorm2_eq_zero_iff v).mp h.symm)) hv0
+  nlinarith
+
+/-- **Theorem 9.15 / Equation (9.27): perturbed leading minors are
+nonsingular.**  If `A = L·U` with unit-lower `L`, upper `U`, nonzero pivots,
+and the normalized perturbation `G = L⁻¹·ΔA·U⁻¹` has an operator-2-norm
+bound below one, then every leading principal minor of `A + ΔA` is nonzero —
+so the perturbed matrix retains an LU factorization.  This is the existence
+leg of the Barrlund homotopy for (9.27): applied to `t·ΔA` for `t ∈ [0, 1]`
+(the hypothesis is monotone in `t`), the entire path `A + t·ΔA` keeps
+nonsingular leading minors. -/
+theorem higham9_15_perturbed_leading_minor_ne_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {k : ℕ} (hk : k ≤ n) :
+    ((A + ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det ≠ 0 := by
+  classical
+  rw [higham9_15_perturbed_leading_minor_eq A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hk]
+  apply mul_ne_zero
+  · have hsub1 : ((1 + Linv * ΔA * Uinv).submatrix
+        (Fin.castLE hk) (Fin.castLE hk))
+        = 1 + Matrix.of (fun i j : Fin k =>
+            (Linv * ΔA * Uinv) (Fin.castLE hk i) (Fin.castLE hk j)) := by
+      ext i j
+      simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.one_apply,
+        Matrix.of_apply, (Fin.castLE_injective hk).eq_iff]
+    rw [hsub1]
+    exact higham9_15_det_one_add_ne_zero_of_opNorm2Le_lt_one _ hc
+      (higham9_15_opNorm2Le_leadingSubmatrix
+        (fun i j : Fin n => (Linv * ΔA * Uinv) i j) hG hk)
+  · exact Finset.prod_ne_zero_iff.mpr (fun i _ => hpivnz _)
+
+/-- **Theorem 9.15 support (scalar)**: points satisfying the quadratic
+self-majorant `s ≤ g + s²` avoid the open band between the two roots of
+`x² - x + g`. -/
+theorem higham9_15_selfMajorant_band_avoidance {g s : ℝ}
+    (hglt : g < 1 / 4)
+    (hs : s ≤ g + s ^ 2) :
+    s ≤ (1 - Real.sqrt (1 - 4 * g)) / 2
+      ∨ (1 + Real.sqrt (1 - 4 * g)) / 2 ≤ s := by
+  set d : ℝ := Real.sqrt (1 - 4 * g) with hd
+  have hd_sq : d ^ 2 = 1 - 4 * g := by
+    rw [hd, Real.sq_sqrt (by linarith)]
+  have hd_pos : 0 < d := by
+    rw [hd]
+    exact Real.sqrt_pos.mpr (by linarith)
+  by_contra hcon
+  push_neg at hcon
+  obtain ⟨h1, h2⟩ := hcon
+  -- (1 - d)/2 < s < (1 + d)/2 means (s - (1-d)/2)((1+d)/2 - s) > 0,
+  -- i.e. s² - s + g < 0, contradicting s ≤ g + s².
+  nlinarith [mul_pos (by linarith : 0 < s - (1 - d) / 2)
+    (by linarith : 0 < (1 + d) / 2 - s)]
+
+/-- **Theorem 9.15 support (scalar homotopy)**: a continuous self-majorized
+path starting at zero stays on the small branch.  If `s : [0,1] → ℝ` is
+continuous on `[0,1]`, `s 0 = 0`, and every point satisfies the quadratic
+self-majorant `s t ≤ g + (s t)²` with `0 ≤ g < 1/4`, then the endpoint obeys
+`s 1 ≤ (1 - √(1-4g))/2` — the small root of `x² - x + g`.
+
+This is the connectedness/branch-selection leg of the rigorous Barrlund-type
+perturbation bound for (9.27): along the homotopy `A + t·ΔA`, the combined
+normalized factor-perturbation size satisfies the quadratic self-majorant,
+is continuous, and starts at zero, so it can never jump across the forbidden
+band to the large branch. -/
+theorem higham9_15_selfMajorant_path_small_branch {g : ℝ}
+    (hg0 : 0 ≤ g) (hglt : g < 1 / 4)
+    (s : ℝ → ℝ)
+    (hcont : ContinuousOn s (Set.Icc 0 1))
+    (h0 : s 0 = 0)
+    (hmaj : ∀ t ∈ Set.Icc (0 : ℝ) 1, s t ≤ g + s t ^ 2) :
+    s 1 ≤ (1 - Real.sqrt (1 - 4 * g)) / 2 := by
+  set d : ℝ := Real.sqrt (1 - 4 * g) with hd
+  have hd_pos : 0 < d := by
+    rw [hd]
+    exact Real.sqrt_pos.mpr (by linarith)
+  have hd_le_one : d ≤ 1 := by
+    rw [hd]
+    calc Real.sqrt (1 - 4 * g) ≤ Real.sqrt 1 :=
+          Real.sqrt_le_sqrt (by linarith)
+      _ = 1 := Real.sqrt_one
+  by_contra hcon
+  push_neg at hcon
+  -- s 1 is above the small root; band avoidance forces it onto the large
+  -- branch, so by the intermediate value theorem some point of the path sits
+  -- inside the forbidden band — contradiction.
+  have h1mem : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+    constructor <;> norm_num
+  have h0mem : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+    constructor <;> norm_num
+  have hbig : (1 + d) / 2 ≤ s 1 := by
+    rcases higham9_15_selfMajorant_band_avoidance hglt (hmaj 1 h1mem) with h | h
+    · exact absurd h (not_le.mpr hcon)
+    · exact h
+  -- the midpoint value 1/2 lies strictly inside the forbidden band
+  have hmid_lo : (1 - d) / 2 < 1 / 2 := by linarith
+  have hmid_hi : (1 / 2 : ℝ) < (1 + d) / 2 := by linarith
+  have hs0_lt : s 0 < 1 / 2 := by
+    rw [h0]; norm_num
+  have hs1_ge : (1 / 2 : ℝ) ≤ s 1 := le_trans (le_of_lt hmid_hi) hbig
+  -- IVT on [0,1]
+  obtain ⟨t, htmem, hst⟩ :=
+    intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1) hcont
+      (Set.mem_Icc.mpr ⟨le_of_lt hs0_lt, hs1_ge⟩ : (1 / 2 : ℝ) ∈ Set.Icc (s 0) (s 1))
+  have hband := higham9_15_selfMajorant_band_avoidance hglt (hmaj t htmem)
+  rcases hband with h | h
+  · rw [hst] at h
+    linarith
+  · rw [hst] at h
+    linarith
+
+/-- **Theorem 9.1 / Theorem 9.15 support**: any exact LU certificate over a
+matrix whose leading principal minors are all nonzero has nonzero pivots
+(the product of the first `k` pivots is the `k`-th leading minor). -/
+theorem higham9_1_LUFactSpec_pivots_ne_zero_of_leading_minors_ne_zero {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (hminors : ∀ (k : ℕ) (hk : k ≤ n),
+      Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hk) (Fin.castLE hk)) ≠ 0)
+    (i : Fin n) : U i i ≠ 0 := by
+  have hk : i.val + 1 ≤ n := i.isLt
+  have hdet := higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk
+  have hne := hminors (i.val + 1) hk
+  rw [hdet] at hne
+  have hfac := Finset.prod_ne_zero_iff.mp hne
+    (⟨i.val, by omega⟩ : Fin (i.val + 1)) (Finset.mem_univ _)
+  have hcast : Fin.castLE hk (⟨i.val, by omega⟩ : Fin (i.val + 1)) = i := by
+    apply Fin.ext
+    simp
+  rw [hcast] at hfac
+  exact hfac
+
+/-- **Theorem 9.15 / Equation (9.27)**: any exact LU certificate of the
+perturbed matrix `A + ΔA` has nonzero pivots, under the Barrlund smallness
+hypothesis on `G = L⁻¹·ΔA·U⁻¹`.  This composes the perturbed-leading-minor
+nonsingularity with the pivot/minor product identity, and supplies the
+pivot-nonzeroness hypothesis needed by uniqueness
+(`higham9_1_lu_unique_of_pivots_ne_zero`) for the factorization path
+`A + t·ΔA` of the Barrlund homotopy. -/
+theorem higham9_15_perturbed_LUFactSpec_pivots_ne_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + ΔA i j) L' U')
+    (i : Fin n) : U' i i ≠ 0 := by
+  refine higham9_1_LUFactSpec_pivots_ne_zero_of_leading_minors_ne_zero
+    hLU' (fun k hk => ?_) i
+  have h := higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
+    hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk
+  exact h
+
+/-- **Theorem 9.15 / Equation (9.27): the perturbed matrix retains an LU
+factorization.**  Under Barrlund's smallness hypothesis on
+`G = L⁻¹·ΔA·U⁻¹`, the matrix `A + ΔA` has an exact unit-lower/upper LU
+certificate.  Applied to `t·ΔA` for `t ∈ [0,1]` (the hypothesis is monotone
+in `t`), the whole Barrlund homotopy path `A + t·ΔA` carries LU
+factorizations — with nonzero pivots by
+`higham9_15_perturbed_LUFactSpec_pivots_ne_zero`, hence unique by
+`higham9_1_lu_unique_of_pivots_ne_zero`. -/
+theorem higham9_15_perturbed_lu_exists {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + ΔA i j) L' U' :=
+  higham9_1_lu_exists_of_leading_minors_ne_zero
+    (fun i j => A i j + ΔA i j)
+    (fun _ hk => higham9_15_perturbed_leading_minor_ne_zero A L U ΔA Linv Uinv
+      hLU hL_diag hL hU hLinv hUinv hpivnz hc hG hk)
+
+/-- **Theorem 9.15 support**: each leading principal minor is continuous
+along the perturbation path `t ↦ A + t·ΔA`. -/
+theorem higham9_15_leading_minor_path_continuous {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk : k ≤ n) :
+    Continuous (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det) := by
+  apply Continuous.matrix_det
+  apply continuous_matrix
+  intro i j
+  simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul]
+  fun_prop
+
+/-- **Theorem 9.15 support**: the ratio of consecutive leading minors (the
+`(k+1)`-st pivot of any exact LU certificate) is continuous on any parameter
+set where the `k`-th leading minor does not vanish — e.g. on `[0, 1]` under
+Barrlund's smallness hypothesis, by
+`higham9_15_perturbed_leading_minor_ne_zero`. -/
+theorem higham9_15_pivot_ratio_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n) (hk : k ≤ n)
+    {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk1) (Fin.castLE hk1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hk) (Fin.castLE hk)).det) s :=
+  ((higham9_15_leading_minor_path_continuous A ΔA hk1).continuousOn).div
+    ((higham9_15_leading_minor_path_continuous A ΔA hk).continuousOn) hden
+
+/-- **Theorem 9.1 / Theorem 9.15 support**: in any exact LU certificate,
+each pivot is the ratio of consecutive leading principal minors (when the
+smaller one is nonzero).  Together with
+`higham9_15_pivot_ratio_path_continuousOn` and uniqueness, the pivots of the
+factorization path `A + t·ΔA` are continuous functions of `t`. -/
+theorem higham9_1_pivot_eq_leading_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) ≠ 0) :
+    U (Fin.castLE hk1 (Fin.last k)) (Fin.castLE hk1 (Fin.last k))
+      = Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) /
+        Matrix.det ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) := by
+  rw [higham9_14_leadingSubmatrix_det_succ hLU hk1]
+  rw [mul_div_assoc, div_self hden, mul_one]
+
+/-- **Theorem 9.15 support**: the leading-rows block of a product `L * X`
+with lower-triangular left factor factors through the leading block of `L`,
+for an arbitrary column selection `g`. -/
+theorem higham9_15_leadingRows_mul_of_lower_left {n : ℕ}
+    (L X : Matrix (Fin n) (Fin n) ℝ)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    {k : ℕ} (hk : k ≤ n) (g : Fin k → Fin n) :
+    (L * X).submatrix (Fin.castLE hk) g
+      = L.submatrix (Fin.castLE hk) (Fin.castLE hk)
+        * X.submatrix (Fin.castLE hk) g := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, L (e i) (e m) * X (e m) (g j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, L (e i) p * X p (g j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => L (e i) p * X p (g j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e i).val < p.val := by
+    have h1 : (e i).val = i.val := by simp [he]
+    have h2 : i.val < k := i.isLt
+    omega
+  rw [hL (e i) p hlt, zero_mul]
+
+/-- The bordered column selector: the first `k` columns are the leading ones
+and the last column is `j`. -/
+def higham9_15_borderedCols {n : ℕ} {k : ℕ} (hk1 : k + 1 ≤ n)
+    (j : Fin n) : Fin (k + 1) → Fin n :=
+  fun c => if h : c.val < k then ⟨c.val, by omega⟩ else j
+
+@[simp] lemma higham9_15_borderedCols_last {n : ℕ} {k : ℕ}
+    (hk1 : k + 1 ≤ n) (j : Fin n) :
+    higham9_15_borderedCols hk1 j (Fin.last k) = j := by
+  simp [higham9_15_borderedCols]
+
+lemma higham9_15_borderedCols_castSucc {n : ℕ} {k : ℕ}
+    (hk1 : k + 1 ≤ n) (j : Fin n) (c : Fin k) :
+    higham9_15_borderedCols hk1 j c.castSucc
+      = ⟨c.val, by have := c.isLt; omega⟩ := by
+  simp [higham9_15_borderedCols, c.isLt]
+
+/-- **Theorem 9.15 support**: determinant of the bordered `U`-block.  Taking
+the first `k + 1` rows of upper-triangular `U` with the first `k` columns and
+an arbitrary bordering column `j` gives determinant
+`(∏_{i<k} U i i) · U k j`. -/
+theorem higham9_15_borderedU_det {n : ℕ}
+    (U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (j : Fin n) :
+    (U.submatrix (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)).det
+      = (∏ i : Fin k, U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+          (Fin.castLE (Nat.le_of_succ_le hk1) i))
+        * U ⟨k, hk1⟩ j := by
+  classical
+  have htri : Matrix.BlockTriangular
+      (U.submatrix (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)) id := by
+    intro a b hab
+    have hab' : b.val < a.val := by simpa using hab
+    have hbk : b.val < k := by have := a.isLt; omega
+    simp only [Matrix.submatrix_apply]
+    have hcol : higham9_15_borderedCols hk1 j b = ⟨b.val, by omega⟩ := by
+      simp [higham9_15_borderedCols, hbk]
+    rw [hcol]
+    exact hU _ _ (by simpa using hab')
+  rw [Matrix.det_of_upperTriangular htri]
+  rw [Fin.prod_univ_castSucc (f := fun c : Fin (k + 1) =>
+    (U.submatrix (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)) c c)]
+  congr 1
+  · refine Finset.prod_congr rfl (fun c _ => ?_)
+    simp only [Matrix.submatrix_apply]
+    rw [higham9_15_borderedCols_castSucc]
+    rfl
+  · simp only [Matrix.submatrix_apply, higham9_15_borderedCols_last]
+    rfl
+
+/-- **Theorem 9.15 support: bordered-minor identity for the `U` entries.**
+For an exact LU certificate, the bordered minor of `A` (first `k + 1` rows,
+first `k` columns plus column `j`) equals the product of the first `k`
+pivots times `U k j`.  With the pivot product nonzero this expresses every
+entry of row `k` of `U` as a ratio of minors of `A` — the Cramer-style
+formula that makes the factor entries continuous along the Barrlund
+homotopy path. -/
+theorem higham9_15_borderedMinor_eq_pivots_mul_U {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (j : Fin n) :
+    ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)).det
+      = (∏ i : Fin k, U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+          (Fin.castLE (Nat.le_of_succ_le hk1) i))
+        * U ⟨k, hk1⟩ j := by
+  classical
+  have hfact : (Matrix.of A : Matrix (Fin n) (Fin n) ℝ)
+      = (Matrix.of L : Matrix (Fin n) (Fin n) ℝ)
+        * (Matrix.of U : Matrix (Fin n) (Fin n) ℝ) := by
+    ext a b
+    simpa [Matrix.mul_apply] using (hLU.product_eq a b).symm
+  rw [hfact, higham9_15_leadingRows_mul_of_lower_left
+    (Matrix.of L) (Matrix.of U)
+    (fun a b hab => hLU.L_upper_zero a b hab) hk1
+    (higham9_15_borderedCols hk1 j), Matrix.det_mul]
+  have hLdet : ((Matrix.of L : Matrix (Fin n) (Fin n) ℝ).submatrix
+      (Fin.castLE hk1) (Fin.castLE hk1)).det = 1 := by
+    have hLtri : Matrix.BlockTriangular
+        ((Matrix.of L : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) OrderDual.toDual := by
+      intro a b hab
+      have hab' : a.val < b.val := by simpa using hab
+      simp only [Matrix.submatrix_apply, Matrix.of_apply]
+      exact hLU.L_upper_zero _ _ (by simpa using hab')
+    rw [Matrix.det_of_lowerTriangular _ hLtri]
+    refine Finset.prod_eq_one (fun c _ => ?_)
+    simp only [Matrix.submatrix_apply, Matrix.of_apply]
+    exact hLU.L_diag _
+  rw [hLdet, one_mul]
+  exact higham9_15_borderedU_det (Matrix.of U)
+    (fun a b hab => hLU.U_lower_zero a b hab) hk1 j
+
+/-- **Theorem 9.15 support**: the leading-columns block of a product `X * U`
+with upper-triangular right factor factors through the leading block of `U`,
+for an arbitrary row selection `g`. -/
+theorem higham9_15_leadingCols_mul_of_upper_right {n : ℕ}
+    (X U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    {k : ℕ} (hk : k ≤ n) (g : Fin k → Fin n) :
+    (X * U).submatrix g (Fin.castLE hk)
+      = X.submatrix g (Fin.castLE hk)
+        * U.submatrix (Fin.castLE hk) (Fin.castLE hk) := by
+  classical
+  set e : Fin k → Fin n := Fin.castLE hk with he
+  have hinj : Function.Injective e := Fin.castLE_injective hk
+  ext i j
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [show (∑ m : Fin k, X (g i) (e m) * U (e m) (e j))
+        = ∑ p ∈ Finset.univ.map ⟨e, hinj⟩, X (g i) p * U p (e j) from
+      (Finset.sum_map Finset.univ ⟨e, hinj⟩
+        (fun p => X (g i) p * U p (e j))).symm]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+  intro p _ hp
+  have hpk : k ≤ p.val := by
+    by_contra hlt
+    push_neg at hlt
+    exact hp (Finset.mem_map.mpr
+      ⟨⟨p.val, hlt⟩, Finset.mem_univ _, by
+        apply Fin.ext; simp [he]⟩)
+  have hlt : (e j).val < p.val := by
+    have h1 : (e j).val = j.val := by simp [he]
+    have h2 : j.val < k := j.isLt
+    omega
+  rw [hU p (e j) hlt, mul_zero]
+
+/-- The bordered row selector: the first `k` rows are the leading ones and
+the last row is `i`. -/
+def higham9_15_borderedRows {n : ℕ} {k : ℕ} (hk1 : k + 1 ≤ n)
+    (i : Fin n) : Fin (k + 1) → Fin n :=
+  fun r => if h : r.val < k then ⟨r.val, by omega⟩ else i
+
+@[simp] lemma higham9_15_borderedRows_last {n : ℕ} {k : ℕ}
+    (hk1 : k + 1 ≤ n) (i : Fin n) :
+    higham9_15_borderedRows hk1 i (Fin.last k) = i := by
+  simp [higham9_15_borderedRows]
+
+lemma higham9_15_borderedRows_castSucc {n : ℕ} {k : ℕ}
+    (hk1 : k + 1 ≤ n) (i : Fin n) (r : Fin k) :
+    higham9_15_borderedRows hk1 i r.castSucc
+      = ⟨r.val, by have := r.isLt; omega⟩ := by
+  simp [higham9_15_borderedRows, r.isLt]
+
+/-- **Theorem 9.15 support**: determinant of the bordered `L`-block.  Taking
+the first `k + 1` columns of unit-lower-triangular `L` with the first `k`
+rows and an arbitrary bordering row `i` gives determinant `L i k`. -/
+theorem higham9_15_borderedL_det {n : ℕ}
+    (L : Matrix (Fin n) (Fin n) ℝ)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (i : Fin n) :
+    (L.submatrix (higham9_15_borderedRows hk1 i) (Fin.castLE hk1)).det
+      = L i ⟨k, hk1⟩ := by
+  classical
+  have htri : Matrix.BlockTriangular
+      (L.submatrix (higham9_15_borderedRows hk1 i) (Fin.castLE hk1))
+      OrderDual.toDual := by
+    intro a b hab
+    have hab' : a.val < b.val := by simpa using hab
+    have hak : a.val < k := by have := b.isLt; omega
+    simp only [Matrix.submatrix_apply]
+    have hrow : higham9_15_borderedRows hk1 i a = ⟨a.val, by omega⟩ := by
+      simp [higham9_15_borderedRows, hak]
+    rw [hrow]
+    exact hL _ _ (by simpa using hab')
+  rw [Matrix.det_of_lowerTriangular _ htri]
+  rw [Fin.prod_univ_castSucc (f := fun r : Fin (k + 1) =>
+    (L.submatrix (higham9_15_borderedRows hk1 i) (Fin.castLE hk1)) r r)]
+  have hlead : (∏ r : Fin k,
+      (L.submatrix (higham9_15_borderedRows hk1 i) (Fin.castLE hk1))
+        r.castSucc r.castSucc) = 1 := by
+    refine Finset.prod_eq_one (fun r _ => ?_)
+    simp only [Matrix.submatrix_apply]
+    rw [higham9_15_borderedRows_castSucc]
+    exact hL_diag _
+  rw [hlead, one_mul]
+  simp only [Matrix.submatrix_apply, higham9_15_borderedRows_last]
+  rfl
+
+/-- **Theorem 9.15 support: bordered-minor identity for the `L` entries.**
+For an exact LU certificate, the bordered minor of `A` (first `k` rows plus
+row `i`, first `k + 1` columns) equals `L i k` times the product of the
+first `k + 1` pivots.  With the pivot product nonzero this expresses every
+entry of column `k` of `L` as a ratio of minors of `A` — the symmetric
+Cramer-style formula for the lower factor along the Barrlund homotopy
+path. -/
+theorem higham9_15_borderedMinor_eq_L_mul_pivots {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (i : Fin n) :
+    ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (higham9_15_borderedRows hk1 i) (Fin.castLE hk1)).det
+      = L i ⟨k, hk1⟩
+        * ∏ c : Fin (k + 1), U (Fin.castLE hk1 c) (Fin.castLE hk1 c) := by
+  classical
+  have hfact : (Matrix.of A : Matrix (Fin n) (Fin n) ℝ)
+      = (Matrix.of L : Matrix (Fin n) (Fin n) ℝ)
+        * (Matrix.of U : Matrix (Fin n) (Fin n) ℝ) := by
+    ext a b
+    simpa [Matrix.mul_apply] using (hLU.product_eq a b).symm
+  rw [hfact, higham9_15_leadingCols_mul_of_upper_right
+    (Matrix.of L) (Matrix.of U)
+    (fun a b hab => hLU.U_lower_zero a b hab) hk1
+    (higham9_15_borderedRows hk1 i), Matrix.det_mul]
+  have hUdet : ((Matrix.of U : Matrix (Fin n) (Fin n) ℝ).submatrix
+      (Fin.castLE hk1) (Fin.castLE hk1)).det
+      = ∏ c : Fin (k + 1), U (Fin.castLE hk1 c) (Fin.castLE hk1 c) := by
+    have hUtri : Matrix.BlockTriangular
+        ((Matrix.of U : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) id := by
+      intro a b hab
+      have hab' : b.val < a.val := by simpa using hab
+      simp only [Matrix.submatrix_apply, Matrix.of_apply]
+      exact hLU.U_lower_zero _ _ (by simpa using hab')
+    rw [Matrix.det_of_upperTriangular hUtri]
+    exact Finset.prod_congr rfl (fun c _ => by
+      simp only [Matrix.submatrix_apply, Matrix.of_apply])
+  rw [hUdet, higham9_15_borderedL_det (Matrix.of L)
+    (fun a => hLU.L_diag a) (fun a b hab => hLU.L_upper_zero a b hab) hk1 i]
+  rfl
+
+/-- **Theorem 9.15 support**: any minor (arbitrary row/column selections) is
+continuous along the perturbation path `t ↦ A + t·ΔA`.  Specializes to the
+bordered minors of the `L`/`U` entry formulas and to the leading minors. -/
+theorem higham9_15_minor_path_continuous {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ}
+    (f g : Fin k → Fin n) :
+    Continuous (fun t : ℝ => ((A + t • ΔA).submatrix f g).det) := by
+  apply Continuous.matrix_det
+  apply continuous_matrix
+  intro i j
+  simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul]
+  fun_prop
+
+/-- **Theorem 9.15 support**: the `U`-entry path map — the bordered minor
+divided by the pivot product (equivalently, by the leading minor) — is
+continuous on any parameter set where the leading minor does not vanish.
+By `higham9_15_borderedMinor_eq_pivots_mul_U` and
+`higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag`, this map equals
+`t ↦ U(t) k j` for the unique factorization path `A + t·ΔA`. -/
+theorem higham9_15_U_entry_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n)
+    (j : Fin n) {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hk1))
+        (Fin.castLE (Nat.le_of_succ_le hk1))).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (Fin.castLE hk1)
+          (higham9_15_borderedCols hk1 j)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))).det) s :=
+  ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn).div
+    ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn) hden
+
+/-- **Theorem 9.15 support**: the `L`-entry path map — the bordered-rows
+minor divided by the `(k+1)`-st leading minor — is continuous on any
+parameter set where that leading minor does not vanish.  By
+`higham9_15_borderedMinor_eq_L_mul_pivots` and the leading-minor identity,
+this map equals `t ↦ L(t) i k` for the unique factorization path. -/
+theorem higham9_15_L_entry_path_continuousOn {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) {k : ℕ} (hk1 : k + 1 ≤ n)
+    (i : Fin n) {s : Set ℝ}
+    (hden : ∀ t ∈ s,
+      ((A + t • ΔA).submatrix (Fin.castLE hk1)
+        (Fin.castLE hk1)).det ≠ 0) :
+    ContinuousOn (fun t : ℝ =>
+      ((A + t • ΔA).submatrix (higham9_15_borderedRows hk1 i)
+          (Fin.castLE hk1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hk1)
+          (Fin.castLE hk1)).det) s :=
+  ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn).div
+    ((higham9_15_minor_path_continuous A ΔA _ _).continuousOn) hden
+
+/-- **Theorem 9.15 support: the `U`-entry minor-ratio formula.**  In any
+exact LU certificate over a matrix whose `k`-th leading minor is nonzero,
+`U k j` equals the bordered minor divided by the leading minor. -/
+theorem higham9_15_U_entry_eq_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (j : Fin n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))) ≠ 0) :
+    U ⟨k, hk1⟩ j
+      = ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (higham9_15_borderedCols hk1 j)).det /
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE (Nat.le_of_succ_le hk1))
+          (Fin.castLE (Nat.le_of_succ_le hk1))).det := by
+  rw [higham9_15_borderedMinor_eq_pivots_mul_U hLU hk1 j,
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU
+      (Nat.le_of_succ_le hk1)]
+  have hprod : (∏ i : Fin k,
+      U (Fin.castLE (Nat.le_of_succ_le hk1) i)
+        (Fin.castLE (Nat.le_of_succ_le hk1) i)) ≠ 0 := by
+    rw [← higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU
+      (Nat.le_of_succ_le hk1)]
+    exact hden
+  rw [mul_comm, mul_div_assoc, div_self hprod, mul_one]
+
+/-- **Theorem 9.15 support: the `L`-entry minor-ratio formula.**  In any
+exact LU certificate over a matrix whose `(k+1)`-st leading minor is
+nonzero, `L i k` equals the bordered-rows minor divided by that leading
+minor. -/
+theorem higham9_15_L_entry_eq_minor_ratio {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {k : ℕ} (hk1 : k + 1 ≤ n) (i : Fin n)
+    (hden : Matrix.det
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)) ≠ 0) :
+    L i ⟨k, hk1⟩
+      = ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (higham9_15_borderedRows hk1 i) (Fin.castLE hk1)).det /
+        ((Matrix.of A : Matrix (Fin n) (Fin n) ℝ).submatrix
+          (Fin.castLE hk1) (Fin.castLE hk1)).det := by
+  rw [higham9_15_borderedMinor_eq_L_mul_pivots hLU hk1 i,
+    higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk1]
+  have hprod : (∏ c : Fin (k + 1),
+      U (Fin.castLE hk1 c) (Fin.castLE hk1 c)) ≠ 0 := by
+    rw [← higham9_14_LUFactSpec_leadingSubmatrix_det_eq_prod_U_diag hLU hk1]
+    exact hden
+  rw [mul_div_assoc, div_self hprod, mul_one]
+
+/-- **Theorem 9.15 support**: an `opNorm2Le` certificate is stable under
+scalar scaling by `t` with `|t| ≤ 1`. -/
+theorem higham9_15_opNorm2Le_smul_of_abs_le_one {n : ℕ}
+    {M : Fin n → Fin n → ℝ} {c : ℝ} (hM : opNorm2Le M c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    opNorm2Le (fun i j => t * M i j) c := by
+  intro x
+  have hMx := hM x
+  have hscale : matMulVec n (fun i j => t * M i j) x
+      = fun i => t * matMulVec n M x i := by
+    funext i
+    unfold matMulVec
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun j _ => by ring)
+  rw [hscale]
+  have habs : vecNorm2 (fun i => t * matMulVec n M x i)
+      = |t| * vecNorm2 (matMulVec n M x) := by
+    unfold vecNorm2 vecNorm2Sq
+    rw [show (∑ i : Fin n, (t * matMulVec n M x i) ^ 2)
+          = t ^ 2 * ∑ i : Fin n, matMulVec n M x i ^ 2 from by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun i _ => by ring)]
+    rw [Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs]
+  rw [habs]
+  calc |t| * vecNorm2 (matMulVec n M x)
+      ≤ 1 * vecNorm2 (matMulVec n M x) :=
+        mul_le_mul_of_nonneg_right ht (vecNorm2_nonneg _)
+    _ = vecNorm2 (matMulVec n M x) := one_mul _
+    _ ≤ c * vecNorm2 x := hMx
+
+/-- **Theorem 9.15 support**: the scaled-perturbation smallness certificate
+for the Barrlund homotopy path.  If `G = Linv·ΔA·Uinv` has an `opNorm2Le`
+certificate below one, so does `Linv·(t•ΔA)·Uinv` for every `|t| ≤ 1`. -/
+theorem higham9_15_path_G_opNorm2Le {n : ℕ}
+    (ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ) {c : ℝ}
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    opNorm2Le (fun i j : Fin n => (Linv * (t • ΔA) * Uinv) i j) c := by
+  have hentry : ∀ i j : Fin n,
+      (Linv * (t • ΔA) * Uinv) i j = t * (Linv * ΔA * Uinv) i j := by
+    intro i j
+    simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun p _ => ?_)
+    rw [show (∑ x, Linv i x * (t * ΔA x p))
+          = t * ∑ x, Linv i x * ΔA x p from by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun q _ => by ring)]
+    ring
+  have hres := higham9_15_opNorm2Le_smul_of_abs_le_one hG ht
+  intro x
+  have := hres x
+  rw [show matMulVec n (fun i j : Fin n => (Linv * (t • ΔA) * Uinv) i j) x
+      = matMulVec n (fun i j => t * (Linv * ΔA * Uinv) i j) x from by
+    funext i
+    unfold matMulVec
+    exact Finset.sum_congr rfl (fun j _ => by
+      show (Linv * (t • ΔA) * Uinv) i j * x j
+        = t * (Linv * ΔA * Uinv) i j * x j
+      rw [hentry i j, mul_assoc])]
+  exact this
+
+/-- **Theorem 9.15 / Equation (9.27)**: existence along the whole homotopy
+path, in the scaled form.  Under Barrlund's smallness certificate for
+`G = Linv·ΔA·Uinv`, every `A + t·ΔA` with `|t| ≤ 1` has an exact LU
+certificate. -/
+theorem higham9_15_path_lu_exists {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U' :=
+  higham9_15_perturbed_lu_exists A L U (t • ΔA) Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc
+    (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG ht)
+
+/-- The lower factor of the LU factorization of `A + t·ΔA`, chosen by
+classical choice whenever a factorization exists (and `0` otherwise).  On
+the Barrlund homotopy path the factorization exists and is unique, so this
+is *the* factorization path. -/
+noncomputable def higham9_15_pathL {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Fin n → Fin n → ℝ :=
+  letI := Classical.dec (∃ L' U' : Fin n → Fin n → ℝ,
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U')
+  if h : ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U' then
+    h.choose
+  else 0
+
+/-- The upper factor of the LU factorization of `A + t·ΔA`, chosen
+compatibly with `higham9_15_pathL`. -/
+noncomputable def higham9_15_pathU {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Fin n → Fin n → ℝ :=
+  letI := Classical.dec (∃ L' U' : Fin n → Fin n → ℝ,
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U')
+  if h : ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U' then
+    h.choose_spec.choose
+  else 0
+
+/-- The chosen path factors form an exact LU certificate whenever one
+exists. -/
+theorem higham9_15_pathLU_spec {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
+    (h : ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U') :
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j)
+      (higham9_15_pathL A ΔA t) (higham9_15_pathU A ΔA t) := by
+  unfold higham9_15_pathL higham9_15_pathU
+  rw [dif_pos h, dif_pos h]
+  exact h.choose_spec.choose_spec
+
+/-- On the Barrlund homotopy path, the chosen factors are an exact LU
+certificate of `A + t·ΔA`. -/
+theorem higham9_15_pathLU_spec_of_barrlund {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j)
+      (higham9_15_pathL A ΔA t) (higham9_15_pathU A ΔA t) :=
+  higham9_15_pathLU_spec A ΔA t
+    (higham9_15_path_lu_exists A L U ΔA Linv Uinv hLU hL_diag hL hU
+      hLinv hUinv hpivnz hc hG ht)
+
+/-- On the Barrlund homotopy path, the chosen upper factor has nonzero
+pivots. -/
+theorem higham9_15_pathU_pivots_ne_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) (i : Fin n) :
+    higham9_15_pathU A ΔA t i i ≠ 0 :=
+  higham9_15_perturbed_LUFactSpec_pivots_ne_zero A L U (t • ΔA) Linv Uinv
+    hLU hL_diag hL hU hLinv hUinv hpivnz hc
+    (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG ht)
+    (higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU hL_diag hL
+      hU hLinv hUinv hpivnz hc hG ht) i
+
+/-- On the Barrlund homotopy path, ANY exact LU certificate of `A + t·ΔA`
+coincides with the chosen path factors. -/
+theorem higham9_15_pathLU_unique {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U') :
+    higham9_15_pathL A ΔA t = L' ∧ higham9_15_pathU A ΔA t = U' :=
+  higham9_1_lu_unique_of_pivots_ne_zero
+    (higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU hL_diag hL
+      hU hLinv hUinv hpivnz hc hG ht)
+    hLU'
+    (fun k => higham9_15_pathU_pivots_ne_zero A L U ΔA Linv Uinv hLU
+      hL_diag hL hU hLinv hUinv hpivnz hc hG ht k)
+
+/-- At `t = 0` the chosen path factors are the original `L` and `U`. -/
+theorem higham9_15_pathLU_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    higham9_15_pathL A ΔA 0 = (fun i j => L i j)
+      ∧ higham9_15_pathU A ΔA 0 = (fun i j => U i j) := by
+  have hbase : LUFactSpec n (fun i j => A i j + ((0 : ℝ) • ΔA) i j)
+      (fun i j => L i j) (fun i j => U i j) := by
+    have hA : ∀ i j : Fin n, A i j + ((0 : ℝ) • ΔA) i j = A i j := by
+      intro i j
+      simp
+    refine ⟨fun i => hL_diag i, fun i j hij => hL i j hij,
+      fun i j hij => hU i j hij, fun i j => ?_⟩
+    rw [hA i j]
+    have := congrFun (congrFun hLU i) j
+    simpa [Matrix.mul_apply] using this
+  exact higham9_15_pathLU_unique A L U ΔA Linv Uinv hLU hL_diag hL hU
+    hLinv hUinv hpivnz hc hG (by norm_num) hbase
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
@@ -40309,6 +42213,416 @@ theorem higham9_15_normalized_G_frobNorm_ratio_bound_of_min_factor_bound {n : �
       G X Y hfact hX hY hmin
   exact higham9_15_normalized_G_frobNorm_ratio_bound_of_linear_step
     G X Y hGlt hlinear
+
+/-- The combined normalized factor-perturbation size along the Barrlund
+homotopy path: `s(t) = ‖L⁻¹·(L(t) − L) + (U(t) − U)·U⁻¹‖_F` for the chosen
+factorization path `L(t) = pathL`, `U(t) = pathU`. -/
+noncomputable def higham9_15_pathS {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : ℝ :=
+  frobNormRect
+    ((Linv * (Matrix.of (higham9_15_pathL A ΔA t) - L)
+      + (Matrix.of (higham9_15_pathU A ΔA t) - U) * Uinv
+      : Matrix (Fin n) (Fin n) ℝ))
+
+/-- `s(0) = 0`: at the start of the path the factors are unperturbed. -/
+theorem higham9_15_pathS_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    higham9_15_pathS A L U ΔA Linv Uinv 0 = 0 := by
+  obtain ⟨hL0, hU0⟩ := higham9_15_pathLU_zero A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG
+  have hLof : Matrix.of (higham9_15_pathL A ΔA 0) = L := by
+    rw [hL0]
+    ext i j
+    rfl
+  have hUof : Matrix.of (higham9_15_pathU A ΔA 0) = U := by
+    rw [hU0]
+    ext i j
+    rfl
+  unfold higham9_15_pathS
+  rw [hLof, hUof, sub_self, sub_self, Matrix.mul_zero, Matrix.zero_mul,
+    add_zero]
+  unfold frobNormRect frobNormSqRect
+  simp
+
+/-- Frobenius norm of an entrywise scaling. -/
+theorem higham9_15_frobNormRect_smul {m n : ℕ}
+    (t : ℝ) (M : Fin m → Fin n → ℝ) :
+    frobNormRect (fun i j => t * M i j) = |t| * frobNormRect M := by
+  unfold frobNormRect frobNormSqRect
+  rw [show (∑ i : Fin m, ∑ j : Fin n, (t * M i j) ^ 2)
+        = t ^ 2 * ∑ i : Fin m, ∑ j : Fin n, M i j ^ 2 from by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun j _ => by ring)]
+  rw [Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs]
+
+/-- **Theorem 9.15 / Equation (9.27): the pointwise quadratic self-majorant
+along the Barrlund homotopy path.**  For `t ∈ [0, 1]`,
+`s(t) ≤ ‖L⁻¹ΔA U⁻¹‖_F + s(t)²`. -/
+theorem higham9_15_pathS_selfMajorant {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    higham9_15_pathS A L U ΔA Linv Uinv t
+      ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        + higham9_15_pathS A L U ΔA Linv Uinv t ^ 2 := by
+  classical
+  have ht : |t| ≤ 1 := abs_le.mpr ⟨by linarith, ht1⟩
+  have hspec := higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG ht
+  set ΔLt : Matrix (Fin n) (Fin n) ℝ :=
+    Matrix.of (higham9_15_pathL A ΔA t) - L with hΔLt
+  set ΔUt : Matrix (Fin n) (Fin n) ℝ :=
+    Matrix.of (higham9_15_pathU A ΔA t) - U with hΔUt
+  set X : Matrix (Fin n) (Fin n) ℝ := Linv * ΔLt with hX
+  set Y : Matrix (Fin n) (Fin n) ℝ := ΔUt * Uinv with hY
+  set Gt : Matrix (Fin n) (Fin n) ℝ := Linv * (t • ΔA) * Uinv with hGt
+  have hs_def : higham9_15_pathS A L U ΔA Linv Uinv t
+      = frobNormRect (X + Y : Matrix (Fin n) (Fin n) ℝ) := rfl
+  -- the perturbed factorization at parameter t
+  have hPert : (L + ΔLt) * (U + ΔUt) = A + t • ΔA := by
+    have h1 : L + ΔLt = Matrix.of (higham9_15_pathL A ΔA t) := by
+      rw [hΔLt]
+      abel
+    have h2 : U + ΔUt = Matrix.of (higham9_15_pathU A ΔA t) := by
+      rw [hΔUt]
+      abel
+    rw [h1, h2]
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.add_apply]
+    exact hspec.product_eq i j
+  have hfact := higham9_15_normalized_G_factorization_matrix
+    A L U (t • ΔA) ΔLt ΔUt Linv Uinv hLU hPert hLinv hUinv
+  have hfact' : 1 + Gt = (1 + X) * (1 + Y) := by
+    rw [hGt, hX, hY]
+    exact hfact.symm
+  -- triangular structure of the normalized factors
+  have hΔL_strict : ∀ i j : Fin n, i.val ≤ j.val → ΔLt i j = 0 := by
+    intro i j hij
+    rcases eq_or_lt_of_le hij with heq | hlt
+    · have hij' : i = j := Fin.ext heq
+      subst hij'
+      simp only [hΔLt, Matrix.sub_apply, Matrix.of_apply]
+      rw [hspec.L_diag i, hL_diag i, sub_self]
+    · simp only [hΔLt, Matrix.sub_apply, Matrix.of_apply]
+      rw [hspec.L_upper_zero i j hlt, hL i j hlt, sub_self]
+  have hΔU_upper : ∀ i j : Fin n, j.val < i.val → ΔUt i j = 0 := by
+    intro i j hij
+    simp only [hΔUt, Matrix.sub_apply, Matrix.of_apply]
+    rw [hspec.U_lower_zero i j hij, hU i j hij, sub_self]
+  obtain ⟨hXtri', hYtri'⟩ :=
+    higham9_15_normalized_triangular_support_of_factor_triangularity
+      Linv Uinv ΔLt ΔUt hLinv_lower hΔL_strict hΔU_upper hUinv_upper
+  have hXtri : ∀ i j : Fin n, i.val ≤ j.val → X i j = 0 := by
+    intro i j hij
+    have := hXtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hX] using this
+  have hYtri : ∀ i j : Fin n, j.val < i.val → Y i j = 0 := by
+    intro i j hij
+    have := hYtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hY] using this
+  -- s = ‖Gt − X·Y‖ ≤ ‖Gt‖ + ‖X‖·‖Y‖
+  have hres : frobNormRect ((Gt - X * Y : Matrix (Fin n) (Fin n) ℝ))
+      = frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+    higham9_15_normalized_G_residual_frobNormRect_eq_add Gt X Y hfact'
+  have hle := higham9_15_normalized_G_residual_frobNormRect_le_add_product
+    Gt X Y
+  -- ‖X‖, ‖Y‖ ≤ s
+  have hXle : frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    have hXeq := higham9_15_strilPart_add_strictLower_upper X Y hXtri hYtri
+    calc frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_strilPart (X + Y)) := by rw [hXeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_strilPart_le (X + Y)
+  have hYle : frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    have hYeq := higham9_15_triuPart_add_strictLower_upper X Y hXtri hYtri
+    calc frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_triuPart (X + Y)) := by rw [hYeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_triuPart_le (X + Y)
+  -- ‖Gt‖ ≤ ‖G‖
+  have hGt_le : frobNormRect (Gt : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) := by
+    have hGt_eq : (Gt : Matrix (Fin n) (Fin n) ℝ)
+        = fun i j => t * (Linv * ΔA * Uinv) i j := by
+      funext i j
+      simp only [hGt, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun p _ => ?_)
+      rw [show (∑ x, Linv i x * (t * ΔA x p))
+            = t * ∑ x, Linv i x * ΔA x p from by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl (fun q _ => by ring)]
+      ring
+    rw [hGt_eq, higham9_15_frobNormRect_smul]
+    calc |t| * frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        ≤ 1 * frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) :=
+          mul_le_mul_of_nonneg_right ht (frobNormRect_nonneg _)
+      _ = frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) :=
+          one_mul _
+  -- combine
+  rw [hs_def]
+  have hs_nonneg : 0 ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+    frobNormRect_nonneg _
+  calc frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ))
+      = frobNormRect ((Gt - X * Y : Matrix (Fin n) (Fin n) ℝ)) := hres.symm
+    _ ≤ frobNormRect (Gt : Matrix (Fin n) (Fin n) ℝ)
+        + frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+          * frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ) := hle
+    _ ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        + frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ))
+          * frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+        refine add_le_add hGt_le ?_
+        exact mul_le_mul hXle hYle (frobNormRect_nonneg _) hs_nonneg
+    _ = frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        + frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) ^ 2 := by
+        rw [sq]
+
+/-- Every entry of the lower path factor is continuous on `[0, 1]` (it is a
+minor ratio with nonvanishing denominator along the Barrlund path). -/
+theorem higham9_15_pathL_entry_continuousOn {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (i j : Fin n) :
+    ContinuousOn (fun t : ℝ => higham9_15_pathL A ΔA t i j)
+      (Set.Icc 0 1) := by
+  have hj1 : j.val + 1 ≤ n := j.isLt
+  have hden : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ((A + t • ΔA).submatrix (Fin.castLE hj1) (Fin.castLE hj1)).det ≠ 0 := by
+    intro t ht
+    have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+    exact higham9_15_perturbed_leading_minor_ne_zero A L U (t • ΔA)
+      Linv Uinv hLU hL_diag hL hU hLinv hUinv hpivnz hc
+      (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG habs) hj1
+  refine (higham9_15_L_entry_path_continuousOn A ΔA hj1 i hden).congr ?_
+  intro t ht
+  have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+  have hspec := higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG habs
+  have hratio := higham9_15_L_entry_eq_minor_ratio hspec hj1 i
+    (by
+      show Matrix.det ((Matrix.of (fun a b => A a b + (t • ΔA) a b)
+          : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hj1) (Fin.castLE hj1)) ≠ 0
+      exact hden t ht)
+  show higham9_15_pathL A ΔA t i j
+      = ((A + t • ΔA).submatrix (higham9_15_borderedRows hj1 i)
+          (Fin.castLE hj1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hj1) (Fin.castLE hj1)).det
+  have hjeq : (⟨j.val, hj1⟩ : Fin n) = j := rfl
+  exact hratio
+
+/-- Every entry of the upper path factor is continuous on `[0, 1]`. -/
+theorem higham9_15_pathU_entry_continuousOn {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (i j : Fin n) :
+    ContinuousOn (fun t : ℝ => higham9_15_pathU A ΔA t i j)
+      (Set.Icc 0 1) := by
+  have hi1 : i.val + 1 ≤ n := i.isLt
+  have hden : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hi1))
+        (Fin.castLE (Nat.le_of_succ_le hi1))).det ≠ 0 := by
+    intro t ht
+    have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+    exact higham9_15_perturbed_leading_minor_ne_zero A L U (t • ΔA)
+      Linv Uinv hLU hL_diag hL hU hLinv hUinv hpivnz hc
+      (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG habs)
+      (Nat.le_of_succ_le hi1)
+  refine (higham9_15_U_entry_path_continuousOn A ΔA hi1 j hden).congr ?_
+  intro t ht
+  have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+  have hspec := higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG habs
+  have hratio := higham9_15_U_entry_eq_minor_ratio hspec hi1 j
+    (by
+      show Matrix.det ((Matrix.of (fun a b => A a b + (t • ΔA) a b)
+          : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE (Nat.le_of_succ_le hi1))
+        (Fin.castLE (Nat.le_of_succ_le hi1))) ≠ 0
+      exact hden t ht)
+  show higham9_15_pathU A ΔA t i j
+      = ((A + t • ΔA).submatrix (Fin.castLE hi1)
+          (higham9_15_borderedCols hi1 j)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hi1))
+          (Fin.castLE (Nat.le_of_succ_le hi1))).det
+  exact hratio
+
+/-- **Theorem 9.15 / Equation (9.27)**: the combined factor-perturbation
+size `s(t)` is continuous on `[0, 1]`. -/
+theorem higham9_15_pathS_continuousOn {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    ContinuousOn (higham9_15_pathS A L U ΔA Linv Uinv) (Set.Icc 0 1) := by
+  have hentry : ∀ a b : Fin n,
+      ContinuousOn (fun t : ℝ =>
+        (Linv * (Matrix.of (higham9_15_pathL A ΔA t) - L)
+          + (Matrix.of (higham9_15_pathU A ΔA t) - U) * Uinv
+          : Matrix (Fin n) (Fin n) ℝ) a b) (Set.Icc 0 1) := by
+    intro a b
+    have hXab : ContinuousOn (fun t : ℝ =>
+        ∑ k : Fin n, Linv a k * (higham9_15_pathL A ΔA t k b - L k b))
+        (Set.Icc 0 1) := by
+      refine continuousOn_finset_sum _ (fun k _ => ?_)
+      exact (continuousOn_const.mul
+        ((higham9_15_pathL_entry_continuousOn A L U ΔA Linv Uinv hLU
+          hL_diag hL hU hLinv hUinv hpivnz hc hG k b).sub
+          continuousOn_const))
+    have hYab : ContinuousOn (fun t : ℝ =>
+        ∑ k : Fin n, (higham9_15_pathU A ΔA t a k - U a k) * Uinv k b)
+        (Set.Icc 0 1) := by
+      refine continuousOn_finset_sum _ (fun k _ => ?_)
+      exact (((higham9_15_pathU_entry_continuousOn A L U ΔA Linv Uinv hLU
+        hL_diag hL hU hLinv hUinv hpivnz hc hG a k).sub
+          continuousOn_const).mul continuousOn_const)
+    have heq : ∀ t : ℝ,
+        (Linv * (Matrix.of (higham9_15_pathL A ΔA t) - L)
+          + (Matrix.of (higham9_15_pathU A ΔA t) - U) * Uinv
+          : Matrix (Fin n) (Fin n) ℝ) a b
+        = (∑ k : Fin n, Linv a k * (higham9_15_pathL A ΔA t k b - L k b))
+          + ∑ k : Fin n, (higham9_15_pathU A ΔA t a k - U a k) * Uinv k b := by
+      intro t
+      simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.sub_apply,
+        Matrix.of_apply]
+    simpa only [heq] using hXab.add hYab
+  unfold higham9_15_pathS frobNormRect frobNormSqRect
+  refine Real.continuous_sqrt.comp_continuousOn ?_
+  refine continuousOn_finset_sum _ (fun a _ => ?_)
+  refine continuousOn_finset_sum _ (fun b _ => ?_)
+  exact (hentry a b).pow 2
+
+/-- **Theorem 9.15 / Equation (9.27): rigorous endpoint bound for the
+Barrlund homotopy.**  Under the smallness hypotheses
+(`opNorm2Le G c` with `c < 1` and `‖G‖_F < 1/4` for `G = L⁻¹ΔA U⁻¹`), the
+combined normalized factor-perturbation size at the endpoint satisfies the
+small-branch bound `s(1) ≤ (1 − √(1 − 4‖G‖_F))/2`. -/
+theorem higham9_15_rigorous_pathS_endpoint_bound {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (hg : frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      < 1 / 4) :
+    higham9_15_pathS A L U ΔA Linv Uinv 1
+      ≤ (1 - Real.sqrt (1 - 4 *
+          frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2 :=
+  higham9_15_selfMajorant_path_small_branch
+    (frobNormRect_nonneg _) hg
+    (higham9_15_pathS A L U ΔA Linv Uinv)
+    (higham9_15_pathS_continuousOn A L U ΔA Linv Uinv hLU hL_diag hL hU
+      hLinv hUinv hpivnz hc hG)
+    (higham9_15_pathS_zero A L U ΔA Linv Uinv hLU hL_diag hL hU hLinv
+      hUinv hpivnz hc hG)
+    (fun _ ht => higham9_15_pathS_selfMajorant A L U ΔA Linv Uinv hLU
+      hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper hpivnz hc hG
+      ht.1 ht.2)
+
+/-- **Theorem 9.15 / Equation (9.27): rigorous combined perturbation bound
+for any LU factorization of the perturbed matrix** (Barrlund [90, 1991];
+Higham states the normwise bound (9.27) without proof; this is the rigorous
+quadratic-form variant with hypothesis `‖G‖_F < 1/4`).
+
+For any exact LU certificate `A + ΔA = L'·U'`, the combined normalized
+factor perturbation satisfies
+`‖L⁻¹(L' − L) + (U' − U)U⁻¹‖_F ≤ (1 − √(1 − 4‖G‖_F))/2`, where
+`G = L⁻¹ΔA U⁻¹`.  Since the two summands have disjoint supports (strictly
+lower/upper), each of `‖L⁻¹ΔL‖_F` and `‖ΔU·U⁻¹‖_F` is bounded by the same
+quantity.  Proof: the certificate coincides with the endpoint of the
+Barrlund homotopy path by uniqueness, and the path size obeys the
+small-branch bound. -/
+theorem higham9_15_rigorous_lu_perturbation_combined_bound {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (hg : frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      < 1 / 4)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + ΔA i j) L' U') :
+    frobNormRect ((Linv * (Matrix.of L' - L)
+        + (Matrix.of U' - U) * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      ≤ (1 - Real.sqrt (1 - 4 *
+          frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2 := by
+  have hone : LUFactSpec n
+      (fun i j => A i j + ((1 : ℝ) • ΔA) i j) L' U' := by
+    have h : (fun i j : Fin n => A i j + ((1 : ℝ) • ΔA) i j)
+        = fun i j => A i j + ΔA i j := by
+      funext i j
+      simp
+    rw [h]
+    exact hLU'
+  obtain ⟨hLeq, hUeq⟩ := higham9_15_pathLU_unique A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG (by norm_num) hone
+  have hpathS_eq : higham9_15_pathS A L U ΔA Linv Uinv 1
+      = frobNormRect ((Linv * (Matrix.of L' - L)
+          + (Matrix.of U' - U) * Uinv : Matrix (Fin n) (Fin n) ℝ)) := by
+    unfold higham9_15_pathS
+    rw [hLeq, hUeq]
+  rw [← hpathS_eq]
+  exact higham9_15_rigorous_pathS_endpoint_bound A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper hpivnz hc hG hg
 
 /-- **Theorem 9.15 support**, residual identity for the componentwise-sign
 normalized split: `I - Gtilde = (I - X)(I - Y)` implies
