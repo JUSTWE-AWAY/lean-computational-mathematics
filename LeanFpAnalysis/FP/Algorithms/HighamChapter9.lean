@@ -41486,6 +41486,134 @@ theorem higham9_15_path_lu_exists {n : ℕ}
     hL_diag hL hU hLinv hUinv hpivnz hc
     (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG ht)
 
+/-- The lower factor of the LU factorization of `A + t·ΔA`, chosen by
+classical choice whenever a factorization exists (and `0` otherwise).  On
+the Barrlund homotopy path the factorization exists and is unique, so this
+is *the* factorization path. -/
+noncomputable def higham9_15_pathL {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Fin n → Fin n → ℝ :=
+  letI := Classical.dec (∃ L' U' : Fin n → Fin n → ℝ,
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U')
+  if h : ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U' then
+    h.choose
+  else 0
+
+/-- The upper factor of the LU factorization of `A + t·ΔA`, chosen
+compatibly with `higham9_15_pathL`. -/
+noncomputable def higham9_15_pathU {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Fin n → Fin n → ℝ :=
+  letI := Classical.dec (∃ L' U' : Fin n → Fin n → ℝ,
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U')
+  if h : ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U' then
+    h.choose_spec.choose
+  else 0
+
+/-- The chosen path factors form an exact LU certificate whenever one
+exists. -/
+theorem higham9_15_pathLU_spec {n : ℕ}
+    (A ΔA : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
+    (h : ∃ L' U' : Fin n → Fin n → ℝ,
+      LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U') :
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j)
+      (higham9_15_pathL A ΔA t) (higham9_15_pathU A ΔA t) := by
+  unfold higham9_15_pathL higham9_15_pathU
+  rw [dif_pos h, dif_pos h]
+  exact h.choose_spec.choose_spec
+
+/-- On the Barrlund homotopy path, the chosen factors are an exact LU
+certificate of `A + t·ΔA`. -/
+theorem higham9_15_pathLU_spec_of_barrlund {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) :
+    LUFactSpec n (fun i j => A i j + (t • ΔA) i j)
+      (higham9_15_pathL A ΔA t) (higham9_15_pathU A ΔA t) :=
+  higham9_15_pathLU_spec A ΔA t
+    (higham9_15_path_lu_exists A L U ΔA Linv Uinv hLU hL_diag hL hU
+      hLinv hUinv hpivnz hc hG ht)
+
+/-- On the Barrlund homotopy path, the chosen upper factor has nonzero
+pivots. -/
+theorem higham9_15_pathU_pivots_ne_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1) (i : Fin n) :
+    higham9_15_pathU A ΔA t i i ≠ 0 :=
+  higham9_15_perturbed_LUFactSpec_pivots_ne_zero A L U (t • ΔA) Linv Uinv
+    hLU hL_diag hL hU hLinv hUinv hpivnz hc
+    (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG ht)
+    (higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU hL_diag hL
+      hU hLinv hUinv hpivnz hc hG ht) i
+
+/-- On the Barrlund homotopy path, ANY exact LU certificate of `A + t·ΔA`
+coincides with the chosen path factors. -/
+theorem higham9_15_pathLU_unique {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht : |t| ≤ 1)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + (t • ΔA) i j) L' U') :
+    higham9_15_pathL A ΔA t = L' ∧ higham9_15_pathU A ΔA t = U' :=
+  higham9_1_lu_unique_of_pivots_ne_zero
+    (higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU hL_diag hL
+      hU hLinv hUinv hpivnz hc hG ht)
+    hLU'
+    (fun k => higham9_15_pathU_pivots_ne_zero A L U ΔA Linv Uinv hLU
+      hL_diag hL hU hLinv hUinv hpivnz hc hG ht k)
+
+/-- At `t = 0` the chosen path factors are the original `L` and `U`. -/
+theorem higham9_15_pathLU_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    higham9_15_pathL A ΔA 0 = (fun i j => L i j)
+      ∧ higham9_15_pathU A ΔA 0 = (fun i j => U i j) := by
+  have hbase : LUFactSpec n (fun i j => A i j + ((0 : ℝ) • ΔA) i j)
+      (fun i j => L i j) (fun i j => U i j) := by
+    have hA : ∀ i j : Fin n, A i j + ((0 : ℝ) • ΔA) i j = A i j := by
+      intro i j
+      simp
+    refine ⟨fun i => hL_diag i, fun i j hij => hL i j hij,
+      fun i j hij => hU i j hij, fun i j => ?_⟩
+    rw [hA i j]
+    have := congrFun (congrFun hLU i) j
+    simpa [Matrix.mul_apply] using this
+  exact higham9_15_pathLU_unique A L U ΔA Linv Uinv hLU hL_diag hL hU
+    hLinv hUinv hpivnz hc hG (by norm_num) hbase
+
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
