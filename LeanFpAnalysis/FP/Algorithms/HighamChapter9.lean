@@ -12566,6 +12566,255 @@ theorem higham9_14_wilkinson_pivot_le_bound_mul {n : ℕ} (hn : 1 ≤ n)
   have hp1 : 0 < p 1 := hpos 1 le_rfl hn
   exact (div_le_iff₀ hp1).mp h
 
+/-- Index embedding for the stage-`m` Gaussian-elimination iterate: position
+`i` of the trailing `(n - m) × (n - m)` block sits at row/column `m + i` of
+the full matrix. -/
+def higham9_14_geShift {n : ℕ} (m : ℕ) (hm : m ≤ n) :
+    Fin (n - m) → Fin n :=
+  fun i => ⟨m + i.val, by have := i.isLt; omega⟩
+
+@[simp] lemma higham9_14_geShift_val {n : ℕ} (m : ℕ) (hm : m ≤ n)
+    (i : Fin (n - m)) :
+    (higham9_14_geShift m hm i).val = m + i.val := rfl
+
+/-- The stage-`m` Gaussian-elimination iterate (reduced matrix / Schur
+complement) of an LU factorization: `S_m = L₂₂ · U₂₂`, the product of the
+trailing `(n - m) × (n - m)` blocks of `L` and `U`. -/
+noncomputable def higham9_14_geIterate {n : ℕ}
+    (L U : Fin n → Fin n → ℝ) (m : ℕ) (hm : m ≤ n) :
+    Fin (n - m) → Fin (n - m) → ℝ :=
+  fun i j => ∑ t : Fin (n - m),
+    L (higham9_14_geShift m hm i) (higham9_14_geShift m hm t) *
+      U (higham9_14_geShift m hm t) (higham9_14_geShift m hm j)
+
+/-- The trailing blocks of `L` and `U` form an exact LU certificate for the
+stage-`m` iterate. -/
+theorem higham9_14_geIterate_LUFactSpec {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (m : ℕ) (hm : m ≤ n) :
+    LUFactSpec (n - m) (higham9_14_geIterate L U m hm)
+      (fun i j => L (higham9_14_geShift m hm i) (higham9_14_geShift m hm j))
+      (fun i j => U (higham9_14_geShift m hm i) (higham9_14_geShift m hm j)) where
+  L_diag i := hLU.L_diag _
+  L_upper_zero i j hij :=
+    hLU.L_upper_zero _ _ (by simp only [higham9_14_geShift_val]; omega)
+  U_lower_zero i j hij :=
+    hLU.U_lower_zero _ _ (by simp only [higham9_14_geShift_val]; omega)
+  product_eq i j := rfl
+
+/-- The stage-`0` iterate is the original matrix. -/
+theorem higham9_14_geIterate_zero_apply {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (i j : Fin (n - 0)) :
+    higham9_14_geIterate L U 0 (Nat.zero_le n) i j
+      = A ⟨i.val, lt_of_lt_of_le i.isLt (Nat.sub_le n 0)⟩
+          ⟨j.val, lt_of_lt_of_le j.isLt (Nat.sub_le n 0)⟩ := by
+  have hsh : ∀ x : Fin (n - 0), higham9_14_geShift 0 (Nat.zero_le n) x
+      = (⟨x.val, lt_of_lt_of_le x.isLt (Nat.sub_le n 0)⟩ : Fin n) :=
+    fun x => Fin.ext (by simp)
+  unfold higham9_14_geIterate
+  simp only [hsh]
+  exact hLU.product_eq _ _
+
+/-- Row `0` of the stage-`m` iterate is row `m` of `U` restricted to the
+trailing columns: eliminating the first `m` rows and columns leaves the
+current pivot row unchanged. -/
+theorem higham9_14_geIterate_row_zero {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {m : ℕ} (hm : m < n) (hpos : 0 < n - m) (c : Fin (n - m)) :
+    higham9_14_geIterate L U m (Nat.le_of_lt hm) ⟨0, hpos⟩ c
+      = U ⟨m, hm⟩ (higham9_14_geShift m (Nat.le_of_lt hm) c) := by
+  unfold higham9_14_geIterate
+  rw [Finset.sum_eq_single (⟨0, hpos⟩ : Fin (n - m))
+    (fun t _ ht => by
+      have htpos : 0 < t.val := Nat.pos_of_ne_zero (fun h0 => ht (Fin.ext h0))
+      rw [hLU.L_upper_zero _ _
+        (by simp only [higham9_14_geShift_val]; omega), zero_mul])
+    (fun h => absurd (Finset.mem_univ _) h)]
+  have h0 : higham9_14_geShift m (Nat.le_of_lt hm) ⟨0, hpos⟩
+      = (⟨m, hm⟩ : Fin n) := Fin.ext (by simp)
+  rw [h0, hLU.L_diag, one_mul]
+
+/-- **Equation (9.14), segment constraint from an entry bound on the
+stage-`m` iterate.**  If every entry of the stage-`m` iterate is bounded in
+magnitude by `M`, the product of the `j` consecutive pivots
+`U_{m,m}, …, U_{m+j-1,m+j-1}` is bounded by `√(j^j) · M^j`. -/
+theorem higham9_14_completePivot_segment_pivot_bound {n : ℕ}
+    {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    {m : ℕ} (hm : m ≤ n) {j : ℕ} (hj1 : 0 < j) (hjn : j ≤ n - m)
+    {M : ℝ}
+    (hM : ∀ i c : Fin (n - m), |higham9_14_geIterate L U m hm i c| ≤ M) :
+    |∏ t : Fin j, U (higham9_14_geShift m hm (Fin.castLE hjn t))
+        (higham9_14_geShift m hm (Fin.castLE hjn t))|
+      ≤ Real.sqrt ((j : ℝ) ^ j) * M ^ j := by
+  have hspec := higham9_14_geIterate_LUFactSpec hLU m hm
+  exact higham9_14_abs_prod_leadingPivots_le_of_entries_le hspec hjn hj1
+    (fun i c => hM _ _)
+
+/-- **Equation (9.14), Wilkinson's complete-pivoting growth-factor upper
+bound** (Wilkinson [1229, 1961]; Higham §9.4 states the bound without proof).
+
+For an exact LU certificate `A = L·U` with nonzero pivots whose
+Gaussian-elimination iterates satisfy the complete-pivoting invariant — every
+entry of the stage-`m` reduced matrix `S_m = L₂₂U₂₂` is bounded in magnitude
+by the stage-`m` pivot `|U_{m,m}|` (the defining property of complete
+pivoting: the pivot is chosen as a largest-magnitude entry of the reduced
+matrix) — the max-entry growth factor satisfies Wilkinson's displayed bound
+`rho_n^c ≤ √n · (2 · 3^{1/2} ⋯ n^{1/(n-1)})^{1/2}`.
+
+Proof assembly: the pivot magnitudes `p k = |U_{k-1,k-1}|` satisfy the
+segment Hadamard constraints via
+`higham9_14_completePivot_segment_pivot_bound` (Hadamard determinant bound on
+the leading blocks of each iterate, whose entries the invariant bounds by the
+stage pivot), so `higham9_14_wilkinson_pivot_le_bound_mul` bounds every pivot
+by `WilkinsonBound n · p 1`; row `m` of `U` consists of row-`0` entries of the
+stage-`m` iterate (`higham9_14_geIterate_row_zero`), each bounded by `p (m+1)`
+via the invariant, and `p 1 = |A_{0,0}| ≤ maxEntryNorm A`, so every entry of
+`U` is bounded by `WilkinsonBound n · maxEntryNorm A`. -/
+theorem higham9_14_completePivot_growthFactorEntry_le_wilkinsonBound {n : ℕ}
+    (hn : 0 < n) {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    (hCP : ∀ (m : ℕ) (hm : m < n) (i j : Fin (n - m)),
+      |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+        ≤ |U ⟨m, hm⟩ ⟨m, hm⟩|)
+    (hA : 0 < maxEntryNorm hn A) :
+    growthFactorEntry hn A U hA ≤ higham9_14_completePivotWilkinsonBound n := by
+  classical
+  have hn1 : 1 ≤ n := hn
+  have hbound_nonneg := higham9_14_completePivotWilkinsonBound_nonneg n
+  -- the 1-indexed pivot-magnitude sequence
+  set p : ℕ → ℝ :=
+    fun k => if h : k - 1 < n then |U ⟨k - 1, h⟩ ⟨k - 1, h⟩| else 1 with hp
+  have hpval : ∀ k, ∀ (h : k - 1 < n),
+      p k = |U ⟨k - 1, h⟩ ⟨k - 1, h⟩| := by
+    intro k h
+    simp [hp, dif_pos h]
+  have hpos : ∀ k, 1 ≤ k → k ≤ n → 0 < p k := by
+    intro k hk1 hkn
+    rw [hpval k (by omega)]
+    exact abs_pos.mpr (hpivnz _)
+  -- segment Hadamard constraint for the pivot sequence
+  have hpiv : ∀ m k, 1 ≤ m → m ≤ k → k ≤ n →
+      ∏ i ∈ Finset.Icc m k, p i
+        ≤ Real.sqrt (((k - m + 1 : ℕ) : ℝ) ^ (k - m + 1))
+            * p m ^ (k - m + 1) := by
+    intro m k hm1 hmk hkn
+    have hstage : m - 1 < n := by omega
+    have hstage_le : m - 1 ≤ n := Nat.le_of_lt hstage
+    have hj1 : 0 < k - m + 1 := by omega
+    have hjn : k - m + 1 ≤ n - (m - 1) := by omega
+    have hMdef : ∀ i c : Fin (n - (m - 1)),
+        |higham9_14_geIterate L U (m - 1) hstage_le i c| ≤ p m := by
+      intro i c
+      rw [hpval m (by omega)]
+      exact hCP (m - 1) hstage i c
+    have hseg := higham9_14_completePivot_segment_pivot_bound hLU hstage_le
+      hj1 hjn hMdef
+    -- convert the Icc product to the Fin product
+    have h1 : ∏ i ∈ Finset.Icc m k, p i
+        = ∏ i ∈ Finset.range (k - m + 1), p (m + i) := by
+      rw [← Finset.Ico_succ_right_eq_Icc, Order.succ_eq_add_one,
+        Finset.prod_Ico_eq_prod_range,
+        show k + 1 - m = k - m + 1 from by omega]
+    have h2 : ∏ i ∈ Finset.range (k - m + 1), p (m + i)
+        = ∏ t : Fin (k - m + 1), p (m + t.val) :=
+      (Fin.prod_univ_eq_prod_range (fun i => p (m + i)) (k - m + 1)).symm
+    have h3 : ∀ t : Fin (k - m + 1), p (m + t.val)
+        = |U (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))
+            (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))| := by
+      intro t
+      have hlt : m + t.val - 1 < n := by have := t.isLt; omega
+      rw [hpval (m + t.val) hlt]
+      have hidx : (⟨m + t.val - 1, hlt⟩ : Fin n)
+          = higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t) := by
+        apply Fin.ext
+        simp only [higham9_14_geShift_val, Fin.val_castLE]
+        omega
+      rw [hidx]
+    have h4 : ∏ t : Fin (k - m + 1), p (m + t.val)
+        = |∏ t : Fin (k - m + 1),
+            U (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))
+              (higham9_14_geShift (m - 1) hstage_le (Fin.castLE hjn t))| := by
+      rw [Finset.abs_prod]
+      exact Finset.prod_congr rfl (fun t _ => h3 t)
+    rw [h1, h2, h4]
+    exact hseg
+  -- the first pivot is an entry of `A`
+  have hA00 : A ⟨0, hn⟩ ⟨0, hn⟩ = U ⟨0, hn⟩ ⟨0, hn⟩ := by
+    rw [← hLU.product_eq ⟨0, hn⟩ ⟨0, hn⟩]
+    rw [Finset.sum_eq_single (⟨0, hn⟩ : Fin n)
+      (fun t _ ht => by
+        have htpos : 0 < t.val := Nat.pos_of_ne_zero (fun h0 => ht (Fin.ext h0))
+        rw [hLU.L_upper_zero _ _ htpos, zero_mul])
+      (fun h => absurd (Finset.mem_univ _) h)]
+    rw [hLU.L_diag, one_mul]
+  have hp1_le : p 1 ≤ maxEntryNorm hn A := by
+    rw [hpval 1 (by omega)]
+    show |U ⟨0, hn⟩ ⟨0, hn⟩| ≤ maxEntryNorm hn A
+    rw [← hA00]
+    exact entry_le_maxEntryNorm hn A _ _
+  -- every entry of `U` is bounded by the Wilkinson bound times `maxEntryNorm A`
+  have hentry : ∀ i j : Fin n,
+      |U i j| ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := by
+    intro i j
+    rcases lt_or_ge j.val i.val with hlt | hge
+    · rw [hLU.U_lower_zero i j hlt, abs_zero]
+      exact mul_nonneg hbound_nonneg (le_of_lt hA)
+    · have hstage : i.val < n := i.isLt
+      have hposnm : 0 < n - i.val := by omega
+      have hc_lt : j.val - i.val < n - i.val := by have := j.isLt; omega
+      set c : Fin (n - i.val) := ⟨j.val - i.val, hc_lt⟩ with hc
+      have hshift : higham9_14_geShift i.val (Nat.le_of_lt hstage) c = j := by
+        apply Fin.ext
+        simp only [higham9_14_geShift_val, hc]
+        omega
+      have hrow := higham9_14_geIterate_row_zero hLU hstage hposnm c
+      rw [hshift] at hrow
+      have hUij : |U i j| ≤ |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩| := by
+        have hUeq : U i j = U ⟨i.val, hstage⟩ j := rfl
+        rw [hUeq, ← hrow]
+        exact hCP i.val hstage ⟨0, hposnm⟩ c
+      have hpk : p (i.val + 1) = |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩| := by
+        rw [hpval (i.val + 1) (by omega)]
+        rfl
+      have hUii_le : |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩|
+          ≤ higham9_14_completePivotWilkinsonBound n * p 1 := by
+        rw [← hpk]
+        exact higham9_14_wilkinson_pivot_le_bound_mul hn1 p hpos hpiv
+          (by omega) (by have := i.isLt; omega)
+      calc |U i j| ≤ |U ⟨i.val, hstage⟩ ⟨i.val, hstage⟩| := hUij
+        _ ≤ higham9_14_completePivotWilkinsonBound n * p 1 := hUii_le
+        _ ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A :=
+            mul_le_mul_of_nonneg_left hp1_le hbound_nonneg
+  exact growthFactorEntry_le_of_entry_bound_factor hn A U _ hA hentry
+
+/-- **Equation (9.14), all-iterates form of Wilkinson's complete-pivoting
+growth bound.**  Higham's growth factor (Definition 9.6) maximizes over the
+entries of every intermediate reduced matrix, not only the final `U`; under
+the complete-pivoting invariant, every entry of every stage-`m` iterate is
+bounded by `WilkinsonBound n · maxEntryNorm A`, so the all-iterates growth
+factor satisfies the same displayed bound as the `U`-entry version. -/
+theorem higham9_14_completePivot_iterate_entry_le_wilkinsonBound_mul {n : ℕ}
+    (hn : 0 < n) {A L U : Fin n → Fin n → ℝ} (hLU : LUFactSpec n A L U)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    (hCP : ∀ (m : ℕ) (hm : m < n) (i j : Fin (n - m)),
+      |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+        ≤ |U ⟨m, hm⟩ ⟨m, hm⟩|)
+    (hA : 0 < maxEntryNorm hn A)
+    {m : ℕ} (hm : m < n) (i j : Fin (n - m)) :
+    |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+      ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := by
+  have hmain := higham9_14_completePivot_growthFactorEntry_le_wilkinsonBound
+    hn hLU hpivnz hCP hA
+  have hUmax : maxEntryNorm hn U
+      ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := by
+    unfold growthFactorEntry at hmain
+    rwa [div_le_iff₀ hA] at hmain
+  calc |higham9_14_geIterate L U m (Nat.le_of_lt hm) i j|
+      ≤ |U ⟨m, hm⟩ ⟨m, hm⟩| := hCP m hm i j
+    _ ≤ maxEntryNorm hn U := entry_le_maxEntryNorm hn U _ _
+    _ ≤ higham9_14_completePivotWilkinsonBound n * maxEntryNorm hn A := hUmax
+
 /-- **Problem 9.11 / equation (9.15)**, the source growth-function set
 underlying `g(n) = sup_A rho_n^c(A)`, parameterized by the still-separate
 complete-pivoting growth map `rhoC`. -/
