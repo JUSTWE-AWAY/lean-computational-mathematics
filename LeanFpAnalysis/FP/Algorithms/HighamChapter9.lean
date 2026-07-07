@@ -42400,6 +42400,230 @@ theorem higham9_15_pathS_selfMajorant {n : ℕ}
         + frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) ^ 2 := by
         rw [sq]
 
+/-- Every entry of the lower path factor is continuous on `[0, 1]` (it is a
+minor ratio with nonvanishing denominator along the Barrlund path). -/
+theorem higham9_15_pathL_entry_continuousOn {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (i j : Fin n) :
+    ContinuousOn (fun t : ℝ => higham9_15_pathL A ΔA t i j)
+      (Set.Icc 0 1) := by
+  have hj1 : j.val + 1 ≤ n := j.isLt
+  have hden : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ((A + t • ΔA).submatrix (Fin.castLE hj1) (Fin.castLE hj1)).det ≠ 0 := by
+    intro t ht
+    have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+    exact higham9_15_perturbed_leading_minor_ne_zero A L U (t • ΔA)
+      Linv Uinv hLU hL_diag hL hU hLinv hUinv hpivnz hc
+      (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG habs) hj1
+  refine (higham9_15_L_entry_path_continuousOn A ΔA hj1 i hden).congr ?_
+  intro t ht
+  have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+  have hspec := higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG habs
+  have hratio := higham9_15_L_entry_eq_minor_ratio hspec hj1 i
+    (by
+      show Matrix.det ((Matrix.of (fun a b => A a b + (t • ΔA) a b)
+          : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE hj1) (Fin.castLE hj1)) ≠ 0
+      exact hden t ht)
+  show higham9_15_pathL A ΔA t i j
+      = ((A + t • ΔA).submatrix (higham9_15_borderedRows hj1 i)
+          (Fin.castLE hj1)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE hj1) (Fin.castLE hj1)).det
+  have hjeq : (⟨j.val, hj1⟩ : Fin n) = j := rfl
+  exact hratio
+
+/-- Every entry of the upper path factor is continuous on `[0, 1]`. -/
+theorem higham9_15_pathU_entry_continuousOn {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (i j : Fin n) :
+    ContinuousOn (fun t : ℝ => higham9_15_pathU A ΔA t i j)
+      (Set.Icc 0 1) := by
+  have hi1 : i.val + 1 ≤ n := i.isLt
+  have hden : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hi1))
+        (Fin.castLE (Nat.le_of_succ_le hi1))).det ≠ 0 := by
+    intro t ht
+    have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+    exact higham9_15_perturbed_leading_minor_ne_zero A L U (t • ΔA)
+      Linv Uinv hLU hL_diag hL hU hLinv hUinv hpivnz hc
+      (higham9_15_path_G_opNorm2Le ΔA Linv Uinv hG habs)
+      (Nat.le_of_succ_le hi1)
+  refine (higham9_15_U_entry_path_continuousOn A ΔA hi1 j hden).congr ?_
+  intro t ht
+  have habs : |t| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1], ht.2⟩
+  have hspec := higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG habs
+  have hratio := higham9_15_U_entry_eq_minor_ratio hspec hi1 j
+    (by
+      show Matrix.det ((Matrix.of (fun a b => A a b + (t • ΔA) a b)
+          : Matrix (Fin n) (Fin n) ℝ).submatrix
+        (Fin.castLE (Nat.le_of_succ_le hi1))
+        (Fin.castLE (Nat.le_of_succ_le hi1))) ≠ 0
+      exact hden t ht)
+  show higham9_15_pathU A ΔA t i j
+      = ((A + t • ΔA).submatrix (Fin.castLE hi1)
+          (higham9_15_borderedCols hi1 j)).det /
+        ((A + t • ΔA).submatrix (Fin.castLE (Nat.le_of_succ_le hi1))
+          (Fin.castLE (Nat.le_of_succ_le hi1))).det
+  exact hratio
+
+/-- **Theorem 9.15 / Equation (9.27)**: the combined factor-perturbation
+size `s(t)` is continuous on `[0, 1]`. -/
+theorem higham9_15_pathS_continuousOn {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    ContinuousOn (higham9_15_pathS A L U ΔA Linv Uinv) (Set.Icc 0 1) := by
+  have hentry : ∀ a b : Fin n,
+      ContinuousOn (fun t : ℝ =>
+        (Linv * (Matrix.of (higham9_15_pathL A ΔA t) - L)
+          + (Matrix.of (higham9_15_pathU A ΔA t) - U) * Uinv
+          : Matrix (Fin n) (Fin n) ℝ) a b) (Set.Icc 0 1) := by
+    intro a b
+    have hXab : ContinuousOn (fun t : ℝ =>
+        ∑ k : Fin n, Linv a k * (higham9_15_pathL A ΔA t k b - L k b))
+        (Set.Icc 0 1) := by
+      refine continuousOn_finset_sum _ (fun k _ => ?_)
+      exact (continuousOn_const.mul
+        ((higham9_15_pathL_entry_continuousOn A L U ΔA Linv Uinv hLU
+          hL_diag hL hU hLinv hUinv hpivnz hc hG k b).sub
+          continuousOn_const))
+    have hYab : ContinuousOn (fun t : ℝ =>
+        ∑ k : Fin n, (higham9_15_pathU A ΔA t a k - U a k) * Uinv k b)
+        (Set.Icc 0 1) := by
+      refine continuousOn_finset_sum _ (fun k _ => ?_)
+      exact (((higham9_15_pathU_entry_continuousOn A L U ΔA Linv Uinv hLU
+        hL_diag hL hU hLinv hUinv hpivnz hc hG a k).sub
+          continuousOn_const).mul continuousOn_const)
+    have heq : ∀ t : ℝ,
+        (Linv * (Matrix.of (higham9_15_pathL A ΔA t) - L)
+          + (Matrix.of (higham9_15_pathU A ΔA t) - U) * Uinv
+          : Matrix (Fin n) (Fin n) ℝ) a b
+        = (∑ k : Fin n, Linv a k * (higham9_15_pathL A ΔA t k b - L k b))
+          + ∑ k : Fin n, (higham9_15_pathU A ΔA t a k - U a k) * Uinv k b := by
+      intro t
+      simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.sub_apply,
+        Matrix.of_apply]
+    simpa only [heq] using hXab.add hYab
+  unfold higham9_15_pathS frobNormRect frobNormSqRect
+  refine Real.continuous_sqrt.comp_continuousOn ?_
+  refine continuousOn_finset_sum _ (fun a _ => ?_)
+  refine continuousOn_finset_sum _ (fun b _ => ?_)
+  exact (hentry a b).pow 2
+
+/-- **Theorem 9.15 / Equation (9.27): rigorous endpoint bound for the
+Barrlund homotopy.**  Under the smallness hypotheses
+(`opNorm2Le G c` with `c < 1` and `‖G‖_F < 1/4` for `G = L⁻¹ΔA U⁻¹`), the
+combined normalized factor-perturbation size at the endpoint satisfies the
+small-branch bound `s(1) ≤ (1 − √(1 − 4‖G‖_F))/2`. -/
+theorem higham9_15_rigorous_pathS_endpoint_bound {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (hg : frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      < 1 / 4) :
+    higham9_15_pathS A L U ΔA Linv Uinv 1
+      ≤ (1 - Real.sqrt (1 - 4 *
+          frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2 :=
+  higham9_15_selfMajorant_path_small_branch
+    (frobNormRect_nonneg _) hg
+    (higham9_15_pathS A L U ΔA Linv Uinv)
+    (higham9_15_pathS_continuousOn A L U ΔA Linv Uinv hLU hL_diag hL hU
+      hLinv hUinv hpivnz hc hG)
+    (higham9_15_pathS_zero A L U ΔA Linv Uinv hLU hL_diag hL hU hLinv
+      hUinv hpivnz hc hG)
+    (fun _ ht => higham9_15_pathS_selfMajorant A L U ΔA Linv Uinv hLU
+      hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper hpivnz hc hG
+      ht.1 ht.2)
+
+/-- **Theorem 9.15 / Equation (9.27): rigorous combined perturbation bound
+for any LU factorization of the perturbed matrix** (Barrlund [90, 1991];
+Higham states the normwise bound (9.27) without proof; this is the rigorous
+quadratic-form variant with hypothesis `‖G‖_F < 1/4`).
+
+For any exact LU certificate `A + ΔA = L'·U'`, the combined normalized
+factor perturbation satisfies
+`‖L⁻¹(L' − L) + (U' − U)U⁻¹‖_F ≤ (1 − √(1 − 4‖G‖_F))/2`, where
+`G = L⁻¹ΔA U⁻¹`.  Since the two summands have disjoint supports (strictly
+lower/upper), each of `‖L⁻¹ΔL‖_F` and `‖ΔU·U⁻¹‖_F` is bounded by the same
+quantity.  Proof: the certificate coincides with the endpoint of the
+Barrlund homotopy path by uniqueness, and the path size obeys the
+small-branch bound. -/
+theorem higham9_15_rigorous_lu_perturbation_combined_bound {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (hg : frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      < 1 / 4)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + ΔA i j) L' U') :
+    frobNormRect ((Linv * (Matrix.of L' - L)
+        + (Matrix.of U' - U) * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      ≤ (1 - Real.sqrt (1 - 4 *
+          frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2 := by
+  have hone : LUFactSpec n
+      (fun i j => A i j + ((1 : ℝ) • ΔA) i j) L' U' := by
+    have h : (fun i j : Fin n => A i j + ((1 : ℝ) • ΔA) i j)
+        = fun i j => A i j + ΔA i j := by
+      funext i j
+      simp
+    rw [h]
+    exact hLU'
+  obtain ⟨hLeq, hUeq⟩ := higham9_15_pathLU_unique A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG (by norm_num) hone
+  have hpathS_eq : higham9_15_pathS A L U ΔA Linv Uinv 1
+      = frobNormRect ((Linv * (Matrix.of L' - L)
+          + (Matrix.of U' - U) * Uinv : Matrix (Fin n) (Fin n) ℝ)) := by
+    unfold higham9_15_pathS
+    rw [hLeq, hUeq]
+  rw [← hpathS_eq]
+  exact higham9_15_rigorous_pathS_endpoint_bound A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper hpivnz hc hG hg
+
 /-- **Theorem 9.15 support**, residual identity for the componentwise-sign
 normalized split: `I - Gtilde = (I - X)(I - Y)` implies
 `Gtilde + XY = X + Y`. -/
