@@ -41613,7 +41613,6 @@ theorem higham9_15_pathLU_zero {n : ℕ}
     simpa [Matrix.mul_apply] using this
   exact higham9_15_pathLU_unique A L U ΔA Linv Uinv hLU hL_diag hL hU
     hLinv hUinv hpivnz hc hG (by norm_num) hbase
-
 /-- **Theorem 9.15**, strictly lower triangular projection used in the
 normalized Barrlund--Sun equations. -/
 noncomputable def higham9_15_strilPart {n : ℕ}
@@ -42214,6 +42213,192 @@ theorem higham9_15_normalized_G_frobNorm_ratio_bound_of_min_factor_bound {n : �
       G X Y hfact hX hY hmin
   exact higham9_15_normalized_G_frobNorm_ratio_bound_of_linear_step
     G X Y hGlt hlinear
+
+/-- The combined normalized factor-perturbation size along the Barrlund
+homotopy path: `s(t) = ‖L⁻¹·(L(t) − L) + (U(t) − U)·U⁻¹‖_F` for the chosen
+factorization path `L(t) = pathL`, `U(t) = pathU`. -/
+noncomputable def higham9_15_pathS {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : ℝ :=
+  frobNormRect
+    ((Linv * (Matrix.of (higham9_15_pathL A ΔA t) - L)
+      + (Matrix.of (higham9_15_pathU A ΔA t) - U) * Uinv
+      : Matrix (Fin n) (Fin n) ℝ))
+
+/-- `s(0) = 0`: at the start of the path the factors are unperturbed. -/
+theorem higham9_15_pathS_zero {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c) :
+    higham9_15_pathS A L U ΔA Linv Uinv 0 = 0 := by
+  obtain ⟨hL0, hU0⟩ := higham9_15_pathLU_zero A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG
+  have hLof : Matrix.of (higham9_15_pathL A ΔA 0) = L := by
+    rw [hL0]
+    ext i j
+    rfl
+  have hUof : Matrix.of (higham9_15_pathU A ΔA 0) = U := by
+    rw [hU0]
+    ext i j
+    rfl
+  unfold higham9_15_pathS
+  rw [hLof, hUof, sub_self, sub_self, Matrix.mul_zero, Matrix.zero_mul,
+    add_zero]
+  unfold frobNormRect frobNormSqRect
+  simp
+
+/-- Frobenius norm of an entrywise scaling. -/
+theorem higham9_15_frobNormRect_smul {m n : ℕ}
+    (t : ℝ) (M : Fin m → Fin n → ℝ) :
+    frobNormRect (fun i j => t * M i j) = |t| * frobNormRect M := by
+  unfold frobNormRect frobNormSqRect
+  rw [show (∑ i : Fin m, ∑ j : Fin n, (t * M i j) ^ 2)
+        = t ^ 2 * ∑ i : Fin m, ∑ j : Fin n, M i j ^ 2 from by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun j _ => by ring)]
+  rw [Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs]
+
+/-- **Theorem 9.15 / Equation (9.27): the pointwise quadratic self-majorant
+along the Barrlund homotopy path.**  For `t ∈ [0, 1]`,
+`s(t) ≤ ‖L⁻¹ΔA U⁻¹‖_F + s(t)²`. -/
+theorem higham9_15_pathS_selfMajorant {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    higham9_15_pathS A L U ΔA Linv Uinv t
+      ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        + higham9_15_pathS A L U ΔA Linv Uinv t ^ 2 := by
+  classical
+  have ht : |t| ≤ 1 := abs_le.mpr ⟨by linarith, ht1⟩
+  have hspec := higham9_15_pathLU_spec_of_barrlund A L U ΔA Linv Uinv hLU
+    hL_diag hL hU hLinv hUinv hpivnz hc hG ht
+  set ΔLt : Matrix (Fin n) (Fin n) ℝ :=
+    Matrix.of (higham9_15_pathL A ΔA t) - L with hΔLt
+  set ΔUt : Matrix (Fin n) (Fin n) ℝ :=
+    Matrix.of (higham9_15_pathU A ΔA t) - U with hΔUt
+  set X : Matrix (Fin n) (Fin n) ℝ := Linv * ΔLt with hX
+  set Y : Matrix (Fin n) (Fin n) ℝ := ΔUt * Uinv with hY
+  set Gt : Matrix (Fin n) (Fin n) ℝ := Linv * (t • ΔA) * Uinv with hGt
+  have hs_def : higham9_15_pathS A L U ΔA Linv Uinv t
+      = frobNormRect (X + Y : Matrix (Fin n) (Fin n) ℝ) := rfl
+  -- the perturbed factorization at parameter t
+  have hPert : (L + ΔLt) * (U + ΔUt) = A + t • ΔA := by
+    have h1 : L + ΔLt = Matrix.of (higham9_15_pathL A ΔA t) := by
+      rw [hΔLt]
+      abel
+    have h2 : U + ΔUt = Matrix.of (higham9_15_pathU A ΔA t) := by
+      rw [hΔUt]
+      abel
+    rw [h1, h2]
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.add_apply]
+    exact hspec.product_eq i j
+  have hfact := higham9_15_normalized_G_factorization_matrix
+    A L U (t • ΔA) ΔLt ΔUt Linv Uinv hLU hPert hLinv hUinv
+  have hfact' : 1 + Gt = (1 + X) * (1 + Y) := by
+    rw [hGt, hX, hY]
+    exact hfact.symm
+  -- triangular structure of the normalized factors
+  have hΔL_strict : ∀ i j : Fin n, i.val ≤ j.val → ΔLt i j = 0 := by
+    intro i j hij
+    rcases eq_or_lt_of_le hij with heq | hlt
+    · have hij' : i = j := Fin.ext heq
+      subst hij'
+      simp only [hΔLt, Matrix.sub_apply, Matrix.of_apply]
+      rw [hspec.L_diag i, hL_diag i, sub_self]
+    · simp only [hΔLt, Matrix.sub_apply, Matrix.of_apply]
+      rw [hspec.L_upper_zero i j hlt, hL i j hlt, sub_self]
+  have hΔU_upper : ∀ i j : Fin n, j.val < i.val → ΔUt i j = 0 := by
+    intro i j hij
+    simp only [hΔUt, Matrix.sub_apply, Matrix.of_apply]
+    rw [hspec.U_lower_zero i j hij, hU i j hij, sub_self]
+  obtain ⟨hXtri', hYtri'⟩ :=
+    higham9_15_normalized_triangular_support_of_factor_triangularity
+      Linv Uinv ΔLt ΔUt hLinv_lower hΔL_strict hΔU_upper hUinv_upper
+  have hXtri : ∀ i j : Fin n, i.val ≤ j.val → X i j = 0 := by
+    intro i j hij
+    have := hXtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hX] using this
+  have hYtri : ∀ i j : Fin n, j.val < i.val → Y i j = 0 := by
+    intro i j hij
+    have := hYtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hY] using this
+  -- s = ‖Gt − X·Y‖ ≤ ‖Gt‖ + ‖X‖·‖Y‖
+  have hres : frobNormRect ((Gt - X * Y : Matrix (Fin n) (Fin n) ℝ))
+      = frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+    higham9_15_normalized_G_residual_frobNormRect_eq_add Gt X Y hfact'
+  have hle := higham9_15_normalized_G_residual_frobNormRect_le_add_product
+    Gt X Y
+  -- ‖X‖, ‖Y‖ ≤ s
+  have hXle : frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    have hXeq := higham9_15_strilPart_add_strictLower_upper X Y hXtri hYtri
+    calc frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_strilPart (X + Y)) := by rw [hXeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_strilPart_le (X + Y)
+  have hYle : frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    have hYeq := higham9_15_triuPart_add_strictLower_upper X Y hXtri hYtri
+    calc frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_triuPart (X + Y)) := by rw [hYeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_triuPart_le (X + Y)
+  -- ‖Gt‖ ≤ ‖G‖
+  have hGt_le : frobNormRect (Gt : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) := by
+    have hGt_eq : (Gt : Matrix (Fin n) (Fin n) ℝ)
+        = fun i j => t * (Linv * ΔA * Uinv) i j := by
+      funext i j
+      simp only [hGt, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun p _ => ?_)
+      rw [show (∑ x, Linv i x * (t * ΔA x p))
+            = t * ∑ x, Linv i x * ΔA x p from by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl (fun q _ => by ring)]
+      ring
+    rw [hGt_eq, higham9_15_frobNormRect_smul]
+    calc |t| * frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        ≤ 1 * frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) :=
+          mul_le_mul_of_nonneg_right ht (frobNormRect_nonneg _)
+      _ = frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) :=
+          one_mul _
+  -- combine
+  rw [hs_def]
+  have hs_nonneg : 0 ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+    frobNormRect_nonneg _
+  calc frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ))
+      = frobNormRect ((Gt - X * Y : Matrix (Fin n) (Fin n) ℝ)) := hres.symm
+    _ ≤ frobNormRect (Gt : Matrix (Fin n) (Fin n) ℝ)
+        + frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+          * frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ) := hle
+    _ ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        + frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ))
+          * frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+        refine add_le_add hGt_le ?_
+        exact mul_le_mul hXle hYle (frobNormRect_nonneg _) hs_nonneg
+    _ = frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        + frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) ^ 2 := by
+        rw [sq]
 
 /-- **Theorem 9.15 support**, residual identity for the componentwise-sign
 normalized split: `I - Gtilde = (I - X)(I - Y)` implies
