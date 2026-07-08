@@ -108222,4 +108222,69 @@ lemma higham9_16_fosterFeasible_head_max {k : ℕ} {C P : ℝ}
     p i ≤ p 0 :=
   hfeas.1 (Fin.zero_le i)
 
+
+/-! ## Equation (9.16) / Foster Lemma A.2: the case-1 slice bound -/
+
+/-- **Foster Lemma A.2 induction step, case 1 (small last variable)**:
+if the last free variable `t` satisfies the case-1 condition
+`sqrt(k^k)·t(1+t)^k ≤ C`, then — given the `k`-dimensional bound at the
+standard constant as an induction hypothesis — the head is bounded by the
+band-1 value `V(k+1, C) = t_k (1 + q)`. -/
+lemma higham9_16_fosterA2_case1_slice {k : ℕ} (hk : 1 ≤ k) {C P : ℝ}
+    {p : Fin (k + 1) → ℝ} (hC : 0 < C) (hP : 0 ≤ P)
+    (hfeas : higham9_16_FosterFeasible (k + 1) C P p)
+    (hcase1 : Real.sqrt ((k : ℝ) ^ k) *
+      (p (Fin.last k) * (1 + p (Fin.last k)) ^ k) ≤ C)
+    (hIH : ∀ p' : Fin k → ℝ,
+      higham9_16_FosterFeasible k (Real.sqrt ((k : ℝ) ^ k))
+        (p (Fin.last k) / (1 + p (Fin.last k))) p' →
+      p' ⟨0, hk⟩ ≤ higham9_16_fosterT k) :
+    p 0 ≤ higham9_16_fosterV (k + 1) C := by
+  have ht0 : 0 ≤ p (Fin.last k) := le_trans hP (hfeas.2.1 _)
+  have hden : (0 : ℝ) < 1 + p (Fin.last k) := by linarith
+  -- rescale and apply the induction hypothesis
+  have hfeas' := higham9_16_fosterFeasible_rescale_std hk hP hfeas
+  have hhead := hIH _ hfeas'
+  -- reassemble the head
+  have hzero_eq : ((⟨0, hk⟩ : Fin k)).castSucc = (0 : Fin (k + 1)) := by
+    apply Fin.ext
+    simp
+  have hp0 : p 0 = (p ((⟨0, hk⟩ : Fin k)).castSucc /
+      (1 + p (Fin.last k))) * (1 + p (Fin.last k)) := by
+    rw [← hzero_eq]
+    exact higham9_16_fosterFeasible_head_eq p ⟨0, hk⟩ (ne_of_gt hden)
+  -- case-1 boundary
+  have hcase1' : p (Fin.last k) ≤ higham9_16_fosterQ (k + 1) 1 C :=
+    (higham9_16_case1_iff hC ht0).mp hcase1
+  have hq_nonneg : 0 ≤ higham9_16_fosterQ (k + 1) 1 C :=
+    higham9_16_fosterQ_nonneg (k := k + 1) le_rfl hC
+  have hT_pos := higham9_16_fosterT_pos k
+  calc p 0
+      = (p ((⟨0, hk⟩ : Fin k)).castSucc / (1 + p (Fin.last k))) *
+          (1 + p (Fin.last k)) := hp0
+    _ ≤ higham9_16_fosterT k * (1 + p (Fin.last k)) := by
+        apply mul_le_mul_of_nonneg_right hhead (le_of_lt hden)
+    _ ≤ higham9_16_fosterT k * (1 + higham9_16_fosterQ (k + 1) 1 C) := by
+        apply mul_le_mul_of_nonneg_left ?_ (le_of_lt hT_pos)
+        linarith
+    _ = higham9_16_fosterV (k + 1) C := by
+        unfold higham9_16_fosterV
+        simp only [Nat.add_sub_cancel]
+
+/-- **Foster Lemma A.2 induction step, case-2 reduction**: when the last
+free variable is positive, the rescaled tuple is feasible at the minimum of
+the standard constant and the sharpened constant. -/
+lemma higham9_16_fosterA2_case2_reduction {k : ℕ} (hk : 1 ≤ k) {C P : ℝ}
+    {p : Fin (k + 1) → ℝ} (hP : 0 ≤ P)
+    (hfeas : higham9_16_FosterFeasible (k + 1) C P p)
+    (ht_pos : 0 < p (Fin.last k)) :
+    higham9_16_FosterFeasible k
+      (min (Real.sqrt ((k : ℝ) ^ k))
+        (C / (p (Fin.last k) * (1 + p (Fin.last k)) ^ k)))
+      (p (Fin.last k) / (1 + p (Fin.last k)))
+      (fun i => p i.castSucc / (1 + p (Fin.last k))) := by
+  have hstd := higham9_16_fosterFeasible_rescale_std hk hP hfeas
+  have hprod := higham9_16_fosterFeasible_rescale_prod hP hfeas ht_pos
+  exact ⟨hstd.1, hstd.2.1, le_min hstd.2.2.1 hprod, hstd.2.2.2⟩
+
 end LeanFpAnalysis.FP
