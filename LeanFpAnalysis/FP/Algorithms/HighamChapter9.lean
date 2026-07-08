@@ -108169,4 +108169,57 @@ lemma higham9_16_fosterBandValue_of_idx_zero {k : ℕ} (hk : 2 ≤ k) {C P : ℝ
     (by norm_num) hC hq_spec.1 (by rw [hshift_eq]; exact hq_spec.2)
   rw [← huniq]
 
+
+/-! ## Equation (9.16) / Foster Lemma 2: rook bridge and A.2 base case -/
+
+/-- **Foster Lemma 2 input bridge**: the sorted pivot magnitudes of a
+normalized rook LU factorization form a feasible tuple of Lemma A.2 at the
+chapter constant `sqrt(n^n)` with zero tail. -/
+theorem higham9_16_fosterFeasible_of_rook {n : ℕ}
+    (A L U : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL_upper : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU_lower : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hAmax : ∀ i j : Fin n, |A i j| ≤ 1)
+    (hL1 : ∀ i j : Fin n, |L i j| ≤ 1)
+    (hUrook : ∀ i j : Fin n, |U i j| ≤ |U i i|) :
+    ∃ q : Fin n → ℝ,
+      (∃ σ : Equiv.Perm (Fin n), ∀ i : Fin n, q i = |U (σ i) (σ i)|) ∧
+      higham9_16_FosterFeasible n (Real.sqrt ((n : ℝ) ^ n)) 0 q := by
+  classical
+  obtain ⟨q, hanti, hnonneg, hperm, hconstraints⟩ :=
+    higham9_16_foster_sorted_constraints A L U hLU hL_diag hL_upper
+      hU_lower hAmax hL1 hUrook
+  refine ⟨q, hperm, hanti, hnonneg, ?_, ?_⟩
+  · -- full product from the `h = n` constraint
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    · have hcon := hconstraints n le_rfl
+      have hfilter_all : Finset.univ.filter
+          (fun i : Fin n => i.val < n) = Finset.univ :=
+        Finset.filter_true_of_mem (fun i _ => i.isLt)
+      have hfilter_none : Finset.univ.filter
+          (fun i : Fin n => ¬ i.val < n) = (∅ : Finset (Fin n)) :=
+        Finset.filter_false_of_mem (fun i _ => by simp [i.isLt])
+      rw [hfilter_all, hfilter_none] at hcon
+      simpa using hcon
+  · intro h hh1 hhk
+    exact hconstraints h (by omega)
+
+/-- **Foster Lemma A.2, base case `k = 1`**: the head of a one-dimensional
+feasible tuple is bounded by the constant. -/
+theorem higham9_16_fosterA2_one {C P : ℝ} {p : Fin 1 → ℝ}
+    (hfeas : higham9_16_FosterFeasible 1 C P p) :
+    p 0 ≤ C := by
+  have hprod := hfeas.2.2.1
+  simpa using hprod
+
+/-- The head of an antitone tuple dominates every entry. -/
+lemma higham9_16_fosterFeasible_head_max {k : ℕ} {C P : ℝ}
+    {p : Fin (k + 1) → ℝ}
+    (hfeas : higham9_16_FosterFeasible (k + 1) C P p) (i : Fin (k + 1)) :
+    p i ≤ p 0 :=
+  hfeas.1 (Fin.zero_le i)
+
 end LeanFpAnalysis.FP
