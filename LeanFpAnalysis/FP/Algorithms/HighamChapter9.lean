@@ -106387,4 +106387,351 @@ theorem higham9_16_foster_subset_hadamard {n : ℕ}
     rw [← hdetabs]
     exact habs
 
+
+/-! ## Theorem 9.11, `p = 1`: tridiagonal GEPP growth (Bohte `p = 1`) -/
+
+/-- **Theorem 9.11 (`p = 1`) support** (Higham, *Accuracy and Stability*,
+2nd ed., §9.5, Theorem 9.11 with `p = 1`), band-tracked active-stage bound for
+tridiagonal GEPP.  The active matrix stays tridiagonal, its leading entry is
+bounded by twice the original max-entry norm, and every other entry keeps the
+original max-entry bound. -/
+def higham9_11_TridiagActiveBound (n : ℕ) (M : ℝ)
+    (S : Fin n → Fin n → ℝ) : Prop :=
+  IsTridiagonal n S ∧
+    (∀ i j : Fin n, i.val = 0 → j.val = 0 → |S i j| ≤ 2 * M) ∧
+    (∀ i j : Fin n, ¬(i.val = 0 ∧ j.val = 0) → |S i j| ≤ M)
+
+/-- **Theorem 9.11 (`p = 1`) support**, a nonzero first-column pivot of a
+tridiagonal stage lies in the first two rows. -/
+theorem higham9_11_tridiag_pivot_val_le_one {m : ℕ}
+    {S : Fin (m + 1) → Fin (m + 1) → ℝ} {r : Fin (m + 1)}
+    (hTri : IsTridiagonal (m + 1) S) (hpivot : S r 0 ≠ 0) :
+    r.val ≤ 1 := by
+  by_contra h
+  have hcond : (0 : Fin (m + 1)).val + 1 < r.val := by
+    simp only [Fin.val_zero]
+    omega
+  exact hpivot (hTri r 0 (Or.inr hcond))
+
+/-- **Theorem 9.11 (`p = 1`) support**, every entry of a band-tracked
+tridiagonal active stage is bounded by twice the tracked bound. -/
+theorem higham9_11_tridiagActive_row_abs_le_two_mul {n : ℕ} {M : ℝ}
+    {S : Fin n → Fin n → ℝ}
+    (hM : 0 ≤ M)
+    (hS : higham9_11_TridiagActiveBound n M S)
+    (r j : Fin n) :
+    |S r j| ≤ 2 * M := by
+  by_cases h00 : r.val = 0 ∧ j.val = 0
+  · exact hS.2.1 r j h00.1 h00.2
+  · have h := hS.2.2 r j h00
+    linarith
+
+/-- **Theorem 9.11 (`p = 1`) support**, one partial-pivoting Gaussian
+elimination step preserves the band-tracked tridiagonal active-stage bound:
+after moving the first-column partial pivot into leading position, the first
+Schur complement is again tridiagonal with the same `(2M, M)` entry profile.
+This is the band-fill bookkeeping Higham describes as "easily verified" for
+the tridiagonal (`p = 1`) case of Theorem 9.11. -/
+theorem higham9_11_tridiagActive_schur_preserved {m : ℕ}
+    {S : Fin (m + 1) → Fin (m + 1) → ℝ} {M : ℝ} {r : Fin (m + 1)}
+    (hM : 0 ≤ M)
+    (hS : higham9_11_TridiagActiveBound (m + 1) M S)
+    (hchoice : higham9_1_partialPivotChoice S 0 r)
+    (hpivot : S r 0 ≠ 0) :
+    higham9_11_TridiagActiveBound m M
+      (luFirstSchurComplement
+        (higham9_2_rowPermutedMatrix S (higham9_7_firstPivotRowSwap r))) := by
+  obtain ⟨hTri, h00, hOff⟩ := hS
+  have hrle : r.val ≤ 1 := higham9_11_tridiag_pivot_val_le_one hTri hpivot
+  set σ : Fin (m + 1) → Fin (m + 1) := higham9_7_firstPivotRowSwap r with hσdef
+  have hσ0 : σ 0 = r := by
+    simp [hσdef, higham9_7_firstPivotRowSwap]
+  have hσ_high : ∀ x : Fin (m + 1), 1 < x.val → σ x = x := by
+    intro x hx
+    have hx0 : x ≠ 0 := by
+      intro h
+      subst h
+      simp at hx
+    have hxr : x ≠ r := by
+      intro h
+      subst h
+      omega
+    simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+  have hσ_le_one : ∀ x : Fin (m + 1), x.val ≤ 1 → (σ x).val ≤ 1 := by
+    intro x hx
+    by_cases hx0 : x = 0
+    · subst hx0
+      rw [hσ0]
+      exact hrle
+    · by_cases hxr : x = r
+      · have hswap : σ x = 0 := by
+          simp [hσdef, higham9_7_firstPivotRowSwap, hxr]
+        rw [hswap]
+        simp
+      · have hid : σ x = x := by
+          simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+        rw [hid]
+        exact hx
+  have hSchur : ∀ i j : Fin m,
+      luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j =
+        S (σ i.succ) j.succ - S (σ i.succ) 0 * S r j.succ / S r 0 := by
+    intro i j
+    show S (σ i.succ) j.succ - S (σ i.succ) 0 * S (σ 0) j.succ / S (σ 0) 0 = _
+    rw [hσ0]
+  have hmul : ∀ x : Fin (m + 1), |S x 0 / S r 0| ≤ 1 := fun x =>
+    higham9_1_partialPivot_multiplier_abs_le_one S 0 r x hchoice hpivot
+      (Nat.zero_le _)
+  have hOffCol : ∀ x y : Fin (m + 1), y.val ≠ 0 → |S x y| ≤ M := by
+    intro x y hy
+    exact hOff x y (fun h => hy h.2)
+  refine ⟨?_, ?_, ?_⟩
+  · -- tridiagonality of the Schur complement
+    intro i j hij
+    have his : i.succ.val = i.val + 1 := rfl
+    have hjs : j.succ.val = j.val + 1 := rfl
+    by_cases hi : 0 < i.val
+    · -- rows below the corner are pure shifts
+      have hσs : σ i.succ = i.succ := hσ_high i.succ (by omega)
+      have hzero_col : S i.succ 0 = 0 := by
+        apply hTri i.succ 0
+        refine Or.inr ?_
+        simp only [Fin.val_zero]
+        omega
+      rw [hSchur i j, hσs, hzero_col]
+      have hclean : S i.succ j.succ - 0 * S r j.succ / S r 0 =
+          S i.succ j.succ := by ring
+      rw [hclean]
+      apply hTri i.succ j.succ
+      rcases hij with h | h
+      · exact Or.inl (by omega)
+      · exact Or.inr (by omega)
+    · -- first row: entries beyond the first superdiagonal vanish
+      have hi0 : i.val = 0 := by omega
+      have hj2 : 1 < j.val := by
+        rcases hij with h | h <;> omega
+      have hpr0 : S r j.succ = 0 := by
+        apply hTri r j.succ
+        exact Or.inl (by omega)
+      have hσs_le : (σ i.succ).val ≤ 1 := hσ_le_one i.succ (by omega)
+      have helim0 : S (σ i.succ) j.succ = 0 := by
+        apply hTri (σ i.succ) j.succ
+        exact Or.inl (by omega)
+      rw [hSchur i j, hpr0, helim0]
+      ring
+  · -- the new corner entry is bounded by `2M`
+    intro i j hi hj
+    have his : i.succ.val = i.val + 1 := rfl
+    have hjs : j.succ.val = j.val + 1 := rfl
+    have h1 : |S (σ i.succ) j.succ| ≤ M := hOffCol _ _ (by omega)
+    have h2 : |S r j.succ| ≤ M := hOffCol _ _ (by omega)
+    have hterm : |S (σ i.succ) 0 * S r j.succ / S r 0| ≤ M := by
+      have heq : S (σ i.succ) 0 * S r j.succ / S r 0 =
+          S (σ i.succ) 0 / S r 0 * S r j.succ := by ring
+      rw [heq, abs_mul]
+      calc |S (σ i.succ) 0 / S r 0| * |S r j.succ| ≤ 1 * M :=
+            mul_le_mul (hmul _) h2 (abs_nonneg _) zero_le_one
+        _ = M := one_mul M
+    rw [hSchur i j]
+    calc |S (σ i.succ) j.succ - S (σ i.succ) 0 * S r j.succ / S r 0|
+        ≤ |S (σ i.succ) j.succ| +
+            |S (σ i.succ) 0 * S r j.succ / S r 0| := by
+          simpa [sub_eq_add_neg, abs_neg] using
+            abs_add_le (S (σ i.succ) j.succ)
+              (-(S (σ i.succ) 0 * S r j.succ / S r 0))
+      _ ≤ M + M := add_le_add h1 hterm
+      _ = 2 * M := by ring
+  · -- every non-corner entry keeps the original bound `M`
+    intro i j hne
+    have his : i.succ.val = i.val + 1 := rfl
+    have hjs : j.succ.val = j.val + 1 := rfl
+    by_cases hi : 0 < i.val
+    · -- shifted untouched rows
+      have hσs : σ i.succ = i.succ := hσ_high i.succ (by omega)
+      have hzero_col : S i.succ 0 = 0 := by
+        apply hTri i.succ 0
+        refine Or.inr ?_
+        simp only [Fin.val_zero]
+        omega
+      rw [hSchur i j, hσs, hzero_col]
+      have hclean : S i.succ j.succ - 0 * S r j.succ / S r 0 =
+          S i.succ j.succ := by ring
+      rw [hclean]
+      exact hOff i.succ j.succ (by omega)
+    · -- first row, off-corner columns
+      have hi0 : i.val = 0 := by omega
+      have hj1 : 0 < j.val := by
+        by_contra hj0
+        exact hne ⟨hi0, by omega⟩
+      by_cases hj2 : 1 < j.val
+      · -- far columns vanish entirely
+        have hpr0 : S r j.succ = 0 := by
+          apply hTri r j.succ
+          exact Or.inl (by omega)
+        have hσs_le : (σ i.succ).val ≤ 1 := hσ_le_one i.succ (by omega)
+        have helim0 : S (σ i.succ) j.succ = 0 := by
+          apply hTri (σ i.succ) j.succ
+          exact Or.inl (by omega)
+        rw [hSchur i j, hpr0, helim0]
+        have hclean : (0 : ℝ) - S (σ i.succ) 0 * 0 / S r 0 = 0 := by ring
+        rw [hclean]
+        simpa using hM
+      · -- the single fill-in column `j = 1`
+        have hj1' : j.val = 1 := by omega
+        rcases Nat.lt_or_ge r.val 1 with hr | hr
+        · -- no row swap: the pivot row vanishes at column 2
+          have hr0 : r = 0 := by
+            apply Fin.ext
+            simp only [Fin.val_zero]
+            omega
+          have hs1 : i.succ ≠ 0 := Fin.succ_ne_zero i
+          have hs2 : i.succ ≠ r := by
+            rw [hr0]
+            exact hs1
+          have hσs : σ i.succ = i.succ := by
+            simp [hσdef, higham9_7_firstPivotRowSwap, hs1, hs2]
+          have hpr0 : S r j.succ = 0 := by
+            apply hTri r j.succ
+            exact Or.inl (by omega)
+          rw [hSchur i j, hσs, hpr0]
+          have hclean : S i.succ j.succ - S i.succ 0 * 0 / S r 0 =
+              S i.succ j.succ := by ring
+          rw [hclean]
+          exact hOffCol i.succ j.succ (by omega)
+        · -- rows 0 and 1 swapped: the eliminated row vanishes at column 2
+          have hrv : r.val = 1 := by omega
+          have his_r : i.succ = r := by
+            apply Fin.ext
+            omega
+          have hr0' : r ≠ 0 := by
+            intro h
+            subst h
+            simp at hrv
+          have hσs : σ i.succ = 0 := by
+            simp [hσdef, higham9_7_firstPivotRowSwap, his_r, hr0']
+          have helim0 : S (σ i.succ) j.succ = 0 := by
+            rw [hσs]
+            apply hTri 0 j.succ
+            refine Or.inl ?_
+            simp only [Fin.val_zero]
+            omega
+          rw [hSchur i j, helim0]
+          have heq : (0 : ℝ) - S (σ i.succ) 0 * S r j.succ / S r 0 =
+              -(S (σ i.succ) 0 / S r 0 * S r j.succ) := by ring
+          rw [heq, abs_neg, abs_mul]
+          have h2 : |S r j.succ| ≤ M := hOffCol r j.succ (by omega)
+          calc |S (σ i.succ) 0 / S r 0| * |S r j.succ| ≤ 1 * M :=
+                mul_le_mul (hmul _) h2 (abs_nonneg _) zero_le_one
+            _ = M := one_mul M
+
+/-- **Theorem 9.11 (`p = 1`)**, trace-level tridiagonal GEPP entry bound:
+along any explicit recursive partial-pivoting trace whose input satisfies the
+band-tracked tridiagonal bound, every final upper-factor entry is bounded by
+`2M`. -/
+theorem higham9_11_tridiag_PartialPivotGEPPUTrace_entry_abs_le_two_mul :
+    ∀ {n : ℕ} {A U : Fin n → Fin n → ℝ},
+      higham9_7_PartialPivotGEPPUTrace n A U →
+      ∀ M : ℝ, 0 ≤ M →
+        higham9_11_TridiagActiveBound n M A →
+        ∀ i j : Fin n, |U i j| ≤ 2 * M := by
+  intro n A U htrace
+  induction htrace with
+  | done =>
+      intro M hM hA i j
+      exact Fin.elim0 i
+  | step hchoice hpivot _hnext ih =>
+      rename_i m A r U₁
+      intro M hM hA i j
+      by_cases hi : i = 0
+      · subst hi
+        have hrow := higham9_11_tridiagActive_row_abs_le_two_mul hM hA r j
+        simpa [luFirstStepU, higham9_2_rowPermutedMatrix,
+          higham9_7_firstPivotRowSwap] using hrow
+      · by_cases hj : j = 0
+        · subst hj
+          have hzero : luFirstStepU
+              (higham9_2_rowPermutedMatrix A (higham9_7_firstPivotRowSwap r))
+              U₁ i 0 = 0 := by
+            simp [luFirstStepU, hi]
+          rw [hzero]
+          simp only [abs_zero]
+          linarith
+        · have hA' := higham9_11_tridiagActive_schur_preserved hM hA
+            hchoice hpivot
+          have hrec := ih M hM hA' (i.pred hi) (j.pred hj)
+          simpa [luFirstStepU, hi, hj] using hrec
+
+/-- **Theorem 9.11 (`p = 1`)** (Higham, 2nd ed., §9.5, Theorem 9.11 with
+`p = 1`, pdf p. 17), tridiagonal GEPP entry bound: for a tridiagonal matrix,
+every entry of the exact partial-pivoting upper factor is bounded by twice the
+max-entry norm of `A`. -/
+theorem higham9_11_tridiag_GEPPUTrace_entry_abs_le_two_mul {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hA_tridiag : IsTridiagonal n A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U)
+    (i j : Fin n) :
+    |U i j| ≤ 2 * maxEntryNorm hn A := by
+  apply higham9_11_tridiag_PartialPivotGEPPUTrace_entry_abs_le_two_mul htrace
+    (maxEntryNorm hn A) (maxEntryNorm_nonneg hn A) ?_ i j
+  refine ⟨hA_tridiag, ?_, ?_⟩
+  · intro a b _ _
+    have h := entry_le_maxEntryNorm hn A a b
+    have h0 := maxEntryNorm_nonneg hn A
+    linarith
+  · intro a b _
+    exact entry_le_maxEntryNorm hn A a b
+
+/-- **Theorem 9.11 (`p = 1`)** (Higham, 2nd ed., §9.5, Theorem 9.11 with
+`p = 1`, pdf p. 17), the tridiagonal GEPP growth-factor bound `rho <= 2`:
+Gaussian elimination with partial pivoting on a tridiagonal matrix has
+max-entry growth factor at most `2`.  This discharges the Bohte `p = 1`
+growth constant unconditionally at the exact-trace level. -/
+theorem higham9_11_tridiag_GEPPUTrace_growthFactorEntry_le_two {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hA_tridiag : IsTridiagonal n A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ 2 := by
+  apply growthFactorEntry_le_of_entry_bound_factor hn A U 2 hAmax
+  exact higham9_11_tridiag_GEPPUTrace_entry_abs_le_two_mul hn A U
+    hA_tridiag htrace
+
+/-- **Theorem 9.11 (`p = 1`)**, the tridiagonal GEPP growth bound stated with
+the Bohte scalar: `rho <= higham9_11_bohteBound 1`.  This closes the `p = 1`
+case of the Theorem 9.11 growth constant from first principles. -/
+theorem higham9_11_tridiag_GEPPUTrace_growthFactorEntry_le_bohteBound {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hA_tridiag : IsTridiagonal n A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ higham9_11_bohteBound 1 := by
+  rw [higham9_11_bohteBound_tridiagonal]
+  exact higham9_11_tridiag_GEPPUTrace_growthFactorEntry_le_two hn A U hAmax
+    hA_tridiag htrace
+
+/-- **Theorem 9.11 (`p = 1`) / Theorem 9.5 endpoint**, tridiagonal GEPP
+Wilkinson-style solve bound with the proved growth constant `2`: the computed
+solution of a tridiagonal system via a partial-pivoting trace satisfies the
+source normwise backward-error bound with `rho = 2`. -/
+theorem higham9_11_tridiag_wilkinson_source_bound_of_PartialPivotGEPPUTrace
+    (fp : FPModel) (n : ℕ) (hn_pos : 0 < n)
+    (A L_hat U_hat : Fin n → Fin n → ℝ) (b : Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn_pos A)
+    (hA_tridiag : IsTridiagonal n A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U_hat)
+    (hL_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+    (hU_diag : ∀ i : Fin n, U_hat i i ≠ 0)
+    (hLU : LUBackwardError n A L_hat U_hat (gamma fp n))
+    (hn : gammaValid fp n) (hn3 : gammaValid fp (3 * n))
+    (hL_bound : ∀ i j : Fin n, |L_hat i j| ≤ 1) :
+    let y_hat := fl_forwardSub fp n L_hat b
+    let x_hat := fl_backSub fp n U_hat y_hat
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (infNorm ΔA ≤ (↑n) ^ 2 * gamma fp (3 * n) * 2 * infNorm A) ∧
+      (∀ i, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham9_5_wilkinson_source_bound_of_entry_growth fp n hn_pos A L_hat U_hat
+    b 2 hAmax (by norm_num)
+    (higham9_11_tridiag_GEPPUTrace_growthFactorEntry_le_two hn_pos A U_hat
+      hAmax hA_tridiag htrace)
+    hL_diag hU_diag hLU hn hn3 hL_bound
+
 end LeanFpAnalysis.FP
