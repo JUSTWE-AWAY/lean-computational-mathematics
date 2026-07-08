@@ -42624,6 +42624,354 @@ theorem higham9_15_rigorous_lu_perturbation_combined_bound {n : ℕ}
   exact higham9_15_rigorous_pathS_endpoint_bound A L U ΔA Linv Uinv hLU
     hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper hpivnz hc hG hg
 
+/-- **Theorem 9.15 / Equation (9.27): separated normalized bounds.**  Under
+the Barrlund smallness hypotheses, for any exact LU certificate
+`A + ΔA = L'·U'` the two normalized factor perturbations are *individually*
+bounded by the small-branch quantity — the shape of Higham's displayed
+componentwise bound (9.27):
+`‖L⁻¹(L'−L)‖_F ≤ (1−√(1−4‖G‖_F))/2` and
+`‖(U'−U)U⁻¹‖_F ≤ (1−√(1−4‖G‖_F))/2`.
+
+These follow from the combined bound `higham9_15_rigorous_lu_perturbation_
+combined_bound` because `L⁻¹(L'−L)` is strictly lower triangular and
+`(U'−U)U⁻¹` is upper triangular, so each is a projection (stril / triu) of
+their sum and is therefore Frobenius-dominated by it. -/
+theorem higham9_15_rigorous_lu_perturbation_split_bounds {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (hg : frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      < 1 / 4)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + ΔA i j) L' U') :
+    frobNormRect ((Linv * (Matrix.of L' - L) : Matrix (Fin n) (Fin n) ℝ))
+        ≤ (1 - Real.sqrt (1 - 4 *
+            frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2
+      ∧ frobNormRect (((Matrix.of U' - U) * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        ≤ (1 - Real.sqrt (1 - 4 *
+            frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2 := by
+  classical
+  set ΔL : Matrix (Fin n) (Fin n) ℝ := Matrix.of L' - L with hΔL
+  set ΔU : Matrix (Fin n) (Fin n) ℝ := Matrix.of U' - U with hΔU
+  set X : Matrix (Fin n) (Fin n) ℝ := Linv * ΔL with hX
+  set Y : Matrix (Fin n) (Fin n) ℝ := ΔU * Uinv with hY
+  -- triangular structure of ΔL, ΔU
+  have hΔL_strict : ∀ i j : Fin n, i.val ≤ j.val → ΔL i j = 0 := by
+    intro i j hij
+    rcases eq_or_lt_of_le hij with heq | hlt
+    · have : i = j := Fin.ext heq
+      subst this
+      simp only [hΔL, Matrix.sub_apply, Matrix.of_apply]
+      rw [hLU'.L_diag i, hL_diag i, sub_self]
+    · simp only [hΔL, Matrix.sub_apply, Matrix.of_apply]
+      rw [hLU'.L_upper_zero i j hlt, hL i j hlt, sub_self]
+  have hΔU_upper : ∀ i j : Fin n, j.val < i.val → ΔU i j = 0 := by
+    intro i j hij
+    simp only [hΔU, Matrix.sub_apply, Matrix.of_apply]
+    rw [hLU'.U_lower_zero i j hij, hU i j hij, sub_self]
+  obtain ⟨hXtri', hYtri'⟩ :=
+    higham9_15_normalized_triangular_support_of_factor_triangularity
+      Linv Uinv ΔL ΔU hLinv_lower hΔL_strict hΔU_upper hUinv_upper
+  have hXtri : ∀ i j : Fin n, i.val ≤ j.val → X i j = 0 := by
+    intro i j hij
+    have := hXtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hX] using this
+  have hYtri : ∀ i j : Fin n, j.val < i.val → Y i j = 0 := by
+    intro i j hij
+    have := hYtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hY] using this
+  have hcombined := higham9_15_rigorous_lu_perturbation_combined_bound
+    A L U ΔA Linv Uinv hLU hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper
+    hpivnz hc hG hg hLU'
+  -- ‖X‖ ≤ ‖X+Y‖ ≤ bound, ‖Y‖ ≤ ‖X+Y‖ ≤ bound
+  have hXeq := higham9_15_strilPart_add_strictLower_upper X Y hXtri hYtri
+  have hYeq := higham9_15_triuPart_add_strictLower_upper X Y hXtri hYtri
+  have hXle : frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    calc frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_strilPart (X + Y)) := by rw [hXeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_strilPart_le (X + Y)
+  have hYle : frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    calc frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_triuPart (X + Y)) := by rw [hYeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_triuPart_le (X + Y)
+  exact ⟨le_trans hXle hcombined, le_trans hYle hcombined⟩
+
+/-- Matrix multiplication agrees with the rectangular product used by the
+Frobenius/operator-norm lemmas. -/
+theorem higham9_15_matMul_eq_rectMatMul {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℝ) :
+    (A * B) = rectMatMul A B := by
+  ext i j
+  simp [rectMatMul, Matrix.mul_apply]
+
+/-- `‖A·B‖_F ≤ a·‖B‖_F` for matrix multiplication, from a spectral-norm bound
+`rectOpNorm2Le A a`. -/
+theorem higham9_15_frobNormRect_matMul_le_of_rectOpNorm2Le {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℝ) {a : ℝ} (ha : 0 ≤ a)
+    (hA : rectOpNorm2Le A a) :
+    frobNormRect ((A * B : Matrix (Fin n) (Fin n) ℝ)) ≤ a * frobNormRect B := by
+  rw [higham9_15_matMul_eq_rectMatMul]
+  exact frobNormRect_rectMatMul_le_mul_of_rectOpNorm2Le A B ha hA
+
+/-- **Theorem 9.15 / Equation (9.27), exact Barrlund normwise bound for the
+`L` factor** (Barrlund [90, 1991], Theorem 3.1a; Higham states (9.27) without
+proof).  For `A = LU`, `A + ΔA = (L+ΔL)(U+ΔU)` with the usual triangular
+shapes and inverse certificates, if the normalized perturbation
+`G = L⁻¹ ΔA U⁻¹` has spectral norm `< 1` then
+`‖ΔL‖_F ≤ ‖L‖₂ · ‖G‖_F / (1 − ‖G‖₂)`.
+
+`ℓ₂`, `g₂` are spectral-norm bounds (`rectOpNorm2Le`) for `L` and `G`; taking
+them to be the exact operator norms (`opNorm2Le_opNorm2`) recovers Higham's
+displayed inequality.  This is Barrlund's elementary proof: the exact
+factorization gives `L⁻¹ΔL + ΔU(U+ΔU)⁻¹ = L⁻¹ΔA(U+ΔU)⁻¹`; the left summand is
+strictly lower and the right is upper, so the strictly-lower projection gives
+`‖L⁻¹ΔL‖_F ≤ ‖L⁻¹ΔA(U+ΔU)⁻¹‖_F`; the resolvent identity
+`(U+ΔU)⁻¹ = U⁻¹ − U⁻¹ΔU(U+ΔU)⁻¹` and Frobenius/spectral submultiplicativity
+close the scalar inequality. -/
+theorem higham9_15_barrlund_deltaL_bound {n : ℕ}
+    (A L U ΔA ΔL ΔU Linv Uinv UΔUinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hPert : (L + ΔL) * (U + ΔU) = A + ΔA)
+    (hΔL_strict : ∀ i j : Fin n, i.val ≤ j.val → ΔL i j = 0)
+    (hΔU_upper : ∀ i j : Fin n, j.val < i.val → ΔU i j = 0)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUΔUinv_upper : ∀ i j : Fin n, j.val < i.val → UΔUinv i j = 0)
+    (hLinvL : Linv * L = 1) (hLLinv : L * Linv = 1)
+    (hUinvU : Uinv * U = 1)
+    (hUΔUinvR : (U + ΔU) * UΔUinv = 1)
+    {ℓ₂ g₂ : ℝ} (hℓ₂ : 0 ≤ ℓ₂) (hg₂0 : 0 ≤ g₂) (hg₂1 : g₂ < 1)
+    (hLnorm : rectOpNorm2Le L ℓ₂)
+    (hGnorm : rectOpNorm2Le (Linv * ΔA * Uinv) g₂) :
+    frobNormRect ((ΔL : Matrix (Fin n) (Fin n) ℝ))
+      ≤ ℓ₂ * frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        / (1 - g₂) := by
+  classical
+  set G : Matrix (Fin n) (Fin n) ℝ := Linv * ΔA * Uinv with hG
+  set W : Matrix (Fin n) (Fin n) ℝ := Linv * ΔA * UΔUinv with hW
+  set X : Matrix (Fin n) (Fin n) ℝ := Linv * ΔL with hX
+  set Y : Matrix (Fin n) (Fin n) ℝ := ΔU * UΔUinv with hY
+  -- (3.4): L ΔU + ΔL (U+ΔU) = ΔA
+  have hΔ : L * ΔU + ΔL * (U + ΔU) = ΔA := by
+    have hexp : (L + ΔL) * (U + ΔU) = L * U + (L * ΔU + ΔL * (U + ΔU)) := by
+      noncomm_ring
+    rw [hexp, hLU] at hPert
+    have := hPert
+    -- A + (L ΔU + ΔL (U+ΔU)) = A + ΔA
+    have h2 : A + (L * ΔU + ΔL * (U + ΔU)) = A + ΔA := this
+    exact (add_left_cancel h2)
+  -- (3.5): X + Y = W
+  have hsplit : X + Y = W := by
+    have h1 : Linv * (L * ΔU + ΔL * (U + ΔU)) * UΔUinv = Linv * ΔA * UΔUinv := by
+      rw [hΔ]
+    have hexpand :
+        Linv * (L * ΔU + ΔL * (U + ΔU)) * UΔUinv
+          = (Linv * L) * (ΔU * UΔUinv)
+            + (Linv * ΔL) * ((U + ΔU) * UΔUinv) := by
+      noncomm_ring
+    rw [hexpand, hLinvL, hUΔUinvR] at h1
+    simp only [one_mul, mul_one] at h1
+    rw [hX, hY, hW]
+    rw [add_comm]
+    exact h1
+  -- triangular support of X (strictly lower) and Y (upper)
+  have hXstrict : ∀ i j : Fin n, i.val ≤ j.val → X i j = 0 := by
+    intro i j hij
+    have := higham9_15_rectMatMul_lower_strictLower_is_strictLower Linv ΔL
+      hLinv_lower hΔL_strict i j hij
+    rw [hX, higham9_15_matMul_eq_rectMatMul]; exact this
+  have hYupper : ∀ i j : Fin n, j.val < i.val → Y i j = 0 := by
+    intro i j hij
+    have := higham9_15_rectMatMul_upper_upper_is_upper ΔU UΔUinv
+      hΔU_upper hUΔUinv_upper i j hij
+    rw [hY, higham9_15_matMul_eq_rectMatMul]; exact this
+  -- (3.6): ‖X‖ ≤ ‖W‖, ‖Y‖ ≤ ‖W‖
+  have hXW : frobNormRect X ≤ frobNormRect W := by
+    have hxeq := higham9_15_strilPart_add_strictLower_upper X Y hXstrict hYupper
+    calc frobNormRect X = frobNormRect (higham9_15_strilPart (X + Y)) := by rw [hxeq]
+      _ ≤ frobNormRect (X + Y) := higham9_15_frobNormRect_strilPart_le (X + Y)
+      _ = frobNormRect W := by rw [hsplit]
+  have hYW : frobNormRect Y ≤ frobNormRect W := by
+    have hyeq := higham9_15_triuPart_add_strictLower_upper X Y hXstrict hYupper
+    calc frobNormRect Y = frobNormRect (higham9_15_triuPart (X + Y)) := by rw [hyeq]
+      _ ≤ frobNormRect (X + Y) := higham9_15_frobNormRect_triuPart_le (X + Y)
+      _ = frobNormRect W := by rw [hsplit]
+  -- (3.7): resolvent identity  UΔUinv = Uinv - Uinv ΔU UΔUinv, so W = G - G*Y
+  have hres : W = G - G * Y := by
+    have hUΔUinv_eq : UΔUinv = Uinv - Uinv * ΔU * UΔUinv := by
+      have hstep : Uinv * ((U + ΔU) * UΔUinv) = Uinv * 1 := by rw [hUΔUinvR]
+      have hexp : Uinv * ((U + ΔU) * UΔUinv)
+          = (Uinv * U) * UΔUinv + Uinv * ΔU * UΔUinv := by noncomm_ring
+      rw [hexp, hUinvU, one_mul, mul_one] at hstep
+      -- UΔUinv + Uinv ΔU UΔUinv = Uinv
+      linear_combination (norm := noncomm_ring) hstep
+    calc W = Linv * ΔA * UΔUinv := hW
+      _ = Linv * ΔA * (Uinv - Uinv * ΔU * UΔUinv) := by rw [← hUΔUinv_eq]
+      _ = Linv * ΔA * Uinv - (Linv * ΔA * Uinv) * (ΔU * UΔUinv) := by noncomm_ring
+      _ = G - G * Y := by rw [hG, hY]
+  -- ‖W‖ ≤ ‖G‖ + g₂ ‖W‖
+  have hWbound : frobNormRect W ≤ frobNormRect G + g₂ * frobNormRect W := by
+    have htri : frobNormRect W ≤ frobNormRect G + frobNormRect (G * Y) := by
+      rw [hres]; exact frobNormRect_sub_le G (G * Y)
+    have hGY : frobNormRect (G * Y) ≤ g₂ * frobNormRect Y := by
+      rw [hG]
+      exact higham9_15_frobNormRect_matMul_le_of_rectOpNorm2Le
+        (Linv * ΔA * Uinv) Y hg₂0 hGnorm
+    calc frobNormRect W ≤ frobNormRect G + frobNormRect (G * Y) := htri
+      _ ≤ frobNormRect G + g₂ * frobNormRect Y := by linarith
+      _ ≤ frobNormRect G + g₂ * frobNormRect W := by nlinarith [hYW, hg₂0]
+  -- solve: ‖W‖ ≤ ‖G‖/(1-g₂)
+  have h1mg : 0 < 1 - g₂ := by linarith
+  have hWfinal : frobNormRect W ≤ frobNormRect G / (1 - g₂) := by
+    rw [le_div_iff₀ h1mg]; nlinarith [hWbound]
+  -- ‖ΔL‖ = ‖L X‖ ≤ ℓ₂ ‖X‖ ≤ ℓ₂ ‖W‖ ≤ ℓ₂ ‖G‖/(1-g₂)
+  have hΔLeq : ΔL = L * X := by
+    rw [hX, ← mul_assoc, hLLinv, one_mul]
+  have hΔLnorm : frobNormRect ΔL ≤ ℓ₂ * frobNormRect X := by
+    rw [hΔLeq]
+    exact higham9_15_frobNormRect_matMul_le_of_rectOpNorm2Le L X hℓ₂ hLnorm
+  calc frobNormRect ΔL ≤ ℓ₂ * frobNormRect X := hΔLnorm
+    _ ≤ ℓ₂ * frobNormRect W := by
+        exact mul_le_mul_of_nonneg_left hXW hℓ₂
+    _ ≤ ℓ₂ * (frobNormRect G / (1 - g₂)) :=
+        mul_le_mul_of_nonneg_left hWfinal hℓ₂
+    _ = ℓ₂ * frobNormRect G / (1 - g₂) := by ring
+
+/-- `‖B·C‖_F ≤ ‖B‖_F · c` for matrix multiplication, from a spectral-norm
+bound on `C` (`rectOpNorm2Le Cᵀ c`, i.e. `‖C‖₂ ≤ c`). -/
+theorem higham9_15_frobNormRect_matMul_le_of_transpose_rectOpNorm2Le {n : ℕ}
+    (B C : Matrix (Fin n) (Fin n) ℝ) {c : ℝ} (hc : 0 ≤ c)
+    (hC : rectOpNorm2Le (finiteTranspose C) c) :
+    frobNormRect ((B * C : Matrix (Fin n) (Fin n) ℝ)) ≤ frobNormRect B * c := by
+  rw [higham9_15_matMul_eq_rectMatMul]
+  exact frobNormRect_rectMatMul_le_mul_of_transpose_rectOpNorm2Le B C hc hC
+
+/-- **Theorem 9.15 / Equation (9.27), exact Barrlund normwise bound for the
+`U` factor** (Barrlund [90, 1991], Theorem 3.1b).  Mirror of the `L`-factor
+bound with the left inverse `(L+ΔL)⁻¹`: if `G = L⁻¹ΔA U⁻¹` has spectral norm
+`< 1` then `‖ΔU‖_F ≤ ‖U‖₂ · ‖G‖_F / (1 − ‖G‖₂)`.
+
+`u₂`, `g₂` are spectral-norm bounds via the transposes (`‖Uᵀ‖₂ = ‖U‖₂`).
+The exact factorization gives `(L+ΔL)⁻¹ΔL + ΔU U⁻¹ = (L+ΔL)⁻¹ΔA U⁻¹`; the
+left summand is strictly lower and the right is upper, so the upper projection
+gives `‖ΔU U⁻¹‖_F ≤ ‖(L+ΔL)⁻¹ΔA U⁻¹‖_F`; the left resolvent identity
+`(L+ΔL)⁻¹ = L⁻¹ − (L+ΔL)⁻¹ΔL L⁻¹` and Frobenius/spectral submultiplicativity
+close the scalar inequality. -/
+theorem higham9_15_barrlund_deltaU_bound {n : ℕ}
+    (A L U ΔA ΔL ΔU Linv Uinv LΔLinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hPert : (L + ΔL) * (U + ΔU) = A + ΔA)
+    (hΔL_strict : ∀ i j : Fin n, i.val ≤ j.val → ΔL i j = 0)
+    (hΔU_upper : ∀ i j : Fin n, j.val < i.val → ΔU i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hLΔLinv_lower : ∀ i j : Fin n, i.val < j.val → LΔLinv i j = 0)
+    (hLLinv : L * Linv = 1)
+    (hUinvU : Uinv * U = 1)
+    (hLΔLinvL : LΔLinv * (L + ΔL) = 1)
+    {u₂ g₂ : ℝ} (hu₂ : 0 ≤ u₂) (hg₂0 : 0 ≤ g₂) (hg₂1 : g₂ < 1)
+    (hUnorm : rectOpNorm2Le (finiteTranspose U) u₂)
+    (hGnorm : rectOpNorm2Le (finiteTranspose (Linv * ΔA * Uinv)) g₂) :
+    frobNormRect ((ΔU : Matrix (Fin n) (Fin n) ℝ))
+      ≤ frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)) * u₂
+        / (1 - g₂) := by
+  classical
+  set G : Matrix (Fin n) (Fin n) ℝ := Linv * ΔA * Uinv with hG
+  set V : Matrix (Fin n) (Fin n) ℝ := LΔLinv * ΔA * Uinv with hV
+  set X : Matrix (Fin n) (Fin n) ℝ := LΔLinv * ΔL with hX
+  set Y : Matrix (Fin n) (Fin n) ℝ := ΔU * Uinv with hY
+  -- ΔA = ΔL U + (L+ΔL) ΔU
+  have hΔ : ΔL * U + (L + ΔL) * ΔU = ΔA := by
+    have hexp : (L + ΔL) * (U + ΔU) = L * U + (ΔL * U + (L + ΔL) * ΔU) := by
+      noncomm_ring
+    rw [hexp, hLU] at hPert
+    exact add_left_cancel hPert
+  -- split: X + Y = V
+  have hsplit : X + Y = V := by
+    have h1 : LΔLinv * (ΔL * U + (L + ΔL) * ΔU) * Uinv = LΔLinv * ΔA * Uinv := by
+      rw [hΔ]
+    have hexpand :
+        LΔLinv * (ΔL * U + (L + ΔL) * ΔU) * Uinv
+          = (LΔLinv * ΔL) * (U * Uinv)
+            + (LΔLinv * (L + ΔL)) * (ΔU * Uinv) := by noncomm_ring
+    rw [hexpand, hLΔLinvL] at h1
+    -- need U * Uinv = 1: derive from Uinv * U = 1
+    have hUUinv : U * Uinv = 1 := by
+      have := mul_eq_one_comm.mp hUinvU; exact this
+    rw [hUUinv] at h1
+    simp only [one_mul, mul_one] at h1
+    rw [hX, hY, hV]; exact h1
+  -- support: X strictly lower, Y upper
+  have hXstrict : ∀ i j : Fin n, i.val ≤ j.val → X i j = 0 := by
+    intro i j hij
+    have := higham9_15_rectMatMul_lower_strictLower_is_strictLower LΔLinv ΔL
+      hLΔLinv_lower hΔL_strict i j hij
+    rw [hX, higham9_15_matMul_eq_rectMatMul]; exact this
+  have hYupper : ∀ i j : Fin n, j.val < i.val → Y i j = 0 := by
+    intro i j hij
+    have := higham9_15_rectMatMul_upper_upper_is_upper ΔU Uinv
+      hΔU_upper hUinv_upper i j hij
+    rw [hY, higham9_15_matMul_eq_rectMatMul]; exact this
+  have hXV : frobNormRect X ≤ frobNormRect V := by
+    have := higham9_15_strilPart_add_strictLower_upper X Y hXstrict hYupper
+    calc frobNormRect X = frobNormRect (higham9_15_strilPart (X + Y)) := by rw [this]
+      _ ≤ frobNormRect (X + Y) := higham9_15_frobNormRect_strilPart_le (X + Y)
+      _ = frobNormRect V := by rw [hsplit]
+  have hYV : frobNormRect Y ≤ frobNormRect V := by
+    have := higham9_15_triuPart_add_strictLower_upper X Y hXstrict hYupper
+    calc frobNormRect Y = frobNormRect (higham9_15_triuPart (X + Y)) := by rw [this]
+      _ ≤ frobNormRect (X + Y) := higham9_15_frobNormRect_triuPart_le (X + Y)
+      _ = frobNormRect V := by rw [hsplit]
+  -- left resolvent: LΔLinv = Linv - LΔLinv ΔL Linv, so V = G - X*G
+  have hres : V = G - X * G := by
+    have hLΔLinv_eq : LΔLinv = Linv - LΔLinv * ΔL * Linv := by
+      have hstep : (LΔLinv * (L + ΔL)) * Linv = (1 : Matrix (Fin n) (Fin n) ℝ) * Linv := by
+        rw [hLΔLinvL]
+      have hexp : (LΔLinv * (L + ΔL)) * Linv
+          = LΔLinv * (L * Linv) + LΔLinv * ΔL * Linv := by noncomm_ring
+      rw [hexp, hLLinv, mul_one, one_mul] at hstep
+      linear_combination (norm := noncomm_ring) hstep
+    calc V = LΔLinv * ΔA * Uinv := hV
+      _ = (Linv - LΔLinv * ΔL * Linv) * ΔA * Uinv := by rw [← hLΔLinv_eq]
+      _ = Linv * ΔA * Uinv - (LΔLinv * ΔL) * (Linv * ΔA * Uinv) := by noncomm_ring
+      _ = G - X * G := by rw [hG, hX]
+  -- ‖V‖ ≤ ‖G‖ + g₂ ‖V‖
+  have hVbound : frobNormRect V ≤ frobNormRect G + g₂ * frobNormRect V := by
+    have htri : frobNormRect V ≤ frobNormRect G + frobNormRect (X * G) := by
+      rw [hres]; exact frobNormRect_sub_le G (X * G)
+    have hXG : frobNormRect (X * G) ≤ frobNormRect X * g₂ := by
+      rw [hG]
+      exact higham9_15_frobNormRect_matMul_le_of_transpose_rectOpNorm2Le
+        X (Linv * ΔA * Uinv) hg₂0 hGnorm
+    calc frobNormRect V ≤ frobNormRect G + frobNormRect (X * G) := htri
+      _ ≤ frobNormRect G + frobNormRect X * g₂ := by linarith
+      _ ≤ frobNormRect G + g₂ * frobNormRect V := by nlinarith [hXV, hg₂0]
+  have h1mg : 0 < 1 - g₂ := by linarith
+  have hVfinal : frobNormRect V ≤ frobNormRect G / (1 - g₂) := by
+    rw [le_div_iff₀ h1mg]; nlinarith [hVbound]
+  -- ‖ΔU‖ = ‖Y U‖ ≤ ‖Y‖ u₂ ≤ ‖V‖ u₂ ≤ ‖G‖ u₂/(1-g₂)
+  have hΔUeq : ΔU = Y * U := by
+    rw [hY, mul_assoc, hUinvU, mul_one]
+  have hΔUnorm : frobNormRect ΔU ≤ frobNormRect Y * u₂ := by
+    rw [hΔUeq]
+    exact higham9_15_frobNormRect_matMul_le_of_transpose_rectOpNorm2Le Y U hu₂ hUnorm
+  calc frobNormRect ΔU ≤ frobNormRect Y * u₂ := hΔUnorm
+    _ ≤ frobNormRect V * u₂ := by exact mul_le_mul_of_nonneg_right hYV hu₂
+    _ ≤ (frobNormRect G / (1 - g₂)) * u₂ :=
+        mul_le_mul_of_nonneg_right hVfinal hu₂
+    _ = frobNormRect G * u₂ / (1 - g₂) := by ring
+
 /-- **Theorem 9.15 support**, residual identity for the componentwise-sign
 normalized split: `I - Gtilde = (I - X)(I - Y)` implies
 `Gtilde + XY = X + Y`. -/
