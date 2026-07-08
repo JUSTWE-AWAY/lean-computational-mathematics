@@ -106255,4 +106255,136 @@ theorem higham9_14_nonsingInv_totalNonnegative_exists_source_h_bound_actual_tria
   intro fp b hn hγ_lt_one
   exact hSolve fp b (gamma fp n) (gamma_nonneg fp hn) hγ_lt_one hn le_rfl
 
+
+/-- **Equation (9.16) / Foster [435, 1997], Theorem 1 core (his eq. (9)): the
+subset-Hadamard pivot inequality.**  For a rook LU factorization `A = LU`
+(`L` unit lower triangular, `U` upper triangular) normalized so
+`max|aᵢⱼ| ≤ 1`, with the rook multiplier bound `|ℓᵢⱼ| ≤ 1` and the rook row
+property `|uᵢⱼ| ≤ |uᵢᵢ|`, every index subset `I` (with complement `J = Iᶜ`,
+`h = |I|`) satisfies
+`∏_{i∈I} |uᵢᵢ| ≤ √(hʰ) · (1 + ∑_{j∈J} |uⱼⱼ|)ʰ`.
+
+This is the tool Foster attributes to Hadamard (as Wilkinson did for complete
+pivoting).  Proof: the `I×I` block of `B = ∑_{i∈I} ℓᵢ uᵢ` factors as
+`L_{II} U_{II}` (via the monotone enumeration `orderEmbOfFin`), so its
+determinant is `∏_{i∈I} uᵢᵢ`; its entries are bounded by `1 + ∑_{j∈J} |uⱼⱼ|`
+(the discarded `J`-part), and Hadamard's inequality closes it. -/
+theorem higham9_16_foster_subset_hadamard {n : ℕ}
+    (A L U : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL_upper : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU_lower : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hAmax : ∀ i j : Fin n, |A i j| ≤ 1)
+    (hL1 : ∀ i j : Fin n, |L i j| ≤ 1)
+    (hUrook : ∀ i j : Fin n, |U i j| ≤ |U i i|)
+    (I : Finset (Fin n)) :
+    (∏ i ∈ I, |U i i|)
+      ≤ Real.sqrt ((I.card : ℝ) ^ I.card)
+          * (1 + ∑ j ∈ Iᶜ, |U j j|) ^ I.card := by
+  classical
+  set h := I.card with hh
+  -- complement-sum bound is nonnegative
+  set Mbd : ℝ := 1 + ∑ j ∈ Iᶜ, |U j j| with hMbd
+  have hMbd_nonneg : 0 ≤ Mbd := by
+    have : 0 ≤ ∑ j ∈ Iᶜ, |U j j| := Finset.sum_nonneg (fun j _ => abs_nonneg _)
+    simp only [hMbd]; linarith
+  rcases Nat.eq_zero_or_pos h with hzero | hpos
+  · -- empty subset: both sides equal 1
+    have hIempty : I = ∅ := Finset.card_eq_zero.mp (by rw [← hh]; exact hzero)
+    rw [hIempty, Finset.prod_empty, hzero]
+    simp [Real.sqrt_one]
+  · -- h > 0: the interesting case
+    set emb : Fin h ↪o Fin n := I.orderEmbOfFin hh.symm with hemb
+    set e : Fin h → Fin n := fun a => emb a with he
+    have heinj : Function.Injective e := emb.injective
+    have himg : Finset.image e Finset.univ = I := by
+      simpa [he, hemb] using Finset.image_orderEmbOfFin_univ I hh.symm
+    have he_lt : ∀ {a b : Fin h}, a.val < b.val → (e a).val < (e b).val := by
+      intro a b hab
+      have : a < b := hab
+      exact emb.strictMono this
+    -- the h×h submatrices of L and U
+    set Lsub : Matrix (Fin h) (Fin h) ℝ := L.submatrix e e with hLsub
+    set Usub : Matrix (Fin h) (Fin h) ℝ := U.submatrix e e with hUsub
+    set M : Matrix (Fin h) (Fin h) ℝ := Lsub * Usub with hM
+    -- det Lsub = 1 (unit lower triangular)
+    have hLtri : Matrix.BlockTriangular Lsub OrderDual.toDual := by
+      intro a b hab
+      have hab' : a.val < b.val := by simpa using hab
+      simp only [hLsub, Matrix.submatrix_apply]
+      exact hL_upper (e a) (e b) (he_lt hab')
+    have hUtri : Matrix.BlockTriangular Usub id := by
+      intro a b hab
+      have hab' : b.val < a.val := by simpa using hab
+      simp only [hUsub, Matrix.submatrix_apply]
+      exact hU_lower (e a) (e b) (he_lt hab')
+    have hLdet : Lsub.det = 1 := by
+      rw [Matrix.det_of_lowerTriangular _ hLtri]
+      refine Finset.prod_eq_one (fun a _ => ?_)
+      simp only [hLsub, Matrix.submatrix_apply]; exact hL_diag (e a)
+    have hUdet : Usub.det = ∏ a : Fin h, U (e a) (e a) := by
+      rw [Matrix.det_of_upperTriangular hUtri]
+      exact Finset.prod_congr rfl (fun a _ => by simp only [hUsub, Matrix.submatrix_apply])
+    have hMdet : M.det = ∏ a : Fin h, U (e a) (e a) := by
+      rw [hM, Matrix.det_mul, hLdet, one_mul, hUdet]
+    -- entry structure: M a b = A(e a)(e b) - ∑_{k∈Iᶜ} L(e a)k U k(e b)
+    have hMentry : ∀ a b : Fin h,
+        M a b = A (e a) (e b) - ∑ k ∈ Iᶜ, L (e a) k * U k (e b) := by
+      intro a b
+      have hMe : M a b = ∑ m : Fin h, L (e a) (e m) * U (e m) (e b) := by
+        simp only [hM, Matrix.mul_apply, hLsub, hUsub, Matrix.submatrix_apply]
+      -- ∑_{m} f(e m) = ∑_{k ∈ I} f k
+      have hreindex : (∑ m : Fin h, L (e a) (e m) * U (e m) (e b))
+          = ∑ k ∈ I, L (e a) k * U k (e b) := by
+        rw [← himg, Finset.sum_image (fun x _ y _ hxy => heinj hxy)]
+      have hAe : A (e a) (e b) = ∑ k : Fin n, L (e a) k * U k (e b) := by
+        rw [← hLU]; simp [Matrix.mul_apply]
+      have hsplit : (∑ k : Fin n, L (e a) k * U k (e b))
+          = (∑ k ∈ I, L (e a) k * U k (e b))
+            + ∑ k ∈ Iᶜ, L (e a) k * U k (e b) := by
+        rw [← Finset.sum_add_sum_compl I (fun k => L (e a) k * U k (e b))]
+      rw [hMe, hreindex, hAe, hsplit]; ring
+    -- entry bound
+    have hMbound : ∀ a b : Fin h, |M a b| ≤ Mbd := by
+      intro a b
+      rw [hMentry a b]
+      have h1 : |A (e a) (e b) - ∑ k ∈ Iᶜ, L (e a) k * U k (e b)|
+          ≤ |A (e a) (e b)| + |∑ k ∈ Iᶜ, L (e a) k * U k (e b)| := abs_sub _ _
+      have h2 : |∑ k ∈ Iᶜ, L (e a) k * U k (e b)| ≤ ∑ k ∈ Iᶜ, |U k k| := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+        refine Finset.sum_le_sum (fun k _ => ?_)
+        rw [abs_mul]
+        calc |L (e a) k| * |U k (e b)|
+            ≤ 1 * |U k k| := by
+              apply mul_le_mul (hL1 (e a) k) (hUrook k (e b)) (abs_nonneg _) (by norm_num)
+          _ = |U k k| := one_mul _
+      calc |A (e a) (e b) - ∑ k ∈ Iᶜ, L (e a) k * U k (e b)|
+          ≤ |A (e a) (e b)| + |∑ k ∈ Iᶜ, L (e a) k * U k (e b)| := h1
+        _ ≤ 1 + ∑ k ∈ Iᶜ, |U k k| := add_le_add (hAmax (e a) (e b)) h2
+        _ = Mbd := by rw [hMbd]
+    -- Hadamard on M
+    have hmax : maxEntryNorm hpos M ≤ Mbd :=
+      maxEntryNorm_le_of_entry_le_bound hpos M Mbd (fun a b => hMbound a b)
+    have hhad := higham9_hadamard_det_sq_le_pow_maxEntryNorm hpos M
+    have hpow : (maxEntryNorm hpos M) ^ (2 * h) ≤ Mbd ^ (2 * h) :=
+      pow_le_pow_left₀ (maxEntryNorm_nonneg hpos M) hmax (2 * h)
+    have hstep : (M.det) ^ 2 ≤ (h : ℝ) ^ h * Mbd ^ (2 * h) :=
+      hhad.trans (mul_le_mul_of_nonneg_left hpow (by positivity))
+    -- |det M| ≤ √(h^h) · Mbd^h
+    have habs : |M.det| ≤ Real.sqrt ((h : ℝ) ^ h) * Mbd ^ h := by
+      have h1 : |M.det| ≤ Real.sqrt ((h : ℝ) ^ h * Mbd ^ (2 * h)) := by
+        rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hstep
+      have hrhs : Real.sqrt ((h : ℝ) ^ h * Mbd ^ (2 * h))
+          = Real.sqrt ((h : ℝ) ^ h) * Mbd ^ h := by
+        rw [Real.sqrt_mul (by positivity), show 2 * h = h * 2 from by ring, pow_mul,
+          Real.sqrt_sq (pow_nonneg hMbd_nonneg h)]
+      rwa [hrhs] at h1
+    -- |det M| = ∏_{i∈I} |U i i|
+    have hdetabs : |M.det| = ∏ i ∈ I, |U i i| := by
+      rw [hMdet, Finset.abs_prod, ← himg,
+        Finset.prod_image (fun x _ y _ hxy => heinj hxy)]
+    rw [← hdetabs]
+    exact habs
+
 end LeanFpAnalysis.FP
