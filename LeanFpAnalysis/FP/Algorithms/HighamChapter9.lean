@@ -108779,4 +108779,437 @@ lemma higham9_16_fosterBandValue_hat_compose {k : ℕ} (hk : 1 ≤ k)
     rw [hsplit, htk]
     field_simp
 
+
+/-! ## Equation (9.16) / Foster (A.17) replacement: the `phi` toolkit -/
+
+/-- Discrete convexity bound: `y^j - x^j ≥ j x^(j-1) (y - x)` for
+`0 ≤ x ≤ y`. -/
+lemma higham9_16_pow_sub_pow_ge {j : ℕ} {x y : ℝ} (hx : 0 ≤ x)
+    (hxy : x ≤ y) :
+    (j : ℝ) * x ^ (j - 1) * (y - x) ≤ y ^ j - x ^ j := by
+  have hgeom := geom_sum₂_mul y x j
+  rw [← hgeom]
+  apply mul_le_mul_of_nonneg_right ?_ (by linarith)
+  calc (j : ℝ) * x ^ (j - 1) =
+      ∑ _i ∈ Finset.range j, x ^ (j - 1) := by
+        rw [Finset.sum_const, Finset.card_range]
+        ring
+    _ ≤ ∑ i ∈ Finset.range j, y ^ i * x ^ (j - 1 - i) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hij : i < j := Finset.mem_range.mp hi
+        calc x ^ (j - 1) = x ^ i * x ^ (j - 1 - i) := by
+              rw [← pow_add]
+              congr 1
+              omega
+          _ ≤ y ^ i * x ^ (j - 1 - i) := by
+              apply mul_le_mul_of_nonneg_right
+                (pow_le_pow_left₀ hx hxy i) (by positivity)
+
+/-- **Foster (A.17) replacement, zone-1 monotonicity**: the profile
+`phi(x) = (a - jx) x^j` is strictly increasing on `[0, a/(j+1)]`. -/
+lemma higham9_16_phi_strictMono {j : ℕ} (hj : 1 ≤ j) {a x y : ℝ}
+    (hx : 0 ≤ x) (hxy : x < y) (hy : y * ((j : ℝ) + 1) ≤ a) :
+    (a - (j : ℝ) * x) * x ^ j < (a - (j : ℝ) * y) * y ^ j := by
+  have hy0 : 0 < y := lt_of_le_of_lt hx hxy
+  have hay : y ≤ a - (j : ℝ) * y := by nlinarith
+  rcases eq_or_lt_of_le hx with rfl | hx_pos
+  · -- `x = 0`
+    rw [zero_pow (by omega : j ≠ 0), mul_zero]
+    apply mul_pos (by linarith) (by positivity)
+  · -- `x > 0`
+    have hkey := higham9_16_pow_sub_pow_ge (le_of_lt hx_pos)
+      (le_of_lt hxy) (j := j)
+    have hexpand : (a - (j : ℝ) * y) * y ^ j - (a - (j : ℝ) * x) * x ^ j =
+        (a - (j : ℝ) * y) * (y ^ j - x ^ j) -
+          (j : ℝ) * (y - x) * x ^ j := by
+      ring
+    have hstep1 : (a - (j : ℝ) * y) * ((j : ℝ) * x ^ (j - 1) * (y - x)) ≤
+        (a - (j : ℝ) * y) * (y ^ j - x ^ j) := by
+      apply mul_le_mul_of_nonneg_left hkey
+      linarith
+    have hxpow : x ^ j = x ^ (j - 1) * x := by
+      conv_lhs => rw [show j = (j - 1) + 1 from by omega]
+      rw [pow_succ]
+    have hfinal : 0 < (a - (j : ℝ) * y) * ((j : ℝ) * x ^ (j - 1) * (y - x)) -
+        (j : ℝ) * (y - x) * x ^ j := by
+      rw [hxpow]
+      have hfactor : (a - (j : ℝ) * y) * ((j : ℝ) * x ^ (j - 1) * (y - x)) -
+          (j : ℝ) * (y - x) * (x ^ (j - 1) * x) =
+          (j : ℝ) * (y - x) * x ^ (j - 1) * ((a - (j : ℝ) * y) - x) := by
+        ring
+      rw [hfactor]
+      have hj_pos : (0 : ℝ) < (j : ℝ) := by exact_mod_cast hj
+      have hpos : (0 : ℝ) < (a - (j : ℝ) * y) - x := by linarith
+      apply mul_pos (mul_pos (mul_pos hj_pos (by linarith)) (by positivity))
+        hpos
+    linarith
+
+/-- **Foster (A.17) replacement, peak bound** (the AM-GM instance):
+`p x^j ≤ ((jx + p)/(j+1))^(j+1)` whenever `0 ≤ x ≤ p`. -/
+lemma higham9_16_phi_le_peak {j : ℕ} (hj : 1 ≤ j) {x p : ℝ} (hx : 0 ≤ x)
+    (hxp : x ≤ p) :
+    p * x ^ j ≤ (((j : ℝ) * x + p) / ((j : ℝ) + 1)) ^ (j + 1) := by
+  have hj1 : (0 : ℝ) < (j : ℝ) + 1 := by positivity
+  set a : ℝ := (j : ℝ) * x + p with ha
+  have hpeak_val : (a - (j : ℝ) * (a / ((j : ℝ) + 1))) *
+      (a / ((j : ℝ) + 1)) ^ j = (a / ((j : ℝ) + 1)) ^ (j + 1) := by
+    have hleft : a - (j : ℝ) * (a / ((j : ℝ) + 1)) = a / ((j : ℝ) + 1) := by
+      field_simp
+      ring
+    rw [hleft, ← pow_succ']
+  have hphi_x : p * x ^ j = (a - (j : ℝ) * x) * x ^ j := by
+    rw [ha]
+    ring_nf
+  rw [hphi_x, ← hpeak_val]
+  rcases eq_or_lt_of_le (show x ≤ a / ((j : ℝ) + 1) from by
+    rw [ha, le_div_iff₀ hj1]
+    nlinarith) with heq | hlt
+  · rw [← heq]
+  · exact le_of_lt (higham9_16_phi_strictMono hj hx hlt (by
+      rw [div_mul_cancel₀ _ (ne_of_gt hj1)]))
+
+/-- Comparison with a shifted root is equivalent to comparison of shifted
+stage values. -/
+lemma higham9_16_le_fosterPStar_iff {m : ℕ} {a C x : ℝ} (ha : 0 ≤ a)
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    x ≤ higham9_16_fosterPStar m a C ↔
+      higham9_16_fosterQShift m a x ≤ C := by
+  have hp := higham9_16_fosterPStar_spec (m := m) ha hC
+  have hmono := higham9_16_fosterQShift_strictMonoOn m ha
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [heq, hp.2]
+    · have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hp.1) hlt
+      rw [hp.2] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hp.1) (Set.mem_Ici.mpr hx) hgt
+    rw [hp.2] at this
+    linarith
+
+/-- **Foster's in-band characterization**: the (A.6) shifted root dominates
+the tail exactly when the tail is below the next band root:
+`P ≤ p*(P) ↔ P ≤ q^(j+1)`. -/
+lemma higham9_16_fosterPStar_ge_tail_iff {K j : ℕ} (hj : 1 ≤ j)
+    (_hjK : j + 1 ≤ K) {C P : ℝ} (hC : 0 < C) (hP : 0 < P) :
+    P ≤ higham9_16_fosterPStar (K - j - 1) (1 + (j : ℝ) * P) (C / P ^ j) ↔
+      P ≤ higham9_16_fosterQ K (j + 1) C := by
+  have hshift_nonneg : (0 : ℝ) ≤ 1 + (j : ℝ) * P := by positivity
+  have hCP_pos : (0 : ℝ) < C / P ^ j := by positivity
+  rw [higham9_16_le_fosterPStar_iff hshift_nonneg hCP_pos (le_of_lt hP),
+    higham9_16_le_fosterQ_iff (by omega) hC (le_of_lt hP)]
+  -- `QShift (K-j-1) (1+jP) P · P^j = QStage K (j+1) P`
+  have hstage_eq : higham9_16_fosterQStage K (j + 1) P =
+      higham9_16_fosterQShift (K - j - 1) (1 + (j : ℝ) * P) P * P ^ j := by
+    unfold higham9_16_fosterQStage higham9_16_fosterQShift
+    have hsub : K - (j + 1) = K - j - 1 := by omega
+    rw [hsub]
+    have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
+    rw [hcast]
+    have hinner : 1 + ((j : ℝ) + 1) * P = 1 + (j : ℝ) * P + P := by ring
+    rw [hinner]
+    have hpow : P ^ (j + 1) = P * P ^ j := by
+      rw [pow_succ]
+      ring
+    rw [hpow]
+    ring
+  rw [hstage_eq, ← le_div_iff₀ (by positivity : (0 : ℝ) < P ^ j)]
+
+
+/-! ## Equation (9.16) / Foster (A.17): in-band value monotonicity -/
+
+/-- **Foster (A.17), derivative-free**: within a band, the (A.7) value
+`1 + jP + p*(P)` is antitone in the tail `P`.  Stated with the in-band
+conditions `Pᵢ ≤ p*(Pᵢ)` as explicit hypotheses (supplied in context by
+`higham9_16_fosterPStar_ge_tail_iff`). -/
+lemma higham9_16_fosterBandValue_inband_antitone {j m : ℕ} (hj : 1 ≤ j)
+    (hm : 1 ≤ m) {C P₁ P₂ : ℝ} (hC : 0 < C) (hP₁ : 0 < P₁)
+    (hP₁₂ : P₁ < P₂)
+    (hin₁ : P₁ ≤ higham9_16_fosterPStar m (1 + (j : ℝ) * P₁) (C / P₁ ^ j))
+    (hin₂ : P₂ ≤ higham9_16_fosterPStar m (1 + (j : ℝ) * P₂) (C / P₂ ^ j)) :
+    1 + (j : ℝ) * P₂ +
+        higham9_16_fosterPStar m (1 + (j : ℝ) * P₂) (C / P₂ ^ j) ≤
+      1 + (j : ℝ) * P₁ +
+        higham9_16_fosterPStar m (1 + (j : ℝ) * P₁) (C / P₁ ^ j) := by
+  have hP₂ : (0 : ℝ) < P₂ := lt_trans hP₁ hP₁₂
+  set p₁ := higham9_16_fosterPStar m (1 + (j : ℝ) * P₁) (C / P₁ ^ j)
+    with hp₁def
+  set p₂ := higham9_16_fosterPStar m (1 + (j : ℝ) * P₂) (C / P₂ ^ j)
+    with hp₂def
+  have hp₁_pos : 0 < p₁ := lt_of_lt_of_le hP₁ hin₁
+  have hp₂_pos : 0 < p₂ := lt_of_lt_of_le hP₂ hin₂
+  set y₁ : ℝ := 1 + (j : ℝ) * P₁ + p₁ with hy₁
+  set y₂ : ℝ := 1 + (j : ℝ) * P₂ + p₂ with hy₂
+  have hy₁_pos : (0 : ℝ) < y₁ := by
+    rw [hy₁]
+    positivity
+  have hy₂_pos : (0 : ℝ) < y₂ := by
+    rw [hy₂]
+    positivity
+  -- defining relations, cleared of square roots and divisions:
+  -- `sqrt(m^m) · pᵢ · yᵢ^m · Pᵢ^j = C`
+  have hD : (0 : ℝ) < Real.sqrt ((m : ℝ) ^ m) :=
+    lt_of_lt_of_le one_pos (higham9_16_fosterQShift_sqrt_ge_one m)
+  have hrel : ∀ (P p : ℝ), 0 < P →
+      higham9_16_fosterQShift m (1 + (j : ℝ) * P) p = C / P ^ j →
+      Real.sqrt ((m : ℝ) ^ m) * p * (1 + (j : ℝ) * P + p) ^ m * P ^ j =
+        C := by
+    intro P p hP hrel
+    unfold higham9_16_fosterQShift at hrel
+    have hPj : (0 : ℝ) < P ^ j := by positivity
+    calc Real.sqrt ((m : ℝ) ^ m) * p * (1 + (j : ℝ) * P + p) ^ m * P ^ j
+        = (C / P ^ j) * P ^ j := by rw [← hrel]
+      _ = C := div_mul_cancel₀ C (ne_of_gt hPj)
+  have hrel₁ := hrel P₁ p₁ hP₁
+    ((higham9_16_fosterPStar_spec (by positivity) (by positivity)).2)
+  have hrel₂ := hrel P₂ p₂ hP₂
+    ((higham9_16_fosterPStar_spec (by positivity) (by positivity)).2)
+  rw [← hy₁] at hrel₁
+  rw [← hy₂] at hrel₂
+  -- suppose `y₂ > y₁`; derive a contradiction
+  by_contra hgt
+  push_neg at hgt
+  have hy₂₁ : y₁ < y₂ := hgt
+  -- `p₁ P₁^j > p₂ P₂^j` from dividing the relations by `y`-powers
+  have hstep1 : p₂ * y₁ ^ m * P₂ ^ j < p₂ * y₂ ^ m * P₂ ^ j := by
+    have hpow : y₁ ^ m < y₂ ^ m :=
+      pow_lt_pow_left₀ hy₂₁ (le_of_lt hy₁_pos) (by omega)
+    have h1 : p₂ * y₁ ^ m < p₂ * y₂ ^ m :=
+      mul_lt_mul_of_pos_left hpow hp₂_pos
+    apply mul_lt_mul_of_pos_right h1 (by positivity)
+  have hkey : p₂ * P₂ ^ j < p₁ * P₁ ^ j := by
+    have hCeq : p₁ * y₁ ^ m * P₁ ^ j = p₂ * y₂ ^ m * P₂ ^ j := by
+      have e₁ : Real.sqrt ((m : ℝ) ^ m) * (p₁ * y₁ ^ m * P₁ ^ j) = C := by
+        rw [← hrel₁]
+        ring
+      have e₂ : Real.sqrt ((m : ℝ) ^ m) * (p₂ * y₂ ^ m * P₂ ^ j) = C := by
+        rw [← hrel₂]
+        ring
+      have := e₁.trans e₂.symm
+      exact mul_left_cancel₀ (ne_of_gt hD) this
+    have hlt : p₂ * y₁ ^ m * P₂ ^ j < p₁ * y₁ ^ m * P₁ ^ j := by
+      rw [hCeq]
+      exact hstep1
+    have hy₁m : (0 : ℝ) < y₁ ^ m := by positivity
+    nlinarith [hy₁m]
+  -- `phi` comparison at `a := y₁ - 1`
+  have hphi : (y₁ - 1 - (j : ℝ) * P₂) * P₂ ^ j < p₁ * P₁ ^ j := by
+    have hp₂_gt : y₁ - 1 - (j : ℝ) * P₂ < p₂ := by
+      rw [hy₂] at hy₂₁
+      linarith
+    calc (y₁ - 1 - (j : ℝ) * P₂) * P₂ ^ j
+        < p₂ * P₂ ^ j := by
+          apply mul_lt_mul_of_pos_right hp₂_gt (by positivity)
+      _ < p₁ * P₁ ^ j := hkey
+  -- two zones on `P₂` versus `(y₁-1)/(j+1)`
+  have hp₁_eq : p₁ = (y₁ - 1) - (j : ℝ) * P₁ := by
+    rw [hy₁]
+    ring
+  rcases le_or_gt (P₂ * ((j : ℝ) + 1)) (y₁ - 1) with hzone | hzone
+  · -- zone 1: `phi` strictly increasing gives the reverse inequality
+    have hmono := higham9_16_phi_strictMono hj (le_of_lt hP₁) hP₁₂ hzone
+      (a := y₁ - 1)
+    rw [← hp₁_eq] at hmono
+    linarith
+  · -- zone 2: the peak bound caps `p₁ P₁^j` strictly below `P₂^(j+1)`
+    have hin_peak : p₁ * P₁ ^ j ≤
+        (((j : ℝ) * P₁ + p₁) / ((j : ℝ) + 1)) ^ (j + 1) :=
+      higham9_16_phi_le_peak hj (le_of_lt hP₁) hin₁
+    have hpeak_eq : ((j : ℝ) * P₁ + p₁) / ((j : ℝ) + 1) =
+        (y₁ - 1) / ((j : ℝ) + 1) := by
+      rw [hy₁]
+      ring_nf
+    have hlt_P₂ : (y₁ - 1) / ((j : ℝ) + 1) < P₂ := by
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (j : ℝ) + 1)]
+      linarith
+    have hbound : p₁ * P₁ ^ j < P₂ ^ (j + 1) := by
+      calc p₁ * P₁ ^ j
+          ≤ ((y₁ - 1) / ((j : ℝ) + 1)) ^ (j + 1) := by
+            rw [← hpeak_eq]
+            exact hin_peak
+        _ < P₂ ^ (j + 1) := by
+            apply pow_lt_pow_left₀ hlt_P₂ ?_ (by omega)
+            apply div_nonneg ?_ (by positivity)
+            rw [hy₁]
+            nlinarith [hp₁_pos, hP₁]
+    -- but zone 2 + in-band at `P₂` force `p₁ P₁^j > P₂^(j+1)`
+    have hy₂_ge : 1 + ((j : ℝ) + 1) * P₂ ≤ y₂ := by
+      rw [hy₂]
+      have : P₂ ≤ p₂ := hin₂
+      nlinarith
+    have hforce : P₂ ^ (j + 1) < p₁ * P₁ ^ j := by
+      have hCeq : p₁ * y₁ ^ m * P₁ ^ j = p₂ * y₂ ^ m * P₂ ^ j := by
+        have e₁ : Real.sqrt ((m : ℝ) ^ m) * (p₁ * y₁ ^ m * P₁ ^ j) = C := by
+          rw [← hrel₁]
+          ring
+        have e₂ : Real.sqrt ((m : ℝ) ^ m) * (p₂ * y₂ ^ m * P₂ ^ j) = C := by
+          rw [← hrel₂]
+          ring
+        exact mul_left_cancel₀ (ne_of_gt hD) (e₁.trans e₂.symm)
+      have h1 : P₂ * y₂ ^ m * P₂ ^ j ≤ p₂ * y₂ ^ m * P₂ ^ j := by
+        apply mul_le_mul_of_nonneg_right ?_ (by positivity)
+        apply mul_le_mul_of_nonneg_right hin₂ (by positivity)
+      have h2 : P₂ * y₁ ^ m * P₂ ^ j < P₂ * y₂ ^ m * P₂ ^ j := by
+        have hpow : y₁ ^ m < y₂ ^ m :=
+          pow_lt_pow_left₀ hy₂₁ (le_of_lt hy₁_pos) (by omega)
+        apply mul_lt_mul_of_pos_right
+          (mul_lt_mul_of_pos_left hpow hP₂) (by positivity)
+      have h3 : P₂ ^ (j + 1) * y₁ ^ m < p₁ * y₁ ^ m * P₁ ^ j := by
+        calc P₂ ^ (j + 1) * y₁ ^ m
+            = P₂ * y₁ ^ m * P₂ ^ j := by
+              rw [pow_succ]
+              ring
+          _ < P₂ * y₂ ^ m * P₂ ^ j := h2
+          _ ≤ p₂ * y₂ ^ m * P₂ ^ j := h1
+          _ = p₁ * y₁ ^ m * P₁ ^ j := hCeq.symm
+      have hy₁m : (0 : ℝ) < y₁ ^ m := by positivity
+      nlinarith [hy₁m]
+    linarith
+
+
+/-! ## Equation (9.16) / Foster band-edge gluing gadgets -/
+
+/-- Mirrored root comparison: `q^(r) ≤ x ↔ C ≤ QStage_r(x)`. -/
+lemma higham9_16_fosterQ_le_iff {k r : ℕ} (hr : 1 ≤ r) {C x : ℝ}
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    higham9_16_fosterQ k r C ≤ x ↔
+      C ≤ higham9_16_fosterQStage k r x := by
+  have hq0 : 0 ≤ higham9_16_fosterQ k r C :=
+    higham9_16_fosterQ_nonneg (k := k) hr hC
+  have hmono := higham9_16_fosterQStage_strictMonoOn k r hr
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [← heq, higham9_16_fosterQ_eq (k := k) hr hC]
+    · have := hmono (Set.mem_Ici.mpr hq0) (Set.mem_Ici.mpr hx) hlt
+      rw [higham9_16_fosterQ_eq (k := k) hr hC] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hq0) hgt
+    rw [higham9_16_fosterQ_eq (k := k) hr hC] at this
+    linarith
+
+/-- Mirrored shifted-root comparison: `p* ≤ x ↔ C ≤ QShift(x)`. -/
+lemma higham9_16_fosterPStar_le_iff {m : ℕ} {a C x : ℝ} (ha : 0 ≤ a)
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    higham9_16_fosterPStar m a C ≤ x ↔
+      C ≤ higham9_16_fosterQShift m a x := by
+  have hp := higham9_16_fosterPStar_spec (m := m) ha hC
+  have hmono := higham9_16_fosterQShift_strictMonoOn m ha
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [← heq, hp.2]
+    · have := hmono (Set.mem_Ici.mpr hp.1) (Set.mem_Ici.mpr hx) hlt
+      rw [hp.2] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hp.1) hgt
+    rw [hp.2] at this
+    linarith
+
+/-- Mirrored in-band characterization: `p*(P) ≤ P ↔ q^(j+1) ≤ P`. -/
+lemma higham9_16_fosterPStar_le_tail_iff {K j : ℕ} (hj : 1 ≤ j)
+    (_hjK : j + 1 ≤ K) {C P : ℝ} (hC : 0 < C) (hP : 0 < P) :
+    higham9_16_fosterPStar (K - j - 1) (1 + (j : ℝ) * P) (C / P ^ j) ≤ P ↔
+      higham9_16_fosterQ K (j + 1) C ≤ P := by
+  have hshift_nonneg : (0 : ℝ) ≤ 1 + (j : ℝ) * P := by positivity
+  have hCP_pos : (0 : ℝ) < C / P ^ j := by positivity
+  rw [higham9_16_fosterPStar_le_iff hshift_nonneg hCP_pos (le_of_lt hP),
+    higham9_16_fosterQ_le_iff (by omega) hC (le_of_lt hP)]
+  have hstage_eq : higham9_16_fosterQStage K (j + 1) P =
+      higham9_16_fosterQShift (K - j - 1) (1 + (j : ℝ) * P) P * P ^ j := by
+    unfold higham9_16_fosterQStage higham9_16_fosterQShift
+    have hsub : K - (j + 1) = K - j - 1 := by omega
+    rw [hsub]
+    have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
+    rw [hcast]
+    have hinner : 1 + ((j : ℝ) + 1) * P = 1 + (j : ℝ) * P + P := by ring
+    rw [hinner]
+    have hpow : P ^ (j + 1) = P * P ^ j := by
+      rw [pow_succ]
+      ring
+    rw [hpow]
+    ring
+  rw [hstage_eq, ← div_le_iff₀ (by positivity : (0 : ℝ) < P ^ j)]
+
+/-- The band index is monotone in the tail. -/
+lemma higham9_16_fosterBandIdx_mono {k : ℕ} {C P₁ P₂ : ℝ} (h : P₁ ≤ P₂) :
+    higham9_16_fosterBandIdx k C P₁ ≤ higham9_16_fosterBandIdx k C P₂ := by
+  unfold higham9_16_fosterBandIdx
+  apply Finset.card_le_card
+  intro r hr
+  rw [Finset.mem_filter] at hr ⊢
+  exact ⟨hr.1, lt_of_lt_of_le hr.2 h⟩
+
+/-- **Band-edge value**: at the edge `e = q^(j+1)`, the band-`(j+1)` shifted
+root is `s_(K-j-1)` times the shift. -/
+lemma higham9_16_fosterPStar_at_edge {K j : ℕ} (hj : 1 ≤ j)
+    (hjK : j + 2 ≤ K) {C : ℝ} (hC : 0 < C) :
+    higham9_16_fosterPStar (K - j - 2)
+        (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C)
+        (C / higham9_16_fosterQ K (j + 1) C ^ (j + 1)) =
+      higham9_16_fosterS (K - j - 1) *
+        (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C) := by
+  set e := higham9_16_fosterQ K (j + 1) C with hedef
+  have he_pos : 0 < e := higham9_16_fosterQ_pos (k := K) (by omega) hC
+  set a : ℝ := 1 + ((j + 1 : ℕ) : ℝ) * e with ha
+  have ha_pos : (0 : ℝ) < a := by
+    rw [ha]
+    positivity
+  have hs_pos : 0 < higham9_16_fosterS (K - j - 1) :=
+    higham9_16_fosterS_pos (by omega)
+  have hCe_pos : (0 : ℝ) < C / e ^ (j + 1) := by positivity
+  symm
+  apply higham9_16_fosterPStar_unique (le_of_lt ha_pos) hCe_pos
+    (by positivity)
+  -- `QShift M a (s·a) = sqrt(M^M) s (1+s)^M a^(M+1)`
+  unfold higham9_16_fosterQShift
+  have hexpand : Real.sqrt (((K - j - 2 : ℕ) : ℝ) ^ (K - j - 2)) *
+      (higham9_16_fosterS (K - j - 1) * a) *
+      (a + higham9_16_fosterS (K - j - 1) * a) ^ (K - j - 2) =
+      Real.sqrt (((K - j - 2 : ℕ) : ℝ) ^ (K - j - 2)) *
+        (higham9_16_fosterS (K - j - 1) *
+          (1 + higham9_16_fosterS (K - j - 1)) ^ (K - j - 2)) *
+        a ^ (K - j - 2 + 1) := by
+    have hfactor : a + higham9_16_fosterS (K - j - 1) * a =
+        a * (1 + higham9_16_fosterS (K - j - 1)) := by ring
+    rw [hfactor, mul_pow, pow_succ]
+    ring
+  rw [hexpand]
+  -- the stage relation of `s_(K-j-1)`
+  have hs_eq := higham9_16_fosterS_eq (K - j - 1) (by omega)
+  rw [show K - j - 1 - 1 = K - j - 2 from by omega] at hs_eq
+  rw [hs_eq]
+  -- unfold the stage constant and collapse the square roots
+  unfold higham9_16_fosterStageConst
+  rw [show K - j - 1 - 1 = K - j - 2 from by omega]
+  have hden_pos : (0 : ℝ) <
+      Real.sqrt (((K - j - 2 : ℕ) : ℝ) ^ (K - j - 2)) := by
+    have := higham9_16_fosterQShift_sqrt_ge_one (K - j - 2)
+    linarith
+  rw [mul_div_assoc']
+  rw [mul_div_cancel_left₀ _ (ne_of_gt hden_pos)]
+  -- remaining: `sqrt((K-j-1)^(K-j-1)) · a^(K-j-1) = C / e^(j+1)`
+  rw [show K - j - 2 + 1 = K - j - 1 from by omega]
+  -- from the defining relation of the edge root
+  have he_eq := higham9_16_fosterQ_eq (k := K) (r := j + 1) (by omega) hC
+  rw [← hedef] at he_eq
+  unfold higham9_16_fosterQStage at he_eq
+  rw [show K - (j + 1) = K - j - 1 from by omega, ← ha] at he_eq
+  rw [eq_div_iff (ne_of_gt (by positivity : (0 : ℝ) < e ^ (j + 1)))]
+  calc Real.sqrt (((K - j - 1 : ℕ) : ℝ) ^ (K - j - 1)) * a ^ (K - j - 1) *
+      e ^ (j + 1)
+      = Real.sqrt (((K - j - 1 : ℕ) : ℝ) ^ (K - j - 1)) * e ^ (j + 1) *
+        a ^ (K - j - 1) := by ring
+    _ = C := he_eq
+
 end LeanFpAnalysis.FP
