@@ -17,6 +17,8 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.Order.Interval.Finset.Nat
 import LeanFpAnalysis.FP.Algorithms.HighamChapter8
 import LeanFpAnalysis.FP.Algorithms.LU.GaussianElimination
 import LeanFpAnalysis.FP.Algorithms.LU.LUSolve
@@ -106747,5 +106749,315 @@ theorem higham9_11_tridiag_wilkinson_source_bound_of_PartialPivotGEPPUTrace
     (higham9_11_tridiag_GEPPUTrace_growthFactorEntry_le_two hn_pos A U_hat
       hAmax hA_tridiag htrace)
     hL_diag hU_diag hLU hn hn3 hL_bound
+
+
+/-! ## Equation (9.16) / Foster eq. (10): sorted nested pivot constraints -/
+
+/-- **Equation (9.16) / Foster support**, every real tuple admits an
+antitone (descending) enumeration by a permutation. -/
+theorem higham9_16_exists_antitone_enumeration {n : ℕ} (p : Fin n → ℝ) :
+    ∃ σ : Equiv.Perm (Fin n), Antitone (fun i => p (σ i)) := by
+  refine ⟨Fin.revPerm.trans (Tuple.sort p), ?_⟩
+  intro i j hij
+  have hrev : Fin.rev j ≤ Fin.rev i := Fin.rev_le_rev.mpr hij
+  have hmono := Tuple.monotone_sort p hrev
+  simpa [Equiv.trans_apply, Fin.revPerm_apply, Function.comp] using hmono
+
+/-- **Equation (9.16) / Foster support**, the index set of the first `h`
+positions of `Fin n` has cardinality `h` whenever `h ≤ n`. -/
+lemma higham9_16_card_filter_val_lt {n h : ℕ} (hh : h ≤ n) :
+    (Finset.univ.filter (fun i : Fin n => i.val < h)).card = h := by
+  classical
+  have hmem : ∀ m ∈ Finset.range h, m < n := fun m hm =>
+    lt_of_lt_of_le (Finset.mem_range.mp hm) hh
+  have hset : Finset.univ.filter (fun i : Fin n => i.val < h) =
+      (Finset.range h).attachFin hmem := by
+    ext a
+    simp [Finset.mem_attachFin, Finset.mem_range]
+  rw [hset, Finset.card_attachFin, Finset.card_range]
+
+/-- **Equation (9.16) / Foster's eq. (10)** (Foster [435, 1997], §3; Higham,
+2nd ed., §9.4, eq. (9.16) support), nested subset-Hadamard pivot constraints:
+for a rook LU factorization normalized to `max |a_ij| <= 1` and any
+enumeration `σ` of the indices, the product of the first `h` enumerated pivot
+magnitudes is bounded by `sqrt(h^h) * (1 + sum of the remaining pivot
+magnitudes)^h`.  Instantiating `σ` with a descending enumeration gives
+Foster's constraints (10), the exact input of his Lemma 2 optimization. -/
+theorem higham9_16_foster_nested_constraints {n : ℕ}
+    (A L U : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL_upper : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU_lower : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hAmax : ∀ i j : Fin n, |A i j| ≤ 1)
+    (hL1 : ∀ i j : Fin n, |L i j| ≤ 1)
+    (hUrook : ∀ i j : Fin n, |U i j| ≤ |U i i|)
+    (σ : Equiv.Perm (Fin n))
+    (h : ℕ) (hh : h ≤ n) :
+    ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.val < h),
+        |U (σ i) (σ i)| ≤
+      Real.sqrt ((h : ℝ) ^ h) *
+        (1 + ∑ i ∈ Finset.univ.filter (fun i : Fin n => ¬ i.val < h),
+          |U (σ i) (σ i)|) ^ h := by
+  classical
+  set F : Finset (Fin n) := Finset.univ.filter (fun i : Fin n => i.val < h)
+    with hF
+  set I : Finset (Fin n) := F.image σ with hI
+  have hcardF : F.card = h := higham9_16_card_filter_val_lt hh
+  have hcardI : I.card = h := by
+    rw [hI, Finset.card_image_of_injective F σ.injective, hcardF]
+  have hcompl : Iᶜ = Fᶜ.image σ := by
+    ext x
+    constructor
+    · intro hx
+      have hx' : x ∉ I := Finset.mem_compl.mp hx
+      refine Finset.mem_image.mpr ⟨σ.symm x, ?_, by simp⟩
+      refine Finset.mem_compl.mpr ?_
+      intro hmem
+      exact hx' (hI ▸ Finset.mem_image.mpr ⟨σ.symm x, hmem, by simp⟩)
+    · intro hx
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+      refine Finset.mem_compl.mpr ?_
+      intro hmem
+      obtain ⟨z, hz, hzy⟩ := Finset.mem_image.mp (hI ▸ hmem)
+      have hzy' : z = y := σ.injective hzy
+      subst hzy'
+      exact Finset.mem_compl.mp hy hz
+  have hmain := higham9_16_foster_subset_hadamard A L U hLU hL_diag hL_upper
+    hU_lower hAmax hL1 hUrook I
+  rw [hcardI] at hmain
+  have hprod : ∏ i ∈ I, |U i i| = ∏ i ∈ F, |U (σ i) (σ i)| := by
+    rw [hI]
+    exact Finset.prod_image (fun x _ y _ hxy => σ.injective hxy)
+  have hsum : ∑ j ∈ Iᶜ, |U j j| = ∑ i ∈ Fᶜ, |U (σ i) (σ i)| := by
+    rw [hcompl]
+    exact Finset.sum_image (fun x _ y _ hxy => σ.injective hxy)
+  have hcomplF : Fᶜ = Finset.univ.filter (fun i : Fin n => ¬ i.val < h) := by
+    ext x
+    simp [hF]
+  rw [hprod, hsum, hcomplF] at hmain
+  exact hmain
+
+/-- **Equation (9.16) / Foster's eq. (10)**, sorted form: the pivot
+magnitudes of a normalized rook LU factorization admit a descending
+enumeration whose nested products satisfy Foster's constraints (10). -/
+theorem higham9_16_foster_sorted_constraints {n : ℕ}
+    (A L U : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL_upper : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU_lower : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hAmax : ∀ i j : Fin n, |A i j| ≤ 1)
+    (hL1 : ∀ i j : Fin n, |L i j| ≤ 1)
+    (hUrook : ∀ i j : Fin n, |U i j| ≤ |U i i|) :
+    ∃ q : Fin n → ℝ,
+      Antitone q ∧
+      (∀ i : Fin n, 0 ≤ q i) ∧
+      (∃ σ : Equiv.Perm (Fin n), ∀ i : Fin n, q i = |U (σ i) (σ i)|) ∧
+      ∀ h : ℕ, h ≤ n →
+        ∏ i ∈ Finset.univ.filter (fun i : Fin n => i.val < h), q i ≤
+          Real.sqrt ((h : ℝ) ^ h) *
+            (1 + ∑ i ∈ Finset.univ.filter (fun i : Fin n => ¬ i.val < h),
+              q i) ^ h := by
+  classical
+  obtain ⟨σ, hσ⟩ :=
+    higham9_16_exists_antitone_enumeration (fun i : Fin n => |U i i|)
+  refine ⟨fun i => |U (σ i) (σ i)|, hσ, fun i => abs_nonneg _,
+    ⟨σ, fun i => rfl⟩, ?_⟩
+  intro h hh
+  exact higham9_16_foster_nested_constraints A L U hLU hL_diag hL_upper
+    hU_lower hAmax hL1 hUrook σ h hh
+
+
+/-! ## Equation (9.16) / Foster's implicit stage roots `s_k` and bound `t_n` -/
+
+/-- **Equation (9.16) / Foster eq. (6) support**, the stage function
+`s ↦ s * (1 + s)^(k-1)`. -/
+noncomputable def higham9_16_fosterStage (k : ℕ) (s : ℝ) : ℝ :=
+  s * (1 + s) ^ (k - 1)
+
+/-- **Equation (9.16) / Foster eq. (6) support**, the stage constant
+`C_k = sqrt(k^k) / sqrt((k-1)^(k-1))`. -/
+noncomputable def higham9_16_fosterStageConst (k : ℕ) : ℝ :=
+  Real.sqrt ((k : ℝ) ^ k) / Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1))
+
+lemma higham9_16_fosterStageConst_one : higham9_16_fosterStageConst 1 = 1 := by
+  unfold higham9_16_fosterStageConst
+  norm_num
+
+lemma higham9_16_fosterStageConst_pos {k : ℕ} (hk : 1 ≤ k) :
+    0 < higham9_16_fosterStageConst k := by
+  unfold higham9_16_fosterStageConst
+  apply div_pos
+  · apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+    positivity
+  · apply Real.sqrt_pos.mpr
+    rcases Nat.eq_zero_or_pos (k - 1) with h0 | hpos
+    · rw [h0]
+      norm_num
+    · have : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := by exact_mod_cast hpos
+      positivity
+
+/-- The stage function is continuous in `s`. -/
+lemma higham9_16_fosterStage_continuous (k : ℕ) :
+    Continuous (higham9_16_fosterStage k) := by
+  unfold higham9_16_fosterStage
+  fun_prop
+
+/-- The stage function is strictly monotone on `[0, ∞)`. -/
+lemma higham9_16_fosterStage_strictMonoOn (k : ℕ) :
+    StrictMonoOn (higham9_16_fosterStage k) (Set.Ici (0 : ℝ)) := by
+  intro a ha b hb hab
+  simp only [Set.mem_Ici] at ha hb
+  unfold higham9_16_fosterStage
+  have hpow : (1 + a) ^ (k - 1) ≤ (1 + b) ^ (k - 1) := by
+    apply pow_le_pow_left₀ (by linarith) (by linarith)
+  have hpow_pos : (0 : ℝ) < (1 + a) ^ (k - 1) := by positivity
+  rcases eq_or_lt_of_le ha with rfl | hapos
+  · calc (0 : ℝ) * (1 + 0) ^ (k - 1) = 0 := by ring
+      _ < b * (1 + b) ^ (k - 1) := by positivity
+  · calc a * (1 + a) ^ (k - 1) < b * (1 + a) ^ (k - 1) := by
+          exact mul_lt_mul_of_pos_right hab hpow_pos
+      _ ≤ b * (1 + b) ^ (k - 1) := by
+          apply mul_le_mul_of_nonneg_left hpow (by linarith)
+
+/-- The stage function dominates its argument on `[0, ∞)`. -/
+lemma higham9_16_fosterStage_ge_self {k : ℕ} {s : ℝ} (hs : 0 ≤ s) :
+    s ≤ higham9_16_fosterStage k s := by
+  unfold higham9_16_fosterStage
+  have hpow : (1 : ℝ) ≤ (1 + s) ^ (k - 1) :=
+    one_le_pow₀ (by linarith)
+  calc s = s * 1 := by ring
+    _ ≤ s * (1 + s) ^ (k - 1) := mul_le_mul_of_nonneg_left hpow hs
+
+/-- **Equation (9.16) / Foster eq. (6)**, existence and uniqueness of the
+positive stage root `s_k`: the unique nonnegative solution of
+`s (1+s)^(k-1) = C_k`. -/
+theorem higham9_16_existsUnique_fosterStage_root (k : ℕ) (hk : 1 ≤ k) :
+    ∃! s : ℝ, 0 ≤ s ∧
+      higham9_16_fosterStage k s = higham9_16_fosterStageConst k := by
+  have hC := higham9_16_fosterStageConst_pos hk
+  set C := higham9_16_fosterStageConst k with hCdef
+  -- existence via the intermediate value theorem on [0, C]
+  have hcont : ContinuousOn (higham9_16_fosterStage k) (Set.Icc 0 C) :=
+    (higham9_16_fosterStage_continuous k).continuousOn
+  have hf0 : higham9_16_fosterStage k 0 = 0 := by
+    unfold higham9_16_fosterStage
+    ring
+  have hfC : C ≤ higham9_16_fosterStage k C :=
+    higham9_16_fosterStage_ge_self (le_of_lt hC)
+  have hmem : C ∈ Set.Icc (higham9_16_fosterStage k 0)
+      (higham9_16_fosterStage k C) := by
+    constructor
+    · rw [hf0]
+      exact le_of_lt hC
+    · exact hfC
+  obtain ⟨s, hs_mem, hs_eq⟩ :=
+    intermediate_value_Icc (le_of_lt hC) hcont hmem
+  refine ⟨s, ⟨hs_mem.1, hs_eq⟩, ?_⟩
+  intro t ⟨ht0, ht_eq⟩
+  have hs0 : (0 : ℝ) ≤ s := hs_mem.1
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have := higham9_16_fosterStage_strictMonoOn k
+      (Set.mem_Ici.mpr ht0) (Set.mem_Ici.mpr hs0) hlt
+    rw [ht_eq, hs_eq] at this
+    exact lt_irrefl _ this
+  · have := higham9_16_fosterStage_strictMonoOn k
+      (Set.mem_Ici.mpr hs0) (Set.mem_Ici.mpr ht0) hgt
+    rw [ht_eq, hs_eq] at this
+    exact lt_irrefl _ this
+
+/-- **Equation (9.16) / Foster eq. (6)**, the implicit stage root `s_k`
+(defined as `1` in the vacuous case `k = 0`). -/
+noncomputable def higham9_16_fosterS (k : ℕ) : ℝ :=
+  if hk : 1 ≤ k then
+    (higham9_16_existsUnique_fosterStage_root k hk).choose
+  else 1
+
+lemma higham9_16_fosterS_spec {k : ℕ} (hk : 1 ≤ k) :
+    0 ≤ higham9_16_fosterS k ∧
+      higham9_16_fosterStage k (higham9_16_fosterS k) =
+        higham9_16_fosterStageConst k := by
+  unfold higham9_16_fosterS
+  rw [dif_pos hk]
+  exact (higham9_16_existsUnique_fosterStage_root k hk).choose_spec.1
+
+lemma higham9_16_fosterS_nonneg {k : ℕ} (hk : 1 ≤ k) :
+    0 ≤ higham9_16_fosterS k :=
+  (higham9_16_fosterS_spec hk).1
+
+lemma higham9_16_fosterS_eq (k : ℕ) (hk : 1 ≤ k) :
+    higham9_16_fosterS k *
+        (1 + higham9_16_fosterS k) ^ (k - 1) =
+      higham9_16_fosterStageConst k :=
+  (higham9_16_fosterS_spec hk).2
+
+/-- Uniqueness: any nonnegative solution of the stage equation is `s_k`. -/
+lemma higham9_16_fosterS_unique {k : ℕ} (hk : 1 ≤ k) {t : ℝ}
+    (ht0 : 0 ≤ t)
+    (ht : higham9_16_fosterStage k t = higham9_16_fosterStageConst k) :
+    t = higham9_16_fosterS k := by
+  have hspec := higham9_16_fosterS_spec hk
+  unfold higham9_16_fosterS at hspec ⊢
+  rw [dif_pos hk] at hspec ⊢
+  exact (higham9_16_existsUnique_fosterStage_root k hk).choose_spec.2 t
+    ⟨ht0, ht⟩
+
+/-- `s_k` is strictly positive. -/
+lemma higham9_16_fosterS_pos {k : ℕ} (hk : 1 ≤ k) :
+    0 < higham9_16_fosterS k := by
+  rcases eq_or_lt_of_le (higham9_16_fosterS_nonneg hk) with h0 | hpos
+  · exfalso
+    have heq := higham9_16_fosterS_eq k hk
+    rw [← h0] at heq
+    have : higham9_16_fosterStageConst k = 0 := by
+      rw [← heq]
+      ring
+    exact absurd this (ne_of_gt (higham9_16_fosterStageConst_pos hk))
+  · exact hpos
+
+/-- **Foster eq. (6)**, the first stage root is `s_1 = 1`. -/
+lemma higham9_16_fosterS_one : higham9_16_fosterS 1 = 1 := by
+  have h := higham9_16_fosterS_unique (k := 1) le_rfl (t := 1)
+    (by norm_num)
+    (by
+      unfold higham9_16_fosterStage
+      rw [higham9_16_fosterStageConst_one]
+      norm_num)
+  exact h.symm
+
+/-- **Equation (9.16) / Foster eq. (7)**, the rook-pivoting growth bound
+`t_n = s_1 (1+s_2) ⋯ (1+s_n)`. -/
+noncomputable def higham9_16_fosterT (n : ℕ) : ℝ :=
+  higham9_16_fosterS 1 * ∏ k ∈ Finset.Icc 2 n, (1 + higham9_16_fosterS k)
+
+lemma higham9_16_fosterT_one : higham9_16_fosterT 1 = 1 := by
+  unfold higham9_16_fosterT
+  rw [higham9_16_fosterS_one]
+  norm_num
+
+lemma higham9_16_fosterT_pos (n : ℕ) :
+    0 < higham9_16_fosterT n := by
+  unfold higham9_16_fosterT
+  apply mul_pos
+  · rw [higham9_16_fosterS_one]
+    norm_num
+  · apply Finset.prod_pos
+    intro k hk
+    have hk1 : 1 ≤ k := le_trans (by norm_num) (Finset.mem_Icc.mp hk).1
+    have := higham9_16_fosterS_pos hk1
+    linarith
+
+/-- `t` satisfies the recurrence `t_(n+1) = t_n * (1 + s_(n+1))` for
+`n ≥ 1`. -/
+lemma higham9_16_fosterT_succ {n : ℕ} (hn : 1 ≤ n) :
+    higham9_16_fosterT (n + 1) =
+      higham9_16_fosterT n * (1 + higham9_16_fosterS (n + 1)) := by
+  unfold higham9_16_fosterT
+  rw [mul_assoc]
+  congr 1
+  rw [← Finset.prod_Icc_succ_top (by omega : 2 ≤ n + 1)]
 
 end LeanFpAnalysis.FP
