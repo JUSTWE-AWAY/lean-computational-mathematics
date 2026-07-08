@@ -108727,4 +108727,56 @@ lemma higham9_16_fosterPStar_scale (m j : ℕ) (hj : 1 ≤ j) {C t : ℝ}
   rw [hsplit, htj]
   field_simp
 
+
+/-! ## Equation (9.16) / Foster (A.14)-(A.16): band-value composition -/
+
+/-- **Foster (A.14)-(A.16)**, the case-2 slice value composes into the next
+band's value: for a case-2 tail `t` (`q^(1) < t`),
+`(1+t)·M(k, C/(t(1+t)^k), t/(1+t)) = M(k+1, C, t)`. -/
+lemma higham9_16_fosterBandValue_hat_compose {k : ℕ} (hk : 1 ≤ k)
+    {C t : ℝ} (hC : 0 < C) (ht : 0 < t)
+    (htQ : higham9_16_fosterQ (k + 1) 1 C < t) :
+    (1 + t) * higham9_16_fosterBandValue k (C / (t * (1 + t) ^ k))
+        (t / (1 + t)) =
+      higham9_16_fosterBandValue (k + 1) C t := by
+  have hdt : (0 : ℝ) < 1 + t := by linarith
+  have hidx := higham9_16_fosterBandIdx_hat (k := k) hC ht htQ
+  set jhat := higham9_16_fosterBandIdx k (C / (t * (1 + t) ^ k))
+    (t / (1 + t)) with hjhat
+  unfold higham9_16_fosterBandValue
+  rw [hidx, ← hjhat]
+  by_cases hband : jhat + 2 ≤ k
+  · -- both if-branches
+    rw [if_pos hband, if_pos (by omega : jhat + 1 + 2 ≤ k + 1)]
+    have hpre : k + 1 - (jhat + 1) - 1 = k - jhat - 1 := by omega
+    rw [hpre]
+    have hscale := higham9_16_fosterPStar_scale (k - jhat - 1) (jhat + 1)
+      (by omega) hC ht
+    rw [show jhat + 1 - 1 = jhat from by omega] at hscale
+    rw [show jhat + 1 + (k - jhat - 1) = k from by omega] at hscale
+    have hcast : ((jhat + 1 : ℕ) : ℝ) = (jhat : ℝ) + 1 := by
+      push_cast
+      ring
+    -- Möbius shift: `1 + (jhat+1) t = (1+t)(1 + jhat t̂)`
+    have hshift : 1 + ((jhat : ℝ) + 1) * t =
+        (1 + t) * (1 + (jhat : ℝ) * (t / (1 + t))) := by
+      have h := higham9_16_one_add_mul_hat ((jhat : ℝ)) t (le_of_lt ht)
+      rw [h]
+    rw [← hscale, hcast, hshift]
+    ring
+  · -- both else-branches: `(1+t)·Ĉ/t̂^(k-1) = C/t^k`
+    rw [if_neg hband, if_neg (by omega : ¬ (jhat + 1 + 2 ≤ k + 1))]
+    rw [show k + 1 - 1 = k from by omega]
+    have hth_pow : (t / (1 + t)) ^ (k - 1) =
+        t ^ (k - 1) / (1 + t) ^ (k - 1) := div_pow t (1 + t) (k - 1)
+    rw [hth_pow]
+    have hsplit : (1 + t) ^ k = (1 + t) ^ (k - 1) * (1 + t) := by
+      conv_lhs => rw [show k = (k - 1) + 1 from by omega]
+      rw [pow_succ]
+    have htk : t ^ k = t * t ^ (k - 1) := by
+      conv_lhs => rw [show k = 1 + (k - 1) from by omega]
+      rw [pow_add, pow_one]
+    rw [hsplit, htk]
+    field_simp
+
 end LeanFpAnalysis.FP
