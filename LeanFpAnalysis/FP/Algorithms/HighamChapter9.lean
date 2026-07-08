@@ -108657,4 +108657,74 @@ lemma higham9_16_fosterBandIdx_hat {k : ℕ} {C t : ℝ} (hC : 0 < C)
   simp only [Finset.mem_Icc] at hr
   exact higham9_16_fosterQ_lt_iff_hat_lt hr.1 (by omega) hC ht
 
+
+/-! ## Equation (9.16) / Foster (A.14)-(A.16): band-formula composition -/
+
+/-- **Foster (A.14)-(A.16) core**, the `p*` scaling identity: the level-`k`
+shifted root at the hatted data, scaled by `1+t`, is the level-`(k+1)`
+shifted root at the original data.  Here `m = k - j` and the constant
+exponent collapse `(j-1)+(m+1) = j+m` makes the hatted constants match. -/
+lemma higham9_16_fosterPStar_scale (m j : ℕ) (hj : 1 ≤ j) {C t : ℝ}
+    (hC : 0 < C) (ht : 0 < t) :
+    (1 + t) * higham9_16_fosterPStar m
+        (1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t)))
+        ((C / (t * (1 + t) ^ (j + m))) / (t / (1 + t)) ^ (j - 1)) =
+      higham9_16_fosterPStar m (1 + (j : ℝ) * t) (C / t ^ j) := by
+  have hdt : (0 : ℝ) < 1 + t := by linarith
+  have hth : (0 : ℝ) < t / (1 + t) := by positivity
+  have hshift_nonneg : (0 : ℝ) ≤ 1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t)) := by
+    positivity
+  have hChat_pos : (0 : ℝ) <
+      (C / (t * (1 + t) ^ (j + m))) / (t / (1 + t)) ^ (j - 1) := by
+    positivity
+  have hp := higham9_16_fosterPStar_spec (m := m) hshift_nonneg hChat_pos
+  set p := higham9_16_fosterPStar m
+    (1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t)))
+    ((C / (t * (1 + t) ^ (j + m))) / (t / (1 + t)) ^ (j - 1)) with hpdef
+  -- the shift identity `1 + j t = (1+t)(1 + (j-1) t̂)`
+  have hshift_eq : 1 + (j : ℝ) * t =
+      (1 + t) * (1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) := by
+    have h := higham9_16_one_add_mul_hat (((j - 1 : ℕ) : ℝ)) t
+      (le_of_lt ht)
+    rw [h]
+    have hcast : ((j - 1 : ℕ) : ℝ) + 1 = (j : ℝ) := by
+      push_cast [Nat.cast_sub hj]
+      ring
+    rw [hcast]
+  -- apply uniqueness at the target root
+  have hC_target_pos : (0 : ℝ) < C / t ^ j := by positivity
+  apply higham9_16_fosterPStar_unique
+    (by positivity : (0 : ℝ) ≤ 1 + (j : ℝ) * t) hC_target_pos
+    (mul_nonneg (le_of_lt hdt) hp.1)
+  -- compute the shifted stage value at `(1+t)p`
+  unfold higham9_16_fosterQShift
+  have hinner : 1 + (j : ℝ) * t + (1 + t) * p =
+      (1 + t) * ((1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) + p) := by
+    rw [hshift_eq]
+    ring
+  rw [hinner, mul_pow]
+  have hq := hp.2
+  unfold higham9_16_fosterQShift at hq
+  -- rearrange to expose the level-`k` stage value
+  have hrearrange : Real.sqrt ((m : ℝ) ^ m) * ((1 + t) * p) *
+      ((1 + t) ^ m * ((1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) + p) ^ m) =
+      (1 + t) ^ (m + 1) * (Real.sqrt ((m : ℝ) ^ m) * p *
+        ((1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) + p) ^ m) := by
+    rw [pow_succ]
+    ring
+  rw [hrearrange, hq]
+  -- final constant collapse:
+  -- `(1+t)^(m+1) · (C/(t(1+t)^(j+m)))/((t/(1+t))^(j-1)) = C/t^j`
+  rw [div_pow]
+  have hsplit : (1 + t) ^ (j + m) =
+      (1 + t) ^ (j - 1) * (1 + t) ^ (m + 1) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  have htj : t ^ j = t * t ^ (j - 1) := by
+    conv_lhs => rw [show j = 1 + (j - 1) from by omega]
+    rw [pow_add, pow_one]
+  rw [hsplit, htj]
+  field_simp
+
 end LeanFpAnalysis.FP
