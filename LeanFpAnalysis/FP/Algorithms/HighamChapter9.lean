@@ -109070,4 +109070,146 @@ lemma higham9_16_fosterBandValue_inband_antitone {j m : ℕ} (hj : 1 ≤ j)
       nlinarith [hy₁m]
     linarith
 
+
+/-! ## Equation (9.16) / Foster band-edge gluing gadgets -/
+
+/-- Mirrored root comparison: `q^(r) ≤ x ↔ C ≤ QStage_r(x)`. -/
+lemma higham9_16_fosterQ_le_iff {k r : ℕ} (hr : 1 ≤ r) {C x : ℝ}
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    higham9_16_fosterQ k r C ≤ x ↔
+      C ≤ higham9_16_fosterQStage k r x := by
+  have hq0 : 0 ≤ higham9_16_fosterQ k r C :=
+    higham9_16_fosterQ_nonneg (k := k) hr hC
+  have hmono := higham9_16_fosterQStage_strictMonoOn k r hr
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [← heq, higham9_16_fosterQ_eq (k := k) hr hC]
+    · have := hmono (Set.mem_Ici.mpr hq0) (Set.mem_Ici.mpr hx) hlt
+      rw [higham9_16_fosterQ_eq (k := k) hr hC] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hq0) hgt
+    rw [higham9_16_fosterQ_eq (k := k) hr hC] at this
+    linarith
+
+/-- Mirrored shifted-root comparison: `p* ≤ x ↔ C ≤ QShift(x)`. -/
+lemma higham9_16_fosterPStar_le_iff {m : ℕ} {a C x : ℝ} (ha : 0 ≤ a)
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    higham9_16_fosterPStar m a C ≤ x ↔
+      C ≤ higham9_16_fosterQShift m a x := by
+  have hp := higham9_16_fosterPStar_spec (m := m) ha hC
+  have hmono := higham9_16_fosterQShift_strictMonoOn m ha
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [← heq, hp.2]
+    · have := hmono (Set.mem_Ici.mpr hp.1) (Set.mem_Ici.mpr hx) hlt
+      rw [hp.2] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hp.1) hgt
+    rw [hp.2] at this
+    linarith
+
+/-- Mirrored in-band characterization: `p*(P) ≤ P ↔ q^(j+1) ≤ P`. -/
+lemma higham9_16_fosterPStar_le_tail_iff {K j : ℕ} (hj : 1 ≤ j)
+    (_hjK : j + 1 ≤ K) {C P : ℝ} (hC : 0 < C) (hP : 0 < P) :
+    higham9_16_fosterPStar (K - j - 1) (1 + (j : ℝ) * P) (C / P ^ j) ≤ P ↔
+      higham9_16_fosterQ K (j + 1) C ≤ P := by
+  have hshift_nonneg : (0 : ℝ) ≤ 1 + (j : ℝ) * P := by positivity
+  have hCP_pos : (0 : ℝ) < C / P ^ j := by positivity
+  rw [higham9_16_fosterPStar_le_iff hshift_nonneg hCP_pos (le_of_lt hP),
+    higham9_16_fosterQ_le_iff (by omega) hC (le_of_lt hP)]
+  have hstage_eq : higham9_16_fosterQStage K (j + 1) P =
+      higham9_16_fosterQShift (K - j - 1) (1 + (j : ℝ) * P) P * P ^ j := by
+    unfold higham9_16_fosterQStage higham9_16_fosterQShift
+    have hsub : K - (j + 1) = K - j - 1 := by omega
+    rw [hsub]
+    have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
+    rw [hcast]
+    have hinner : 1 + ((j : ℝ) + 1) * P = 1 + (j : ℝ) * P + P := by ring
+    rw [hinner]
+    have hpow : P ^ (j + 1) = P * P ^ j := by
+      rw [pow_succ]
+      ring
+    rw [hpow]
+    ring
+  rw [hstage_eq, ← div_le_iff₀ (by positivity : (0 : ℝ) < P ^ j)]
+
+/-- The band index is monotone in the tail. -/
+lemma higham9_16_fosterBandIdx_mono {k : ℕ} {C P₁ P₂ : ℝ} (h : P₁ ≤ P₂) :
+    higham9_16_fosterBandIdx k C P₁ ≤ higham9_16_fosterBandIdx k C P₂ := by
+  unfold higham9_16_fosterBandIdx
+  apply Finset.card_le_card
+  intro r hr
+  rw [Finset.mem_filter] at hr ⊢
+  exact ⟨hr.1, lt_of_lt_of_le hr.2 h⟩
+
+/-- **Band-edge value**: at the edge `e = q^(j+1)`, the band-`(j+1)` shifted
+root is `s_(K-j-1)` times the shift. -/
+lemma higham9_16_fosterPStar_at_edge {K j : ℕ} (hj : 1 ≤ j)
+    (hjK : j + 2 ≤ K) {C : ℝ} (hC : 0 < C) :
+    higham9_16_fosterPStar (K - j - 2)
+        (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C)
+        (C / higham9_16_fosterQ K (j + 1) C ^ (j + 1)) =
+      higham9_16_fosterS (K - j - 1) *
+        (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C) := by
+  set e := higham9_16_fosterQ K (j + 1) C with hedef
+  have he_pos : 0 < e := higham9_16_fosterQ_pos (k := K) (by omega) hC
+  set a : ℝ := 1 + ((j + 1 : ℕ) : ℝ) * e with ha
+  have ha_pos : (0 : ℝ) < a := by
+    rw [ha]
+    positivity
+  have hs_pos : 0 < higham9_16_fosterS (K - j - 1) :=
+    higham9_16_fosterS_pos (by omega)
+  have hCe_pos : (0 : ℝ) < C / e ^ (j + 1) := by positivity
+  symm
+  apply higham9_16_fosterPStar_unique (le_of_lt ha_pos) hCe_pos
+    (by positivity)
+  -- `QShift M a (s·a) = sqrt(M^M) s (1+s)^M a^(M+1)`
+  unfold higham9_16_fosterQShift
+  have hexpand : Real.sqrt (((K - j - 2 : ℕ) : ℝ) ^ (K - j - 2)) *
+      (higham9_16_fosterS (K - j - 1) * a) *
+      (a + higham9_16_fosterS (K - j - 1) * a) ^ (K - j - 2) =
+      Real.sqrt (((K - j - 2 : ℕ) : ℝ) ^ (K - j - 2)) *
+        (higham9_16_fosterS (K - j - 1) *
+          (1 + higham9_16_fosterS (K - j - 1)) ^ (K - j - 2)) *
+        a ^ (K - j - 2 + 1) := by
+    have hfactor : a + higham9_16_fosterS (K - j - 1) * a =
+        a * (1 + higham9_16_fosterS (K - j - 1)) := by ring
+    rw [hfactor, mul_pow, pow_succ]
+    ring
+  rw [hexpand]
+  -- the stage relation of `s_(K-j-1)`
+  have hs_eq := higham9_16_fosterS_eq (K - j - 1) (by omega)
+  rw [show K - j - 1 - 1 = K - j - 2 from by omega] at hs_eq
+  rw [hs_eq]
+  -- unfold the stage constant and collapse the square roots
+  unfold higham9_16_fosterStageConst
+  rw [show K - j - 1 - 1 = K - j - 2 from by omega]
+  have hden_pos : (0 : ℝ) <
+      Real.sqrt (((K - j - 2 : ℕ) : ℝ) ^ (K - j - 2)) := by
+    have := higham9_16_fosterQShift_sqrt_ge_one (K - j - 2)
+    linarith
+  rw [mul_div_assoc']
+  rw [mul_div_cancel_left₀ _ (ne_of_gt hden_pos)]
+  -- remaining: `sqrt((K-j-1)^(K-j-1)) · a^(K-j-1) = C / e^(j+1)`
+  rw [show K - j - 2 + 1 = K - j - 1 from by omega]
+  -- from the defining relation of the edge root
+  have he_eq := higham9_16_fosterQ_eq (k := K) (r := j + 1) (by omega) hC
+  rw [← hedef] at he_eq
+  unfold higham9_16_fosterQStage at he_eq
+  rw [show K - (j + 1) = K - j - 1 from by omega, ← ha] at he_eq
+  rw [eq_div_iff (ne_of_gt (by positivity : (0 : ℝ) < e ^ (j + 1)))]
+  calc Real.sqrt (((K - j - 1 : ℕ) : ℝ) ^ (K - j - 1)) * a ^ (K - j - 1) *
+      e ^ (j + 1)
+      = Real.sqrt (((K - j - 1 : ℕ) : ℝ) ^ (K - j - 1)) * e ^ (j + 1) *
+        a ^ (K - j - 1) := by ring
+    _ = C := he_eq
+
 end LeanFpAnalysis.FP
