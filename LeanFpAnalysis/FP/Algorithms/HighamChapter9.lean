@@ -108919,4 +108919,155 @@ lemma higham9_16_fosterPStar_ge_tail_iff {K j : ℕ} (hj : 1 ≤ j)
     ring
   rw [hstage_eq, ← le_div_iff₀ (by positivity : (0 : ℝ) < P ^ j)]
 
+
+/-! ## Equation (9.16) / Foster (A.17): in-band value monotonicity -/
+
+/-- **Foster (A.17), derivative-free**: within a band, the (A.7) value
+`1 + jP + p*(P)` is antitone in the tail `P`.  Stated with the in-band
+conditions `Pᵢ ≤ p*(Pᵢ)` as explicit hypotheses (supplied in context by
+`higham9_16_fosterPStar_ge_tail_iff`). -/
+lemma higham9_16_fosterBandValue_inband_antitone {j m : ℕ} (hj : 1 ≤ j)
+    (hm : 1 ≤ m) {C P₁ P₂ : ℝ} (hC : 0 < C) (hP₁ : 0 < P₁)
+    (hP₁₂ : P₁ < P₂)
+    (hin₁ : P₁ ≤ higham9_16_fosterPStar m (1 + (j : ℝ) * P₁) (C / P₁ ^ j))
+    (hin₂ : P₂ ≤ higham9_16_fosterPStar m (1 + (j : ℝ) * P₂) (C / P₂ ^ j)) :
+    1 + (j : ℝ) * P₂ +
+        higham9_16_fosterPStar m (1 + (j : ℝ) * P₂) (C / P₂ ^ j) ≤
+      1 + (j : ℝ) * P₁ +
+        higham9_16_fosterPStar m (1 + (j : ℝ) * P₁) (C / P₁ ^ j) := by
+  have hP₂ : (0 : ℝ) < P₂ := lt_trans hP₁ hP₁₂
+  set p₁ := higham9_16_fosterPStar m (1 + (j : ℝ) * P₁) (C / P₁ ^ j)
+    with hp₁def
+  set p₂ := higham9_16_fosterPStar m (1 + (j : ℝ) * P₂) (C / P₂ ^ j)
+    with hp₂def
+  have hp₁_pos : 0 < p₁ := lt_of_lt_of_le hP₁ hin₁
+  have hp₂_pos : 0 < p₂ := lt_of_lt_of_le hP₂ hin₂
+  set y₁ : ℝ := 1 + (j : ℝ) * P₁ + p₁ with hy₁
+  set y₂ : ℝ := 1 + (j : ℝ) * P₂ + p₂ with hy₂
+  have hy₁_pos : (0 : ℝ) < y₁ := by
+    rw [hy₁]
+    positivity
+  have hy₂_pos : (0 : ℝ) < y₂ := by
+    rw [hy₂]
+    positivity
+  -- defining relations, cleared of square roots and divisions:
+  -- `sqrt(m^m) · pᵢ · yᵢ^m · Pᵢ^j = C`
+  have hD : (0 : ℝ) < Real.sqrt ((m : ℝ) ^ m) :=
+    lt_of_lt_of_le one_pos (higham9_16_fosterQShift_sqrt_ge_one m)
+  have hrel : ∀ (P p : ℝ), 0 < P →
+      higham9_16_fosterQShift m (1 + (j : ℝ) * P) p = C / P ^ j →
+      Real.sqrt ((m : ℝ) ^ m) * p * (1 + (j : ℝ) * P + p) ^ m * P ^ j =
+        C := by
+    intro P p hP hrel
+    unfold higham9_16_fosterQShift at hrel
+    have hPj : (0 : ℝ) < P ^ j := by positivity
+    calc Real.sqrt ((m : ℝ) ^ m) * p * (1 + (j : ℝ) * P + p) ^ m * P ^ j
+        = (C / P ^ j) * P ^ j := by rw [← hrel]
+      _ = C := div_mul_cancel₀ C (ne_of_gt hPj)
+  have hrel₁ := hrel P₁ p₁ hP₁
+    ((higham9_16_fosterPStar_spec (by positivity) (by positivity)).2)
+  have hrel₂ := hrel P₂ p₂ hP₂
+    ((higham9_16_fosterPStar_spec (by positivity) (by positivity)).2)
+  rw [← hy₁] at hrel₁
+  rw [← hy₂] at hrel₂
+  -- suppose `y₂ > y₁`; derive a contradiction
+  by_contra hgt
+  push_neg at hgt
+  have hy₂₁ : y₁ < y₂ := hgt
+  -- `p₁ P₁^j > p₂ P₂^j` from dividing the relations by `y`-powers
+  have hstep1 : p₂ * y₁ ^ m * P₂ ^ j < p₂ * y₂ ^ m * P₂ ^ j := by
+    have hpow : y₁ ^ m < y₂ ^ m :=
+      pow_lt_pow_left₀ hy₂₁ (le_of_lt hy₁_pos) (by omega)
+    have h1 : p₂ * y₁ ^ m < p₂ * y₂ ^ m :=
+      mul_lt_mul_of_pos_left hpow hp₂_pos
+    apply mul_lt_mul_of_pos_right h1 (by positivity)
+  have hkey : p₂ * P₂ ^ j < p₁ * P₁ ^ j := by
+    have hCeq : p₁ * y₁ ^ m * P₁ ^ j = p₂ * y₂ ^ m * P₂ ^ j := by
+      have e₁ : Real.sqrt ((m : ℝ) ^ m) * (p₁ * y₁ ^ m * P₁ ^ j) = C := by
+        rw [← hrel₁]
+        ring
+      have e₂ : Real.sqrt ((m : ℝ) ^ m) * (p₂ * y₂ ^ m * P₂ ^ j) = C := by
+        rw [← hrel₂]
+        ring
+      have := e₁.trans e₂.symm
+      exact mul_left_cancel₀ (ne_of_gt hD) this
+    have hlt : p₂ * y₁ ^ m * P₂ ^ j < p₁ * y₁ ^ m * P₁ ^ j := by
+      rw [hCeq]
+      exact hstep1
+    have hy₁m : (0 : ℝ) < y₁ ^ m := by positivity
+    nlinarith [hy₁m]
+  -- `phi` comparison at `a := y₁ - 1`
+  have hphi : (y₁ - 1 - (j : ℝ) * P₂) * P₂ ^ j < p₁ * P₁ ^ j := by
+    have hp₂_gt : y₁ - 1 - (j : ℝ) * P₂ < p₂ := by
+      rw [hy₂] at hy₂₁
+      linarith
+    calc (y₁ - 1 - (j : ℝ) * P₂) * P₂ ^ j
+        < p₂ * P₂ ^ j := by
+          apply mul_lt_mul_of_pos_right hp₂_gt (by positivity)
+      _ < p₁ * P₁ ^ j := hkey
+  -- two zones on `P₂` versus `(y₁-1)/(j+1)`
+  have hp₁_eq : p₁ = (y₁ - 1) - (j : ℝ) * P₁ := by
+    rw [hy₁]
+    ring
+  rcases le_or_gt (P₂ * ((j : ℝ) + 1)) (y₁ - 1) with hzone | hzone
+  · -- zone 1: `phi` strictly increasing gives the reverse inequality
+    have hmono := higham9_16_phi_strictMono hj (le_of_lt hP₁) hP₁₂ hzone
+      (a := y₁ - 1)
+    rw [← hp₁_eq] at hmono
+    linarith
+  · -- zone 2: the peak bound caps `p₁ P₁^j` strictly below `P₂^(j+1)`
+    have hin_peak : p₁ * P₁ ^ j ≤
+        (((j : ℝ) * P₁ + p₁) / ((j : ℝ) + 1)) ^ (j + 1) :=
+      higham9_16_phi_le_peak hj (le_of_lt hP₁) hin₁
+    have hpeak_eq : ((j : ℝ) * P₁ + p₁) / ((j : ℝ) + 1) =
+        (y₁ - 1) / ((j : ℝ) + 1) := by
+      rw [hy₁]
+      ring_nf
+    have hlt_P₂ : (y₁ - 1) / ((j : ℝ) + 1) < P₂ := by
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (j : ℝ) + 1)]
+      linarith
+    have hbound : p₁ * P₁ ^ j < P₂ ^ (j + 1) := by
+      calc p₁ * P₁ ^ j
+          ≤ ((y₁ - 1) / ((j : ℝ) + 1)) ^ (j + 1) := by
+            rw [← hpeak_eq]
+            exact hin_peak
+        _ < P₂ ^ (j + 1) := by
+            apply pow_lt_pow_left₀ hlt_P₂ ?_ (by omega)
+            apply div_nonneg ?_ (by positivity)
+            rw [hy₁]
+            nlinarith [hp₁_pos, hP₁]
+    -- but zone 2 + in-band at `P₂` force `p₁ P₁^j > P₂^(j+1)`
+    have hy₂_ge : 1 + ((j : ℝ) + 1) * P₂ ≤ y₂ := by
+      rw [hy₂]
+      have : P₂ ≤ p₂ := hin₂
+      nlinarith
+    have hforce : P₂ ^ (j + 1) < p₁ * P₁ ^ j := by
+      have hCeq : p₁ * y₁ ^ m * P₁ ^ j = p₂ * y₂ ^ m * P₂ ^ j := by
+        have e₁ : Real.sqrt ((m : ℝ) ^ m) * (p₁ * y₁ ^ m * P₁ ^ j) = C := by
+          rw [← hrel₁]
+          ring
+        have e₂ : Real.sqrt ((m : ℝ) ^ m) * (p₂ * y₂ ^ m * P₂ ^ j) = C := by
+          rw [← hrel₂]
+          ring
+        exact mul_left_cancel₀ (ne_of_gt hD) (e₁.trans e₂.symm)
+      have h1 : P₂ * y₂ ^ m * P₂ ^ j ≤ p₂ * y₂ ^ m * P₂ ^ j := by
+        apply mul_le_mul_of_nonneg_right ?_ (by positivity)
+        apply mul_le_mul_of_nonneg_right hin₂ (by positivity)
+      have h2 : P₂ * y₁ ^ m * P₂ ^ j < P₂ * y₂ ^ m * P₂ ^ j := by
+        have hpow : y₁ ^ m < y₂ ^ m :=
+          pow_lt_pow_left₀ hy₂₁ (le_of_lt hy₁_pos) (by omega)
+        apply mul_lt_mul_of_pos_right
+          (mul_lt_mul_of_pos_left hpow hP₂) (by positivity)
+      have h3 : P₂ ^ (j + 1) * y₁ ^ m < p₁ * y₁ ^ m * P₁ ^ j := by
+        calc P₂ ^ (j + 1) * y₁ ^ m
+            = P₂ * y₁ ^ m * P₂ ^ j := by
+              rw [pow_succ]
+              ring
+          _ < P₂ * y₂ ^ m * P₂ ^ j := h2
+          _ ≤ p₂ * y₂ ^ m * P₂ ^ j := h1
+          _ = p₁ * y₁ ^ m * P₁ ^ j := hCeq.symm
+      have hy₁m : (0 : ℝ) < y₁ ^ m := by positivity
+      nlinarith [hy₁m]
+    linarith
+
 end LeanFpAnalysis.FP
