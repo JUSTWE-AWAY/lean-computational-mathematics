@@ -107618,4 +107618,319 @@ lemma higham9_16_one_add_mul_hat (m x : ℝ) (hx : 0 ≤ x) :
   field_simp
   ring
 
+
+/-! ## Equation (9.16) / Foster Lemma A.3: band-root interlacing (base) -/
+
+/-- **Foster Lemma A.3 support**, `s_k ≤ s_(k-1)` for `k ≥ 2`. -/
+lemma higham9_16_fosterS_le_pred {k : ℕ} (hk : 2 ≤ k) :
+    higham9_16_fosterS k ≤ higham9_16_fosterS (k - 1) := by
+  rcases eq_or_lt_of_le hk with heq | hlt
+  · rw [← heq]
+    norm_num [higham9_16_fosterS_two, higham9_16_fosterS_one]
+  · have h2 : 2 ≤ k - 1 := by omega
+    have hstep := higham9_16_fosterS_succ_lt h2
+    rw [show k - 1 + 1 = k from by omega] at hstep
+    exact le_of_lt hstep
+
+/-- **Foster Lemma A.3 key identity**, the successive band-stage functions
+are related through the Möbius substitution `x ↦ x/(1+rx)`:
+`QStage_(r+1)(x) · C_(k-r) = QStage_r(x) · fosterStage_(k-r)(x/(1+rx))`. -/
+lemma higham9_16_fosterQStage_succ_mul_const {k r : ℕ} (hrk : r + 1 ≤ k)
+    (x : ℝ) (hx : 0 ≤ x) :
+    higham9_16_fosterQStage k (r + 1) x *
+        higham9_16_fosterStageConst (k - r) =
+      higham9_16_fosterQStage k r x *
+        higham9_16_fosterStage (k - r) (x / (1 + (r : ℝ) * x)) := by
+  have hden : (0 : ℝ) < 1 + (r : ℝ) * x := by positivity
+  have hsub1 : k - (r + 1) = (k - r) - 1 := by omega
+  have hsub2 : (k - r) - 1 + 1 = k - r := by omega
+  have hA_pos : (0 : ℝ) <
+      Real.sqrt ((((k - r) - 1 : ℕ) : ℝ) ^ ((k - r) - 1)) := by
+    have h := higham9_16_fosterQStage_sqrt_ge_one k (r + 1)
+    rw [hsub1] at h
+    linarith
+  unfold higham9_16_fosterQStage higham9_16_fosterStageConst
+    higham9_16_fosterStage
+  rw [hsub1]
+  -- Möbius: `1 + x/(1+rx) = (1+(r+1)x)/(1+rx)`
+  have hmob : 1 + x / (1 + (r : ℝ) * x) =
+      (1 + ((r : ℕ) + 1 : ℝ) * x) / (1 + (r : ℝ) * x) := by
+    field_simp
+    ring
+  rw [hmob]
+  have hcast : ((r + 1 : ℕ) : ℝ) = (r : ℝ) + 1 := by push_cast; ring
+  rw [hcast]
+  -- expand `(1+rx)^(k-r) = (1+rx)^((k-r)-1) * (1+rx)`
+  have hpow : (1 + (r : ℝ) * x) ^ (k - r) =
+      (1 + (r : ℝ) * x) ^ ((k - r) - 1) * (1 + (r : ℝ) * x) := by
+    rw [← pow_succ, hsub2]
+  rw [hpow, div_pow]
+  -- expand `x^(r+1) = x^r * x`
+  rw [pow_succ]
+  field_simp
+  try ring
+
+/-- **Foster Lemma A.3 criterion**, the band roots step up whenever the
+Möbius image of the current root lies strictly below the next stage root:
+if `fosterStage_(k-r)(q_r/(1+r q_r)) < C_(k-r)` then `q_r < q_(r+1)`. -/
+lemma higham9_16_fosterQ_succ_gt_of_stage_lt {k r : ℕ} (hr : 1 ≤ r)
+    (hrk : r + 1 ≤ k) {C : ℝ} (hC : 0 < C)
+    (hstage : higham9_16_fosterStage (k - r)
+        (higham9_16_fosterQ k r C /
+          (1 + (r : ℝ) * higham9_16_fosterQ k r C)) <
+      higham9_16_fosterStageConst (k - r)) :
+    higham9_16_fosterQ k r C < higham9_16_fosterQ k (r + 1) C := by
+  set q₁ := higham9_16_fosterQ k r C with hq₁def
+  have hq₁_nonneg : 0 ≤ q₁ := higham9_16_fosterQ_nonneg (k := k) hr hC
+  have hCk_pos : 0 < higham9_16_fosterStageConst (k - r) :=
+    higham9_16_fosterStageConst_pos (by omega)
+  -- the ratio identity at `x = q₁`
+  have hid := higham9_16_fosterQStage_succ_mul_const hrk q₁ hq₁_nonneg
+  have heq₁ : higham9_16_fosterQStage k r q₁ = C :=
+    higham9_16_fosterQ_eq (k := k) hr hC
+  rw [heq₁] at hid
+  -- hence the next stage value at `q₁` lies strictly below `C`
+  have hlt : higham9_16_fosterQStage k (r + 1) q₁ < C := by
+    have hmul : higham9_16_fosterQStage k (r + 1) q₁ *
+        higham9_16_fosterStageConst (k - r) <
+        C * higham9_16_fosterStageConst (k - r) := by
+      rw [hid]
+      exact mul_lt_mul_of_pos_left hstage hC
+    exact lt_of_mul_lt_mul_right hmul (le_of_lt hCk_pos)
+  -- conclude by strict monotonicity of the `(r+1)`-stage function
+  by_contra hle
+  push_neg at hle
+  have hmono := higham9_16_fosterQStage_strictMonoOn k (r + 1) (by omega)
+  rcases eq_or_lt_of_le hle with heq | hlt2
+  · rw [← heq, higham9_16_fosterQ_eq (k := k) (by omega) hC] at hlt
+    exact lt_irrefl _ hlt
+  · have hmono_lt := hmono
+      (Set.mem_Ici.mpr (higham9_16_fosterQ_nonneg (k := k) (by omega) hC))
+      (Set.mem_Ici.mpr hq₁_nonneg) hlt2
+    rw [higham9_16_fosterQ_eq (k := k) (by omega) hC] at hmono_lt
+    exact lt_irrefl _ (hmono_lt.trans hlt)
+
+/-- **Foster Lemma A.3, base step**: `q_k < q_(k-1)` in Foster's indexing,
+i.e. the `r = 1` band root lies strictly below the `r = 2` band root, for
+`k ≥ 2` and `0 < C ≤ sqrt(k^k)`. -/
+theorem higham9_16_fosterQ_one_lt_two {k : ℕ} (hk : 2 ≤ k) {C : ℝ}
+    (hC : 0 < C) (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k)) :
+    higham9_16_fosterQ k 1 C < higham9_16_fosterQ k 2 C := by
+  have hq₁_pos : 0 < higham9_16_fosterQ k 1 C :=
+    higham9_16_fosterQ_pos (k := k) le_rfl hC
+  have hk1 : 1 ≤ k - 1 := by omega
+  have hden : (0 : ℝ) < 1 + ((1 : ℕ) : ℝ) * higham9_16_fosterQ k 1 C := by
+    push_cast
+    linarith
+  -- Möbius image is strictly below `q₁`
+  have hxh_lt : higham9_16_fosterQ k 1 C /
+      (1 + ((1 : ℕ) : ℝ) * higham9_16_fosterQ k 1 C) <
+      higham9_16_fosterQ k 1 C := by
+    rw [div_lt_iff₀ hden]
+    push_cast
+    nlinarith [hq₁_pos]
+  -- the `s`-chain: `q₁ ≤ s_k ≤ s_(k-1)`
+  have hq₁_le : higham9_16_fosterQ k 1 C ≤ higham9_16_fosterS k :=
+    higham9_16_fosterQ_one_le_fosterS hk hC hCle
+  have hs_le : higham9_16_fosterS k ≤ higham9_16_fosterS (k - 1) :=
+    higham9_16_fosterS_le_pred hk
+  have hxh_lt_s : higham9_16_fosterQ k 1 C /
+      (1 + ((1 : ℕ) : ℝ) * higham9_16_fosterQ k 1 C) <
+      higham9_16_fosterS (k - 1) :=
+    lt_of_lt_of_le (lt_of_lt_of_le hxh_lt hq₁_le) hs_le
+  -- stage value strictly below the stage constant
+  have hstage : higham9_16_fosterStage (k - 1)
+      (higham9_16_fosterQ k 1 C /
+        (1 + ((1 : ℕ) : ℝ) * higham9_16_fosterQ k 1 C)) <
+      higham9_16_fosterStageConst (k - 1) := by
+    have hxh_nonneg : 0 ≤ higham9_16_fosterQ k 1 C /
+        (1 + ((1 : ℕ) : ℝ) * higham9_16_fosterQ k 1 C) :=
+      div_nonneg (le_of_lt hq₁_pos) (le_of_lt hden)
+    have hmono_lt := higham9_16_fosterStage_strictMonoOn (k - 1)
+      (Set.mem_Ici.mpr hxh_nonneg)
+      (Set.mem_Ici.mpr (higham9_16_fosterS_nonneg hk1)) hxh_lt_s
+    rw [(higham9_16_fosterS_spec hk1).2] at hmono_lt
+    exact hmono_lt
+  have hcrit := higham9_16_fosterQ_succ_gt_of_stage_lt (k := k) (r := 1)
+    le_rfl (by omega) hC hstage
+  simpa using hcrit
+
+
+/-! ## Equation (9.16) / Foster Lemma A.2: feasibility and rescaling -/
+
+/-- **Foster (A.2)-(A.4)**, the feasible set of Lemma A.2: an antitone
+tuple `p` dominating the fixed tail `P`, whose full product is at most `C`
+and whose nested leading products satisfy the subset-Hadamard constraints
+(the tail sums range over the free variables only, matching (A.4)). -/
+def higham9_16_FosterFeasible (k : ℕ) (C P : ℝ) (p : Fin k → ℝ) : Prop :=
+  Antitone p ∧
+    (∀ i : Fin k, P ≤ p i) ∧
+    (∏ i, p i) ≤ C ∧
+    ∀ h : ℕ, 1 ≤ h → h ≤ k - 1 →
+      ∏ i ∈ Finset.univ.filter (fun i : Fin k => i.val < h), p i ≤
+        Real.sqrt ((h : ℝ) ^ h) *
+          (1 + ∑ i ∈ Finset.univ.filter (fun i : Fin k => ¬ i.val < h), p i)
+            ^ h
+
+/-- Feasible tuples are entrywise nonnegative when the tail is. -/
+lemma higham9_16_fosterFeasible_nonneg {k : ℕ} {C P : ℝ} {p : Fin k → ℝ}
+    (hP : 0 ≤ P) (hfeas : higham9_16_FosterFeasible k C P p) (i : Fin k) :
+    0 ≤ p i :=
+  le_trans hP (hfeas.2.1 i)
+
+/-- Leading-product splitting: for `h ≤ k`, the first-`h` product over
+`Fin (k+1)` equals the first-`h` product of the `castSucc` restriction. -/
+lemma higham9_16_lead_prod_split {k h : ℕ} (hh : h ≤ k)
+    (p : Fin (k + 1) → ℝ) :
+    ∏ i ∈ Finset.univ.filter (fun i : Fin (k + 1) => i.val < h), p i =
+      ∏ i ∈ Finset.univ.filter (fun i : Fin k => i.val < h), p i.castSucc := by
+  classical
+  rw [Finset.prod_filter, Finset.prod_filter, Fin.prod_univ_castSucc]
+  have hlast : ¬ ((Fin.last k).val < h) := by
+    simp [Fin.last]
+    omega
+  rw [if_neg hlast, mul_one]
+  apply Finset.prod_congr rfl
+  intro i _
+  congr 1
+
+/-- Tail-sum splitting: for `h ≤ k`, the tail sum over `Fin (k+1)` splits
+off the last coordinate. -/
+lemma higham9_16_tail_sum_split {k h : ℕ} (hh : h ≤ k)
+    (p : Fin (k + 1) → ℝ) :
+    ∑ i ∈ Finset.univ.filter (fun i : Fin (k + 1) => ¬ i.val < h), p i =
+      p (Fin.last k) +
+        ∑ i ∈ Finset.univ.filter (fun i : Fin k => ¬ i.val < h),
+          p i.castSucc := by
+  classical
+  rw [Finset.sum_filter, Finset.sum_filter, Fin.sum_univ_castSucc]
+  have hlast : ¬ ((Fin.last k).val < h) := by
+    simp [Fin.last]
+    omega
+  rw [if_pos hlast, add_comm]
+  congr 1
+
+/-- Full-product splitting over `Fin (k+1)`. -/
+lemma higham9_16_full_prod_split {k : ℕ} (p : Fin (k + 1) → ℝ) :
+    ∏ i, p i = (∏ i : Fin k, p i.castSucc) * p (Fin.last k) :=
+  Fin.prod_univ_castSucc p
+
+/-- **Foster A.2 proof, rescaling (standard part)**: dropping the last free
+variable `t := p_(k+1)` and dividing by `1 + t` yields a `k`-dimensional
+feasible tuple at the standard constant `sqrt(k^k)` with tail `t/(1+t)`.
+This encodes the exact transformation of the constraints (A.2)-(A.4) used in
+Foster's induction. -/
+lemma higham9_16_fosterFeasible_rescale_std {k : ℕ} {C P : ℝ}
+    {p : Fin (k + 1) → ℝ} (hk : 1 ≤ k) (hP : 0 ≤ P)
+    (hfeas : higham9_16_FosterFeasible (k + 1) C P p) :
+    higham9_16_FosterFeasible k (Real.sqrt ((k : ℝ) ^ k))
+      (p (Fin.last k) / (1 + p (Fin.last k)))
+      (fun i => p i.castSucc / (1 + p (Fin.last k))) := by
+  classical
+  obtain ⟨hanti, htail, hprod, hnested⟩ := hfeas
+  set t := p (Fin.last k) with ht
+  have ht0 : 0 ≤ t := le_trans hP (htail _)
+  have hden : (0 : ℝ) < 1 + t := by linarith
+  have hinv : (0 : ℝ) ≤ (1 + t)⁻¹ := inv_nonneg.mpr (le_of_lt hden)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- antitone
+    intro i j hij
+    have hpm : p j.castSucc ≤ p i.castSucc :=
+      hanti (Fin.castSucc_le_castSucc_iff.mpr hij)
+    simp only [div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right hpm hinv
+  · -- tail domination
+    intro i
+    have hpm : t ≤ p i.castSucc := hanti (le_of_lt (Fin.castSucc_lt_last i))
+    simp only [div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right hpm hinv
+  · -- full product at the standard constant, from `(A.4)` at `h = k`
+    have hk_constraint := hnested k hk (by omega)
+    rw [higham9_16_lead_prod_split le_rfl p,
+      higham9_16_tail_sum_split le_rfl p] at hk_constraint
+    have hfilter_all : Finset.univ.filter (fun i : Fin k => i.val < k) =
+        Finset.univ :=
+      Finset.filter_true_of_mem (fun i _ => i.isLt)
+    have hfilter_none : Finset.univ.filter (fun i : Fin k => ¬ i.val < k) =
+        (∅ : Finset (Fin k)) :=
+      Finset.filter_false_of_mem (fun i _ => by simp [i.isLt])
+    rw [hfilter_all, hfilter_none] at hk_constraint
+    simp only [Finset.sum_empty, add_zero] at hk_constraint
+    -- `∏ p̂ = (∏ p∘castSucc) / (1+t)^k ≤ sqrt(k^k)`
+    have hprod_div : (∏ i : Fin k, p i.castSucc / (1 + t)) =
+        (∏ i : Fin k, p i.castSucc) / (1 + t) ^ k := by
+      rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
+        Fintype.card_fin]
+    rw [hprod_div, div_le_iff₀ (by positivity)]
+    calc (∏ i : Fin k, p i.castSucc)
+        ≤ Real.sqrt ((k : ℝ) ^ k) * (1 + t) ^ k := hk_constraint
+      _ = Real.sqrt ((k : ℝ) ^ k) * (1 + t) ^ k := rfl
+  · -- nested constraints
+    intro h hh1 hhk
+    have hhk' : h ≤ k := by omega
+    have hconstraint := hnested h hh1 (by omega)
+    rw [higham9_16_lead_prod_split hhk' p,
+      higham9_16_tail_sum_split hhk' p] at hconstraint
+    set S := ∑ i ∈ Finset.univ.filter (fun i : Fin k => ¬ i.val < h),
+      p i.castSucc with hS
+    have hS_nonneg : 0 ≤ S := by
+      apply Finset.sum_nonneg
+      intro i _
+      exact le_trans hP (htail _)
+    -- `1 + t + S = (1+t)(1 + S/(1+t))`
+    have hsplit_base : 1 + (t + S) = (1 + t) * (1 + S / (1 + t)) := by
+      field_simp
+      ring
+    rw [hsplit_base, mul_pow] at hconstraint
+    -- tail sum of the rescaled tuple
+    have hsum_div : ∑ i ∈ Finset.univ.filter (fun i : Fin k => ¬ i.val < h),
+        p i.castSucc / (1 + t) = S / (1 + t) := by
+      rw [hS, Finset.sum_div]
+    -- leading product of the rescaled tuple
+    have hcard : (Finset.univ.filter (fun i : Fin k => i.val < h)).card =
+        h := higham9_16_card_filter_val_lt hhk'
+    have hprod_div : ∏ i ∈ Finset.univ.filter (fun i : Fin k => i.val < h),
+        p i.castSucc / (1 + t) =
+        (∏ i ∈ Finset.univ.filter (fun i : Fin k => i.val < h),
+          p i.castSucc) / (1 + t) ^ h := by
+      rw [Finset.prod_div_distrib, Finset.prod_const, hcard]
+    rw [hsum_div, hprod_div, div_le_iff₀ (by positivity)]
+    calc ∏ i ∈ Finset.univ.filter (fun i : Fin k => i.val < h), p i.castSucc
+        ≤ Real.sqrt ((h : ℝ) ^ h) * ((1 + t) ^ h *
+            (1 + S / (1 + t)) ^ h) := hconstraint
+      _ = Real.sqrt ((h : ℝ) ^ h) * (1 + S / (1 + t)) ^ h *
+            (1 + t) ^ h := by ring
+
+/-- **Foster A.2 proof, rescaling (product part)**: when the last free
+variable `t` is positive, the rescaled tuple's full product is bounded by
+`C / (t (1+t)^k)` — the sharpened constant of Foster's second case. -/
+lemma higham9_16_fosterFeasible_rescale_prod {k : ℕ} {C P : ℝ}
+    {p : Fin (k + 1) → ℝ} (_hP : 0 ≤ P)
+    (hfeas : higham9_16_FosterFeasible (k + 1) C P p)
+    (ht_pos : 0 < p (Fin.last k)) :
+    (∏ i : Fin k, p i.castSucc / (1 + p (Fin.last k))) ≤
+      C / (p (Fin.last k) * (1 + p (Fin.last k)) ^ k) := by
+  classical
+  obtain ⟨hanti, htail, hprod, hnested⟩ := hfeas
+  set t := p (Fin.last k) with ht
+  have hden : (0 : ℝ) < 1 + t := by linarith
+  rw [higham9_16_full_prod_split p] at hprod
+  have hprod_div : (∏ i : Fin k, p i.castSucc / (1 + t)) =
+      (∏ i : Fin k, p i.castSucc) / (1 + t) ^ k := by
+    rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
+      Fintype.card_fin]
+  rw [hprod_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  calc (∏ i : Fin k, p i.castSucc) * (t * (1 + t) ^ k)
+      = ((∏ i : Fin k, p i.castSucc) * t) * (1 + t) ^ k := by ring
+    _ ≤ C * (1 + t) ^ k := by
+        apply mul_le_mul_of_nonneg_right hprod (by positivity)
+
+/-- Any non-last entry of the original tuple is the corresponding rescaled
+entry times `1 + t`. -/
+lemma higham9_16_fosterFeasible_head_eq {k : ℕ} (p : Fin (k + 1) → ℝ)
+    (i : Fin k) (hden : (1 : ℝ) + p (Fin.last k) ≠ 0) :
+    p i.castSucc = (p i.castSucc / (1 + p (Fin.last k))) *
+      (1 + p (Fin.last k)) := by
+  rw [div_mul_cancel₀ _ hden]
+
 end LeanFpAnalysis.FP
