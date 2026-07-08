@@ -108565,4 +108565,218 @@ lemma higham9_16_fosterA2_step_case1 {k : ℕ} (hk : 1 ≤ k) {C P : ℝ}
       hC hCle hPQ)]
   exact higham9_16_fosterA2_case1_slice hk hC hP hfeas hcase1 hIH
 
+
+/-! ## Equation (9.16) / Foster (A.12): band-membership transfer -/
+
+/-- Comparison with a band root is equivalent to comparison of stage
+values. -/
+lemma higham9_16_le_fosterQ_iff {k r : ℕ} (hr : 1 ≤ r) {C x : ℝ}
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    x ≤ higham9_16_fosterQ k r C ↔
+      higham9_16_fosterQStage k r x ≤ C := by
+  have hq0 : 0 ≤ higham9_16_fosterQ k r C :=
+    higham9_16_fosterQ_nonneg (k := k) hr hC
+  have hmono := higham9_16_fosterQStage_strictMonoOn k r hr
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [heq, higham9_16_fosterQ_eq (k := k) hr hC]
+    · have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hq0) hlt
+      rw [higham9_16_fosterQ_eq (k := k) hr hC] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hq0) (Set.mem_Ici.mpr hx) hgt
+    rw [higham9_16_fosterQ_eq (k := k) hr hC] at this
+    linarith
+
+/-- **Foster (A.12)**: band membership transfers through the Möbius map —
+`t ≤ q^(r+1)` at level `k+1` iff `t/(1+t) ≤ q̂^(r)` at level `k` with the
+hatted constant `C/(t(1+t)^k)`. -/
+lemma higham9_16_fosterQ_le_iff_hat_le {k r : ℕ} (hr : 1 ≤ r)
+    (hrk : r + 1 ≤ k + 1) {C t : ℝ} (hC : 0 < C) (ht : 0 < t) :
+    t ≤ higham9_16_fosterQ (k + 1) (r + 1) C ↔
+      t / (1 + t) ≤ higham9_16_fosterQ k r (C / (t * (1 + t) ^ k)) := by
+  have hdt : (0 : ℝ) < 1 + t := by linarith
+  have hChat_pos : (0 : ℝ) < C / (t * (1 + t) ^ k) := by positivity
+  have htrans := higham9_16_fosterQStage_hat_transfer
+    (k := k + 1) (r := r) (by omega) t (le_of_lt ht)
+  simp only [Nat.add_sub_cancel] at htrans
+  rw [higham9_16_le_fosterQ_iff (by omega) hC (le_of_lt ht),
+    higham9_16_le_fosterQ_iff hr hChat_pos
+      (div_nonneg (le_of_lt ht) (le_of_lt hdt)),
+    htrans, ← le_div_iff₀ (by positivity : (0:ℝ) < t * (1 + t) ^ k)]
+
+/-- **Foster (A.12)**, strict form: `q^(r+1) < t` at level `k+1` iff
+`q̂^(r) < t/(1+t)` at level `k`. -/
+lemma higham9_16_fosterQ_lt_iff_hat_lt {k r : ℕ} (hr : 1 ≤ r)
+    (hrk : r + 1 ≤ k + 1) {C t : ℝ} (hC : 0 < C) (ht : 0 < t) :
+    higham9_16_fosterQ (k + 1) (r + 1) C < t ↔
+      higham9_16_fosterQ k r (C / (t * (1 + t) ^ k)) < t / (1 + t) := by
+  rw [← not_le, ← not_le]
+  exact not_congr (higham9_16_fosterQ_le_iff_hat_le hr hrk hC ht)
+
+/-- **Foster (A.12), band-index form**: for a case-2 tail
+(`q^(1) < t`), the level-`(k+1)` band index at `t` is one more than the
+level-`k` band index of the hat image at the hatted constant. -/
+lemma higham9_16_fosterBandIdx_hat {k : ℕ} {C t : ℝ} (hC : 0 < C)
+    (ht : 0 < t) (htQ : higham9_16_fosterQ (k + 1) 1 C < t) :
+    higham9_16_fosterBandIdx (k + 1) C t =
+      higham9_16_fosterBandIdx k (C / (t * (1 + t) ^ k)) (t / (1 + t)) +
+        1 := by
+  classical
+  unfold higham9_16_fosterBandIdx
+  -- split off `r = 1` from `Icc 1 (k+1)`
+  have hsplit : Finset.Icc 1 (k + 1) =
+      insert 1 (Finset.Icc 2 (k + 1)) := by
+    ext r
+    simp only [Finset.mem_insert, Finset.mem_Icc]
+    omega
+  rw [hsplit, Finset.filter_insert, if_pos htQ]
+  rw [Finset.card_insert_of_notMem (by
+    intro hmem
+    have := (Finset.mem_filter.mp hmem).1
+    simp only [Finset.mem_Icc] at this
+    omega)]
+  congr 1
+  -- the remaining stages biject with the level-`k` stages via `r ↦ r + 1`
+  rw [show Finset.Icc 2 (k + 1) = (Finset.Icc 1 k).image (· + 1) from by
+    ext r
+    simp only [Finset.mem_Icc, Finset.mem_image]
+    constructor
+    · intro hr
+      exact ⟨r - 1, by omega, by omega⟩
+    · rintro ⟨s, hs, rfl⟩
+      omega]
+  rw [Finset.filter_image]
+  rw [Finset.card_image_of_injective _ (fun a b hab => by omega)]
+  congr 1
+  apply Finset.filter_congr
+  intro r hr
+  simp only [Finset.mem_Icc] at hr
+  exact higham9_16_fosterQ_lt_iff_hat_lt hr.1 (by omega) hC ht
+
+
+/-! ## Equation (9.16) / Foster (A.14)-(A.16): band-formula composition -/
+
+/-- **Foster (A.14)-(A.16) core**, the `p*` scaling identity: the level-`k`
+shifted root at the hatted data, scaled by `1+t`, is the level-`(k+1)`
+shifted root at the original data.  Here `m = k - j` and the constant
+exponent collapse `(j-1)+(m+1) = j+m` makes the hatted constants match. -/
+lemma higham9_16_fosterPStar_scale (m j : ℕ) (hj : 1 ≤ j) {C t : ℝ}
+    (hC : 0 < C) (ht : 0 < t) :
+    (1 + t) * higham9_16_fosterPStar m
+        (1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t)))
+        ((C / (t * (1 + t) ^ (j + m))) / (t / (1 + t)) ^ (j - 1)) =
+      higham9_16_fosterPStar m (1 + (j : ℝ) * t) (C / t ^ j) := by
+  have hdt : (0 : ℝ) < 1 + t := by linarith
+  have hth : (0 : ℝ) < t / (1 + t) := by positivity
+  have hshift_nonneg : (0 : ℝ) ≤ 1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t)) := by
+    positivity
+  have hChat_pos : (0 : ℝ) <
+      (C / (t * (1 + t) ^ (j + m))) / (t / (1 + t)) ^ (j - 1) := by
+    positivity
+  have hp := higham9_16_fosterPStar_spec (m := m) hshift_nonneg hChat_pos
+  set p := higham9_16_fosterPStar m
+    (1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t)))
+    ((C / (t * (1 + t) ^ (j + m))) / (t / (1 + t)) ^ (j - 1)) with hpdef
+  -- the shift identity `1 + j t = (1+t)(1 + (j-1) t̂)`
+  have hshift_eq : 1 + (j : ℝ) * t =
+      (1 + t) * (1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) := by
+    have h := higham9_16_one_add_mul_hat (((j - 1 : ℕ) : ℝ)) t
+      (le_of_lt ht)
+    rw [h]
+    have hcast : ((j - 1 : ℕ) : ℝ) + 1 = (j : ℝ) := by
+      push_cast [Nat.cast_sub hj]
+      ring
+    rw [hcast]
+  -- apply uniqueness at the target root
+  have hC_target_pos : (0 : ℝ) < C / t ^ j := by positivity
+  apply higham9_16_fosterPStar_unique
+    (by positivity : (0 : ℝ) ≤ 1 + (j : ℝ) * t) hC_target_pos
+    (mul_nonneg (le_of_lt hdt) hp.1)
+  -- compute the shifted stage value at `(1+t)p`
+  unfold higham9_16_fosterQShift
+  have hinner : 1 + (j : ℝ) * t + (1 + t) * p =
+      (1 + t) * ((1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) + p) := by
+    rw [hshift_eq]
+    ring
+  rw [hinner, mul_pow]
+  have hq := hp.2
+  unfold higham9_16_fosterQShift at hq
+  -- rearrange to expose the level-`k` stage value
+  have hrearrange : Real.sqrt ((m : ℝ) ^ m) * ((1 + t) * p) *
+      ((1 + t) ^ m * ((1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) + p) ^ m) =
+      (1 + t) ^ (m + 1) * (Real.sqrt ((m : ℝ) ^ m) * p *
+        ((1 + ((j - 1 : ℕ) : ℝ) * (t / (1 + t))) + p) ^ m) := by
+    rw [pow_succ]
+    ring
+  rw [hrearrange, hq]
+  -- final constant collapse:
+  -- `(1+t)^(m+1) · (C/(t(1+t)^(j+m)))/((t/(1+t))^(j-1)) = C/t^j`
+  rw [div_pow]
+  have hsplit : (1 + t) ^ (j + m) =
+      (1 + t) ^ (j - 1) * (1 + t) ^ (m + 1) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  have htj : t ^ j = t * t ^ (j - 1) := by
+    conv_lhs => rw [show j = 1 + (j - 1) from by omega]
+    rw [pow_add, pow_one]
+  rw [hsplit, htj]
+  field_simp
+
+
+/-! ## Equation (9.16) / Foster (A.14)-(A.16): band-value composition -/
+
+/-- **Foster (A.14)-(A.16)**, the case-2 slice value composes into the next
+band's value: for a case-2 tail `t` (`q^(1) < t`),
+`(1+t)·M(k, C/(t(1+t)^k), t/(1+t)) = M(k+1, C, t)`. -/
+lemma higham9_16_fosterBandValue_hat_compose {k : ℕ} (hk : 1 ≤ k)
+    {C t : ℝ} (hC : 0 < C) (ht : 0 < t)
+    (htQ : higham9_16_fosterQ (k + 1) 1 C < t) :
+    (1 + t) * higham9_16_fosterBandValue k (C / (t * (1 + t) ^ k))
+        (t / (1 + t)) =
+      higham9_16_fosterBandValue (k + 1) C t := by
+  have hdt : (0 : ℝ) < 1 + t := by linarith
+  have hidx := higham9_16_fosterBandIdx_hat (k := k) hC ht htQ
+  set jhat := higham9_16_fosterBandIdx k (C / (t * (1 + t) ^ k))
+    (t / (1 + t)) with hjhat
+  unfold higham9_16_fosterBandValue
+  rw [hidx, ← hjhat]
+  by_cases hband : jhat + 2 ≤ k
+  · -- both if-branches
+    rw [if_pos hband, if_pos (by omega : jhat + 1 + 2 ≤ k + 1)]
+    have hpre : k + 1 - (jhat + 1) - 1 = k - jhat - 1 := by omega
+    rw [hpre]
+    have hscale := higham9_16_fosterPStar_scale (k - jhat - 1) (jhat + 1)
+      (by omega) hC ht
+    rw [show jhat + 1 - 1 = jhat from by omega] at hscale
+    rw [show jhat + 1 + (k - jhat - 1) = k from by omega] at hscale
+    have hcast : ((jhat + 1 : ℕ) : ℝ) = (jhat : ℝ) + 1 := by
+      push_cast
+      ring
+    -- Möbius shift: `1 + (jhat+1) t = (1+t)(1 + jhat t̂)`
+    have hshift : 1 + ((jhat : ℝ) + 1) * t =
+        (1 + t) * (1 + (jhat : ℝ) * (t / (1 + t))) := by
+      have h := higham9_16_one_add_mul_hat ((jhat : ℝ)) t (le_of_lt ht)
+      rw [h]
+    rw [← hscale, hcast, hshift]
+    ring
+  · -- both else-branches: `(1+t)·Ĉ/t̂^(k-1) = C/t^k`
+    rw [if_neg hband, if_neg (by omega : ¬ (jhat + 1 + 2 ≤ k + 1))]
+    rw [show k + 1 - 1 = k from by omega]
+    have hth_pow : (t / (1 + t)) ^ (k - 1) =
+        t ^ (k - 1) / (1 + t) ^ (k - 1) := div_pow t (1 + t) (k - 1)
+    rw [hth_pow]
+    have hsplit : (1 + t) ^ k = (1 + t) ^ (k - 1) * (1 + t) := by
+      conv_lhs => rw [show k = (k - 1) + 1 from by omega]
+      rw [pow_succ]
+    have htk : t ^ k = t * t ^ (k - 1) := by
+      conv_lhs => rw [show k = 1 + (k - 1) from by omega]
+      rw [pow_add, pow_one]
+    rw [hsplit, htk]
+    field_simp
+
 end LeanFpAnalysis.FP
