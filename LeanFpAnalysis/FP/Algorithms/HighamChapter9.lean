@@ -107933,4 +107933,240 @@ lemma higham9_16_fosterFeasible_head_eq {k : ℕ} (p : Fin (k + 1) → ℝ)
       (1 + p (Fin.last k)) := by
   rw [div_mul_cancel₀ _ hden]
 
+
+/-! ## Equation (9.16) / Foster (A.6)-(A.7): shifted roots and band-1 value -/
+
+/-- **Foster (A.6)**, the shifted stage function
+`p ↦ sqrt(m^m) * p * (a + p)^m`. -/
+noncomputable def higham9_16_fosterQShift (m : ℕ) (a p : ℝ) : ℝ :=
+  Real.sqrt ((m : ℝ) ^ m) * p * (a + p) ^ m
+
+lemma higham9_16_fosterQShift_continuous (m : ℕ) (a : ℝ) :
+    Continuous (higham9_16_fosterQShift m a) := by
+  unfold higham9_16_fosterQShift
+  fun_prop
+
+lemma higham9_16_fosterQShift_sqrt_ge_one (m : ℕ) :
+    (1 : ℝ) ≤ Real.sqrt ((m : ℝ) ^ m) := by
+  rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
+  apply Real.sqrt_le_sqrt
+  rcases Nat.eq_zero_or_pos m with h0 | hpos
+  · rw [h0]
+    norm_num
+  · apply one_le_pow₀
+    exact_mod_cast hpos
+
+lemma higham9_16_fosterQShift_zero (m : ℕ) (a : ℝ) :
+    higham9_16_fosterQShift m a 0 = 0 := by
+  unfold higham9_16_fosterQShift
+  ring
+
+lemma higham9_16_fosterQShift_strictMonoOn (m : ℕ) {a : ℝ} (ha : 0 ≤ a) :
+    StrictMonoOn (higham9_16_fosterQShift m a) (Set.Ici (0 : ℝ)) := by
+  intro x hx y hy hxy
+  simp only [Set.mem_Ici] at hx hy
+  unfold higham9_16_fosterQShift
+  have hD : (0 : ℝ) < Real.sqrt ((m : ℝ) ^ m) :=
+    lt_of_lt_of_le one_pos (higham9_16_fosterQShift_sqrt_ge_one m)
+  have hy_pos : (0 : ℝ) < y := lt_of_le_of_lt hx hxy
+  rcases eq_or_lt_of_le hx with rfl | hx_pos
+  · rw [mul_zero, zero_mul]
+    positivity
+  · have h1 : x < y := hxy
+    have h2 : (a + x) ^ m ≤ (a + y) ^ m := by
+      apply pow_le_pow_left₀ (by linarith)
+      linarith
+    rw [mul_assoc, mul_assoc]
+    apply mul_lt_mul_of_pos_left ?_ hD
+    exact mul_lt_mul h1 h2 (by positivity) (by positivity)
+
+lemma higham9_16_fosterQShift_witness (m : ℕ) {a : ℝ} (ha : 0 ≤ a)
+    (C : ℝ) :
+    C ≤ higham9_16_fosterQShift m a (max 1 C) := by
+  set b : ℝ := max 1 C with hbdef
+  have hb1 : (1 : ℝ) ≤ b := le_max_left 1 C
+  have hbC : C ≤ b := le_max_right 1 C
+  unfold higham9_16_fosterQShift
+  have h2 : (1 : ℝ) ≤ (a + b) ^ m := by
+    apply one_le_pow₀
+    linarith
+  have hD := higham9_16_fosterQShift_sqrt_ge_one m
+  calc C ≤ b := hbC
+    _ = 1 * b * 1 := by ring
+    _ ≤ Real.sqrt ((m : ℝ) ^ m) * b * (a + b) ^ m := by
+        apply mul_le_mul ?_ h2 (by norm_num) (by positivity)
+        apply mul_le_mul hD le_rfl (by linarith) ?_
+        linarith
+
+/-- **Foster (A.6)**, existence and uniqueness of the shifted root. -/
+theorem higham9_16_existsUnique_fosterQShift_root (m : ℕ) {a C : ℝ}
+    (ha : 0 ≤ a) (hC : 0 < C) :
+    ∃! p : ℝ, 0 ≤ p ∧ higham9_16_fosterQShift m a p = C :=
+  higham9_16_existsUnique_root (higham9_16_fosterQShift_continuous m a)
+    (higham9_16_fosterQShift_strictMonoOn m ha)
+    (higham9_16_fosterQShift_zero m a) hC
+    (le_trans zero_le_one (le_max_left 1 C))
+    (higham9_16_fosterQShift_witness m ha C)
+
+/-- **Foster (A.6)**, the shifted root `p*` (junk `0` outside the valid
+parameter range). -/
+noncomputable def higham9_16_fosterPStar (m : ℕ) (a C : ℝ) : ℝ :=
+  if h : 0 ≤ a ∧ 0 < C then
+    (higham9_16_existsUnique_fosterQShift_root m h.1 h.2).choose
+  else 0
+
+lemma higham9_16_fosterPStar_spec {m : ℕ} {a C : ℝ} (ha : 0 ≤ a)
+    (hC : 0 < C) :
+    0 ≤ higham9_16_fosterPStar m a C ∧
+      higham9_16_fosterQShift m a (higham9_16_fosterPStar m a C) = C := by
+  unfold higham9_16_fosterPStar
+  rw [dif_pos ⟨ha, hC⟩]
+  exact (higham9_16_existsUnique_fosterQShift_root m ha hC).choose_spec.1
+
+lemma higham9_16_fosterPStar_unique {m : ℕ} {a C : ℝ} (ha : 0 ≤ a)
+    (hC : 0 < C) {t : ℝ} (ht0 : 0 ≤ t)
+    (ht : higham9_16_fosterQShift m a t = C) :
+    t = higham9_16_fosterPStar m a C := by
+  unfold higham9_16_fosterPStar
+  rw [dif_pos ⟨ha, hC⟩]
+  exact (higham9_16_existsUnique_fosterQShift_root m ha hC).choose_spec.2 t
+    ⟨ht0, ht⟩
+
+/-- **Foster (A.7) with `r = 0` / the band-1 value**: the equality-case
+maximum `V(k, C) = t_(k-1-prefix) * (1 + q)` with `q` the `r = 1` band root.
+At the chapter constant this is exactly `t_k`. -/
+noncomputable def higham9_16_fosterV (k : ℕ) (C : ℝ) : ℝ :=
+  higham9_16_fosterT (k - 1) * (1 + higham9_16_fosterQ k 1 C)
+
+/-- At the chapter constant `sqrt(k^k)` the band-1 value is `t_k`. -/
+lemma higham9_16_fosterV_chapter {k : ℕ} (hk : 2 ≤ k) :
+    higham9_16_fosterV k (Real.sqrt ((k : ℝ) ^ k)) =
+      higham9_16_fosterT k := by
+  unfold higham9_16_fosterV
+  rw [higham9_16_fosterQ_one_sqrt_eq_fosterS hk]
+  have hrec := higham9_16_fosterT_succ (n := k - 1) (by omega)
+  rw [show k - 1 + 1 = k from by omega] at hrec
+  exact hrec.symm
+
+/-- The band-1 value is positive. -/
+lemma higham9_16_fosterV_pos (k : ℕ) {C : ℝ} (hC : 0 < C) :
+    0 < higham9_16_fosterV k C := by
+  unfold higham9_16_fosterV
+  apply mul_pos (higham9_16_fosterT_pos (k - 1))
+  have := higham9_16_fosterQ_pos (k := k) (r := 1) le_rfl hC
+  linarith
+
+/-- The band-1 value is monotone in the constant. -/
+lemma higham9_16_fosterV_mono_const {k : ℕ} {C₁ C₂ : ℝ} (hC₁ : 0 < C₁)
+    (hC₁₂ : C₁ ≤ C₂) :
+    higham9_16_fosterV k C₁ ≤ higham9_16_fosterV k C₂ := by
+  unfold higham9_16_fosterV
+  apply mul_le_mul_of_nonneg_left ?_
+    (le_of_lt (higham9_16_fosterT_pos (k - 1)))
+  have := higham9_16_fosterQ_mono_const (k := k) (r := 1) le_rfl hC₁ hC₁₂
+  linarith
+
+/-- **Foster's case-1 boundary**: the last free variable is in the first
+band exactly when the sharpened constant still dominates the standard one:
+`sqrt(k^k) * t (1+t)^k ≤ C ↔ t ≤ fosterQ (k+1) 1 C` (for `t ≥ 0`). -/
+lemma higham9_16_case1_iff {k : ℕ} {C t : ℝ} (hC : 0 < C) (ht : 0 ≤ t) :
+    Real.sqrt ((k : ℝ) ^ k) * (t * (1 + t) ^ k) ≤ C ↔
+      t ≤ higham9_16_fosterQ (k + 1) 1 C := by
+  have hstage : higham9_16_fosterQStage (k + 1) 1 t =
+      Real.sqrt ((k : ℝ) ^ k) * (t * (1 + t) ^ k) := by
+    unfold higham9_16_fosterQStage
+    simp only [Nat.add_sub_cancel, Nat.cast_one, pow_one]
+    ring_nf
+  constructor
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have hmono := higham9_16_fosterQStage_strictMonoOn (k + 1) 1 le_rfl
+      (Set.mem_Ici.mpr (higham9_16_fosterQ_nonneg (k := k + 1) le_rfl hC))
+      (Set.mem_Ici.mpr ht) hgt
+    rw [higham9_16_fosterQ_eq (k := k + 1) le_rfl hC, hstage] at hmono
+    linarith
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [← hstage, heq, higham9_16_fosterQ_eq (k := k + 1) le_rfl hC]
+    · have hmono := higham9_16_fosterQStage_strictMonoOn (k + 1) 1 le_rfl
+        (Set.mem_Ici.mpr ht)
+        (Set.mem_Ici.mpr (higham9_16_fosterQ_nonneg (k := k + 1) le_rfl hC))
+        hlt
+      rw [higham9_16_fosterQ_eq (k := k + 1) le_rfl hC, hstage] at hmono
+      linarith
+
+
+/-! ## Equation (9.16) / Foster (A.5)-(A.8): the band index and value -/
+
+/-- **Foster (A.5) band index**: the number of band roots strictly below the
+fixed tail `P`.  By Lemma A.3 the roots increase in `r`, so this counts the
+band containing `P` (`0` means `P ≤ q_k`, Foster's equality case). -/
+noncomputable def higham9_16_fosterBandIdx (k : ℕ) (C P : ℝ) : ℕ :=
+  ((Finset.Icc 1 k).filter
+    (fun r => higham9_16_fosterQ k r C < P)).card
+
+/-- The band index vanishes on the first band. -/
+lemma higham9_16_fosterBandIdx_eq_zero {k : ℕ} {C P : ℝ}
+    (hP : P ≤ higham9_16_fosterQ k 1 C)
+    (hmono : ∀ r ∈ Finset.Icc 1 k,
+      higham9_16_fosterQ k 1 C ≤ higham9_16_fosterQ k r C) :
+    higham9_16_fosterBandIdx k C P = 0 := by
+  unfold higham9_16_fosterBandIdx
+  rw [Finset.card_eq_zero]
+  apply Finset.filter_false_of_mem
+  intro r hr
+  push_neg
+  exact le_trans hP (hmono r hr)
+
+/-- The band index vanishes at `P = 0`. -/
+lemma higham9_16_fosterBandIdx_zero_of_tail_zero {k : ℕ} {C : ℝ}
+    (hC : 0 < C) :
+    higham9_16_fosterBandIdx k C 0 = 0 := by
+  unfold higham9_16_fosterBandIdx
+  rw [Finset.card_eq_zero]
+  apply Finset.filter_false_of_mem
+  intro r hr
+  push_neg
+  exact higham9_16_fosterQ_nonneg (k := k) (Finset.mem_Icc.mp hr).1 hC
+
+/-- **Foster (A.5)-(A.8), the band value function** `M(k, C, P)`: the claimed
+maximum of `p_1` over the feasible set of Lemma A.2.  For band index
+`j ≤ k-2` this is the (A.7) formula `t_(k-j-1)-prefix × (1 + jP + p*)` with
+`p*` the (A.6) shifted root at constant `C/P^j`; for `j = k-1` it is the
+(A.8) value `C/P^(k-1)`. -/
+noncomputable def higham9_16_fosterBandValue (k : ℕ) (C P : ℝ) : ℝ :=
+  if higham9_16_fosterBandIdx k C P + 2 ≤ k then
+    higham9_16_fosterT (k - higham9_16_fosterBandIdx k C P - 1) *
+      (1 + (higham9_16_fosterBandIdx k C P : ℝ) * P +
+        higham9_16_fosterPStar (k - higham9_16_fosterBandIdx k C P - 1)
+          (1 + (higham9_16_fosterBandIdx k C P : ℝ) * P)
+          (C / P ^ higham9_16_fosterBandIdx k C P))
+  else
+    C / P ^ (k - 1)
+
+/-- On the first band (`P = 0` in particular) the band value is the
+equality-case value `V(k, C)` (for `k ≥ 2`). -/
+lemma higham9_16_fosterBandValue_of_idx_zero {k : ℕ} (hk : 2 ≤ k) {C P : ℝ}
+    (hC : 0 < C)
+    (hidx : higham9_16_fosterBandIdx k C P = 0) :
+    higham9_16_fosterBandValue k C P = higham9_16_fosterV k C := by
+  unfold higham9_16_fosterBandValue
+  rw [hidx]
+  rw [if_pos (by omega : 0 + 2 ≤ k)]
+  simp only [Nat.cast_zero, zero_mul, add_zero, pow_zero, Nat.sub_zero,
+    div_one]
+  unfold higham9_16_fosterV
+  congr 1
+  -- the shifted root at `a = 1` is the `r = 1` band root
+  have hshift_eq : ∀ p : ℝ, higham9_16_fosterQShift (k - 1) 1 p =
+      higham9_16_fosterQStage k 1 p := by
+    intro p
+    unfold higham9_16_fosterQShift higham9_16_fosterQStage
+    simp only [Nat.cast_one, pow_one, one_mul]
+  have hq_spec := higham9_16_fosterQ_spec (k := k) (r := 1) le_rfl hC
+  have huniq := higham9_16_fosterPStar_unique (m := k - 1) (a := 1)
+    (by norm_num) hC hq_spec.1 (by rw [hshift_eq]; exact hq_spec.2)
+  rw [← huniq]
+
 end LeanFpAnalysis.FP
