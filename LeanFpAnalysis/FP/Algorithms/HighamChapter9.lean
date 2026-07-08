@@ -108779,4 +108779,144 @@ lemma higham9_16_fosterBandValue_hat_compose {k : ℕ} (hk : 1 ≤ k)
     rw [hsplit, htk]
     field_simp
 
+
+/-! ## Equation (9.16) / Foster (A.17) replacement: the `phi` toolkit -/
+
+/-- Discrete convexity bound: `y^j - x^j ≥ j x^(j-1) (y - x)` for
+`0 ≤ x ≤ y`. -/
+lemma higham9_16_pow_sub_pow_ge {j : ℕ} {x y : ℝ} (hx : 0 ≤ x)
+    (hxy : x ≤ y) :
+    (j : ℝ) * x ^ (j - 1) * (y - x) ≤ y ^ j - x ^ j := by
+  have hgeom := geom_sum₂_mul y x j
+  rw [← hgeom]
+  apply mul_le_mul_of_nonneg_right ?_ (by linarith)
+  calc (j : ℝ) * x ^ (j - 1) =
+      ∑ _i ∈ Finset.range j, x ^ (j - 1) := by
+        rw [Finset.sum_const, Finset.card_range]
+        ring
+    _ ≤ ∑ i ∈ Finset.range j, y ^ i * x ^ (j - 1 - i) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hij : i < j := Finset.mem_range.mp hi
+        calc x ^ (j - 1) = x ^ i * x ^ (j - 1 - i) := by
+              rw [← pow_add]
+              congr 1
+              omega
+          _ ≤ y ^ i * x ^ (j - 1 - i) := by
+              apply mul_le_mul_of_nonneg_right
+                (pow_le_pow_left₀ hx hxy i) (by positivity)
+
+/-- **Foster (A.17) replacement, zone-1 monotonicity**: the profile
+`phi(x) = (a - jx) x^j` is strictly increasing on `[0, a/(j+1)]`. -/
+lemma higham9_16_phi_strictMono {j : ℕ} (hj : 1 ≤ j) {a x y : ℝ}
+    (hx : 0 ≤ x) (hxy : x < y) (hy : y * ((j : ℝ) + 1) ≤ a) :
+    (a - (j : ℝ) * x) * x ^ j < (a - (j : ℝ) * y) * y ^ j := by
+  have hy0 : 0 < y := lt_of_le_of_lt hx hxy
+  have hay : y ≤ a - (j : ℝ) * y := by nlinarith
+  rcases eq_or_lt_of_le hx with rfl | hx_pos
+  · -- `x = 0`
+    rw [zero_pow (by omega : j ≠ 0), mul_zero]
+    apply mul_pos (by linarith) (by positivity)
+  · -- `x > 0`
+    have hkey := higham9_16_pow_sub_pow_ge (le_of_lt hx_pos)
+      (le_of_lt hxy) (j := j)
+    have hexpand : (a - (j : ℝ) * y) * y ^ j - (a - (j : ℝ) * x) * x ^ j =
+        (a - (j : ℝ) * y) * (y ^ j - x ^ j) -
+          (j : ℝ) * (y - x) * x ^ j := by
+      ring
+    have hstep1 : (a - (j : ℝ) * y) * ((j : ℝ) * x ^ (j - 1) * (y - x)) ≤
+        (a - (j : ℝ) * y) * (y ^ j - x ^ j) := by
+      apply mul_le_mul_of_nonneg_left hkey
+      linarith
+    have hxpow : x ^ j = x ^ (j - 1) * x := by
+      conv_lhs => rw [show j = (j - 1) + 1 from by omega]
+      rw [pow_succ]
+    have hfinal : 0 < (a - (j : ℝ) * y) * ((j : ℝ) * x ^ (j - 1) * (y - x)) -
+        (j : ℝ) * (y - x) * x ^ j := by
+      rw [hxpow]
+      have hfactor : (a - (j : ℝ) * y) * ((j : ℝ) * x ^ (j - 1) * (y - x)) -
+          (j : ℝ) * (y - x) * (x ^ (j - 1) * x) =
+          (j : ℝ) * (y - x) * x ^ (j - 1) * ((a - (j : ℝ) * y) - x) := by
+        ring
+      rw [hfactor]
+      have hj_pos : (0 : ℝ) < (j : ℝ) := by exact_mod_cast hj
+      have hpos : (0 : ℝ) < (a - (j : ℝ) * y) - x := by linarith
+      apply mul_pos (mul_pos (mul_pos hj_pos (by linarith)) (by positivity))
+        hpos
+    linarith
+
+/-- **Foster (A.17) replacement, peak bound** (the AM-GM instance):
+`p x^j ≤ ((jx + p)/(j+1))^(j+1)` whenever `0 ≤ x ≤ p`. -/
+lemma higham9_16_phi_le_peak {j : ℕ} (hj : 1 ≤ j) {x p : ℝ} (hx : 0 ≤ x)
+    (hxp : x ≤ p) :
+    p * x ^ j ≤ (((j : ℝ) * x + p) / ((j : ℝ) + 1)) ^ (j + 1) := by
+  have hj1 : (0 : ℝ) < (j : ℝ) + 1 := by positivity
+  set a : ℝ := (j : ℝ) * x + p with ha
+  have hpeak_val : (a - (j : ℝ) * (a / ((j : ℝ) + 1))) *
+      (a / ((j : ℝ) + 1)) ^ j = (a / ((j : ℝ) + 1)) ^ (j + 1) := by
+    have hleft : a - (j : ℝ) * (a / ((j : ℝ) + 1)) = a / ((j : ℝ) + 1) := by
+      field_simp
+      ring
+    rw [hleft, ← pow_succ']
+  have hphi_x : p * x ^ j = (a - (j : ℝ) * x) * x ^ j := by
+    rw [ha]
+    ring_nf
+  rw [hphi_x, ← hpeak_val]
+  rcases eq_or_lt_of_le (show x ≤ a / ((j : ℝ) + 1) from by
+    rw [ha, le_div_iff₀ hj1]
+    nlinarith) with heq | hlt
+  · rw [← heq]
+  · exact le_of_lt (higham9_16_phi_strictMono hj hx hlt (by
+      rw [div_mul_cancel₀ _ (ne_of_gt hj1)]))
+
+/-- Comparison with a shifted root is equivalent to comparison of shifted
+stage values. -/
+lemma higham9_16_le_fosterPStar_iff {m : ℕ} {a C x : ℝ} (ha : 0 ≤ a)
+    (hC : 0 < C) (hx : 0 ≤ x) :
+    x ≤ higham9_16_fosterPStar m a C ↔
+      higham9_16_fosterQShift m a x ≤ C := by
+  have hp := higham9_16_fosterPStar_spec (m := m) ha hC
+  have hmono := higham9_16_fosterQShift_strictMonoOn m ha
+  constructor
+  · intro hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · rw [heq, hp.2]
+    · have := hmono (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr hp.1) hlt
+      rw [hp.2] at this
+      linarith
+  · intro hle
+    by_contra hgt
+    push_neg at hgt
+    have := hmono (Set.mem_Ici.mpr hp.1) (Set.mem_Ici.mpr hx) hgt
+    rw [hp.2] at this
+    linarith
+
+/-- **Foster's in-band characterization**: the (A.6) shifted root dominates
+the tail exactly when the tail is below the next band root:
+`P ≤ p*(P) ↔ P ≤ q^(j+1)`. -/
+lemma higham9_16_fosterPStar_ge_tail_iff {K j : ℕ} (hj : 1 ≤ j)
+    (_hjK : j + 1 ≤ K) {C P : ℝ} (hC : 0 < C) (hP : 0 < P) :
+    P ≤ higham9_16_fosterPStar (K - j - 1) (1 + (j : ℝ) * P) (C / P ^ j) ↔
+      P ≤ higham9_16_fosterQ K (j + 1) C := by
+  have hshift_nonneg : (0 : ℝ) ≤ 1 + (j : ℝ) * P := by positivity
+  have hCP_pos : (0 : ℝ) < C / P ^ j := by positivity
+  rw [higham9_16_le_fosterPStar_iff hshift_nonneg hCP_pos (le_of_lt hP),
+    higham9_16_le_fosterQ_iff (by omega) hC (le_of_lt hP)]
+  -- `QShift (K-j-1) (1+jP) P · P^j = QStage K (j+1) P`
+  have hstage_eq : higham9_16_fosterQStage K (j + 1) P =
+      higham9_16_fosterQShift (K - j - 1) (1 + (j : ℝ) * P) P * P ^ j := by
+    unfold higham9_16_fosterQStage higham9_16_fosterQShift
+    have hsub : K - (j + 1) = K - j - 1 := by omega
+    rw [hsub]
+    have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
+    rw [hcast]
+    have hinner : 1 + ((j : ℝ) + 1) * P = 1 + (j : ℝ) * P + P := by ring
+    rw [hinner]
+    have hpow : P ^ (j + 1) = P * P ^ j := by
+      rw [pow_succ]
+      ring
+    rw [hpow]
+    ring
+  rw [hstage_eq, ← le_div_iff₀ (by positivity : (0 : ℝ) < P ^ j)]
+
 end LeanFpAnalysis.FP
