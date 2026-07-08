@@ -42624,6 +42624,91 @@ theorem higham9_15_rigorous_lu_perturbation_combined_bound {n : ℕ}
   exact higham9_15_rigorous_pathS_endpoint_bound A L U ΔA Linv Uinv hLU
     hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper hpivnz hc hG hg
 
+/-- **Theorem 9.15 / Equation (9.27): separated normalized bounds.**  Under
+the Barrlund smallness hypotheses, for any exact LU certificate
+`A + ΔA = L'·U'` the two normalized factor perturbations are *individually*
+bounded by the small-branch quantity — the shape of Higham's displayed
+componentwise bound (9.27):
+`‖L⁻¹(L'−L)‖_F ≤ (1−√(1−4‖G‖_F))/2` and
+`‖(U'−U)U⁻¹‖_F ≤ (1−√(1−4‖G‖_F))/2`.
+
+These follow from the combined bound `higham9_15_rigorous_lu_perturbation_
+combined_bound` because `L⁻¹(L'−L)` is strictly lower triangular and
+`(U'−U)U⁻¹` is upper triangular, so each is a projection (stril / triu) of
+their sum and is therefore Frobenius-dominated by it. -/
+theorem higham9_15_rigorous_lu_perturbation_split_bounds {n : ℕ}
+    (A L U ΔA Linv Uinv : Matrix (Fin n) (Fin n) ℝ)
+    (hLU : L * U = A)
+    (hL_diag : ∀ i : Fin n, L i i = 1)
+    (hL : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hU : ∀ i j : Fin n, j.val < i.val → U i j = 0)
+    (hLinv : Linv * L = 1)
+    (hUinv : U * Uinv = 1)
+    (hLinv_lower : ∀ i j : Fin n, i.val < j.val → Linv i j = 0)
+    (hUinv_upper : ∀ i j : Fin n, j.val < i.val → Uinv i j = 0)
+    (hpivnz : ∀ i : Fin n, U i i ≠ 0)
+    {c : ℝ} (hc : c < 1)
+    (hG : opNorm2Le (fun i j : Fin n => (Linv * ΔA * Uinv) i j) c)
+    (hg : frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ))
+      < 1 / 4)
+    {L' U' : Fin n → Fin n → ℝ}
+    (hLU' : LUFactSpec n (fun i j => A i j + ΔA i j) L' U') :
+    frobNormRect ((Linv * (Matrix.of L' - L) : Matrix (Fin n) (Fin n) ℝ))
+        ≤ (1 - Real.sqrt (1 - 4 *
+            frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2
+      ∧ frobNormRect (((Matrix.of U' - U) * Uinv : Matrix (Fin n) (Fin n) ℝ))
+        ≤ (1 - Real.sqrt (1 - 4 *
+            frobNormRect ((Linv * ΔA * Uinv : Matrix (Fin n) (Fin n) ℝ)))) / 2 := by
+  classical
+  set ΔL : Matrix (Fin n) (Fin n) ℝ := Matrix.of L' - L with hΔL
+  set ΔU : Matrix (Fin n) (Fin n) ℝ := Matrix.of U' - U with hΔU
+  set X : Matrix (Fin n) (Fin n) ℝ := Linv * ΔL with hX
+  set Y : Matrix (Fin n) (Fin n) ℝ := ΔU * Uinv with hY
+  -- triangular structure of ΔL, ΔU
+  have hΔL_strict : ∀ i j : Fin n, i.val ≤ j.val → ΔL i j = 0 := by
+    intro i j hij
+    rcases eq_or_lt_of_le hij with heq | hlt
+    · have : i = j := Fin.ext heq
+      subst this
+      simp only [hΔL, Matrix.sub_apply, Matrix.of_apply]
+      rw [hLU'.L_diag i, hL_diag i, sub_self]
+    · simp only [hΔL, Matrix.sub_apply, Matrix.of_apply]
+      rw [hLU'.L_upper_zero i j hlt, hL i j hlt, sub_self]
+  have hΔU_upper : ∀ i j : Fin n, j.val < i.val → ΔU i j = 0 := by
+    intro i j hij
+    simp only [hΔU, Matrix.sub_apply, Matrix.of_apply]
+    rw [hLU'.U_lower_zero i j hij, hU i j hij, sub_self]
+  obtain ⟨hXtri', hYtri'⟩ :=
+    higham9_15_normalized_triangular_support_of_factor_triangularity
+      Linv Uinv ΔL ΔU hLinv_lower hΔL_strict hΔU_upper hUinv_upper
+  have hXtri : ∀ i j : Fin n, i.val ≤ j.val → X i j = 0 := by
+    intro i j hij
+    have := hXtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hX] using this
+  have hYtri : ∀ i j : Fin n, j.val < i.val → Y i j = 0 := by
+    intro i j hij
+    have := hYtri' i j hij
+    simpa [rectMatMul, Matrix.mul_apply, hY] using this
+  have hcombined := higham9_15_rigorous_lu_perturbation_combined_bound
+    A L U ΔA Linv Uinv hLU hL_diag hL hU hLinv hUinv hLinv_lower hUinv_upper
+    hpivnz hc hG hg hLU'
+  -- ‖X‖ ≤ ‖X+Y‖ ≤ bound, ‖Y‖ ≤ ‖X+Y‖ ≤ bound
+  have hXeq := higham9_15_strilPart_add_strictLower_upper X Y hXtri hYtri
+  have hYeq := higham9_15_triuPart_add_strictLower_upper X Y hXtri hYtri
+  have hXle : frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    calc frobNormRect (X : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_strilPart (X + Y)) := by rw [hXeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_strilPart_le (X + Y)
+  have hYle : frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+      ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) := by
+    calc frobNormRect (Y : Matrix (Fin n) (Fin n) ℝ)
+        = frobNormRect (higham9_15_triuPart (X + Y)) := by rw [hYeq]
+      _ ≤ frobNormRect ((X + Y : Matrix (Fin n) (Fin n) ℝ)) :=
+          higham9_15_frobNormRect_triuPart_le (X + Y)
+  exact ⟨le_trans hXle hcombined, le_trans hYle hcombined⟩
+
 /-- **Theorem 9.15 support**, residual identity for the componentwise-sign
 normalized split: `I - Gtilde = (I - X)(I - Y)` implies
 `Gtilde + XY = X + Y`. -/
