@@ -108505,4 +108505,64 @@ theorem higham9_16_fosterQ_lt_succ :
             simp only at this
             linarith
 
+
+/-! ## Equation (9.16) / Foster Lemma A.2: assembled case-1 step -/
+
+/-- The one-dimensional band value is the constant itself. -/
+lemma higham9_16_fosterBandValue_one (C P : ℝ) :
+    higham9_16_fosterBandValue 1 C P = C := by
+  unfold higham9_16_fosterBandValue
+  rw [if_neg (by omega : ¬ (higham9_16_fosterBandIdx 1 C P + 2 ≤ 1))]
+  simp
+
+/-- With Lemma A.3, the first band root is the least band root. -/
+lemma higham9_16_fosterQ_one_le {k : ℕ} (hk : 2 ≤ k) {C : ℝ} (hC : 0 < C)
+    (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k)) {r : ℕ} (hr1 : 1 ≤ r)
+    (hrk : r ≤ k) :
+    higham9_16_fosterQ k 1 C ≤ higham9_16_fosterQ k r C := by
+  induction r with
+  | zero => omega
+  | succ n ihn =>
+      rcases Nat.eq_zero_or_pos n with rfl | hn
+      · exact le_rfl
+      · have h1 := ihn (by omega) (by omega)
+        have h2 := higham9_16_fosterQ_lt_succ k hk C hC hCle n (by omega)
+          (by omega)
+        linarith
+
+/-- With Lemma A.3, the band index vanishes whenever the tail is below the
+first band root. -/
+lemma higham9_16_fosterBandIdx_eq_zero_of_le_first {k : ℕ} (hk : 2 ≤ k)
+    {C P : ℝ} (hC : 0 < C) (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k))
+    (hP : P ≤ higham9_16_fosterQ k 1 C) :
+    higham9_16_fosterBandIdx k C P = 0 :=
+  higham9_16_fosterBandIdx_eq_zero hP (fun _r hr =>
+    higham9_16_fosterQ_one_le hk hC hCle (Finset.mem_Icc.mp hr).1
+      (Finset.mem_Icc.mp hr).2)
+
+/-- **Foster Lemma A.2 induction step, case 1, assembled**: when the last
+free variable satisfies the case-1 condition, the head is bounded by the
+full band value at the tail `P`. -/
+lemma higham9_16_fosterA2_step_case1 {k : ℕ} (hk : 1 ≤ k) {C P : ℝ}
+    {p : Fin (k + 1) → ℝ} (hC : 0 < C)
+    (hCle : C ≤ Real.sqrt (((k + 1 : ℕ) : ℝ) ^ (k + 1)))
+    (hP : 0 ≤ P)
+    (hfeas : higham9_16_FosterFeasible (k + 1) C P p)
+    (hcase1 : Real.sqrt ((k : ℝ) ^ k) *
+      (p (Fin.last k) * (1 + p (Fin.last k)) ^ k) ≤ C)
+    (hIH : ∀ p' : Fin k → ℝ,
+      higham9_16_FosterFeasible k (Real.sqrt ((k : ℝ) ^ k))
+        (p (Fin.last k) / (1 + p (Fin.last k))) p' →
+      p' ⟨0, hk⟩ ≤ higham9_16_fosterT k) :
+    p 0 ≤ higham9_16_fosterBandValue (k + 1) C P := by
+  have ht0 : 0 ≤ p (Fin.last k) := le_trans hP (hfeas.2.1 _)
+  have htQ : p (Fin.last k) ≤ higham9_16_fosterQ (k + 1) 1 C :=
+    (higham9_16_case1_iff hC ht0).mp hcase1
+  have hPQ : P ≤ higham9_16_fosterQ (k + 1) 1 C :=
+    le_trans (hfeas.2.1 (Fin.last k)) htQ
+  rw [higham9_16_fosterBandValue_of_idx_zero (by omega : 2 ≤ k + 1) hC
+    (higham9_16_fosterBandIdx_eq_zero_of_le_first (by omega : 2 ≤ k + 1)
+      hC hCle hPQ)]
+  exact higham9_16_fosterA2_case1_slice hk hC hP hfeas hcase1 hIH
+
 end LeanFpAnalysis.FP
