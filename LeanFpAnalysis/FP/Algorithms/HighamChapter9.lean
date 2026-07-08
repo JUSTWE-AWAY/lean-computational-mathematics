@@ -108287,4 +108287,222 @@ lemma higham9_16_fosterA2_case2_reduction {k : ℕ} (hk : 1 ≤ k) {C P : ℝ}
   have hprod := higham9_16_fosterFeasible_rescale_prod hP hfeas ht_pos
   exact ⟨hstd.1, hstd.2.1, le_min hstd.2.2.1 hprod, hstd.2.2.2⟩
 
+
+/-! ## Equation (9.16) / Foster Lemma A.3: general interlacing -/
+
+/-- `x ↦ x/(1+x)` is strictly monotone on `[0, ∞)`. -/
+lemma higham9_16_hat_strictMonoOn :
+    StrictMonoOn (fun x : ℝ => x / (1 + x)) (Set.Ici (0 : ℝ)) := by
+  intro a ha b hb hab
+  simp only [Set.mem_Ici] at ha hb
+  have hda : (0 : ℝ) < 1 + a := by linarith
+  have hdb : (0 : ℝ) < 1 + b := by linarith
+  simp only
+  rw [div_lt_div_iff₀ hda hdb]
+  nlinarith
+
+/-- **Foster (A.22)/(A.25) hat-transfer identity**: the band-stage function
+at level `k`, stage `r+1`, factors through level `k-1`, stage `r`, under
+`x ↦ x/(1+x)`: `QStage_k^(r+1)(x) = QStage_(k-1)^r(x/(1+x)) · x(1+x)^(k-1)`. -/
+lemma higham9_16_fosterQStage_hat_transfer {k r : ℕ} (hrk : r + 1 ≤ k)
+    (x : ℝ) (hx : 0 ≤ x) :
+    higham9_16_fosterQStage k (r + 1) x =
+      higham9_16_fosterQStage (k - 1) r (x / (1 + x)) *
+        (x * (1 + x) ^ (k - 1)) := by
+  have hden : (0 : ℝ) < 1 + x := by linarith
+  have hne : (1 + x) ≠ 0 := ne_of_gt hden
+  have hsub : k - (r + 1) = (k - 1) - r := by omega
+  unfold higham9_16_fosterQStage
+  rw [hsub]
+  have hmob : 1 + (r : ℝ) * (x / (1 + x)) =
+      (1 + ((r + 1 : ℕ) : ℝ) * x) / (1 + x) := by
+    push_cast
+    field_simp
+    ring
+  rw [hmob]
+  have hpow_split : (1 + x) ^ (k - 1) =
+      (1 + x) ^ r * (1 + x) ^ ((k - 1) - r) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  rw [div_pow, div_pow, hpow_split]
+  field_simp
+  ring
+
+/-- **Foster (A.22)**, the hat image of a level-`k` stage-`(r+1)` root is
+the level-`(k-1)` stage-`r` root at the hatted constant. -/
+lemma higham9_16_fosterQ_hat {k r : ℕ} (hr : 1 ≤ r) (hrk : r + 1 ≤ k)
+    {C : ℝ} (hC : 0 < C) :
+    higham9_16_fosterQ k (r + 1) C /
+        (1 + higham9_16_fosterQ k (r + 1) C) =
+      higham9_16_fosterQ (k - 1) r
+        (C / (higham9_16_fosterQ k (r + 1) C *
+          (1 + higham9_16_fosterQ k (r + 1) C) ^ (k - 1))) := by
+  set u := higham9_16_fosterQ k (r + 1) C with hu
+  have hu_pos : 0 < u := higham9_16_fosterQ_pos (k := k) (by omega) hC
+  have hden : (0 : ℝ) < 1 + u := by linarith
+  have hChat_pos : 0 < C / (u * (1 + u) ^ (k - 1)) := by positivity
+  apply higham9_16_fosterQ_unique hr hChat_pos
+    (div_nonneg (le_of_lt hu_pos) (le_of_lt hden))
+  have htrans := higham9_16_fosterQStage_hat_transfer hrk u (le_of_lt hu_pos)
+  have hueq : higham9_16_fosterQStage k (r + 1) u = C :=
+    higham9_16_fosterQ_eq (k := k) (by omega) hC
+  rw [hueq] at htrans
+  rw [eq_div_iff (ne_of_gt (by positivity : (0:ℝ) < u * (1 + u) ^ (k - 1)))]
+  exact htrans.symm
+
+/-- **Foster Lemma A.3 (A.18)**, general interlacing of the band roots:
+for `2 ≤ k`, `0 < C ≤ sqrt(k^k)` and `1 ≤ r`, `r + 1 ≤ k`,
+`q^(r) < q^(r+1)` — in Foster's indexing `q_(k+1) < q_k < ⋯ < q_1`. -/
+theorem higham9_16_fosterQ_lt_succ :
+    ∀ k : ℕ, 2 ≤ k → ∀ C : ℝ, 0 < C → C ≤ Real.sqrt ((k : ℝ) ^ k) →
+      ∀ r : ℕ, 1 ≤ r → r + 1 ≤ k →
+        higham9_16_fosterQ k r C < higham9_16_fosterQ k (r + 1) C := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ihk =>
+    intro hk C hC hCle r hr hrk
+    induction r using Nat.strong_induction_on with
+    | _ r ihr =>
+      rcases eq_or_lt_of_le hr with heq | hr2
+      · -- `r = 1`: the proved base step
+        rw [← heq]
+        exact higham9_16_fosterQ_one_lt_two hk hC hCle
+      · -- `r ≥ 2`: Foster's hatted induction step
+        have hr1 : 2 ≤ r := hr2
+        have hk3 : 3 ≤ k := by omega
+        -- the chain `q^(1) ≤ q^(r-1) < q^(r)`
+        have hchain : ∀ j, 1 ≤ j → j ≤ r →
+            higham9_16_fosterQ k 1 C ≤ higham9_16_fosterQ k j C := by
+          intro j hj1 hjr
+          induction j with
+          | zero => omega
+          | succ n ihn =>
+              rcases Nat.eq_zero_or_pos n with rfl | hn
+              · exact le_rfl
+              · have h1 := ihn (by omega) (by omega)
+                have h2 := ihr n (by omega) (by omega) (by omega)
+                linarith
+        have hq1_lt_u : higham9_16_fosterQ k 1 C <
+            higham9_16_fosterQ k r C := by
+          have h1 := hchain (r - 1) (by omega) (by omega)
+          have h2 := ihr (r - 1) (by omega) (by omega) (by omega)
+          rw [show r - 1 + 1 = r from by omega] at h2
+          linarith
+        -- notation
+        set q₁ := higham9_16_fosterQ k 1 C with hq₁
+        set u := higham9_16_fosterQ k r C with hu
+        set w := higham9_16_fosterQ k (r + 1) C with hw
+        have hq₁_pos : 0 < q₁ := higham9_16_fosterQ_pos (k := k) le_rfl hC
+        have hu_pos : 0 < u := lt_trans hq₁_pos hq1_lt_u
+        have hw_pos : 0 < w :=
+          higham9_16_fosterQ_pos (k := k) (by omega) hC
+        have hdu : (0 : ℝ) < 1 + u := by linarith
+        have hdw : (0 : ℝ) < 1 + w := by linarith
+        -- the hatted constant and its bound
+        set Chat := C / (u * (1 + u) ^ (k - 1)) with hChat
+        have hChat_pos : 0 < Chat := by
+          rw [hChat]
+          positivity
+        -- `C = sqrt((k-1)^(k-1)) q₁ (1+q₁)^(k-1)` from the stage-1 relation
+        have hq₁_rel : Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1)) *
+            (q₁ * (1 + q₁) ^ (k - 1)) = C := by
+          have h := higham9_16_fosterQ_eq (k := k) (r := 1) le_rfl hC
+          rw [← hq₁] at h
+          unfold higham9_16_fosterQStage at h
+          rw [show k - 1 = k - 1 from rfl] at h
+          calc Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1)) *
+              (q₁ * (1 + q₁) ^ (k - 1))
+              = Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1)) * q₁ ^ 1 *
+                (1 + ((1 : ℕ) : ℝ) * q₁) ^ (k - 1) := by
+                push_cast
+                ring
+            _ = C := h
+        -- the stage function `x(1+x)^(k-1)` is strictly monotone (fosterStage k)
+        have hstage_mono : q₁ * (1 + q₁) ^ (k - 1) <
+            u * (1 + u) ^ (k - 1) := by
+          have := higham9_16_fosterStage_strictMonoOn k
+            (Set.mem_Ici.mpr (le_of_lt hq₁_pos))
+            (Set.mem_Ici.mpr (le_of_lt hu_pos)) hq1_lt_u
+          unfold higham9_16_fosterStage at this
+          exact this
+        have hChat_lt : Chat < Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1)) := by
+          rw [hChat, div_lt_iff₀ (by positivity)]
+          calc C = Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1)) *
+              (q₁ * (1 + q₁) ^ (k - 1)) := hq₁_rel.symm
+            _ < Real.sqrt (((k - 1 : ℕ) : ℝ) ^ (k - 1)) *
+                (u * (1 + u) ^ (k - 1)) := by
+                apply mul_lt_mul_of_pos_left hstage_mono
+                exact lt_of_lt_of_le one_pos
+                  (by simpa using
+                    higham9_16_fosterQStage_sqrt_ge_one k 1)
+        -- cast bridge for the level-(k-1) chapter constant
+        have hcast : (((k - 1 : ℕ) : ℝ)) ^ (k - 1) =
+            ((k - 1 : ℕ) : ℝ) ^ (k - 1) := rfl
+        -- hat images
+        have hu_hat := higham9_16_fosterQ_hat (k := k) (r := r - 1)
+          (by omega) (by omega) hC
+        rw [show r - 1 + 1 = r from by omega, ← hu] at hu_hat
+        -- `w̃` satisfies the level-(k-1) stage-r relation at `h(w)`
+        have hw_trans := higham9_16_fosterQStage_hat_transfer
+          (k := k) (r := r) (by omega) w (le_of_lt hw_pos)
+        have hw_eq : higham9_16_fosterQStage k (r + 1) w = C :=
+          higham9_16_fosterQ_eq (k := k) (by omega) hC
+        rw [hw_eq] at hw_trans
+        -- case split on `w̃` versus `q̂ := fosterQ (k-1) r Chat`
+        set qhat := higham9_16_fosterQ (k - 1) r Chat with hqhat
+        rcases lt_or_ge (w / (1 + w)) qhat with hcase | hcase
+        · -- `w̃ < q̂`: the stage value at `w̃` is below `Chat`, so `h(w) < h(u)`
+          have hmono := higham9_16_fosterQStage_strictMonoOn (k - 1) r
+            (by omega)
+            (Set.mem_Ici.mpr (div_nonneg (le_of_lt hw_pos) (le_of_lt hdw)))
+            (Set.mem_Ici.mpr (higham9_16_fosterQ_nonneg (k := k - 1)
+              (by omega) hChat_pos)) hcase
+          rw [higham9_16_fosterQ_eq (k := k - 1) (by omega) hChat_pos]
+            at hmono
+          -- `QStage (k-1) r w̃ = C / (w(1+w)^(k-1))`
+          have hwrel : higham9_16_fosterQStage (k - 1) r (w / (1 + w)) =
+              C / (w * (1 + w) ^ (k - 1)) := by
+            rw [eq_div_iff (ne_of_gt (by positivity :
+              (0:ℝ) < w * (1 + w) ^ (k - 1)))]
+            exact hw_trans.symm
+          rw [hwrel, hChat] at hmono
+          -- `C/(w·) < C/(u·)` forces `u· < w·`, hence `u < w`
+          rw [div_lt_div_iff₀ (by positivity) (by positivity)] at hmono
+          have hlt : u * (1 + u) ^ (k - 1) < w * (1 + w) ^ (k - 1) := by
+            nlinarith
+          by_contra hle
+          push_neg at hle
+          have := higham9_16_fosterStage_strictMonoOn k
+          rcases eq_or_lt_of_le hle with heq2 | hlt2
+          · rw [heq2] at hlt
+            exact lt_irrefl _ hlt
+          · have hmono2 := this (Set.mem_Ici.mpr (le_of_lt hw_pos))
+              (Set.mem_Ici.mpr (le_of_lt hu_pos)) hlt2
+            unfold higham9_16_fosterStage at hmono2
+            linarith
+        · -- `q̂ ≤ w̃`: the outer induction hypothesis gives `û < q̂ ≤ w̃`
+          have hihk := ihk (k - 1) (by omega) (by omega) Chat hChat_pos
+            (by
+              rw [show (((k - 1 : ℕ)) : ℝ) = ((k - 1 : ℕ) : ℝ) from rfl]
+              exact le_of_lt hChat_lt)
+            (r - 1) (by omega) (by omega)
+          rw [show r - 1 + 1 = r from by omega, ← hqhat] at hihk
+          rw [← hChat] at hu_hat
+          have huhat_lt : u / (1 + u) < w / (1 + w) := by
+            calc u / (1 + u) = higham9_16_fosterQ (k - 1) (r - 1) Chat :=
+                hu_hat
+              _ < qhat := hihk
+              _ ≤ w / (1 + w) := hcase
+          by_contra hle
+          push_neg at hle
+          have hmono := higham9_16_hat_strictMonoOn
+          rcases eq_or_lt_of_le hle with heq2 | hlt2
+          · rw [heq2] at huhat_lt
+            exact lt_irrefl _ huhat_lt
+          · have := hmono (Set.mem_Ici.mpr (le_of_lt hw_pos))
+              (Set.mem_Ici.mpr (le_of_lt hu_pos)) hlt2
+            simp only at this
+            linarith
+
 end LeanFpAnalysis.FP
