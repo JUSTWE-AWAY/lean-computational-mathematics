@@ -110092,4 +110092,95 @@ theorem higham9_16_RookPivotGEUTrace_growthFactorEntry_le_fosterT {n : ℕ}
         rw [abs_div, abs_of_pos hAmax, div_le_iff₀ hAmax] at this
         exact this
 
+
+/-! ## Equation (9.16) / Foster Theorem 3: exp/log toolkit -/
+
+/-- `(1+x)^m ≤ e^(m x)` for `x ≥ 0`. -/
+lemma higham9_16_one_add_pow_le_exp {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
+    (1 + x) ^ m ≤ Real.exp ((m : ℝ) * x) := by
+  rw [Real.exp_nat_mul]
+  apply pow_le_pow_left₀ (by linarith)
+  linarith [Real.add_one_le_exp x]
+
+/-- `e^(m·x/(1+x)) ≤ (1+x)^m` for `x ≥ 0` — the elementary lower bound
+`ln(1+x) ≥ x/(1+x)`. -/
+lemma higham9_16_exp_le_one_add_pow {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
+    Real.exp ((m : ℝ) * (x / (1 + x))) ≤ (1 + x) ^ m := by
+  have hden : (0 : ℝ) < 1 + x := by linarith
+  rw [Real.exp_nat_mul]
+  apply pow_le_pow_left₀ (le_of_lt (Real.exp_pos _))
+  -- `e^(x/(1+x)) ≤ 1 + x` ⟺ `x/(1+x) ≤ ln(1+x)`
+  have hlog : x / (1 + x) ≤ Real.log (1 + x) := by
+    have h := Real.log_le_sub_one_of_pos
+      (show (0 : ℝ) < (1 + x)⁻¹ from by positivity)
+    rw [Real.log_inv] at h
+    have hsub : (1 + x)⁻¹ - 1 = -(x / (1 + x)) := by
+      field_simp
+      ring
+    rw [hsub] at h
+    linarith
+  calc Real.exp (x / (1 + x)) ≤ Real.exp (Real.log (1 + x)) :=
+        Real.exp_le_exp.mpr hlog
+    _ = 1 + x := Real.exp_log hden
+
+/-- `C_k ≤ √k · e^(1/2)` for `k ≥ 2`. -/
+lemma higham9_16_fosterStageConst_le_sqrt_mul_exp {k : ℕ} (hk : 2 ≤ k) :
+    higham9_16_fosterStageConst k ≤
+      Real.sqrt (k : ℝ) * Real.exp (1 / 2) := by
+  have hk1R : (0 : ℝ) < (k : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith
+  have hkR : (0 : ℝ) < (k : ℝ) := by linarith
+  have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+    push_cast [Nat.cast_sub (by omega : 1 ≤ k)]
+    ring
+  unfold higham9_16_fosterStageConst
+  rw [hcast]
+  rw [higham9_16_sqrt_pow (le_of_lt hkR) k,
+    higham9_16_sqrt_pow (le_of_lt hk1R) (k - 1)]
+  -- split off one factor of `√k` and compare the rest against `e^(1/2)`
+  have hsplit : Real.sqrt (k : ℝ) ^ k =
+      Real.sqrt (k : ℝ) * Real.sqrt (k : ℝ) ^ (k - 1) := by
+    calc Real.sqrt (k : ℝ) ^ k
+        = Real.sqrt (k : ℝ) ^ (1 + (k - 1)) := by
+          congr 1
+          omega
+      _ = Real.sqrt (k : ℝ) * Real.sqrt (k : ℝ) ^ (k - 1) := by
+          rw [pow_add, pow_one]
+  rw [hsplit, mul_div_assoc]
+  apply mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
+  rw [div_le_iff₀ (by positivity : (0:ℝ) < Real.sqrt ((k:ℝ) - 1) ^ (k-1))]
+  have hbase : Real.sqrt (k : ℝ) =
+      Real.sqrt ((k : ℝ) - 1) * Real.sqrt (1 + 1 / ((k : ℝ) - 1)) := by
+    rw [← Real.sqrt_mul (le_of_lt hk1R)]
+    congr 1
+    field_simp
+    ring
+  have hinner : (0 : ℝ) ≤ 1 / ((k : ℝ) - 1) := by positivity
+  have h1 := higham9_16_one_add_pow_le_exp hinner (k - 1)
+  have hexp_arg : ((k - 1 : ℕ) : ℝ) * (1 / ((k : ℝ) - 1)) = 1 := by
+    rw [hcast]
+    field_simp
+  rw [hexp_arg] at h1
+  have h2 : Real.sqrt (1 + 1 / ((k : ℝ) - 1)) ^ (k - 1) =
+      Real.sqrt ((1 + 1 / ((k : ℝ) - 1)) ^ (k - 1)) :=
+    (higham9_16_sqrt_pow (by linarith) (k - 1)).symm
+  calc Real.sqrt (k : ℝ) ^ (k - 1)
+      = Real.sqrt ((k : ℝ) - 1) ^ (k - 1) *
+        Real.sqrt (1 + 1 / ((k : ℝ) - 1)) ^ (k - 1) := by
+        rw [hbase, mul_pow]
+    _ ≤ Real.sqrt ((k : ℝ) - 1) ^ (k - 1) * Real.exp (1 / 2) := by
+        apply mul_le_mul_of_nonneg_left ?_ (by positivity)
+        rw [h2]
+        calc Real.sqrt ((1 + 1 / ((k : ℝ) - 1)) ^ (k - 1))
+            ≤ Real.sqrt (Real.exp 1) := Real.sqrt_le_sqrt h1
+          _ = Real.exp (1 / 2) := by
+              rw [show Real.exp 1 = Real.exp (1 / 2) ^ 2 from by
+                rw [sq, ← Real.exp_add]
+                congr 1
+                norm_num]
+              exact Real.sqrt_sq (le_of_lt (Real.exp_pos _))
+    _ = Real.exp (1 / 2) * Real.sqrt ((k : ℝ) - 1) ^ (k - 1) := by
+        ring
+
 end LeanFpAnalysis.FP
