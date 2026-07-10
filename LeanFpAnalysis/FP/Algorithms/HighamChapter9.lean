@@ -109621,4 +109621,169 @@ theorem higham9_16_fosterBandValue_antitone {K : ℕ} (hK : 2 ≤ K)
           _ ≤ higham9_16_fosterBandValue K C P :=
               ihn (n - 1) (by omega) e he_pos hPe hidx_e
 
+
+/-! ## Equation (9.16) / Foster Lemma A.2 and Lemma 2 -/
+
+/-- The band value at the chapter constant and zero tail is `t_k`. -/
+lemma higham9_16_fosterBandValue_chapter_zero {k : ℕ} (hk : 1 ≤ k) :
+    higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) 0 =
+      higham9_16_fosterT k := by
+  have hC : (0 : ℝ) < Real.sqrt ((k : ℝ) ^ k) := by
+    apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+    positivity
+  rcases eq_or_lt_of_le hk with h1 | h2
+  · -- `k = 1`
+    rw [← h1]
+    rw [higham9_16_fosterBandValue_one, higham9_16_fosterT_one]
+    norm_num
+  · -- `k ≥ 2`
+    have hk2 : 2 ≤ k := h2
+    rw [higham9_16_fosterBandValue_of_idx_zero hk2 hC
+      (higham9_16_fosterBandIdx_zero_of_tail_zero hC)]
+    exact higham9_16_fosterV_chapter hk2
+
+/-- The band value at the chapter constant is at most `t_k` for any
+nonnegative tail. -/
+lemma higham9_16_fosterBandValue_chapter_le {k : ℕ} (hk : 1 ≤ k) {P : ℝ}
+    (hP : 0 ≤ P) :
+    higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) P ≤
+      higham9_16_fosterT k := by
+  have hC : (0 : ℝ) < Real.sqrt ((k : ℝ) ^ k) := by
+    apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+    positivity
+  rcases eq_or_lt_of_le hk with h1 | h2
+  · -- `k = 1`: the value is the constant itself
+    rw [← h1, higham9_16_fosterBandValue_one, higham9_16_fosterT_one]
+    norm_num
+  · have hk2 : 2 ≤ k := h2
+    rcases eq_or_lt_of_le hP with rfl | hP_pos
+    · rw [higham9_16_fosterBandValue_chapter_zero hk]
+    · calc higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) P
+          ≤ higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) 0 :=
+            higham9_16_fosterBandValue_antitone hk2 hC le_rfl le_rfl _ P
+              hP_pos (le_of_lt hP_pos) rfl
+        _ = higham9_16_fosterT k :=
+            higham9_16_fosterBandValue_chapter_zero hk
+
+/-- **Foster Lemma A.2** (the constrained-maximization upper bound): the
+head of any feasible tuple is bounded by the band value at its tail. -/
+theorem higham9_16_fosterA2 :
+    ∀ k : ℕ, ∀ hk : 1 ≤ k, ∀ C P : ℝ, 0 < C →
+      C ≤ Real.sqrt ((k : ℝ) ^ k) → 0 ≤ P →
+      ∀ p : Fin k → ℝ, higham9_16_FosterFeasible k C P p →
+      p ⟨0, hk⟩ ≤ higham9_16_fosterBandValue k C P := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ihk =>
+    intro hk C P hC hCle hP p hfeas
+    rcases Nat.lt_or_ge k 2 with hk1 | hk2
+    · -- base case `k = 1`
+      have hk_eq : k = 1 := by omega
+      subst hk_eq
+      have h := higham9_16_fosterA2_one hfeas
+      rw [higham9_16_fosterBandValue_one]
+      exact h
+    · -- step: `k = K + 1` with `K ≥ 1`
+      obtain ⟨K, rfl⟩ : ∃ K, k = K + 1 := ⟨k - 1, by omega⟩
+      have hK1 : 1 ≤ K := by omega
+      set t := p (Fin.last K) with htdef
+      have ht0 : 0 ≤ t := le_trans hP (hfeas.2.1 _)
+      have hPt : P ≤ t := hfeas.2.1 _
+      -- the standard-constant induction hypothesis for case 1
+      have hIH_std : ∀ p' : Fin K → ℝ,
+          higham9_16_FosterFeasible K (Real.sqrt ((K : ℝ) ^ K))
+            (t / (1 + t)) p' →
+          p' ⟨0, hK1⟩ ≤ higham9_16_fosterT K := by
+        intro p' hfeas'
+        have hCK : (0 : ℝ) < Real.sqrt ((K : ℝ) ^ K) := by
+          apply Real.sqrt_pos.mpr
+          have : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hK1
+          positivity
+        have hthat0 : (0 : ℝ) ≤ t / (1 + t) := by positivity
+        calc p' ⟨0, hK1⟩
+            ≤ higham9_16_fosterBandValue K (Real.sqrt ((K : ℝ) ^ K))
+              (t / (1 + t)) :=
+              ihk K (by omega) hK1 _ _ hCK le_rfl hthat0 p' hfeas'
+          _ ≤ higham9_16_fosterT K :=
+              higham9_16_fosterBandValue_chapter_le hK1 hthat0
+      by_cases hcase : Real.sqrt ((K : ℝ) ^ K) * (t * (1 + t) ^ K) ≤ C
+      · -- case 1
+        exact higham9_16_fosterA2_step_case1 hK1 hC hCle hP hfeas hcase
+          hIH_std
+      · -- case 2
+        have ht_pos : 0 < t := by
+          rcases eq_or_lt_of_le ht0 with heq | h
+          · exfalso
+            apply hcase
+            rw [← heq]
+            simp only [mul_zero, zero_mul]
+            exact le_of_lt hC
+          · exact h
+        push_neg at hcase
+        have hQ1t : higham9_16_fosterQ (K + 1) 1 C < t := by
+          by_contra hle
+          push_neg at hle
+          have := (higham9_16_case1_iff hC ht0).mpr hle
+          linarith
+        -- rescale
+        have hfeas2 := higham9_16_fosterA2_case2_reduction hK1 hP hfeas
+          ht_pos
+        rw [← htdef] at hfeas2
+        have hChat_lt : C / (t * (1 + t) ^ K) <
+            Real.sqrt ((K : ℝ) ^ K) := by
+          rw [div_lt_iff₀ (by positivity)]
+          linarith [hcase]
+        have hmin_eq : min (Real.sqrt ((K : ℝ) ^ K))
+            (C / (t * (1 + t) ^ K)) = C / (t * (1 + t) ^ K) :=
+          min_eq_right (le_of_lt hChat_lt)
+        rw [hmin_eq] at hfeas2
+        have hChat_pos : (0 : ℝ) < C / (t * (1 + t) ^ K) := by
+          positivity
+        have hthat0 : (0 : ℝ) ≤ t / (1 + t) := by positivity
+        -- induction hypothesis at the sharpened constant
+        have hbound := ihk K (by omega) hK1 _ _ hChat_pos
+          (le_of_lt hChat_lt) hthat0 _ hfeas2
+        -- reassemble the head
+        have hdenne : (1 : ℝ) + t ≠ 0 := by positivity
+        have hzero_eq : ((⟨0, hK1⟩ : Fin K)).castSucc =
+            (⟨0, hk⟩ : Fin (K + 1)) := by
+          apply Fin.ext
+          simp
+        have hp0 : p ⟨0, hk⟩ =
+            (p ((⟨0, hK1⟩ : Fin K)).castSucc / (1 + t)) * (1 + t) := by
+          rw [hzero_eq]
+          rw [div_mul_cancel₀ _ hdenne]
+        calc p ⟨0, hk⟩
+            = (p ((⟨0, hK1⟩ : Fin K)).castSucc / (1 + t)) * (1 + t) := hp0
+          _ ≤ higham9_16_fosterBandValue K (C / (t * (1 + t) ^ K))
+              (t / (1 + t)) * (1 + t) := by
+              apply mul_le_mul_of_nonneg_right hbound (by positivity)
+          _ = higham9_16_fosterBandValue (K + 1) C t := by
+              rw [mul_comm]
+              exact higham9_16_fosterBandValue_hat_compose hK1 hC ht_pos
+                hQ1t
+          _ ≤ higham9_16_fosterBandValue (K + 1) C P := by
+              rcases eq_or_lt_of_le hPt with rfl | hPt'
+              · exact le_refl _
+              · exact higham9_16_fosterBandValue_antitone (by omega) hC
+                  hCle hP _ t ht_pos (le_of_lt hPt') rfl
+
+/-- **Foster Lemma 2** (his eq. (7) upper bound): the head of any feasible
+tuple at the chapter constant `sqrt(n^n)` with zero tail is at most
+`t_n = s_1(1+s_2)⋯(1+s_n)`. -/
+theorem higham9_16_foster_lemma2 {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ}
+    (hfeas : higham9_16_FosterFeasible n (Real.sqrt ((n : ℝ) ^ n)) 0 p) :
+    p ⟨0, hn⟩ ≤ higham9_16_fosterT n := by
+  have hC : (0 : ℝ) < Real.sqrt ((n : ℝ) ^ n) := by
+    apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+    positivity
+  calc p ⟨0, hn⟩
+      ≤ higham9_16_fosterBandValue n (Real.sqrt ((n : ℝ) ^ n)) 0 :=
+        higham9_16_fosterA2 n hn _ _ hC le_rfl le_rfl p hfeas
+    _ = higham9_16_fosterT n :=
+        higham9_16_fosterBandValue_chapter_zero hn
+
 end LeanFpAnalysis.FP
