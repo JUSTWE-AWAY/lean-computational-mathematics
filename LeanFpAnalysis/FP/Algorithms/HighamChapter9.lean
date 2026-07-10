@@ -109152,7 +109152,7 @@ lemma higham9_16_fosterBandIdx_mono {k : ℕ} {C P₁ P₂ : ℝ} (h : P₁ ≤ 
 
 /-- **Band-edge value**: at the edge `e = q^(j+1)`, the band-`(j+1)` shifted
 root is `s_(K-j-1)` times the shift. -/
-lemma higham9_16_fosterPStar_at_edge {K j : ℕ} (hj : 1 ≤ j)
+lemma higham9_16_fosterPStar_at_edge {K j : ℕ}
     (hjK : j + 2 ≤ K) {C : ℝ} (hC : 0 < C) :
     higham9_16_fosterPStar (K - j - 2)
         (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C)
@@ -109210,6 +109210,92 @@ lemma higham9_16_fosterPStar_at_edge {K j : ℕ} (hj : 1 ≤ j)
       e ^ (j + 1)
       = Real.sqrt (((K - j - 1 : ℕ) : ℝ) ^ (K - j - 1)) * e ^ (j + 1) *
         a ^ (K - j - 1) := by ring
+    _ = C := he_eq
+
+
+/-! ## Equation (9.16) / Foster band gluing and band characterization -/
+
+/-- With Lemma A.3 the band roots are monotone in the stage. -/
+lemma higham9_16_fosterQ_mono_stage {k : ℕ} (hk : 2 ≤ k) {C : ℝ}
+    (hC : 0 < C) (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k)) {r r' : ℕ}
+    (hr : 1 ≤ r) (hrr' : r ≤ r') (hr'k : r' ≤ k) :
+    higham9_16_fosterQ k r C ≤ higham9_16_fosterQ k r' C := by
+  induction r' with
+  | zero => omega
+  | succ n ihn =>
+      rcases Nat.lt_or_ge n r with hlt | hge
+      · have : r = n + 1 := by omega
+        rw [this]
+      · have h1 := ihn (by omega) (by omega)
+        have h2 := higham9_16_fosterQ_lt_succ k hk C hC hCle n (by omega)
+          (by omega)
+        linarith
+
+/-- At the right edge of its band, the shifted root equals the edge:
+`p*_j(q^(j+1)) = q^(j+1)`. -/
+lemma higham9_16_fosterPStar_eq_at_edge {K j : ℕ} (hj : 1 ≤ j)
+    (hjK : j + 1 ≤ K) {C : ℝ} (hC : 0 < C) :
+    higham9_16_fosterPStar (K - j - 1)
+        (1 + (j : ℝ) * higham9_16_fosterQ K (j + 1) C)
+        (C / higham9_16_fosterQ K (j + 1) C ^ j) =
+      higham9_16_fosterQ K (j + 1) C := by
+  set e := higham9_16_fosterQ K (j + 1) C with hedef
+  have he_pos : 0 < e := higham9_16_fosterQ_pos (k := K) (by omega) hC
+  apply le_antisymm
+  · exact (higham9_16_fosterPStar_le_tail_iff hj hjK hC he_pos).mpr le_rfl
+  · exact (higham9_16_fosterPStar_ge_tail_iff hj hjK hC he_pos).mpr le_rfl
+
+/-- **Band gluing (if-if edges)**: at the edge `e = q^(j+1)`, the band-`j`
+formula (whose shifted root degenerates to `e`) equals the band-`(j+1)`
+formula. -/
+lemma higham9_16_band_formula_glue {K j : ℕ} (hjK : j + 3 ≤ K) {C : ℝ}
+    (hC : 0 < C) :
+    higham9_16_fosterT (K - j - 1) *
+        (1 + (j : ℝ) * higham9_16_fosterQ K (j + 1) C +
+          higham9_16_fosterQ K (j + 1) C) =
+      higham9_16_fosterT (K - j - 2) *
+        (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C +
+          higham9_16_fosterPStar (K - j - 2)
+            (1 + ((j + 1 : ℕ) : ℝ) * higham9_16_fosterQ K (j + 1) C)
+            (C / higham9_16_fosterQ K (j + 1) C ^ (j + 1))) := by
+  set e := higham9_16_fosterQ K (j + 1) C with hedef
+  rw [higham9_16_fosterPStar_at_edge (by omega : j + 2 ≤ K) hC]
+  rw [← hedef]
+  have hT := higham9_16_fosterT_succ (n := K - j - 2) (by omega)
+  rw [show K - j - 2 + 1 = K - j - 1 from by omega] at hT
+  rw [hT]
+  have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring
+  rw [hcast]
+  ring
+
+/-- **Band gluing (last if-band to the (A.8) band)**: at the edge
+`e = q^(K-1)` the band-`(K-2)` formula equals `C/e^(K-1)`. -/
+lemma higham9_16_band_formula_glue_last {K : ℕ} (hK : 3 ≤ K) {C : ℝ}
+    (hC : 0 < C) :
+    higham9_16_fosterT 1 *
+        (1 + ((K - 2 : ℕ) : ℝ) * higham9_16_fosterQ K (K - 1) C +
+          higham9_16_fosterQ K (K - 1) C) =
+      C / higham9_16_fosterQ K (K - 1) C ^ (K - 1) := by
+  set e := higham9_16_fosterQ K (K - 1) C with hedef
+  have he_pos : 0 < e := higham9_16_fosterQ_pos (k := K) (by omega) hC
+  rw [higham9_16_fosterT_one, one_mul]
+  -- the defining relation of `e` at stage `K-1`
+  have he_eq := higham9_16_fosterQ_eq (k := K) (r := K - 1) (by omega) hC
+  rw [← hedef] at he_eq
+  unfold higham9_16_fosterQStage at he_eq
+  rw [show K - (K - 1) = 1 from by omega] at he_eq
+  simp only [pow_one] at he_eq
+  rw [show (((1 : ℕ) : ℝ)) = (1 : ℝ) from by norm_num, Real.sqrt_one,
+    one_mul] at he_eq
+  -- `e^(K-1) (1 + (K-1) e) = C`
+  rw [eq_div_iff (ne_of_gt (by positivity : (0 : ℝ) < e ^ (K - 1)))]
+  have hcast : ((K - 1 : ℕ) : ℝ) = ((K - 2 : ℕ) : ℝ) + 1 := by
+    push_cast [Nat.cast_sub (by omega : 1 ≤ K), Nat.cast_sub (by omega : 2 ≤ K)]
+    ring
+  calc (1 + ((K - 2 : ℕ) : ℝ) * e + e) * e ^ (K - 1)
+      = e ^ (K - 1) * (1 + ((K - 1 : ℕ) : ℝ) * e) := by
+        rw [hcast]
+        ring
     _ = C := he_eq
 
 end LeanFpAnalysis.FP
