@@ -108894,7 +108894,7 @@ lemma higham9_16_le_fosterPStar_iff {m : ℕ} {a C x : ℝ} (ha : 0 ≤ a)
 /-- **Foster's in-band characterization**: the (A.6) shifted root dominates
 the tail exactly when the tail is below the next band root:
 `P ≤ p*(P) ↔ P ≤ q^(j+1)`. -/
-lemma higham9_16_fosterPStar_ge_tail_iff {K j : ℕ} (hj : 1 ≤ j)
+lemma higham9_16_fosterPStar_ge_tail_iff {K j : ℕ}
     (_hjK : j + 1 ≤ K) {C P : ℝ} (hC : 0 < C) (hP : 0 < P) :
     P ≤ higham9_16_fosterPStar (K - j - 1) (1 + (j : ℝ) * P) (C / P ^ j) ↔
       P ≤ higham9_16_fosterQ K (j + 1) C := by
@@ -109117,7 +109117,7 @@ lemma higham9_16_fosterPStar_le_iff {m : ℕ} {a C x : ℝ} (ha : 0 ≤ a)
     linarith
 
 /-- Mirrored in-band characterization: `p*(P) ≤ P ↔ q^(j+1) ≤ P`. -/
-lemma higham9_16_fosterPStar_le_tail_iff {K j : ℕ} (hj : 1 ≤ j)
+lemma higham9_16_fosterPStar_le_tail_iff {K j : ℕ}
     (_hjK : j + 1 ≤ K) {C P : ℝ} (hC : 0 < C) (hP : 0 < P) :
     higham9_16_fosterPStar (K - j - 1) (1 + (j : ℝ) * P) (C / P ^ j) ≤ P ↔
       higham9_16_fosterQ K (j + 1) C ≤ P := by
@@ -109233,7 +109233,7 @@ lemma higham9_16_fosterQ_mono_stage {k : ℕ} (hk : 2 ≤ k) {C : ℝ}
 
 /-- At the right edge of its band, the shifted root equals the edge:
 `p*_j(q^(j+1)) = q^(j+1)`. -/
-lemma higham9_16_fosterPStar_eq_at_edge {K j : ℕ} (hj : 1 ≤ j)
+lemma higham9_16_fosterPStar_eq_at_edge {K j : ℕ}
     (hjK : j + 1 ≤ K) {C : ℝ} (hC : 0 < C) :
     higham9_16_fosterPStar (K - j - 1)
         (1 + (j : ℝ) * higham9_16_fosterQ K (j + 1) C)
@@ -109242,8 +109242,8 @@ lemma higham9_16_fosterPStar_eq_at_edge {K j : ℕ} (hj : 1 ≤ j)
   set e := higham9_16_fosterQ K (j + 1) C with hedef
   have he_pos : 0 < e := higham9_16_fosterQ_pos (k := K) (by omega) hC
   apply le_antisymm
-  · exact (higham9_16_fosterPStar_le_tail_iff hj hjK hC he_pos).mpr le_rfl
-  · exact (higham9_16_fosterPStar_ge_tail_iff hj hjK hC he_pos).mpr le_rfl
+  · exact (higham9_16_fosterPStar_le_tail_iff hjK hC he_pos).mpr le_rfl
+  · exact (higham9_16_fosterPStar_ge_tail_iff hjK hC he_pos).mpr le_rfl
 
 /-- **Band gluing (if-if edges)**: at the edge `e = q^(j+1)`, the band-`j`
 formula (whose shifted root degenerates to `e`) equals the band-`(j+1)`
@@ -109270,7 +109270,7 @@ lemma higham9_16_band_formula_glue {K j : ℕ} (hjK : j + 3 ≤ K) {C : ℝ}
 
 /-- **Band gluing (last if-band to the (A.8) band)**: at the edge
 `e = q^(K-1)` the band-`(K-2)` formula equals `C/e^(K-1)`. -/
-lemma higham9_16_band_formula_glue_last {K : ℕ} (hK : 3 ≤ K) {C : ℝ}
+lemma higham9_16_band_formula_glue_last {K : ℕ} (hK : 2 ≤ K) {C : ℝ}
     (hC : 0 < C) :
     higham9_16_fosterT 1 *
         (1 + ((K - 2 : ℕ) : ℝ) * higham9_16_fosterQ K (K - 1) C +
@@ -109297,5 +109297,493 @@ lemma higham9_16_band_formula_glue_last {K : ℕ} (hK : 3 ≤ K) {C : ℝ}
         rw [hcast]
         ring
     _ = C := he_eq
+
+
+/-! ## Equation (9.16) / Foster band-index characterization -/
+
+/-- The band filter is an initial segment: with A.3 it equals
+`Icc 1 (bandIdx)`. -/
+lemma higham9_16_fosterBandIdx_filter_eq {k : ℕ} (hk : 2 ≤ k) {C P : ℝ}
+    (hC : 0 < C) (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k)) :
+    (Finset.Icc 1 k).filter
+        (fun r => higham9_16_fosterQ k r C < P) =
+      Finset.Icc 1 (higham9_16_fosterBandIdx k C P) := by
+  classical
+  set F := (Finset.Icc 1 k).filter
+    (fun r => higham9_16_fosterQ k r C < P) with hF
+  set j := higham9_16_fosterBandIdx k C P with hj
+  have hcard : F.card = j := rfl
+  -- downward closure
+  have hdc : ∀ r r' : ℕ, 1 ≤ r → r ≤ r' → r' ∈ F → r ∈ F := by
+    intro r r' hr hrr' hr'
+    rw [hF, Finset.mem_filter, Finset.mem_Icc] at hr' ⊢
+    refine ⟨⟨hr, by omega⟩, ?_⟩
+    calc higham9_16_fosterQ k r C
+        ≤ higham9_16_fosterQ k r' C :=
+          higham9_16_fosterQ_mono_stage hk hC hCle hr hrr' hr'.1.2
+      _ < P := hr'.2
+  -- every member is at most `j`
+  have hub : ∀ r ∈ F, r ≤ j := by
+    intro r hr
+    by_contra hgt
+    push_neg at hgt
+    have hsub : Finset.Icc 1 r ⊆ F := by
+      intro s hs
+      rw [Finset.mem_Icc] at hs
+      exact hdc s r hs.1 hs.2 hr
+    have := Finset.card_le_card hsub
+    rw [Nat.card_Icc] at this
+    omega
+  -- every index up to `j` is a member
+  have hlb : ∀ r : ℕ, 1 ≤ r → r ≤ j → r ∈ F := by
+    intro r hr hrj
+    by_contra hnot
+    have hsub : F ⊆ Finset.Icc 1 (r - 1) := by
+      intro s hs
+      rw [Finset.mem_Icc]
+      have hs1 : 1 ≤ s := by
+        have := (Finset.mem_filter.mp (hF ▸ hs)).1
+        rw [Finset.mem_Icc] at this
+        exact this.1
+      refine ⟨hs1, ?_⟩
+      by_contra hbig
+      push_neg at hbig
+      exact hnot (hdc r s hr (by omega) hs)
+    have := Finset.card_le_card hsub
+    rw [Nat.card_Icc] at this
+    omega
+  ext r
+  rw [Finset.mem_Icc]
+  constructor
+  · intro hr
+    have h1 : 1 ≤ r := by
+      have := (Finset.mem_filter.mp (hF ▸ hr)).1
+      rw [Finset.mem_Icc] at this
+      exact this.1
+    exact ⟨h1, hub r hr⟩
+  · intro hr
+    exact hlb r hr.1 hr.2
+
+/-- **Band membership specification**: the index `j = bandIdx k C P`
+satisfies `j ≤ k`, `q^(j) < P` when `j ≥ 1`, and `P ≤ q^(j+1)` when
+`j < k`. -/
+lemma higham9_16_fosterBandIdx_spec {k : ℕ} (hk : 2 ≤ k) {C P : ℝ}
+    (hC : 0 < C) (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k)) :
+    higham9_16_fosterBandIdx k C P ≤ k ∧
+      (1 ≤ higham9_16_fosterBandIdx k C P →
+        higham9_16_fosterQ k (higham9_16_fosterBandIdx k C P) C < P) ∧
+      (higham9_16_fosterBandIdx k C P < k →
+        P ≤ higham9_16_fosterQ k
+          (higham9_16_fosterBandIdx k C P + 1) C) := by
+  classical
+  have hfe := higham9_16_fosterBandIdx_filter_eq hk hC hCle (P := P)
+  set j := higham9_16_fosterBandIdx k C P with hj
+  have hjk : j ≤ k := by
+    have hcard : ((Finset.Icc 1 k).filter
+        (fun r => higham9_16_fosterQ k r C < P)).card = j := rfl
+    have := Finset.card_filter_le (Finset.Icc 1 k)
+      (fun r => higham9_16_fosterQ k r C < P)
+    rw [hcard, Nat.card_Icc] at this
+    omega
+  refine ⟨hjk, ?_, ?_⟩
+  · intro hj1
+    have hmem : j ∈ Finset.Icc 1 j := by
+      rw [Finset.mem_Icc]
+      omega
+    rw [← hfe, Finset.mem_filter] at hmem
+    exact hmem.2
+  · intro hjlt
+    by_contra hgt
+    push_neg at hgt
+    have hmem : j + 1 ∈ (Finset.Icc 1 k).filter
+        (fun r => higham9_16_fosterQ k r C < P) := by
+      rw [Finset.mem_filter, Finset.mem_Icc]
+      exact ⟨⟨by omega, by omega⟩, hgt⟩
+    rw [hfe, Finset.mem_Icc] at hmem
+    omega
+
+
+/-! ## Equation (9.16) / Foster: global tail antitonicity of the band value -/
+
+/-- The band index at the root `q^(j+1)` is exactly `j`. -/
+lemma higham9_16_fosterBandIdx_at_root {k j : ℕ} (hk : 2 ≤ k)
+    (hjk : j + 1 ≤ k) {C : ℝ} (hC : 0 < C)
+    (hCle : C ≤ Real.sqrt ((k : ℝ) ^ k)) :
+    higham9_16_fosterBandIdx k C (higham9_16_fosterQ k (j + 1) C) = j := by
+  classical
+  unfold higham9_16_fosterBandIdx
+  have hset : (Finset.Icc 1 k).filter
+      (fun r => higham9_16_fosterQ k r C <
+        higham9_16_fosterQ k (j + 1) C) = Finset.Icc 1 j := by
+    ext r
+    rw [Finset.mem_filter, Finset.mem_Icc, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨hr1, hrk⟩, hlt⟩
+      refine ⟨hr1, ?_⟩
+      by_contra hgt
+      push_neg at hgt
+      have := higham9_16_fosterQ_mono_stage hk hC hCle
+        (by omega : 1 ≤ j + 1) (by omega : j + 1 ≤ r) hrk
+      linarith
+    · rintro ⟨hr1, hrj⟩
+      have hrk : r ≤ k := by omega
+      refine ⟨⟨hr1, hrk⟩, ?_⟩
+      have hj1 : 1 ≤ j := by omega
+      calc higham9_16_fosterQ k r C
+          ≤ higham9_16_fosterQ k j C :=
+            higham9_16_fosterQ_mono_stage hk hC hCle hr1 hrj (by omega)
+        _ < higham9_16_fosterQ k (j + 1) C :=
+            higham9_16_fosterQ_lt_succ k hk C hC hCle j hj1 hjk
+  rw [hset, Nat.card_Icc]
+  omega
+
+/-- The band value at the edge `e = q^(j+1)` (whose index is `j`) equals the
+band-`(j+1)` formula shape `fosterT(K-j-1)·(1+j·e+e)`, uniformly. -/
+lemma higham9_16_fosterBandValue_at_root {K j : ℕ} (hK : 2 ≤ K)
+    (hjK : j + 2 ≤ K) {C : ℝ} (hC : 0 < C)
+    (hCle : C ≤ Real.sqrt ((K : ℝ) ^ K)) :
+    higham9_16_fosterBandValue K C (higham9_16_fosterQ K (j + 1) C) =
+      higham9_16_fosterT (K - j - 1) *
+        (1 + (j : ℝ) * higham9_16_fosterQ K (j + 1) C +
+          higham9_16_fosterQ K (j + 1) C) := by
+  set e := higham9_16_fosterQ K (j + 1) C with hedef
+  have hidx_e : higham9_16_fosterBandIdx K C e = j := by
+    rw [hedef]
+    exact higham9_16_fosterBandIdx_at_root hK (by omega) hC hCle
+  unfold higham9_16_fosterBandValue
+  rw [hidx_e]
+  rw [if_pos hjK]
+  have heq := higham9_16_fosterPStar_eq_at_edge (K := K) (j := j)
+    (by omega) hC
+  rw [← hedef] at heq
+  rw [heq]
+
+/-- **Global tail antitonicity of the band value**: for `0 ≤ P ≤ t`,
+`M(K, C, t) ≤ M(K, C, P)`. -/
+theorem higham9_16_fosterBandValue_antitone {K : ℕ} (hK : 2 ≤ K)
+    {C P : ℝ} (hC : 0 < C) (hCle : C ≤ Real.sqrt ((K : ℝ) ^ K))
+    (_hP : 0 ≤ P) :
+    ∀ n : ℕ, ∀ t : ℝ, 0 < t → P ≤ t →
+      higham9_16_fosterBandIdx K C t = n →
+      higham9_16_fosterBandValue K C t ≤
+        higham9_16_fosterBandValue K C P := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ihn =>
+    intro t ht hPt hidx
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · -- band 0 on both sides
+      have hidxP : higham9_16_fosterBandIdx K C P = 0 := by
+        have := higham9_16_fosterBandIdx_mono (k := K) (C := C) hPt
+        omega
+      rw [higham9_16_fosterBandValue_of_idx_zero hK hC hidx,
+        higham9_16_fosterBandValue_of_idx_zero hK hC hidxP]
+    · -- band `n ≥ 1`
+      have hspec := higham9_16_fosterBandIdx_spec hK hC hCle (P := t)
+      rw [hidx] at hspec
+      obtain ⟨hnK, hlow, hhigh⟩ := hspec
+      have hQt : higham9_16_fosterQ K n C < t := hlow hn
+      have hidxP_le : higham9_16_fosterBandIdx K C P ≤ n := by
+        have := higham9_16_fosterBandIdx_mono (k := K) (C := C) hPt
+        omega
+      rcases eq_or_lt_of_le hidxP_le with heq | hlt
+      · -- same band: direct comparison
+        have hspecP := higham9_16_fosterBandIdx_spec hK hC hCle (P := P)
+        rw [heq] at hspecP
+        obtain ⟨_, hlowP, hhighP⟩ := hspecP
+        have hQP : higham9_16_fosterQ K n C < P := hlowP hn
+        have hP_pos : 0 < P :=
+          lt_of_le_of_lt (higham9_16_fosterQ_nonneg (k := K) hn hC) hQP
+        unfold higham9_16_fosterBandValue
+        rw [hidx, heq]
+        by_cases hband : n + 2 ≤ K
+        · rw [if_pos hband, if_pos hband]
+          rcases eq_or_lt_of_le hPt with rfl | hPt'
+          · exact le_refl _
+          · apply mul_le_mul_of_nonneg_left ?_
+              (le_of_lt (higham9_16_fosterT_pos (K - n - 1)))
+            exact higham9_16_fosterBandValue_inband_antitone hn
+              (by omega : 1 ≤ K - n - 1) hC hP_pos hPt'
+              ((higham9_16_fosterPStar_ge_tail_iff (by omega) hC
+                hP_pos).mpr (hhighP (by omega)))
+              ((higham9_16_fosterPStar_ge_tail_iff (by omega) hC
+                ht).mpr (hhigh (by omega)))
+        · rw [if_neg hband, if_neg hband]
+          apply div_le_div_of_nonneg_left (le_of_lt hC) (by positivity)
+          exact pow_le_pow_left₀ (le_of_lt hP_pos) hPt (K - 1)
+      · -- strictly lower band: descend through the left edge `e = q^(n)`
+        set e := higham9_16_fosterQ K n C with hedef
+        have he_pos : 0 < e := higham9_16_fosterQ_pos (k := K) hn hC
+        have hPe : P ≤ e := by
+          have hspecP := higham9_16_fosterBandIdx_spec hK hC hCle (P := P)
+          obtain ⟨hjP, _, hhighP⟩ := hspecP
+          have h1 := hhighP (by omega)
+          have h2 : higham9_16_fosterQ K
+              (higham9_16_fosterBandIdx K C P + 1) C ≤ e := by
+            rw [hedef]
+            exact higham9_16_fosterQ_mono_stage hK hC hCle
+              (by omega) (by omega) (by omega)
+          linarith
+        have hidx_e : higham9_16_fosterBandIdx K C e = n - 1 := by
+          rw [hedef, show n = (n - 1) + 1 from by omega]
+          exact higham9_16_fosterBandIdx_at_root hK (by omega) hC hCle
+        -- `M t ≤ M e`
+        have hstep : higham9_16_fosterBandValue K C t ≤
+            higham9_16_fosterBandValue K C e := by
+          by_cases hband : n + 2 ≤ K
+          · -- if-band: in-band antitone from `e` to `t`, then rewrite via glue
+            have hval_t : higham9_16_fosterBandValue K C t =
+                higham9_16_fosterT (K - n - 1) *
+                  (1 + (n : ℝ) * t + higham9_16_fosterPStar (K - n - 1)
+                    (1 + (n : ℝ) * t) (C / t ^ n)) := by
+              unfold higham9_16_fosterBandValue
+              rw [hidx, if_pos hband]
+            have hval_e := higham9_16_fosterBandValue_at_root (K := K)
+              (j := n - 1) hK (by omega) hC hCle
+            rw [show (n - 1) + 1 = n from by omega, ← hedef] at hval_e
+            have hmono := higham9_16_fosterBandValue_inband_antitone hn
+              (by omega : 1 ≤ K - n - 1) hC he_pos hQt
+              ((higham9_16_fosterPStar_ge_tail_iff (by omega) hC
+                he_pos).mpr (by
+                  rw [hedef]
+                  exact le_of_lt (higham9_16_fosterQ_lt_succ K hK C hC
+                    hCle n hn (by omega))))
+              ((higham9_16_fosterPStar_ge_tail_iff (by omega) hC
+                ht).mpr (hhigh (by omega)))
+            -- the glue: band-`(n-1)` value at `e` equals the band-`n`
+            -- formula with `p* = e`... use `fosterBandValue_at_root` plus
+            -- the (A.14) shape: the in-band bound lands on
+            -- `fosterT(K-n-1)·(1+n·e+p*_n(e))` and `p*_n(e) = e` is false
+            -- in general; instead compare through the value at the edge:
+            -- `formula_n(e) = fosterT(K-(n-1)-1)-shape` is exactly
+            -- the gluing lemma.
+            have hglue := higham9_16_band_formula_glue
+              (K := K) (j := n - 1) (by omega) hC
+            rw [show (n - 1) + 1 = n from by omega, ← hedef] at hglue
+            rw [show K - (n - 1) - 2 = K - n - 1 from by omega] at hglue
+            rw [hval_t, hval_e]
+            calc higham9_16_fosterT (K - n - 1) *
+                (1 + (n : ℝ) * t + higham9_16_fosterPStar (K - n - 1)
+                  (1 + (n : ℝ) * t) (C / t ^ n))
+                ≤ higham9_16_fosterT (K - n - 1) *
+                  (1 + (n : ℝ) * e + higham9_16_fosterPStar (K - n - 1)
+                    (1 + (n : ℝ) * e) (C / e ^ n)) :=
+                  mul_le_mul_of_nonneg_left hmono
+                    (le_of_lt (higham9_16_fosterT_pos (K - n - 1)))
+              _ = higham9_16_fosterT (K - (n - 1) - 1) *
+                  (1 + ((n - 1 : ℕ) : ℝ) * e + e) := by
+                  rw [← hglue]
+          · -- else-band: direct antitonicity to the edge value
+            have hval_t : higham9_16_fosterBandValue K C t =
+                C / t ^ (K - 1) := by
+              unfold higham9_16_fosterBandValue
+              rw [hidx, if_neg hband]
+            -- the edge value in band-`n` shape equals `C/e^(K-1)`:
+            -- for `n = K-1` this is `glue_last`; for `n ≥ K` the band
+            -- index of `t` cannot exceed `K`, and `n ≤ K` forces `n = K`;
+            -- then `e = q^(K)` and the same last-gluing applies at stage
+            -- `K`... but `glue_last` is stated at `e = q^(K-1)`.  We avoid
+            -- the corner by using `n ≤ K` and splitting:
+            rcases Nat.lt_or_ge n K with hnK' | hnK'
+            · -- `n = K - 1`
+              have hn_eq : n = K - 1 := by omega
+              have hval_e := higham9_16_fosterBandValue_at_root (K := K)
+                (j := n - 1) hK (by omega) hC hCle
+              rw [show (n - 1) + 1 = n from by omega, ← hedef] at hval_e
+              have hglue := higham9_16_band_formula_glue_last (K := K)
+                hK hC
+              have hroot : higham9_16_fosterQ K (K - 1) C = e := by
+                rw [hedef]
+                congr 1
+                omega
+              rw [hroot] at hglue
+              rw [hval_t, hval_e]
+              rw [show K - (n - 1) - 1 = 1 from by omega]
+              rw [show ((n - 1 : ℕ) : ℝ) = ((K - 2 : ℕ) : ℝ) from by
+                congr 1
+                omega]
+              rw [hglue]
+              apply div_le_div_of_nonneg_left (le_of_lt hC) (by positivity)
+              exact pow_le_pow_left₀ (le_of_lt he_pos) (le_of_lt hQt)
+                (K - 1)
+            · -- `n = K`: the edge `q^(K)` also lies in the (A.8) region
+              have hn_eq : n = K := by omega
+              have hval_e' : higham9_16_fosterBandValue K C e =
+                  C / e ^ (K - 1) := by
+                unfold higham9_16_fosterBandValue
+                rw [hidx_e, if_neg (by omega)]
+              rw [hval_t, hval_e']
+              apply div_le_div_of_nonneg_left (le_of_lt hC) (by positivity)
+              exact pow_le_pow_left₀ (le_of_lt he_pos) (le_of_lt hQt)
+                (K - 1)
+        calc higham9_16_fosterBandValue K C t
+            ≤ higham9_16_fosterBandValue K C e := hstep
+          _ ≤ higham9_16_fosterBandValue K C P :=
+              ihn (n - 1) (by omega) e he_pos hPe hidx_e
+
+
+/-! ## Equation (9.16) / Foster Lemma A.2 and Lemma 2 -/
+
+/-- The band value at the chapter constant and zero tail is `t_k`. -/
+lemma higham9_16_fosterBandValue_chapter_zero {k : ℕ} (hk : 1 ≤ k) :
+    higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) 0 =
+      higham9_16_fosterT k := by
+  have hC : (0 : ℝ) < Real.sqrt ((k : ℝ) ^ k) := by
+    apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+    positivity
+  rcases eq_or_lt_of_le hk with h1 | h2
+  · -- `k = 1`
+    rw [← h1]
+    rw [higham9_16_fosterBandValue_one, higham9_16_fosterT_one]
+    norm_num
+  · -- `k ≥ 2`
+    have hk2 : 2 ≤ k := h2
+    rw [higham9_16_fosterBandValue_of_idx_zero hk2 hC
+      (higham9_16_fosterBandIdx_zero_of_tail_zero hC)]
+    exact higham9_16_fosterV_chapter hk2
+
+/-- The band value at the chapter constant is at most `t_k` for any
+nonnegative tail. -/
+lemma higham9_16_fosterBandValue_chapter_le {k : ℕ} (hk : 1 ≤ k) {P : ℝ}
+    (hP : 0 ≤ P) :
+    higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) P ≤
+      higham9_16_fosterT k := by
+  have hC : (0 : ℝ) < Real.sqrt ((k : ℝ) ^ k) := by
+    apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+    positivity
+  rcases eq_or_lt_of_le hk with h1 | h2
+  · -- `k = 1`: the value is the constant itself
+    rw [← h1, higham9_16_fosterBandValue_one, higham9_16_fosterT_one]
+    norm_num
+  · have hk2 : 2 ≤ k := h2
+    rcases eq_or_lt_of_le hP with rfl | hP_pos
+    · rw [higham9_16_fosterBandValue_chapter_zero hk]
+    · calc higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) P
+          ≤ higham9_16_fosterBandValue k (Real.sqrt ((k : ℝ) ^ k)) 0 :=
+            higham9_16_fosterBandValue_antitone hk2 hC le_rfl le_rfl _ P
+              hP_pos (le_of_lt hP_pos) rfl
+        _ = higham9_16_fosterT k :=
+            higham9_16_fosterBandValue_chapter_zero hk
+
+/-- **Foster Lemma A.2** (the constrained-maximization upper bound): the
+head of any feasible tuple is bounded by the band value at its tail. -/
+theorem higham9_16_fosterA2 :
+    ∀ k : ℕ, ∀ hk : 1 ≤ k, ∀ C P : ℝ, 0 < C →
+      C ≤ Real.sqrt ((k : ℝ) ^ k) → 0 ≤ P →
+      ∀ p : Fin k → ℝ, higham9_16_FosterFeasible k C P p →
+      p ⟨0, hk⟩ ≤ higham9_16_fosterBandValue k C P := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ihk =>
+    intro hk C P hC hCle hP p hfeas
+    rcases Nat.lt_or_ge k 2 with hk1 | hk2
+    · -- base case `k = 1`
+      have hk_eq : k = 1 := by omega
+      subst hk_eq
+      have h := higham9_16_fosterA2_one hfeas
+      rw [higham9_16_fosterBandValue_one]
+      exact h
+    · -- step: `k = K + 1` with `K ≥ 1`
+      obtain ⟨K, rfl⟩ : ∃ K, k = K + 1 := ⟨k - 1, by omega⟩
+      have hK1 : 1 ≤ K := by omega
+      set t := p (Fin.last K) with htdef
+      have ht0 : 0 ≤ t := le_trans hP (hfeas.2.1 _)
+      have hPt : P ≤ t := hfeas.2.1 _
+      -- the standard-constant induction hypothesis for case 1
+      have hIH_std : ∀ p' : Fin K → ℝ,
+          higham9_16_FosterFeasible K (Real.sqrt ((K : ℝ) ^ K))
+            (t / (1 + t)) p' →
+          p' ⟨0, hK1⟩ ≤ higham9_16_fosterT K := by
+        intro p' hfeas'
+        have hCK : (0 : ℝ) < Real.sqrt ((K : ℝ) ^ K) := by
+          apply Real.sqrt_pos.mpr
+          have : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hK1
+          positivity
+        have hthat0 : (0 : ℝ) ≤ t / (1 + t) := by positivity
+        calc p' ⟨0, hK1⟩
+            ≤ higham9_16_fosterBandValue K (Real.sqrt ((K : ℝ) ^ K))
+              (t / (1 + t)) :=
+              ihk K (by omega) hK1 _ _ hCK le_rfl hthat0 p' hfeas'
+          _ ≤ higham9_16_fosterT K :=
+              higham9_16_fosterBandValue_chapter_le hK1 hthat0
+      by_cases hcase : Real.sqrt ((K : ℝ) ^ K) * (t * (1 + t) ^ K) ≤ C
+      · -- case 1
+        exact higham9_16_fosterA2_step_case1 hK1 hC hCle hP hfeas hcase
+          hIH_std
+      · -- case 2
+        have ht_pos : 0 < t := by
+          rcases eq_or_lt_of_le ht0 with heq | h
+          · exfalso
+            apply hcase
+            rw [← heq]
+            simp only [mul_zero, zero_mul]
+            exact le_of_lt hC
+          · exact h
+        push_neg at hcase
+        have hQ1t : higham9_16_fosterQ (K + 1) 1 C < t := by
+          by_contra hle
+          push_neg at hle
+          have := (higham9_16_case1_iff hC ht0).mpr hle
+          linarith
+        -- rescale
+        have hfeas2 := higham9_16_fosterA2_case2_reduction hK1 hP hfeas
+          ht_pos
+        rw [← htdef] at hfeas2
+        have hChat_lt : C / (t * (1 + t) ^ K) <
+            Real.sqrt ((K : ℝ) ^ K) := by
+          rw [div_lt_iff₀ (by positivity)]
+          linarith [hcase]
+        have hmin_eq : min (Real.sqrt ((K : ℝ) ^ K))
+            (C / (t * (1 + t) ^ K)) = C / (t * (1 + t) ^ K) :=
+          min_eq_right (le_of_lt hChat_lt)
+        rw [hmin_eq] at hfeas2
+        have hChat_pos : (0 : ℝ) < C / (t * (1 + t) ^ K) := by
+          positivity
+        have hthat0 : (0 : ℝ) ≤ t / (1 + t) := by positivity
+        -- induction hypothesis at the sharpened constant
+        have hbound := ihk K (by omega) hK1 _ _ hChat_pos
+          (le_of_lt hChat_lt) hthat0 _ hfeas2
+        -- reassemble the head
+        have hdenne : (1 : ℝ) + t ≠ 0 := by positivity
+        have hzero_eq : ((⟨0, hK1⟩ : Fin K)).castSucc =
+            (⟨0, hk⟩ : Fin (K + 1)) := by
+          apply Fin.ext
+          simp
+        have hp0 : p ⟨0, hk⟩ =
+            (p ((⟨0, hK1⟩ : Fin K)).castSucc / (1 + t)) * (1 + t) := by
+          rw [hzero_eq]
+          rw [div_mul_cancel₀ _ hdenne]
+        calc p ⟨0, hk⟩
+            = (p ((⟨0, hK1⟩ : Fin K)).castSucc / (1 + t)) * (1 + t) := hp0
+          _ ≤ higham9_16_fosterBandValue K (C / (t * (1 + t) ^ K))
+              (t / (1 + t)) * (1 + t) := by
+              apply mul_le_mul_of_nonneg_right hbound (by positivity)
+          _ = higham9_16_fosterBandValue (K + 1) C t := by
+              rw [mul_comm]
+              exact higham9_16_fosterBandValue_hat_compose hK1 hC ht_pos
+                hQ1t
+          _ ≤ higham9_16_fosterBandValue (K + 1) C P := by
+              rcases eq_or_lt_of_le hPt with rfl | hPt'
+              · exact le_refl _
+              · exact higham9_16_fosterBandValue_antitone (by omega) hC
+                  hCle hP _ t ht_pos (le_of_lt hPt') rfl
+
+/-- **Foster Lemma 2** (his eq. (7) upper bound): the head of any feasible
+tuple at the chapter constant `sqrt(n^n)` with zero tail is at most
+`t_n = s_1(1+s_2)⋯(1+s_n)`. -/
+theorem higham9_16_foster_lemma2 {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ}
+    (hfeas : higham9_16_FosterFeasible n (Real.sqrt ((n : ℝ) ^ n)) 0 p) :
+    p ⟨0, hn⟩ ≤ higham9_16_fosterT n := by
+  have hC : (0 : ℝ) < Real.sqrt ((n : ℝ) ^ n) := by
+    apply Real.sqrt_pos.mpr
+    have : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+    positivity
+  calc p ⟨0, hn⟩
+      ≤ higham9_16_fosterBandValue n (Real.sqrt ((n : ℝ) ^ n)) 0 :=
+        higham9_16_fosterA2 n hn _ _ hC le_rfl le_rfl p hfeas
+    _ = higham9_16_fosterT n :=
+        higham9_16_fosterBandValue_chapter_zero hn
 
 end LeanFpAnalysis.FP
