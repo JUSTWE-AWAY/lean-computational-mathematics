@@ -111127,4 +111127,1045 @@ lemma higham9_16_fosterT_le_30 :
   have h0 := higham9_16_fosterS_pos (k := 30) (by norm_num)
   nlinarith [h1, h2, h0, higham9_16_fosterT_pos 29]
 
+
+/-- Lower bound `(N−D)/N ≤ ln(N/D)` for `0 < D ≤ N`. -/
+lemma higham9_16_log_ratio_ge {N D : ℝ} (hD : 0 < D) (hND : D ≤ N) :
+    (N - D) / N ≤ Real.log (N / D) := by
+  have hN : (0 : ℝ) < N := lt_of_lt_of_le hD hND
+  have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < D / N by positivity)
+  have hlog : Real.log (D / N) = - Real.log (N / D) := by
+    rw [← Real.log_inv]
+    congr 1
+    field_simp
+  rw [hlog] at h
+  have heq : (N - D) / N = 1 - D / N := by field_simp
+  rw [heq]
+  linarith
+
+lemma higham9_16_log3_ge : (197149738681 / 180000000000 : ℝ) ≤ Real.log 3 := by
+  have hN : Real.log (9 : ℝ) = 2 * Real.log 3 := by
+    rw [show (9 : ℝ) = 3 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+    rw [show (8 : ℝ) = 2 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (9 : ℝ) = Real.log 8 + Real.log ((9 : ℝ) / 8) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 9 : ℝ) ≤ Real.log ((9 : ℝ) / 8) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 8 by norm_num) (show (8 : ℝ) ≤ 9 by norm_num)
+    have heq : ((9 : ℝ) - 8) / 9 = (1 / 9 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  linarith
+
+lemma higham9_16_log5_ge : (16093434207 / 10000000000 : ℝ) ≤ Real.log 5 := by
+  have hN : Real.log (128 : ℝ) = 7 * Real.log 2 := by
+    rw [show (128 : ℝ) = 2 ^ 7 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (125 : ℝ) = 3 * Real.log 5 := by
+    rw [show (125 : ℝ) = 5 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (128 : ℝ) = Real.log 125 + Real.log ((128 : ℝ) / 125) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : Real.log ((128 : ℝ) / 125) ≤ (3 / 125 : ℝ) := by
+    have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 128 / 125 by norm_num)
+    have heq : (128 : ℝ) / 125 - 1 = (3 / 125 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  linarith
+
+lemma higham9_16_log7_ge : (34294569716353 / 17640000000000 : ℝ) ≤ Real.log 7 := by
+  have hN : Real.log (49 : ℝ) = 2 * Real.log 7 := by
+    rw [show (49 : ℝ) = 7 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (48 : ℝ) = 4 * Real.log 2 + Real.log 3 := by
+    rw [show (48 : ℝ) = 2 ^ 4 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (49 : ℝ) = Real.log 48 + Real.log ((49 : ℝ) / 48) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 49 : ℝ) ≤ Real.log ((49 : ℝ) / 48) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 48 by norm_num) (show (48 : ℝ) ≤ 49 by norm_num)
+    have heq : ((49 : ℝ) - 48) / 49 = (1 / 49 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  linarith
+
+lemma higham9_16_log11_ge : (104376854844049 / 43560000000000 : ℝ) ≤ Real.log 11 := by
+  have hN : Real.log (121 : ℝ) = 2 * Real.log 11 := by
+    rw [show (121 : ℝ) = 11 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (120 : ℝ) = 3 * Real.log 2 + Real.log 3 + Real.log 5 := by
+    rw [show (120 : ℝ) = 2 ^ 3 * 3 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (121 : ℝ) = Real.log 120 + Real.log ((121 : ℝ) / 120) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 121 : ℝ) ≤ Real.log ((121 : ℝ) / 120) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 120 by norm_num) (show (120 : ℝ) ≤ 121 by norm_num)
+    have heq : ((121 : ℝ) - 120) / 121 = (1 / 121 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h5 := higham9_16_log5_ge
+  linarith
+
+lemma higham9_16_log13_ge : (5092588066055941 / 1987440000000000 : ℝ) ≤ Real.log 13 := by
+  have hN : Real.log (169 : ℝ) = 2 * Real.log 13 := by
+    rw [show (169 : ℝ) = 13 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (168 : ℝ) = 3 * Real.log 2 + Real.log 3 + Real.log 7 := by
+    rw [show (168 : ℝ) = 2 ^ 3 * 3 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (169 : ℝ) = Real.log 168 + Real.log ((169 : ℝ) / 168) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 169 : ℝ) ≤ Real.log ((169 : ℝ) / 168) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 168 by norm_num) (show (168 : ℝ) ≤ 169 by norm_num)
+    have heq : ((169 : ℝ) - 168) / 169 = (1 / 169 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h7 := higham9_16_log7_ge
+  linarith
+
+lemma higham9_16_log17_ge : (18401258159603 / 6502500000000 : ℝ) ≤ Real.log 17 := by
+  have hN : Real.log (289 : ℝ) = 2 * Real.log 17 := by
+    rw [show (289 : ℝ) = 17 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (288 : ℝ) = 5 * Real.log 2 + 2 * Real.log 3 := by
+    rw [show (288 : ℝ) = 2 ^ 5 * 3 ^ 2 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (289 : ℝ) = Real.log 288 + Real.log ((289 : ℝ) / 288) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 289 : ℝ) ≤ Real.log ((289 : ℝ) / 288) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 288 by norm_num) (show (288 : ℝ) ≤ 289 by norm_num)
+    have heq : ((289 : ℝ) - 288) / 289 = (1 / 289 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  linarith
+
+lemma higham9_16_log19_ge : (7644387162649 / 2599200000000 : ℝ) ≤ Real.log 19 := by
+  have hN : Real.log (361 : ℝ) = 2 * Real.log 19 := by
+    rw [show (361 : ℝ) = 19 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (360 : ℝ) = 3 * Real.log 2 + 2 * Real.log 3 + Real.log 5 := by
+    rw [show (360 : ℝ) = 2 ^ 3 * 3 ^ 2 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (361 : ℝ) = Real.log 360 + Real.log ((361 : ℝ) / 360) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 361 : ℝ) ≤ Real.log ((361 : ℝ) / 360) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 360 by norm_num) (show (360 : ℝ) ≤ 361 by norm_num)
+    have heq : ((361 : ℝ) - 360) / 361 = (1 / 361 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h5 := higham9_16_log5_ge
+  linarith
+
+lemma higham9_16_log23_ge : (48129019594290289 / 15362160000000000 : ℝ) ≤ Real.log 23 := by
+  have hN : Real.log (529 : ℝ) = 2 * Real.log 23 := by
+    rw [show (529 : ℝ) = 23 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (528 : ℝ) = 4 * Real.log 2 + Real.log 3 + Real.log 11 := by
+    rw [show (528 : ℝ) = 2 ^ 4 * 3 * 11 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (529 : ℝ) = Real.log 528 + Real.log ((529 : ℝ) / 528) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 529 : ℝ) ≤ Real.log ((529 : ℝ) / 528) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 528 by norm_num) (show (528 : ℝ) ≤ 529 by norm_num)
+    have heq : ((529 : ℝ) - 528) / 529 = (1 / 529 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h11 := higham9_16_log11_ge
+  linarith
+
+lemma higham9_16_log29_ge : (6655471367186021 / 1978032000000000 : ℝ) ≤ Real.log 29 := by
+  have hN : Real.log (841 : ℝ) = 2 * Real.log 29 := by
+    rw [show (841 : ℝ) = 29 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (840 : ℝ) = 3 * Real.log 2 + Real.log 3 + Real.log 5 + Real.log 7 := by
+    rw [show (840 : ℝ) = 2 ^ 3 * 3 * 5 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (841 : ℝ) = Real.log 840 + Real.log ((841 : ℝ) / 840) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 841 : ℝ) ≤ Real.log ((841 : ℝ) / 840) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 840 by norm_num) (show (840 : ℝ) ≤ 841 by norm_num)
+    have heq : ((841 : ℝ) - 840) / 841 = (1 / 841 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h5 := higham9_16_log5_ge
+  have h7 := higham9_16_log7_ge
+  linarith
+
+lemma higham9_16_log_lb_2 : (693147 / 1000000 : ℝ) ≤ Real.log (2 : ℝ) := by
+  have h := Real.log_two_gt_d9
+  linarith
+
+lemma higham9_16_log_lb_3 : (273819 / 250000 : ℝ) ≤ Real.log (3 : ℝ) := by
+  have h := higham9_16_log3_ge
+  linarith
+
+lemma higham9_16_log_lb_4 : (693147 / 500000 : ℝ) ≤ Real.log (4 : ℝ) := by
+  have hfac : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9]
+
+lemma higham9_16_log_lb_5 : (1609343 / 1000000 : ℝ) ≤ Real.log (5 : ℝ) := by
+  have h := higham9_16_log5_ge
+  linarith
+
+lemma higham9_16_log_lb_6 : (1788423 / 1000000 : ℝ) ≤ Real.log (6 : ℝ) := by
+  have hfac : Real.log (6 : ℝ) = Real.log 2 + Real.log 3 := by
+    rw [show (6 : ℝ) = 2 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_7 : (243017 / 125000 : ℝ) ≤ Real.log (7 : ℝ) := by
+  have h := higham9_16_log7_ge
+  linarith
+
+lemma higham9_16_log_lb_8 : (2079441 / 1000000 : ℝ) ≤ Real.log (8 : ℝ) := by
+  have hfac : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+    rw [show (8 : ℝ) = 2 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9]
+
+lemma higham9_16_log_lb_9 : (273819 / 125000 : ℝ) ≤ Real.log (9 : ℝ) := by
+  have hfac : Real.log (9 : ℝ) = 2 * Real.log 3 := by
+    rw [show (9 : ℝ) = 3 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_10 : (230249 / 100000 : ℝ) ≤ Real.log (10 : ℝ) := by
+  have hfac : Real.log (10 : ℝ) = Real.log 2 + Real.log 5 := by
+    rw [show (10 : ℝ) = 2 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_11 : (1198081 / 500000 : ℝ) ≤ Real.log (11 : ℝ) := by
+  have h := higham9_16_log11_ge
+  linarith
+
+lemma higham9_16_log_lb_12 : (248157 / 100000 : ℝ) ≤ Real.log (12 : ℝ) := by
+  have hfac : Real.log (12 : ℝ) = 2 * Real.log 2 + Real.log 3 := by
+    rw [show (12 : ℝ) = 2 ^ 2 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_13 : (512477 / 200000 : ℝ) ≤ Real.log (13 : ℝ) := by
+  have h := higham9_16_log13_ge
+  linarith
+
+lemma higham9_16_log_lb_14 : (2637283 / 1000000 : ℝ) ≤ Real.log (14 : ℝ) := by
+  have hfac : Real.log (14 : ℝ) = Real.log 2 + Real.log 7 := by
+    rw [show (14 : ℝ) = 2 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log7_ge]
+
+lemma higham9_16_log_lb_15 : (2704619 / 1000000 : ℝ) ≤ Real.log (15 : ℝ) := by
+  have hfac : Real.log (15 : ℝ) = Real.log 3 + Real.log 5 := by
+    rw [show (15 : ℝ) = 3 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge, higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_16 : (693147 / 250000 : ℝ) ≤ Real.log (16 : ℝ) := by
+  have hfac : Real.log (16 : ℝ) = 4 * Real.log 2 := by
+    rw [show (16 : ℝ) = 2 ^ 4 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9]
+
+lemma higham9_16_log_lb_17 : (1414937 / 500000 : ℝ) ≤ Real.log (17 : ℝ) := by
+  have h := higham9_16_log17_ge
+  linarith
+
+lemma higham9_16_log_lb_18 : (2883699 / 1000000 : ℝ) ≤ Real.log (18 : ℝ) := by
+  have hfac : Real.log (18 : ℝ) = Real.log 2 + 2 * Real.log 3 := by
+    rw [show (18 : ℝ) = 2 * 3 ^ 2 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_19 : (2941053 / 1000000 : ℝ) ≤ Real.log (19 : ℝ) := by
+  have h := higham9_16_log19_ge
+  linarith
+
+lemma higham9_16_log_lb_20 : (2995637 / 1000000 : ℝ) ≤ Real.log (20 : ℝ) := by
+  have hfac : Real.log (20 : ℝ) = 2 * Real.log 2 + Real.log 5 := by
+    rw [show (20 : ℝ) = 2 ^ 2 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_21 : (759853 / 250000 : ℝ) ≤ Real.log (21 : ℝ) := by
+  have hfac : Real.log (21 : ℝ) = Real.log 3 + Real.log 7 := by
+    rw [show (21 : ℝ) = 3 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge, higham9_16_log7_ge]
+
+lemma higham9_16_log_lb_22 : (308931 / 100000 : ℝ) ≤ Real.log (22 : ℝ) := by
+  have hfac : Real.log (22 : ℝ) = Real.log 2 + Real.log 11 := by
+    rw [show (22 : ℝ) = 2 * 11 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log11_ge]
+
+lemma higham9_16_log_lb_23 : (3132959 / 1000000 : ℝ) ≤ Real.log (23 : ℝ) := by
+  have h := higham9_16_log23_ge
+  linarith
+
+lemma higham9_16_log_lb_24 : (3174717 / 1000000 : ℝ) ≤ Real.log (24 : ℝ) := by
+  have hfac : Real.log (24 : ℝ) = 3 * Real.log 2 + Real.log 3 := by
+    rw [show (24 : ℝ) = 2 ^ 3 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_25 : (1609343 / 500000 : ℝ) ≤ Real.log (25 : ℝ) := by
+  have hfac : Real.log (25 : ℝ) = 2 * Real.log 5 := by
+    rw [show (25 : ℝ) = 5 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_26 : (813883 / 250000 : ℝ) ≤ Real.log (26 : ℝ) := by
+  have hfac : Real.log (26 : ℝ) = Real.log 2 + Real.log 13 := by
+    rw [show (26 : ℝ) = 2 * 13 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log13_ge]
+
+lemma higham9_16_log_lb_27 : (821457 / 250000 : ℝ) ≤ Real.log (27 : ℝ) := by
+  have hfac : Real.log (27 : ℝ) = 3 * Real.log 3 := by
+    rw [show (27 : ℝ) = 3 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_28 : (333043 / 100000 : ℝ) ≤ Real.log (28 : ℝ) := by
+  have hfac : Real.log (28 : ℝ) = 2 * Real.log 2 + Real.log 7 := by
+    rw [show (28 : ℝ) = 2 ^ 2 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log7_ge]
+
+lemma higham9_16_log_lb_29 : (3364693 / 1000000 : ℝ) ≤ Real.log (29 : ℝ) := by
+  have h := higham9_16_log29_ge
+  linarith
+
+lemma higham9_16_log_lb_30 : (1698883 / 500000 : ℝ) ≤ Real.log (30 : ℝ) := by
+  have hfac : Real.log (30 : ℝ) = Real.log 2 + Real.log 3 + Real.log 5 := by
+    rw [show (30 : ℝ) = 2 * 3 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge, higham9_16_log5_ge]
+
+lemma higham9_16_expPartialSum_le_3 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 3
+  have hsum : ∑ i ∈ Finset.range 3, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_4 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 4
+  have hsum : ∑ i ∈ Finset.range 4, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_5 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 5
+  have hsum : ∑ i ∈ Finset.range 5, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_6 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 6
+  have hsum : ∑ i ∈ Finset.range 6, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_7 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 7
+  have hsum : ∑ i ∈ Finset.range 7, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_8 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 + y ^ 7 / 5040 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 8
+  have hsum : ∑ i ∈ Finset.range 8, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 + y ^ 7 / 5040 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_t3_head_1 :
+    higham9_16_fosterT 1 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (1 : ℝ) ^ 2) := by
+  rw [higham9_16_fosterT_one]
+  have h0 : 3 / 4 * Real.log (1 : ℝ) ^ 2 = 0 := by
+    rw [Real.log_one]
+    ring
+  rw [h0, Real.exp_zero]
+  norm_num
+
+lemma higham9_16_t3_head_2 :
+    higham9_16_fosterT 2 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (2 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_2
+  have hlog0 : (0 : ℝ) ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (693147 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 2
+      ≤ (2 : ℝ) := higham9_16_fosterT_le_2
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (693147 / 1000000 : ℝ) ^ 2) + (3 / 4 * (693147 / 1000000 : ℝ) ^ 2) ^ 2 / 2) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (693147 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_3 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (2 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (693147 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (2 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_3 :
+    higham9_16_fosterT 3 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (3 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_3
+  have hlog0 : (0 : ℝ) ≤ Real.log (3 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (273819 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 3
+      ≤ (1801 / 500 : ℝ) := higham9_16_fosterT_le_3
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (273819 / 250000 : ℝ) ^ 2) + (3 / 4 * (273819 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (273819 / 250000 : ℝ) ^ 2) ^ 3 / 6) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (273819 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_4 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (3 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (273819 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (3 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_4 :
+    higham9_16_fosterT 4 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (4 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_4
+  have hlog0 : (0 : ℝ) ≤ Real.log (4 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (693147 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 4
+      ≤ (1500233 / 250000 : ℝ) := higham9_16_fosterT_le_4
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (693147 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (4 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (693147 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (4 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_5 :
+    higham9_16_fosterT 5 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (5 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_5
+  have hlog0 : (0 : ℝ) ≤ Real.log (5 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1609343 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 5
+      ≤ (23585162993 / 2500000000 : ℝ) := higham9_16_fosterT_le_5
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (5 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1609343 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (5 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_6 :
+    higham9_16_fosterT 6 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (6 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_6
+  have hlog0 : (0 : ℝ) ≤ Real.log (6 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1788423 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 6
+      ≤ (354555755273769 / 25000000000000 : ℝ) := higham9_16_fosterT_le_6
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (6 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1788423 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (6 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_7 :
+    higham9_16_fosterT 7 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (7 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_7
+  have hlog0 : (0 : ℝ) ≤ Real.log (7 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (243017 / 125000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 7
+      ≤ (1285973724377960163 / 62500000000000000 : ℝ) := higham9_16_fosterT_le_7
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (243017 / 125000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (7 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (243017 / 125000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (7 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_8 :
+    higham9_16_fosterT 8 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (8 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_8
+  have hlog0 : (0 : ℝ) ≤ Real.log (8 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2079441 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 8
+      ≤ (4530485430983553654249 / 156250000000000000000 : ℝ) := higham9_16_fosterT_le_8
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (8 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2079441 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (8 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_9 :
+    higham9_16_fosterT 9 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (9 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_9
+  have hlog0 : (0 : ℝ) ≤ Real.log (9 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (273819 / 125000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 9
+      ≤ (31156148308873898480270373 / 781250000000000000000000 : ℝ) := higham9_16_fosterT_le_9
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (273819 / 125000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (9 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (273819 / 125000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (9 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_10 :
+    higham9_16_fosterT 10 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (10 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_10
+  have hlog0 : (0 : ℝ) ≤ Real.log (10 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (230249 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 10
+      ≤ (209898971156883454061581502901 / 3906250000000000000000000000 : ℝ) := higham9_16_fosterT_le_10
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (230249 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (10 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (230249 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (10 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_11 :
+    higham9_16_fosterT 11 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (11 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_11
+  have hlog0 : (0 : ℝ) ≤ Real.log (11 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1198081 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 11
+      ≤ (2778432681203666281413154353900537 / 39062500000000000000000000000000 : ℝ) := higham9_16_fosterT_le_11
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (11 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1198081 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (11 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_12 :
+    higham9_16_fosterT 12 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (12 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_12
+  have hlog0 : (0 : ℝ) ≤ Real.log (12 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (248157 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 12
+      ≤ (18107045783404293155969526924369799629 / 195312500000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_12
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (248157 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (12 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (248157 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (12 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_13 :
+    higham9_16_fosterT 13 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (13 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_13
+  have hlog0 : (0 : ℝ) ≤ Real.log (13 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (512477 / 200000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 13
+      ≤ (232802287637228997106300207666622513830053 / 1953125000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_13
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (512477 / 200000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (13 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (512477 / 200000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (13 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_14 :
+    higham9_16_fosterT 14 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (14 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_14
+  have hlog0 : (0 : ℝ) ≤ Real.log (14 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2637283 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 14
+      ≤ (2957287459855719950241331537989105793183163259 / 19531250000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_14
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (14 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2637283 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (14 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_15 :
+    higham9_16_fosterT 15 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (15 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_15
+  have hlog0 : (0 : ℝ) ≤ Real.log (15 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2704619 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 15
+      ≤ (18580637110273488447366286053185551698569814756297 / 97656250000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_15
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (15 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2704619 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (15 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_16 :
+    higham9_16_fosterT 16 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (16 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_16
+  have hlog0 : (0 : ℝ) ≤ Real.log (16 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (693147 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 16
+      ≤ (57804362050060822559756515911460251334250693706839967 / 244140625000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_16
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (693147 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (16 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (693147 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (16 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_17 :
+    higham9_16_fosterT 17 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (17 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_17
+  have hlog0 : (0 : ℝ) ≤ Real.log (17 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1414937 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 17
+      ≤ (142603361177500049254919324753572440041596461374774198589 / 488281250000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_17
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (17 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1414937 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (17 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_18 :
+    higham9_16_fosterT 18 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (18 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_18
+  have hlog0 : (0 : ℝ) ≤ Real.log (18 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2883699 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 18
+      ≤ (436223681841972650670798214421178094087243575345434273483751 / 1220703125000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_18
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (18 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2883699 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (18 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_19 :
+    higham9_16_fosterT 19 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (19 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_19
+  have hlog0 : (0 : ℝ) ≤ Real.log (19 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2941053 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 19
+      ≤ (2649186419826299907523757556179814565391830233072822342866819823 / 6103515625000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_19
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (19 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2941053 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (19 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_20 :
+    higham9_16_fosterT 20 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (20 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_20
+  have hlog0 : (0 : ℝ) ≤ Real.log (20 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2995637 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 20
+      ≤ (31957135782364655784459087400197103102321648101557455922002447524849 / 61035156250000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_20
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (20 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2995637 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (20 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_21 :
+    higham9_16_fosterT 21 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (21 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_21
+  have hlog0 : (0 : ℝ) ≤ Real.log (21 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (759853 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 21
+      ≤ (95775535939746873386023884938390717997657979360367695398241335231972453 / 152587890625000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_21
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (759853 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (21 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (759853 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (21 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_22 :
+    higham9_16_fosterT 22 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (22 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_22
+  have hlog0 : (0 : ℝ) ≤ Real.log (22 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (308931 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 22
+      ≤ (1141548612865842983888018684580678967814085455996222561451638474629879667307 / 1525878906250000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_22
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (308931 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (22 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (308931 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (22 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_23 :
+    higham9_16_fosterT 23 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (23 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_23
+  have hlog0 : (0 : ℝ) ≤ Real.log (23 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (3132959 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 23
+      ≤ (2706611761104913714798492301140789832687196616167043693201834823347444691184897 / 3051757812500000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_23
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (23 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (3132959 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (23 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_24 :
+    higham9_16_fosterT 24 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (24 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_24
+  have hlog0 : (0 : ℝ) ≤ Real.log (24 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (3174717 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 24
+      ≤ (6384897144446491453209643338391123215309096817538056072263128348276622026505172023 / 6103515625000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_24
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (24 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (3174717 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (24 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_25 :
+    higham9_16_fosterT 25 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (25 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_25
+  have hlog0 : (0 : ℝ) ≤ Real.log (25 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1609343 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 25
+      ≤ (3747934623790090483034060639635589327386439831894838914418456340438377129558535977501 / 3051757812500000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_25
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (25 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1609343 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (25 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_26 :
+    higham9_16_fosterT 26 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (26 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_26
+  have hlog0 : (0 : ℝ) ≤ Real.log (26 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (813883 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 26
+      ≤ (5475732485357322195712762594507596007311588594398359653965364713380468986285021063128961 / 3814697265625000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_26
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (813883 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (26 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (813883 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (26 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_27 :
+    higham9_16_fosterT 27 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (27 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_27
+  have hlog0 : (0 : ℝ) ≤ Real.log (27 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (821457 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 27
+      ≤ (1593438153238980758952413915001710438127672280969922659303921131593716475008941129370527651 / 953674316406250000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_27
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (821457 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (27 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (821457 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (27 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_28 :
+    higham9_16_fosterT 28 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (28 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_28
+  have hlog0 : (0 : ℝ) ≤ Real.log (28 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (333043 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 28
+      ≤ (3695183077361196380010647868888966506018072019569250646925793104165828505545734479010253622669 / 1907348632812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_28
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (333043 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (28 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (333043 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (28 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_29 :
+    higham9_16_fosterT 29 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (29 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_29
+  have hlog0 : (0 : ℝ) ≤ Real.log (29 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (3364693 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 29
+      ≤ (1333961090927391893183843880668916908672523999064499483540211310603864090502010146922701557783509 / 596046447753906250000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_29
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (29 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (3364693 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (29 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_30 :
+    higham9_16_fosterT 30 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (30 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_30
+  have hlog0 : (0 : ℝ) ≤ Real.log (30 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1698883 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 30
+      ≤ (1919570009844516934291551344282571431579762034653814756814364075958960426232392601421767541650469451 / 745058059692382812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_30
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (30 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1698883 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (30 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+/-- **Foster Theorem 3 (exponential form)**: `t_n ≤ (3/2)·e^{(3/4)ln²n}`
+for all `n ≥ 1`. -/
+theorem higham9_16_fosterT_le_exp {n : ℕ} (hn : 1 ≤ n) :
+    higham9_16_fosterT n ≤
+      3 / 2 * Real.exp (3 / 4 * Real.log (n : ℝ) ^ 2) := by
+  by_cases h30 : n ≤ 30
+  · interval_cases n <;> push_cast <;>
+      first
+        | exact higham9_16_t3_head_1
+        | exact higham9_16_t3_head_2
+        | exact higham9_16_t3_head_3
+        | exact higham9_16_t3_head_4
+        | exact higham9_16_t3_head_5
+        | exact higham9_16_t3_head_6
+        | exact higham9_16_t3_head_7
+        | exact higham9_16_t3_head_8
+        | exact higham9_16_t3_head_9
+        | exact higham9_16_t3_head_10
+        | exact higham9_16_t3_head_11
+        | exact higham9_16_t3_head_12
+        | exact higham9_16_t3_head_13
+        | exact higham9_16_t3_head_14
+        | exact higham9_16_t3_head_15
+        | exact higham9_16_t3_head_16
+        | exact higham9_16_t3_head_17
+        | exact higham9_16_t3_head_18
+        | exact higham9_16_t3_head_19
+        | exact higham9_16_t3_head_20
+        | exact higham9_16_t3_head_21
+        | exact higham9_16_t3_head_22
+        | exact higham9_16_t3_head_23
+        | exact higham9_16_t3_head_24
+        | exact higham9_16_t3_head_25
+        | exact higham9_16_t3_head_26
+        | exact higham9_16_t3_head_27
+        | exact higham9_16_t3_head_28
+        | exact higham9_16_t3_head_29
+        | exact higham9_16_t3_head_30
+  · have hbase : higham9_16_fosterT 30 ≤
+        3 / 2 * Real.exp (3 / 4 * Real.log ((30 : ℕ) : ℝ) ^ 2) := by
+      push_cast
+      exact higham9_16_t3_head_30
+    exact higham9_16_fosterT_le_exp_of_base hbase n (by omega)
+
+/-- **Higham eq. (9.16) / Foster [435, 1997], Theorems 1 and 3**: the growth
+factor of GE with rook pivoting is at most `(3/2)·n^{(3/4)·ln n}`. -/
+theorem higham9_16_RookPivotGEUTrace_growthFactorEntry_le_fosterBound
+    {n : ℕ} (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (htrace : higham9_16_RookPivotGEUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ higham9_16_rookPivotFosterBound n := by
+  rw [higham9_16_rookPivotFosterBound_eq_three_halves_mul_exp_log_sq hn]
+  exact le_trans
+    (higham9_16_RookPivotGEUTrace_growthFactorEntry_le_fosterT hn A U
+      hAmax htrace)
+    (higham9_16_fosterT_le_exp (by omega))
+
 end LeanFpAnalysis.FP
