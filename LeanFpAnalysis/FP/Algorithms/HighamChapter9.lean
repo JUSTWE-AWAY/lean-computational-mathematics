@@ -112612,4 +112612,396 @@ theorem higham9_11_banded_GEPPUTrace_growthFactorEntry_le_bohteBound_one
   norm_num at h
   exact h
 
+
+/-- **Theorem 9.11**, Higham's Bohte near-attainability example (n = 9, p = 4) at the concrete perturbation `eps = 1/1024`: rows 1 and 5 are interchanged on the first elimination stage and no other interchange occurs. -/
+noncomputable def higham9_11_bohteExample : Fin 9 → Fin 9 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => -1 | 0, 1 => -1 | 0, 2 => -1 | 0, 3 => -1 | 0, 4 => 1 | 0, 5 => 0 | 0, 6 => 0 | 0, 7 => 0 | 0, 8 => 0
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 0 | 1, 6 => 0 | 1, 7 => 0 | 1, 8 => 0
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 0 | 2, 6 => 0 | 2, 7 => 0 | 2, 8 => 0
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 0 | 3, 6 => 0 | 3, 7 => 0 | 3, 8 => 0
+  | 4, 0 => 1025 / 1024 | 4, 1 => 0 | 4, 2 => 0 | 4, 3 => 0 | 4, 4 => 0 | 4, 5 => 0 | 4, 6 => 0 | 4, 7 => 0 | 4, 8 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1 | 5, 6 => 0 | 5, 7 => 0 | 5, 8 => 1
+  | 6, 0 => 0 | 6, 1 => 0 | 6, 2 => -1 | 6, 3 => -1 | 6, 4 => -1 | 6, 5 => -1 | 6, 6 => 1 | 6, 7 => 0 | 6, 8 => 1
+  | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => -1 | 7, 4 => -1 | 7, 5 => -1 | 7, 6 => -1 | 7, 7 => 1 | 7, 8 => 1
+  | 8, 0 => 0 | 8, 1 => 0 | 8, 2 => 0 | 8, 3 => 0 | 8, 4 => -1 | 8, 5 => -1 | 8, 6 => -1 | 8, 7 => -1 | 8, 8 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-1 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage1 : Fin 8 → Fin 8 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0 | 0, 5 => 0 | 0, 6 => 0 | 0, 7 => 1024 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 0 | 1, 6 => 0 | 1, 7 => 1024 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 0 | 2, 6 => 0 | 2, 7 => 1024 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 0 | 3, 6 => 0 | 3, 7 => 1024 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1 | 4, 5 => 0 | 4, 6 => 0 | 4, 7 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1 | 5, 6 => 0 | 5, 7 => 1
+  | 6, 0 => 0 | 6, 1 => 0 | 6, 2 => -1 | 6, 3 => -1 | 6, 4 => -1 | 6, 5 => -1 | 6, 6 => 1 | 6, 7 => 1
+  | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => -1 | 7, 4 => -1 | 7, 5 => -1 | 7, 6 => -1 | 7, 7 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-2 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage2 : Fin 7 → Fin 7 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0 | 0, 5 => 0 | 0, 6 => 2048 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 0 | 1, 6 => 2048 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 0 | 2, 6 => 2048 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 0 | 3, 6 => 2049 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1 | 4, 5 => 0 | 4, 6 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1 | 5, 6 => 1
+  | 6, 0 => 0 | 6, 1 => 0 | 6, 2 => -1 | 6, 3 => -1 | 6, 4 => -1 | 6, 5 => -1 | 6, 6 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-3 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage3 : Fin 6 → Fin 6 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0 | 0, 5 => 4096 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 4096 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 4097 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 3073 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1 | 4, 5 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-4 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage4 : Fin 5 → Fin 5 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 8192 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 8193 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 7169 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 5121 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-5 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage5 : Fin 4 → Fin 4 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 3277 / 205
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 15361 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 13313 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 9217 / 1025
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-6 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage6 : Fin 3 → Fin 3 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 31746 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 29698 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 25602 / 1025
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-7 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage7 : Fin 2 → Fin 2 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 61444 / 1025
+  | 1, 0 => -1 | 1, 1 => 57348 / 1025
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-8 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage8 : Fin 1 → Fin 1 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 118792 / 1025
+  | _, _ => 0
+
+
+lemma higham9_11_bohteExStage0_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExample 0 ⟨4, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExample]
+
+lemma higham9_11_bohteExStage0_pivot :
+    higham9_11_bohteExample ⟨4, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExample]
+
+
+lemma higham9_11_bohteExStage1_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage1 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage1]
+
+lemma higham9_11_bohteExStage1_pivot :
+    higham9_11_bohteExStage1 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage1]
+
+
+lemma higham9_11_bohteExStage2_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage2 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage2]
+
+lemma higham9_11_bohteExStage2_pivot :
+    higham9_11_bohteExStage2 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage2]
+
+
+lemma higham9_11_bohteExStage3_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage3 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage3]
+
+lemma higham9_11_bohteExStage3_pivot :
+    higham9_11_bohteExStage3 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage3]
+
+
+lemma higham9_11_bohteExStage4_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage4 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage4]
+
+lemma higham9_11_bohteExStage4_pivot :
+    higham9_11_bohteExStage4 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage4]
+
+
+lemma higham9_11_bohteExStage5_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage5 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage5]
+
+lemma higham9_11_bohteExStage5_pivot :
+    higham9_11_bohteExStage5 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage5]
+
+
+lemma higham9_11_bohteExStage6_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage6 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage6]
+
+lemma higham9_11_bohteExStage6_pivot :
+    higham9_11_bohteExStage6 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage6]
+
+
+lemma higham9_11_bohteExStage7_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage7 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage7]
+
+lemma higham9_11_bohteExStage7_pivot :
+    higham9_11_bohteExStage7 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage7]
+
+
+lemma higham9_11_bohteExStage8_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage8 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage8]
+
+lemma higham9_11_bohteExStage8_pivot :
+    higham9_11_bohteExStage8 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage8]
+
+
+lemma higham9_11_bohteExStage1_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExample
+      (higham9_7_firstPivotRowSwap ⟨4, by norm_num⟩)) =
+      higham9_11_bohteExStage1 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExample, higham9_11_bohteExStage1, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage2_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage1
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage2 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage1, higham9_11_bohteExStage2, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage3_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage2
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage3 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage2, higham9_11_bohteExStage3, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage4_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage3
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage4 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage3, higham9_11_bohteExStage4, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage5_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage4
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage5 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage4, higham9_11_bohteExStage5, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage6_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage5
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage6 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage5, higham9_11_bohteExStage6, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage7_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage6
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage7 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage6, higham9_11_bohteExStage7, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage8_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage7
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage8 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage7, higham9_11_bohteExStage8, Fin.ext_iff]) <;>
+    try ring
+
+
+/-- **Theorem 9.11 example support**, the explicit upper factor produced by
+the GEPP trace on the Bohte example (nested first-step factors through the
+exact stage tables). -/
+noncomputable def higham9_11_bohteExampleU : Fin 9 → Fin 9 → ℝ :=
+  (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExample
+    (higham9_7_firstPivotRowSwap ⟨4, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage1
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage2
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage3
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage4
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage5
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage6
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage7
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage8
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (fun i _ => Fin.elim0 i))))))))))
+
+/-- **Theorem 9.11 example support**, the explicit GEPP trace of the Bohte
+example: rows 1 and 5 interchange at the first stage and no other
+interchange occurs. -/
+theorem higham9_11_bohteExample_trace_explicit :
+    higham9_7_PartialPivotGEPPUTrace 9 higham9_11_bohteExample
+      higham9_11_bohteExampleU := by
+  unfold higham9_11_bohteExampleU
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage0_choice higham9_11_bohteExStage0_pivot ?_
+  rw [higham9_11_bohteExStage1_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage1_choice higham9_11_bohteExStage1_pivot ?_
+  rw [higham9_11_bohteExStage2_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage2_choice higham9_11_bohteExStage2_pivot ?_
+  rw [higham9_11_bohteExStage3_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage3_choice higham9_11_bohteExStage3_pivot ?_
+  rw [higham9_11_bohteExStage4_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage4_choice higham9_11_bohteExStage4_pivot ?_
+  rw [higham9_11_bohteExStage5_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage5_choice higham9_11_bohteExStage5_pivot ?_
+  rw [higham9_11_bohteExStage6_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage6_choice higham9_11_bohteExStage6_pivot ?_
+  rw [higham9_11_bohteExStage7_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage7_choice higham9_11_bohteExStage7_pivot ?_
+  rw [higham9_11_bohteExStage8_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage8_choice higham9_11_bohteExStage8_pivot ?_
+  exact higham9_7_PartialPivotGEPPUTrace.done
+
+/-- **Theorem 9.11 example support**, the trailing `U` entry of the Bohte
+example is exactly `118792/1025` — the `116 + O(eps)` value printed in the
+text. -/
+lemma higham9_11_bohteExampleU_trailing :
+    higham9_11_bohteExampleU ⟨8, by norm_num⟩ ⟨8, by norm_num⟩ =
+      118792 / 1025 := by
+  unfold higham9_11_bohteExampleU
+  norm_num [luFirstStepU, higham9_2_rowPermutedMatrix,
+    higham9_7_firstPivotRowSwap, Fin.ext_iff, Fin.pred, higham9_11_bohteExample, higham9_11_bohteExStage1, higham9_11_bohteExStage2, higham9_11_bohteExStage3, higham9_11_bohteExStage4, higham9_11_bohteExStage5, higham9_11_bohteExStage6, higham9_11_bohteExStage7, higham9_11_bohteExStage8]
+
+/-- **Theorem 9.11 support**, generic max-entry growth-factor lower bound
+from a single witnessed `U` entry. -/
+theorem growthFactorEntry_ge_of_entry_ge {n : ℕ} (hn : 0 < n)
+    (A U : Fin n → Fin n → ℝ) (hA : 0 < maxEntryNorm hn A)
+    (i j : Fin n) (c : ℝ)
+    (h : c * maxEntryNorm hn A ≤ |U i j|) :
+    c ≤ growthFactorEntry hn A U hA := by
+  unfold growthFactorEntry
+  rw [le_div_iff₀ hA]
+  exact le_trans h (entry_le_maxEntryNorm hn U i j)
+
+/-- **Theorem 9.11 example support**, the Bohte example max-entry norm is at
+most the perturbed pivot `1 + eps = 1025/1024`. -/
+lemma higham9_11_bohteExample_maxEntryNorm_le (hn : 0 < 9) :
+    maxEntryNorm hn higham9_11_bohteExample ≤ 1025 / 1024 := by
+  unfold maxEntryNorm
+  apply Finset.sup'_le
+  intro i _
+  apply Finset.sup'_le
+  intro j _
+  fin_cases i <;> fin_cases j <;> norm_num [higham9_11_bohteExample]
+
+/-- **Theorem 9.11** (Higham, 2nd ed., §9.5, Theorem 9.11 example; Bohte),
+near-attainability witness: on Higham's explicit `n = 9`, `p = 4` example
+(at `eps = 1/1024`) partial pivoting produces growth factor at least `115`,
+within `1` of the printed sharp bound `2^(2p-1) - (p-1)2^(p-2) = 116` (and
+consistent with the proved unconditional bound `2^(2p-1) = 128`). -/
+theorem higham9_11_bohte_example_growthFactorEntry_ge (hn : 0 < 9)
+    (hAmax : 0 < maxEntryNorm hn higham9_11_bohteExample) :
+    (115 : ℝ) ≤ growthFactorEntry hn higham9_11_bohteExample
+      higham9_11_bohteExampleU hAmax := by
+  apply growthFactorEntry_ge_of_entry_ge hn _ _ hAmax
+    ⟨8, by norm_num⟩ ⟨8, by norm_num⟩
+  rw [higham9_11_bohteExampleU_trailing]
+  have hle := higham9_11_bohteExample_maxEntryNorm_le hn
+  rw [abs_of_pos (by norm_num)]
+  nlinarith [maxEntryNorm_nonneg hn higham9_11_bohteExample]
+
+/-- **Theorem 9.11**, near-attainability against the printed Bohte scalar:
+the example growth exceeds `bohteBound 4 - 1 = 115`, witnessing "this bound
+is almost attainable when n = 2p + 1" at `p = 4`. -/
+theorem higham9_11_bohte_example_growth_ge_bohteBound_sub_one (hn : 0 < 9)
+    (hAmax : 0 < maxEntryNorm hn higham9_11_bohteExample) :
+    higham9_11_bohteBound 4 - 1 ≤
+      growthFactorEntry hn higham9_11_bohteExample
+        higham9_11_bohteExampleU hAmax := by
+  have hg := higham9_11_bohte_example_growthFactorEntry_ge hn hAmax
+  have hb : higham9_11_bohteBound 4 = 116 := by
+    norm_num [higham9_11_bohteBound]
+    try rfl
+  rw [hb]
+  linarith
+
 end LeanFpAnalysis.FP
