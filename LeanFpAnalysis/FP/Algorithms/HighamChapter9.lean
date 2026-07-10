@@ -110665,4 +110665,466 @@ theorem higham9_16_fosterT_le_exp_of_base
             rw [hcast]
 
 
+
+/-- Rational upper-bracket criterion for the stage roots: a squared,
+denominator-free certificate. -/
+lemma higham9_16_fosterS_le_of_sq_cert {k : ℕ} (hk : 2 ≤ k) {u : ℝ}
+    (hu : 0 ≤ u)
+    (hcert : ((k : ℝ)) ^ k ≤ (((k - 1 : ℕ)) : ℝ) ^ (k - 1) *
+      (u * (1 + u) ^ (k - 1)) ^ 2) :
+    higham9_16_fosterS k ≤ u := by
+  have hk1 : 1 ≤ k := by omega
+  have hstage_ge : higham9_16_fosterStageConst k ≤
+      higham9_16_fosterStage k u := by
+    unfold higham9_16_fosterStageConst higham9_16_fosterStage
+    have hden : (0 : ℝ) < Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1)) := by
+      have := higham9_16_fosterQStage_sqrt_ge_one k 1
+      linarith
+    rw [div_le_iff₀ hden]
+    have hlhs : Real.sqrt (((k : ℝ)) ^ k) ≤
+        Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1) *
+          (u * (1 + u) ^ (k - 1)) ^ 2) := Real.sqrt_le_sqrt hcert
+    have hrhs : Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1) *
+        (u * (1 + u) ^ (k - 1)) ^ 2) =
+        u * (1 + u) ^ (k - 1) * Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1)) := by
+      rw [Real.sqrt_mul (by positivity) _]
+      rw [Real.sqrt_sq (by positivity : (0:ℝ) ≤ u * (1 + u) ^ (k - 1))]
+      ring
+    linarith [hrhs ▸ hlhs]
+  by_contra hgt
+  push_neg at hgt
+  have hmono := higham9_16_fosterStage_strictMonoOn k
+    (Set.mem_Ici.mpr hu)
+    (Set.mem_Ici.mpr (higham9_16_fosterS_nonneg hk1)) hgt
+  rw [(higham9_16_fosterS_spec hk1).2] at hmono
+  linarith [hstage_ge, hmono]
+
+
+lemma higham9_16_fosterS_le_3 :
+    higham9_16_fosterS 3 ≤ (801 / 1000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_4 :
+    higham9_16_fosterS 4 ≤ (333 / 500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_5 :
+    higham9_16_fosterS 5 ≤ (5721 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_6 :
+    higham9_16_fosterS 6 ≤ (5033 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_7 :
+    higham9_16_fosterS 7 ≤ (1127 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_8 :
+    higham9_16_fosterS 8 ≤ (1023 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_9 :
+    higham9_16_fosterS 9 ≤ (1877 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_10 :
+    higham9_16_fosterS 10 ≤ (1737 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_11 :
+    higham9_16_fosterS 11 ≤ (3237 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_12 :
+    higham9_16_fosterS 12 ≤ (1517 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_13 :
+    higham9_16_fosterS 13 ≤ (2857 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_14 :
+    higham9_16_fosterS 14 ≤ (2703 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_15 :
+    higham9_16_fosterS 15 ≤ (1283 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_16 :
+    higham9_16_fosterS 16 ≤ (611 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_17 :
+    higham9_16_fosterS 17 ≤ (467 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_18 :
+    higham9_16_fosterS 18 ≤ (559 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_19 :
+    higham9_16_fosterS 19 ≤ (1073 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_20 :
+    higham9_16_fosterS 20 ≤ (2063 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_21 :
+    higham9_16_fosterS 21 ≤ (497 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_22 :
+    higham9_16_fosterS 22 ≤ (1919 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_23 :
+    higham9_16_fosterS 23 ≤ (371 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_24 :
+    higham9_16_fosterS 24 ≤ (359 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_25 :
+    higham9_16_fosterS 25 ≤ (87 / 500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_26 :
+    higham9_16_fosterS 26 ≤ (211 / 1250 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_27 :
+    higham9_16_fosterS 27 ≤ (41 / 250 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_28 :
+    higham9_16_fosterS 28 ≤ (319 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_29 :
+    higham9_16_fosterS 29 ≤ (97 / 625 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_30 :
+    higham9_16_fosterS 30 ≤ (189 / 1250 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+/-- Rational upper bounds `T_n` on `t_n` for `n ≤ 30`. -/
+lemma higham9_16_fosterT_le_2 : higham9_16_fosterT 2 ≤ (2 : ℝ) := by
+  have h := higham9_16_fosterT_succ (n := 1) le_rfl
+  norm_num at h
+  rw [h, higham9_16_fosterT_one, higham9_16_fosterS_two]
+  norm_num
+
+lemma higham9_16_fosterT_le_3 :
+    higham9_16_fosterT 3 ≤ (1801 / 500 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 2) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_2
+  have h2 := higham9_16_fosterS_le_3
+  have h0 := higham9_16_fosterS_pos (k := 3) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 2]
+
+lemma higham9_16_fosterT_le_4 :
+    higham9_16_fosterT 4 ≤ (1500233 / 250000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 3) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_3
+  have h2 := higham9_16_fosterS_le_4
+  have h0 := higham9_16_fosterS_pos (k := 4) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 3]
+
+lemma higham9_16_fosterT_le_5 :
+    higham9_16_fosterT 5 ≤ (23585162993 / 2500000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 4) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_4
+  have h2 := higham9_16_fosterS_le_5
+  have h0 := higham9_16_fosterS_pos (k := 5) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 4]
+
+lemma higham9_16_fosterT_le_6 :
+    higham9_16_fosterT 6 ≤ (354555755273769 / 25000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 5) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_5
+  have h2 := higham9_16_fosterS_le_6
+  have h0 := higham9_16_fosterS_pos (k := 6) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 5]
+
+lemma higham9_16_fosterT_le_7 :
+    higham9_16_fosterT 7 ≤ (1285973724377960163 / 62500000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 6) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_6
+  have h2 := higham9_16_fosterS_le_7
+  have h0 := higham9_16_fosterS_pos (k := 7) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 6]
+
+lemma higham9_16_fosterT_le_8 :
+    higham9_16_fosterT 8 ≤ (4530485430983553654249 / 156250000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 7) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_7
+  have h2 := higham9_16_fosterS_le_8
+  have h0 := higham9_16_fosterS_pos (k := 8) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 7]
+
+lemma higham9_16_fosterT_le_9 :
+    higham9_16_fosterT 9 ≤ (31156148308873898480270373 / 781250000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 8) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_8
+  have h2 := higham9_16_fosterS_le_9
+  have h0 := higham9_16_fosterS_pos (k := 9) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 8]
+
+lemma higham9_16_fosterT_le_10 :
+    higham9_16_fosterT 10 ≤ (209898971156883454061581502901 / 3906250000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 9) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_9
+  have h2 := higham9_16_fosterS_le_10
+  have h0 := higham9_16_fosterS_pos (k := 10) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 9]
+
+lemma higham9_16_fosterT_le_11 :
+    higham9_16_fosterT 11 ≤ (2778432681203666281413154353900537 / 39062500000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 10) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_10
+  have h2 := higham9_16_fosterS_le_11
+  have h0 := higham9_16_fosterS_pos (k := 11) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 10]
+
+lemma higham9_16_fosterT_le_12 :
+    higham9_16_fosterT 12 ≤ (18107045783404293155969526924369799629 / 195312500000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 11) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_11
+  have h2 := higham9_16_fosterS_le_12
+  have h0 := higham9_16_fosterS_pos (k := 12) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 11]
+
+lemma higham9_16_fosterT_le_13 :
+    higham9_16_fosterT 13 ≤ (232802287637228997106300207666622513830053 / 1953125000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 12) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_12
+  have h2 := higham9_16_fosterS_le_13
+  have h0 := higham9_16_fosterS_pos (k := 13) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 12]
+
+lemma higham9_16_fosterT_le_14 :
+    higham9_16_fosterT 14 ≤ (2957287459855719950241331537989105793183163259 / 19531250000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 13) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_13
+  have h2 := higham9_16_fosterS_le_14
+  have h0 := higham9_16_fosterS_pos (k := 14) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 13]
+
+lemma higham9_16_fosterT_le_15 :
+    higham9_16_fosterT 15 ≤ (18580637110273488447366286053185551698569814756297 / 97656250000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 14) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_14
+  have h2 := higham9_16_fosterS_le_15
+  have h0 := higham9_16_fosterS_pos (k := 15) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 14]
+
+lemma higham9_16_fosterT_le_16 :
+    higham9_16_fosterT 16 ≤ (57804362050060822559756515911460251334250693706839967 / 244140625000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 15) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_15
+  have h2 := higham9_16_fosterS_le_16
+  have h0 := higham9_16_fosterS_pos (k := 16) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 15]
+
+lemma higham9_16_fosterT_le_17 :
+    higham9_16_fosterT 17 ≤ (142603361177500049254919324753572440041596461374774198589 / 488281250000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 16) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_16
+  have h2 := higham9_16_fosterS_le_17
+  have h0 := higham9_16_fosterS_pos (k := 17) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 16]
+
+lemma higham9_16_fosterT_le_18 :
+    higham9_16_fosterT 18 ≤ (436223681841972650670798214421178094087243575345434273483751 / 1220703125000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 17) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_17
+  have h2 := higham9_16_fosterS_le_18
+  have h0 := higham9_16_fosterS_pos (k := 18) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 17]
+
+lemma higham9_16_fosterT_le_19 :
+    higham9_16_fosterT 19 ≤ (2649186419826299907523757556179814565391830233072822342866819823 / 6103515625000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 18) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_18
+  have h2 := higham9_16_fosterS_le_19
+  have h0 := higham9_16_fosterS_pos (k := 19) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 18]
+
+lemma higham9_16_fosterT_le_20 :
+    higham9_16_fosterT 20 ≤ (31957135782364655784459087400197103102321648101557455922002447524849 / 61035156250000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 19) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_19
+  have h2 := higham9_16_fosterS_le_20
+  have h0 := higham9_16_fosterS_pos (k := 20) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 19]
+
+lemma higham9_16_fosterT_le_21 :
+    higham9_16_fosterT 21 ≤ (95775535939746873386023884938390717997657979360367695398241335231972453 / 152587890625000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 20) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_20
+  have h2 := higham9_16_fosterS_le_21
+  have h0 := higham9_16_fosterS_pos (k := 21) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 20]
+
+lemma higham9_16_fosterT_le_22 :
+    higham9_16_fosterT 22 ≤ (1141548612865842983888018684580678967814085455996222561451638474629879667307 / 1525878906250000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 21) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_21
+  have h2 := higham9_16_fosterS_le_22
+  have h0 := higham9_16_fosterS_pos (k := 22) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 21]
+
+lemma higham9_16_fosterT_le_23 :
+    higham9_16_fosterT 23 ≤ (2706611761104913714798492301140789832687196616167043693201834823347444691184897 / 3051757812500000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 22) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_22
+  have h2 := higham9_16_fosterS_le_23
+  have h0 := higham9_16_fosterS_pos (k := 23) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 22]
+
+lemma higham9_16_fosterT_le_24 :
+    higham9_16_fosterT 24 ≤ (6384897144446491453209643338391123215309096817538056072263128348276622026505172023 / 6103515625000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 23) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_23
+  have h2 := higham9_16_fosterS_le_24
+  have h0 := higham9_16_fosterS_pos (k := 24) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 23]
+
+lemma higham9_16_fosterT_le_25 :
+    higham9_16_fosterT 25 ≤ (3747934623790090483034060639635589327386439831894838914418456340438377129558535977501 / 3051757812500000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 24) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_24
+  have h2 := higham9_16_fosterS_le_25
+  have h0 := higham9_16_fosterS_pos (k := 25) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 24]
+
+lemma higham9_16_fosterT_le_26 :
+    higham9_16_fosterT 26 ≤ (5475732485357322195712762594507596007311588594398359653965364713380468986285021063128961 / 3814697265625000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 25) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_25
+  have h2 := higham9_16_fosterS_le_26
+  have h0 := higham9_16_fosterS_pos (k := 26) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 25]
+
+lemma higham9_16_fosterT_le_27 :
+    higham9_16_fosterT 27 ≤ (1593438153238980758952413915001710438127672280969922659303921131593716475008941129370527651 / 953674316406250000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 26) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_26
+  have h2 := higham9_16_fosterS_le_27
+  have h0 := higham9_16_fosterS_pos (k := 27) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 26]
+
+lemma higham9_16_fosterT_le_28 :
+    higham9_16_fosterT 28 ≤ (3695183077361196380010647868888966506018072019569250646925793104165828505545734479010253622669 / 1907348632812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 27) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_27
+  have h2 := higham9_16_fosterS_le_28
+  have h0 := higham9_16_fosterS_pos (k := 28) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 27]
+
+lemma higham9_16_fosterT_le_29 :
+    higham9_16_fosterT 29 ≤ (1333961090927391893183843880668916908672523999064499483540211310603864090502010146922701557783509 / 596046447753906250000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 28) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_28
+  have h2 := higham9_16_fosterS_le_29
+  have h0 := higham9_16_fosterS_pos (k := 29) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 28]
+
+lemma higham9_16_fosterT_le_30 :
+    higham9_16_fosterT 30 ≤ (1919570009844516934291551344282571431579762034653814756814364075958960426232392601421767541650469451 / 745058059692382812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 29) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_29
+  have h2 := higham9_16_fosterS_le_30
+  have h0 := higham9_16_fosterS_pos (k := 30) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 29]
+
 end LeanFpAnalysis.FP
