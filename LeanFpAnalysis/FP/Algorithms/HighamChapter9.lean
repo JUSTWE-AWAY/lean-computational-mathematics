@@ -110183,4 +110183,3627 @@ lemma higham9_16_fosterStageConst_le_sqrt_mul_exp {k : ℕ} (hk : 2 ≤ k) :
     _ = Real.exp (1 / 2) * Real.sqrt ((k : ℝ) - 1) ^ (k - 1) := by
         ring
 
+
+/-! ## Equation (9.16) / Foster Theorem 3: the tail bound `s_n ≤ 3 ln n/(2n)` -/
+
+/-- The discrete drift term `G(n) = (3 ln n + (9/2) ln² n)/(2n)`. -/
+noncomputable def higham9_16_fosterG (n : ℕ) : ℝ :=
+  (3 * Real.log n + (9 / 2) * Real.log n ^ 2) / (2 * n)
+
+/-- `G` is nonincreasing from `31` on (discrete, via `ln(1+1/n) ≤ 1/n`). -/
+lemma higham9_16_fosterG_succ_le {n : ℕ} (hn : 8 ≤ n) :
+    higham9_16_fosterG (n + 1) ≤ higham9_16_fosterG n := by
+  have hnR : (8 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+  have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by linarith
+  set L := Real.log n with hL
+  have hL2 : (2 : ℝ) ≤ L := by
+    rw [hL, show (2 : ℝ) = Real.log (Real.exp 2) from
+      (Real.log_exp 2).symm]
+    apply Real.log_le_log (Real.exp_pos 2)
+    calc Real.exp 2 = Real.exp 1 * Real.exp 1 := by
+          rw [← Real.exp_add]
+          norm_num
+      _ ≤ 2.7182818286 * 2.7182818286 := by
+          have h := Real.exp_one_lt_d9
+          have h0 := Real.exp_pos 1
+          nlinarith [h, h0]
+      _ ≤ (n : ℝ) := by nlinarith [hnR]
+  -- `ln(n+1) ≤ L + 1/n`
+  have hL' : Real.log ((n : ℝ) + 1) ≤ L + 1 / n := by
+    have hsplit : Real.log ((n : ℝ) + 1) =
+        L + Real.log (((n : ℝ) + 1) / n) := by
+      rw [hL, ← Real.log_mul (ne_of_gt hn_pos)
+        (by positivity : ((n : ℝ) + 1) / n ≠ 0)]
+      congr 1
+      field_simp
+    rw [hsplit]
+    have hlog := Real.log_le_sub_one_of_pos
+      (show (0 : ℝ) < ((n : ℝ) + 1) / n from by positivity)
+    have heq : ((n : ℝ) + 1) / n - 1 = 1 / n := by
+      field_simp
+      ring
+    rw [heq] at hlog
+    linarith
+  have hL'_nonneg : 0 ≤ Real.log ((n : ℝ) + 1) :=
+    Real.log_nonneg (by linarith)
+  have hL_nonneg : (0 : ℝ) ≤ L := by linarith
+  -- numerator comparison
+  have hnum : 3 * Real.log ((n : ℝ) + 1) +
+      (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2 ≤
+      (3 * L + (9 / 2) * L ^ 2) * ((n : ℝ) + 1) / n := by
+    have hsq : Real.log ((n : ℝ) + 1) ^ 2 ≤ (L + 1 / n) ^ 2 := by
+      apply pow_le_pow_left₀ hL'_nonneg hL'
+    have hexpand : 3 * (L + 1 / n) + (9 / 2) * (L + 1 / n) ^ 2 =
+        3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n := by
+      field_simp
+      ring
+    have hstep : 3 * Real.log ((n : ℝ) + 1) +
+        (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2 ≤
+        3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n := by
+      calc 3 * Real.log ((n : ℝ) + 1) +
+          (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2
+          ≤ 3 * (L + 1 / n) + (9 / 2) * (L + 1 / n) ^ 2 := by
+            have h1 : 3 * Real.log ((n : ℝ) + 1) ≤ 3 * (L + 1 / n) := by
+              linarith
+            have h2 : (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2 ≤
+                (9 / 2) * (L + 1 / n) ^ 2 := by
+              linarith
+            linarith
+        _ = 3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n :=
+            hexpand
+    -- and the correction is at most `(3L + (9/2)L²)/n`
+    have hinv : (1 : ℝ) / n ≤ 1 / 8 := by
+      rw [div_le_div_iff₀ hn_pos (by norm_num : (0:ℝ) < 8)]
+      linarith
+    have hcorr : 3 + 9 * L + (9 / 2) / n ≤ 3 * L + (9 / 2) * L ^ 2 := by
+      have h92 : (9 : ℝ) / 2 / n ≤ 9 / 16 := by
+        rw [div_div]
+        rw [div_le_div_iff₀ (by positivity) (by norm_num : (0:ℝ) < 16)]
+        nlinarith [hnR]
+      nlinarith [sq_nonneg (L - 2), hL2]
+    calc 3 * Real.log ((n : ℝ) + 1) +
+        (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2
+        ≤ 3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n :=
+          hstep
+      _ ≤ 3 * L + (9 / 2) * L ^ 2 + (3 * L + (9 / 2) * L ^ 2) / n := by
+          have hd := div_le_div_of_nonneg_right hcorr (le_of_lt hn_pos)
+          linarith
+      _ = (3 * L + (9 / 2) * L ^ 2) * ((n : ℝ) + 1) / n := by
+          field_simp
+  unfold higham9_16_fosterG
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  push_cast
+  calc (3 * Real.log ((n : ℝ) + 1) +
+      9 / 2 * Real.log ((n : ℝ) + 1) ^ 2) * (2 * (n : ℝ))
+      ≤ ((3 * L + (9 / 2) * L ^ 2) * ((n : ℝ) + 1) / n) * (2 * n) := by
+        apply mul_le_mul_of_nonneg_right hnum (by positivity)
+    _ = (3 * Real.log (n : ℝ) + 9 / 2 * Real.log (n : ℝ) ^ 2) *
+        (2 * ((n : ℝ) + 1)) := by
+        rw [hL]
+        field_simp
+
+/-- `G(n) ≤ G(31)` for `n ≥ 31`. -/
+lemma higham9_16_fosterG_le_31 {n : ℕ} (hn : 31 ≤ n) :
+    higham9_16_fosterG n ≤ higham9_16_fosterG 31 := by
+  induction n, hn using Nat.le_induction with
+  | base => exact le_rfl
+  | succ m hm ih =>
+      calc higham9_16_fosterG (m + 1) ≤ higham9_16_fosterG m :=
+            higham9_16_fosterG_succ_le (by omega)
+        _ ≤ higham9_16_fosterG 31 := ih
+
+/-- Rational bracketing of `ln 31`. -/
+lemma higham9_16_log31_bounds :
+    (3.43 : ℝ) ≤ Real.log 31 ∧ Real.log 31 ≤ 3.435 := by
+  have h32 : Real.log 32 = 5 * Real.log 2 := by
+    rw [show (32 : ℝ) = 2 ^ 5 from by norm_num, Real.log_pow]
+    push_cast
+    ring
+  have hsplit : Real.log 31 = Real.log 32 + Real.log (31 / 32) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hlog2_lt := Real.log_two_lt_d9
+  have hlog2_gt := Real.log_two_gt_d9
+  constructor
+  · -- lower: `log(31/32) = −log(32/31) ≥ −1/31`
+    have hup : Real.log (32 / 31) ≤ 1 / 31 := by
+      have h := Real.log_le_sub_one_of_pos
+        (show (0 : ℝ) < 32 / 31 from by norm_num)
+      have : (32 : ℝ) / 31 - 1 = 1 / 31 := by norm_num
+      linarith [this ▸ h]
+    have hneg : Real.log (31 / 32) = -Real.log (32 / 31) := by
+      rw [← Real.log_inv]
+      norm_num
+    rw [hsplit, h32, hneg]
+    nlinarith [hlog2_gt, hup]
+  · -- upper: `log(31/32) ≤ 31/32 − 1 = −1/32`
+    have hup := Real.log_le_sub_one_of_pos
+      (show (0 : ℝ) < 31 / 32 from by norm_num)
+    rw [hsplit, h32]
+    nlinarith [hlog2_lt, hup]
+
+/-- Generic lower bound `1 - 1/x ≤ ln x`. -/
+lemma higham9_16_one_sub_inv_le_log {x : ℝ} (hx : 0 < x) :
+    1 - 1 / x ≤ Real.log x := by
+  have h := Real.log_le_sub_one_of_pos
+    (show (0 : ℝ) < 1 / x from by positivity)
+  rw [one_div, Real.log_inv] at h
+  have : (x⁻¹ : ℝ) = 1 / x := (one_div x).symm
+  linarith [this ▸ h]
+
+/-- The numeric endpoint of Theorem 3's tail bound. -/
+lemma higham9_16_t3_endpoint :
+    1 / 2 + higham9_16_fosterG 31 ≤
+      Real.log (3 / 2) + Real.log (Real.log 31) := by
+  obtain ⟨hlo, hhi⟩ := higham9_16_log31_bounds
+  -- `G(31) ≤ (3·3.435 + 4.5·3.435²)/62 ≤ 1.0227`
+  have hG : higham9_16_fosterG 31 ≤ 1.0227 := by
+    unfold higham9_16_fosterG
+    rw [show (((31 : ℕ)) : ℝ) = (31 : ℝ) from by norm_num]
+    have hlog_nonneg : (0 : ℝ) ≤ Real.log 31 :=
+      Real.log_nonneg (by norm_num)
+    have hsq : Real.log 31 ^ 2 ≤ 3.435 ^ 2 :=
+      pow_le_pow_left₀ hlog_nonneg hhi 2
+    rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2 * 31)]
+    nlinarith [hsq, hhi]
+  -- `log(3/2) ≥ 0.3598`
+  have hlog32 : (0.3598 : ℝ) ≤ Real.log (3 / 2) := by
+    have hsplit : Real.log (3 / 2) = Real.log 2 + Real.log (3 / 4) := by
+      rw [← Real.log_mul (by norm_num) (by norm_num)]
+      norm_num
+    have h34 := higham9_16_one_sub_inv_le_log
+      (show (0 : ℝ) < 3 / 4 from by norm_num)
+    have hlog2 := Real.log_two_gt_d9
+    rw [hsplit]
+    have : (1 : ℝ) - 1 / (3 / 4) = -1 / 3 := by norm_num
+    nlinarith [this ▸ h34, hlog2]
+  -- `log(log 31) ≥ log(3.43) ≥ 2 − e/3.43 ≥ 1.2074`
+  have hloglog : (1.2074 : ℝ) ≤ Real.log (Real.log 31) := by
+    have hmono : Real.log 3.43 ≤ Real.log (Real.log 31) :=
+      Real.log_le_log (by norm_num) hlo
+    have hsplit : Real.log (3.43 : ℝ) =
+        1 + Real.log (3.43 / Real.exp 1) := by
+      rw [Real.log_div (by norm_num) (ne_of_gt (Real.exp_pos 1)),
+        Real.log_exp]
+      ring
+    have hinner := higham9_16_one_sub_inv_le_log
+      (show (0 : ℝ) < 3.43 / Real.exp 1 from by positivity)
+    have hinv : (1 : ℝ) / (3.43 / Real.exp 1) = Real.exp 1 / 3.43 := by
+      field_simp
+    have hexp := Real.exp_one_lt_d9
+    have hediv : Real.exp 1 / 3.43 ≤ 0.79251 := by
+      rw [div_le_iff₀ (by norm_num : (0:ℝ) < 3.43)]
+      nlinarith [hexp]
+    rw [hinv] at hinner
+    have h343 : (1.2074 : ℝ) ≤ Real.log 3.43 := by
+      rw [hsplit]
+      linarith
+    linarith
+  linarith [hG, hlog32, hloglog]
+
+
+/-- **Foster Theorem 3, tail bound**: `s_n ≤ (3/2)·ln n / n` for `n ≥ 31`. -/
+theorem higham9_16_fosterS_le_tail {n : ℕ} (hn : 31 ≤ n) :
+    higham9_16_fosterS n ≤ 3 / 2 * Real.log n / n := by
+  have hnR : (31 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+  set L := Real.log (n : ℝ) with hLdef
+  have hL_pos : 0 < L := Real.log_pos (by linarith)
+  set x₀ : ℝ := 3 / 2 * L / n with hx₀
+  have hx₀_pos : 0 < x₀ := by
+    rw [hx₀]
+    positivity
+  have hden : (0 : ℝ) < 1 + x₀ := by linarith
+  -- the exponent estimate `E ≥ 3L/2 − G(n)`
+  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+    push_cast [Nat.cast_sub (by omega : 1 ≤ n)]
+    ring
+  have hE : 3 / 2 * L - higham9_16_fosterG n ≤
+      ((n - 1 : ℕ) : ℝ) * (x₀ / (1 + x₀)) := by
+    rw [hcast]
+    have hfrac : x₀ * (1 - x₀) ≤ x₀ / (1 + x₀) := by
+      rw [le_div_iff₀ hden]
+      nlinarith [sq_nonneg x₀, hx₀_pos]
+    have hmul : ((n : ℝ) - 1) * (x₀ * (1 - x₀)) ≤
+        ((n : ℝ) - 1) * (x₀ / (1 + x₀)) := by
+      apply mul_le_mul_of_nonneg_left hfrac (by linarith)
+    refine le_trans ?_ hmul
+    unfold higham9_16_fosterG
+    rw [hx₀, ← hLdef]
+    have hL_nonneg : (0 : ℝ) ≤ L := le_of_lt hL_pos
+    field_simp
+    nlinarith [hL_pos, hnR, sq_nonneg L, mul_pos hn_pos hn_pos]
+  -- the logarithmic endpoint chain
+  have hln_final : 1 / 2 + higham9_16_fosterG n ≤ Real.log (3 / 2 * L) := by
+    have hmono1 : Real.log 31 ≤ L := by
+      rw [hLdef]
+      exact Real.log_le_log (by norm_num) hnR
+    have hmono2 : Real.log (Real.log 31) ≤ Real.log L := by
+      apply Real.log_le_log ?_ hmono1
+      linarith [higham9_16_log31_bounds.1]
+    have hsplit : Real.log (3 / 2 * L) = Real.log (3 / 2) + Real.log L := by
+      rw [Real.log_mul (by norm_num) (ne_of_gt hL_pos)]
+    rw [hsplit]
+    have h31 := higham9_16_t3_endpoint
+    have hGle := higham9_16_fosterG_le_31 hn
+    linarith
+  -- assemble: stage value at `x₀` dominates the stage constant
+  have hstage_ge : higham9_16_fosterStageConst n ≤
+      higham9_16_fosterStage n x₀ := by
+    have hsqrt_exp : Real.sqrt (n : ℝ) = Real.exp (L / 2) := by
+      rw [show (n : ℝ) = Real.exp L from (Real.exp_log hn_pos).symm]
+      rw [show Real.exp L = Real.exp (L / 2) ^ 2 from by
+        rw [sq, ← Real.exp_add]
+        congr 1
+        ring]
+      exact Real.sqrt_sq (le_of_lt (Real.exp_pos _))
+    have hx₀_exp : x₀ = 3 / 2 * L * Real.exp (-L) := by
+      rw [hx₀, Real.exp_neg, show (n : ℝ) = Real.exp L from
+        (Real.exp_log hn_pos).symm]
+      field_simp
+    calc higham9_16_fosterStageConst n
+        ≤ Real.sqrt (n : ℝ) * Real.exp (1 / 2) :=
+          higham9_16_fosterStageConst_le_sqrt_mul_exp (by omega)
+      _ = Real.exp (L / 2 + 1 / 2) := by
+          rw [hsqrt_exp, ← Real.exp_add]
+      _ ≤ x₀ * Real.exp (((n - 1 : ℕ) : ℝ) * (x₀ / (1 + x₀))) := by
+          -- `e^(L/2 + 1/2) ≤ (3L/2)·e^(L/2 − G(n)) ≤ x₀·e^E`
+          have hkey : Real.exp (L / 2 + 1 / 2) ≤
+              3 / 2 * L * Real.exp (L / 2 - higham9_16_fosterG n) := by
+            have hexp32 : 3 / 2 * L =
+                Real.exp (Real.log (3 / 2 * L)) := by
+              rw [Real.exp_log (by positivity)]
+            rw [hexp32, ← Real.exp_add]
+            apply Real.exp_le_exp.mpr
+            linarith [hln_final]
+          calc Real.exp (L / 2 + 1 / 2)
+              ≤ 3 / 2 * L * Real.exp (L / 2 - higham9_16_fosterG n) :=
+                hkey
+            _ = x₀ * Real.exp (3 / 2 * L - higham9_16_fosterG n) := by
+                rw [hx₀_exp, mul_assoc (3 / 2 * L), ← Real.exp_add]
+                congr 2
+                ring
+            _ ≤ x₀ * Real.exp (((n - 1 : ℕ) : ℝ) * (x₀ / (1 + x₀))) := by
+                apply mul_le_mul_of_nonneg_left
+                  (Real.exp_le_exp.mpr hE) (le_of_lt hx₀_pos)
+      _ ≤ x₀ * (1 + x₀) ^ (n - 1) := by
+          apply mul_le_mul_of_nonneg_left
+            (higham9_16_exp_le_one_add_pow (le_of_lt hx₀_pos) (n - 1))
+            (le_of_lt hx₀_pos)
+      _ = higham9_16_fosterStage n x₀ := rfl
+  -- conclude by strict monotonicity of the stage function
+  by_contra hgt
+  push_neg at hgt
+  have hmono := higham9_16_fosterStage_strictMonoOn n
+    (Set.mem_Ici.mpr (le_of_lt hx₀_pos))
+    (Set.mem_Ici.mpr (higham9_16_fosterS_nonneg (by omega : 1 ≤ n)))
+    hgt
+  rw [(higham9_16_fosterS_spec (by omega : 1 ≤ n)).2] at hmono
+  linarith [hstage_ge, hmono]
+
+
+
+/-! ## Equation (9.16) / Foster Theorem 3: the telescoping tail induction -/
+
+/-- Second-order lower bound `x - x²/2 ≤ ln(1+x)` for `x ∈ [0,1]`. -/
+lemma higham9_16_log_one_add_ge {x : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1) :
+    x - x ^ 2 / 2 ≤ Real.log (1 + x) := by
+  have hden : (0 : ℝ) < 1 + x := by linarith
+  -- `e^(x - x²/2) ≤ 1 + x` since `e^x ≤ (1+x)(1+x²/2) ≤ (1+x)e^(x²/2)`
+  have hexp3 := Real.exp_bound' hx hx1 (n := 3) (by norm_num)
+  norm_num [Finset.sum_range_succ, Nat.factorial] at hexp3
+  have hstep : Real.exp x ≤ (1 + x) * (1 + x ^ 2 / 2) := by
+    nlinarith [hexp3, sq_nonneg x, pow_nonneg hx 3,
+      mul_nonneg (mul_nonneg hx hx) hx]
+  have hhalf : 1 + x ^ 2 / 2 ≤ Real.exp (x ^ 2 / 2) := by
+    linarith [Real.add_one_le_exp (x ^ 2 / 2)]
+  have hchain : Real.exp x ≤ (1 + x) * Real.exp (x ^ 2 / 2) := by
+    calc Real.exp x ≤ (1 + x) * (1 + x ^ 2 / 2) := hstep
+      _ ≤ (1 + x) * Real.exp (x ^ 2 / 2) := by
+          apply mul_le_mul_of_nonneg_left hhalf (by linarith)
+  -- divide by `e^(x²/2)` and take logs
+  have hdiv : Real.exp (x - x ^ 2 / 2) ≤ 1 + x := by
+    rw [show x - x ^ 2 / 2 = x + (-(x ^ 2 / 2)) from by ring,
+      Real.exp_add]
+    rw [show (1 : ℝ) + x = ((1 + x) * Real.exp (x ^ 2 / 2)) *
+        Real.exp (-(x ^ 2 / 2)) from by
+      rw [mul_assoc, ← Real.exp_add]
+      simp]
+    apply mul_le_mul_of_nonneg_right hchain
+      (le_of_lt (Real.exp_pos _))
+  calc x - x ^ 2 / 2 = Real.log (Real.exp (x - x ^ 2 / 2)) :=
+        (Real.log_exp _).symm
+    _ ≤ Real.log (1 + x) := Real.log_le_log (Real.exp_pos _) hdiv
+
+/-- Upper bound `ln(1+x) ≤ x`. -/
+lemma higham9_16_log_one_add_le {x : ℝ} (hx : 0 ≤ x) :
+    Real.log (1 + x) ≤ x := by
+  have h := Real.log_le_sub_one_of_pos
+    (show (0 : ℝ) < 1 + x from by linarith)
+  linarith
+
+/-- **Theorem 3, telescoping step**: for `n ≥ 30`,
+`(3/2)·ln(n+1)/(n+1) ≤ (3/4)(ln²(n+1) − ln²n)`. -/
+lemma higham9_16_t3_step {n : ℕ} (hn : 30 ≤ n) :
+    3 / 2 * Real.log ((n : ℝ) + 1) / ((n : ℝ) + 1) ≤
+      3 / 4 * (Real.log ((n : ℝ) + 1) ^ 2 - Real.log (n : ℝ) ^ 2) := by
+  have hnR : (30 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+  have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by linarith
+  set L := Real.log (n : ℝ) with hL
+  set L' := Real.log ((n : ℝ) + 1) with hL'
+  have hLL' : L ≤ L' := Real.log_le_log hn_pos (by linarith)
+  have hL_ge : (3 : ℝ) ≤ L := by
+    rw [hL]
+    calc (3 : ℝ) = Real.log (Real.exp 3) := (Real.log_exp 3).symm
+      _ ≤ Real.log (n : ℝ) := by
+          apply Real.log_le_log (Real.exp_pos 3)
+          have he := Real.exp_one_lt_d9
+          have he_pos := Real.exp_pos 1
+          calc Real.exp 3 = Real.exp 1 * Real.exp 1 * Real.exp 1 := by
+                rw [← Real.exp_add, ← Real.exp_add]
+                norm_num
+            _ ≤ 2.7182818286 ^ 3 := by nlinarith [he, he_pos]
+            _ ≤ 30 := by norm_num
+            _ ≤ (n : ℝ) := hnR
+  have hL'_ge : (3 : ℝ) ≤ L' := le_trans hL_ge hLL'
+  -- the increment `d := L' − L = ln(1+1/n)` is in `[1/n − 1/(2n²), 1/n]`
+  set d := L' - L with hd
+  have hd_eq : d = Real.log (1 + 1 / n) := by
+    rw [hd, hL', hL]
+    rw [← Real.log_div (by positivity) (ne_of_gt hn_pos)]
+    congr 1
+    field_simp
+  have hd_le : d ≤ 1 / n := by
+    rw [hd_eq]
+    exact higham9_16_log_one_add_le (by positivity)
+  have hd_ge : 1 / n - (1 / n) ^ 2 / 2 ≤ d := by
+    rw [hd_eq]
+    apply higham9_16_log_one_add_ge (by positivity)
+    rw [div_le_one hn_pos]
+    linarith
+  -- main chain: `2 L' ≤ d (L' + L) (n+1)`
+  have hsum_ge : 2 * L' - 1 / n ≤ L' + L := by
+    have hLlow : L' - 1 / n ≤ L := by
+      have : L = L' - d := by
+        rw [hd]
+        ring
+      rw [this]
+      linarith
+    linarith
+  have hd_ge' : (2 * n - 1) / (2 * (n : ℝ) ^ 2) ≤ d := by
+    have heq : 1 / (n : ℝ) - (1 / n) ^ 2 / 2 =
+        (2 * n - 1) / (2 * (n : ℝ) ^ 2) := by
+      field_simp
+    linarith [heq ▸ hd_ge]
+  have hkey : 2 * L' ≤ d * (L' + L) * ((n : ℝ) + 1) := by
+    have hmid : (2 * n - 1) / (2 * (n : ℝ) ^ 2) *
+        (2 * L' - 1 / n) * ((n : ℝ) + 1) ≤
+        d * (L' + L) * ((n : ℝ) + 1) := by
+      apply mul_le_mul_of_nonneg_right ?_ (by linarith)
+      have h2L : (0 : ℝ) ≤ 2 * L' - 1 / n := by
+        have : (1 : ℝ) / n ≤ 1 := by
+          rw [div_le_one hn_pos]
+          linarith
+        linarith
+      calc (2 * n - 1) / (2 * (n : ℝ) ^ 2) * (2 * L' - 1 / n)
+          ≤ d * (2 * L' - 1 / n) :=
+            mul_le_mul_of_nonneg_right hd_ge' h2L
+        _ ≤ d * (L' + L) := by
+            apply mul_le_mul_of_nonneg_left hsum_ge
+            rw [hd]
+            linarith
+    refine le_trans ?_ hmid
+    -- `(2n−1)(2nL'−1)(n+1) ≥ 4n³ L'`, clear denominators
+    rw [show (2 * (n : ℝ) - 1) / (2 * (n : ℝ) ^ 2) * (2 * L' - 1 / n) *
+        ((n : ℝ) + 1) = (2 * (n : ℝ) - 1) * (2 * (n : ℝ) * L' - 1) *
+        ((n : ℝ) + 1) / (2 * (n : ℝ) ^ 3) from by
+      field_simp]
+    rw [le_div_iff₀ (by positivity)]
+    have hprod : (0 : ℝ) ≤ 2 * (n : ℝ) * ((n : ℝ) - 1) * (L' - 3) := by
+      apply mul_nonneg (mul_nonneg (by linarith) (by linarith))
+      linarith
+    nlinarith [hprod, hnR, hn_pos, sq_nonneg ((n : ℝ) - 2)]
+  -- finish: unfold the squares and divide back
+  rw [div_le_iff₀ hn1_pos]
+  have hsq : L' ^ 2 - L ^ 2 = d * (L' + L) := by
+    rw [hd]
+    ring
+  nlinarith [hkey, hsq]
+
+/-- **Theorem 3, telescoping induction**: the exponential-form bound
+propagates from the `n = 30` base. -/
+theorem higham9_16_fosterT_le_exp_of_base
+    (hbase : higham9_16_fosterT 30 ≤
+      3 / 2 * Real.exp (3 / 4 * Real.log ((30 : ℕ) : ℝ) ^ 2)) :
+    ∀ n : ℕ, 30 ≤ n →
+      higham9_16_fosterT n ≤
+        3 / 2 * Real.exp (3 / 4 * Real.log ((n : ℕ) : ℝ) ^ 2) := by
+  intro n hn
+  induction n, hn using Nat.le_induction with
+  | base => exact hbase
+  | succ m hm ih =>
+      have hm1 : 1 ≤ m := by omega
+      have hrec := higham9_16_fosterT_succ (n := m) hm1
+      have hs_pos : 0 < higham9_16_fosterS (m + 1) :=
+        higham9_16_fosterS_pos (by omega)
+      have hs_le : higham9_16_fosterS (m + 1) ≤
+          3 / 2 * Real.log (((m + 1 : ℕ)) : ℝ) / (((m + 1 : ℕ)) : ℝ) :=
+        higham9_16_fosterS_le_tail (by omega)
+      have hcast : (((m + 1 : ℕ)) : ℝ) = (m : ℝ) + 1 := by
+        push_cast
+        ring
+      rw [hrec]
+      have hexp_bound : 1 + higham9_16_fosterS (m + 1) ≤
+          Real.exp (3 / 4 * (Real.log ((m : ℝ) + 1) ^ 2 -
+            Real.log (m : ℝ) ^ 2)) := by
+        calc 1 + higham9_16_fosterS (m + 1)
+            ≤ Real.exp (higham9_16_fosterS (m + 1)) := by
+              linarith [Real.add_one_le_exp (higham9_16_fosterS (m + 1))]
+          _ ≤ Real.exp (3 / 2 * Real.log ((m : ℝ) + 1) /
+              ((m : ℝ) + 1)) := by
+              apply Real.exp_le_exp.mpr
+              rw [hcast] at hs_le
+              exact hs_le
+          _ ≤ Real.exp (3 / 4 * (Real.log ((m : ℝ) + 1) ^ 2 -
+              Real.log (m : ℝ) ^ 2)) := by
+              apply Real.exp_le_exp.mpr
+              exact higham9_16_t3_step (by omega)
+      calc higham9_16_fosterT m * (1 + higham9_16_fosterS (m + 1))
+          ≤ (3 / 2 * Real.exp (3 / 4 * Real.log (m : ℝ) ^ 2)) *
+            Real.exp (3 / 4 * (Real.log ((m : ℝ) + 1) ^ 2 -
+              Real.log (m : ℝ) ^ 2)) := by
+            apply mul_le_mul ih hexp_bound (by linarith) (by positivity)
+        _ = 3 / 2 * Real.exp (3 / 4 * Real.log ((m : ℝ) + 1) ^ 2) := by
+            rw [mul_assoc, ← Real.exp_add]
+            congr 2
+            ring
+        _ = 3 / 2 * Real.exp (3 / 4 *
+            Real.log (((m + 1 : ℕ)) : ℝ) ^ 2) := by
+            rw [hcast]
+
+
+
+/-- Rational upper-bracket criterion for the stage roots: a squared,
+denominator-free certificate. -/
+lemma higham9_16_fosterS_le_of_sq_cert {k : ℕ} (hk : 2 ≤ k) {u : ℝ}
+    (hu : 0 ≤ u)
+    (hcert : ((k : ℝ)) ^ k ≤ (((k - 1 : ℕ)) : ℝ) ^ (k - 1) *
+      (u * (1 + u) ^ (k - 1)) ^ 2) :
+    higham9_16_fosterS k ≤ u := by
+  have hk1 : 1 ≤ k := by omega
+  have hstage_ge : higham9_16_fosterStageConst k ≤
+      higham9_16_fosterStage k u := by
+    unfold higham9_16_fosterStageConst higham9_16_fosterStage
+    have hden : (0 : ℝ) < Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1)) := by
+      have := higham9_16_fosterQStage_sqrt_ge_one k 1
+      linarith
+    rw [div_le_iff₀ hden]
+    have hlhs : Real.sqrt (((k : ℝ)) ^ k) ≤
+        Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1) *
+          (u * (1 + u) ^ (k - 1)) ^ 2) := Real.sqrt_le_sqrt hcert
+    have hrhs : Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1) *
+        (u * (1 + u) ^ (k - 1)) ^ 2) =
+        u * (1 + u) ^ (k - 1) * Real.sqrt ((((k - 1 : ℕ)) : ℝ) ^ (k - 1)) := by
+      rw [Real.sqrt_mul (by positivity) _]
+      rw [Real.sqrt_sq (by positivity : (0:ℝ) ≤ u * (1 + u) ^ (k - 1))]
+      ring
+    linarith [hrhs ▸ hlhs]
+  by_contra hgt
+  push_neg at hgt
+  have hmono := higham9_16_fosterStage_strictMonoOn k
+    (Set.mem_Ici.mpr hu)
+    (Set.mem_Ici.mpr (higham9_16_fosterS_nonneg hk1)) hgt
+  rw [(higham9_16_fosterS_spec hk1).2] at hmono
+  linarith [hstage_ge, hmono]
+
+
+lemma higham9_16_fosterS_le_3 :
+    higham9_16_fosterS 3 ≤ (801 / 1000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_4 :
+    higham9_16_fosterS 4 ≤ (333 / 500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_5 :
+    higham9_16_fosterS 5 ≤ (5721 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_6 :
+    higham9_16_fosterS 6 ≤ (5033 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_7 :
+    higham9_16_fosterS 7 ≤ (1127 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_8 :
+    higham9_16_fosterS 8 ≤ (1023 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_9 :
+    higham9_16_fosterS 9 ≤ (1877 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_10 :
+    higham9_16_fosterS 10 ≤ (1737 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_11 :
+    higham9_16_fosterS 11 ≤ (3237 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_12 :
+    higham9_16_fosterS 12 ≤ (1517 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_13 :
+    higham9_16_fosterS 13 ≤ (2857 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_14 :
+    higham9_16_fosterS 14 ≤ (2703 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_15 :
+    higham9_16_fosterS 15 ≤ (1283 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_16 :
+    higham9_16_fosterS 16 ≤ (611 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_17 :
+    higham9_16_fosterS 17 ≤ (467 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_18 :
+    higham9_16_fosterS 18 ≤ (559 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_19 :
+    higham9_16_fosterS 19 ≤ (1073 / 5000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_20 :
+    higham9_16_fosterS 20 ≤ (2063 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_21 :
+    higham9_16_fosterS 21 ≤ (497 / 2500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_22 :
+    higham9_16_fosterS 22 ≤ (1919 / 10000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_23 :
+    higham9_16_fosterS 23 ≤ (371 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_24 :
+    higham9_16_fosterS 24 ≤ (359 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_25 :
+    higham9_16_fosterS 25 ≤ (87 / 500 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_26 :
+    higham9_16_fosterS 26 ≤ (211 / 1250 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_27 :
+    higham9_16_fosterS 27 ≤ (41 / 250 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_28 :
+    higham9_16_fosterS 28 ≤ (319 / 2000 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_29 :
+    higham9_16_fosterS 29 ≤ (97 / 625 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+lemma higham9_16_fosterS_le_30 :
+    higham9_16_fosterS 30 ≤ (189 / 1250 : ℝ) := by
+  apply higham9_16_fosterS_le_of_sq_cert (by norm_num) (by norm_num)
+  norm_num
+
+/-- Rational upper bounds `T_n` on `t_n` for `n ≤ 30`. -/
+lemma higham9_16_fosterT_le_2 : higham9_16_fosterT 2 ≤ (2 : ℝ) := by
+  have h := higham9_16_fosterT_succ (n := 1) le_rfl
+  norm_num at h
+  rw [h, higham9_16_fosterT_one, higham9_16_fosterS_two]
+  norm_num
+
+lemma higham9_16_fosterT_le_3 :
+    higham9_16_fosterT 3 ≤ (1801 / 500 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 2) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_2
+  have h2 := higham9_16_fosterS_le_3
+  have h0 := higham9_16_fosterS_pos (k := 3) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 2]
+
+lemma higham9_16_fosterT_le_4 :
+    higham9_16_fosterT 4 ≤ (1500233 / 250000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 3) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_3
+  have h2 := higham9_16_fosterS_le_4
+  have h0 := higham9_16_fosterS_pos (k := 4) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 3]
+
+lemma higham9_16_fosterT_le_5 :
+    higham9_16_fosterT 5 ≤ (23585162993 / 2500000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 4) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_4
+  have h2 := higham9_16_fosterS_le_5
+  have h0 := higham9_16_fosterS_pos (k := 5) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 4]
+
+lemma higham9_16_fosterT_le_6 :
+    higham9_16_fosterT 6 ≤ (354555755273769 / 25000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 5) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_5
+  have h2 := higham9_16_fosterS_le_6
+  have h0 := higham9_16_fosterS_pos (k := 6) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 5]
+
+lemma higham9_16_fosterT_le_7 :
+    higham9_16_fosterT 7 ≤ (1285973724377960163 / 62500000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 6) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_6
+  have h2 := higham9_16_fosterS_le_7
+  have h0 := higham9_16_fosterS_pos (k := 7) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 6]
+
+lemma higham9_16_fosterT_le_8 :
+    higham9_16_fosterT 8 ≤ (4530485430983553654249 / 156250000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 7) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_7
+  have h2 := higham9_16_fosterS_le_8
+  have h0 := higham9_16_fosterS_pos (k := 8) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 7]
+
+lemma higham9_16_fosterT_le_9 :
+    higham9_16_fosterT 9 ≤ (31156148308873898480270373 / 781250000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 8) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_8
+  have h2 := higham9_16_fosterS_le_9
+  have h0 := higham9_16_fosterS_pos (k := 9) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 8]
+
+lemma higham9_16_fosterT_le_10 :
+    higham9_16_fosterT 10 ≤ (209898971156883454061581502901 / 3906250000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 9) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_9
+  have h2 := higham9_16_fosterS_le_10
+  have h0 := higham9_16_fosterS_pos (k := 10) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 9]
+
+lemma higham9_16_fosterT_le_11 :
+    higham9_16_fosterT 11 ≤ (2778432681203666281413154353900537 / 39062500000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 10) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_10
+  have h2 := higham9_16_fosterS_le_11
+  have h0 := higham9_16_fosterS_pos (k := 11) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 10]
+
+lemma higham9_16_fosterT_le_12 :
+    higham9_16_fosterT 12 ≤ (18107045783404293155969526924369799629 / 195312500000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 11) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_11
+  have h2 := higham9_16_fosterS_le_12
+  have h0 := higham9_16_fosterS_pos (k := 12) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 11]
+
+lemma higham9_16_fosterT_le_13 :
+    higham9_16_fosterT 13 ≤ (232802287637228997106300207666622513830053 / 1953125000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 12) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_12
+  have h2 := higham9_16_fosterS_le_13
+  have h0 := higham9_16_fosterS_pos (k := 13) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 12]
+
+lemma higham9_16_fosterT_le_14 :
+    higham9_16_fosterT 14 ≤ (2957287459855719950241331537989105793183163259 / 19531250000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 13) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_13
+  have h2 := higham9_16_fosterS_le_14
+  have h0 := higham9_16_fosterS_pos (k := 14) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 13]
+
+lemma higham9_16_fosterT_le_15 :
+    higham9_16_fosterT 15 ≤ (18580637110273488447366286053185551698569814756297 / 97656250000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 14) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_14
+  have h2 := higham9_16_fosterS_le_15
+  have h0 := higham9_16_fosterS_pos (k := 15) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 14]
+
+lemma higham9_16_fosterT_le_16 :
+    higham9_16_fosterT 16 ≤ (57804362050060822559756515911460251334250693706839967 / 244140625000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 15) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_15
+  have h2 := higham9_16_fosterS_le_16
+  have h0 := higham9_16_fosterS_pos (k := 16) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 15]
+
+lemma higham9_16_fosterT_le_17 :
+    higham9_16_fosterT 17 ≤ (142603361177500049254919324753572440041596461374774198589 / 488281250000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 16) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_16
+  have h2 := higham9_16_fosterS_le_17
+  have h0 := higham9_16_fosterS_pos (k := 17) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 16]
+
+lemma higham9_16_fosterT_le_18 :
+    higham9_16_fosterT 18 ≤ (436223681841972650670798214421178094087243575345434273483751 / 1220703125000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 17) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_17
+  have h2 := higham9_16_fosterS_le_18
+  have h0 := higham9_16_fosterS_pos (k := 18) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 17]
+
+lemma higham9_16_fosterT_le_19 :
+    higham9_16_fosterT 19 ≤ (2649186419826299907523757556179814565391830233072822342866819823 / 6103515625000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 18) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_18
+  have h2 := higham9_16_fosterS_le_19
+  have h0 := higham9_16_fosterS_pos (k := 19) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 18]
+
+lemma higham9_16_fosterT_le_20 :
+    higham9_16_fosterT 20 ≤ (31957135782364655784459087400197103102321648101557455922002447524849 / 61035156250000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 19) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_19
+  have h2 := higham9_16_fosterS_le_20
+  have h0 := higham9_16_fosterS_pos (k := 20) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 19]
+
+lemma higham9_16_fosterT_le_21 :
+    higham9_16_fosterT 21 ≤ (95775535939746873386023884938390717997657979360367695398241335231972453 / 152587890625000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 20) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_20
+  have h2 := higham9_16_fosterS_le_21
+  have h0 := higham9_16_fosterS_pos (k := 21) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 20]
+
+lemma higham9_16_fosterT_le_22 :
+    higham9_16_fosterT 22 ≤ (1141548612865842983888018684580678967814085455996222561451638474629879667307 / 1525878906250000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 21) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_21
+  have h2 := higham9_16_fosterS_le_22
+  have h0 := higham9_16_fosterS_pos (k := 22) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 21]
+
+lemma higham9_16_fosterT_le_23 :
+    higham9_16_fosterT 23 ≤ (2706611761104913714798492301140789832687196616167043693201834823347444691184897 / 3051757812500000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 22) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_22
+  have h2 := higham9_16_fosterS_le_23
+  have h0 := higham9_16_fosterS_pos (k := 23) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 22]
+
+lemma higham9_16_fosterT_le_24 :
+    higham9_16_fosterT 24 ≤ (6384897144446491453209643338391123215309096817538056072263128348276622026505172023 / 6103515625000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 23) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_23
+  have h2 := higham9_16_fosterS_le_24
+  have h0 := higham9_16_fosterS_pos (k := 24) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 23]
+
+lemma higham9_16_fosterT_le_25 :
+    higham9_16_fosterT 25 ≤ (3747934623790090483034060639635589327386439831894838914418456340438377129558535977501 / 3051757812500000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 24) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_24
+  have h2 := higham9_16_fosterS_le_25
+  have h0 := higham9_16_fosterS_pos (k := 25) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 24]
+
+lemma higham9_16_fosterT_le_26 :
+    higham9_16_fosterT 26 ≤ (5475732485357322195712762594507596007311588594398359653965364713380468986285021063128961 / 3814697265625000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 25) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_25
+  have h2 := higham9_16_fosterS_le_26
+  have h0 := higham9_16_fosterS_pos (k := 26) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 25]
+
+lemma higham9_16_fosterT_le_27 :
+    higham9_16_fosterT 27 ≤ (1593438153238980758952413915001710438127672280969922659303921131593716475008941129370527651 / 953674316406250000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 26) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_26
+  have h2 := higham9_16_fosterS_le_27
+  have h0 := higham9_16_fosterS_pos (k := 27) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 26]
+
+lemma higham9_16_fosterT_le_28 :
+    higham9_16_fosterT 28 ≤ (3695183077361196380010647868888966506018072019569250646925793104165828505545734479010253622669 / 1907348632812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 27) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_27
+  have h2 := higham9_16_fosterS_le_28
+  have h0 := higham9_16_fosterS_pos (k := 28) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 27]
+
+lemma higham9_16_fosterT_le_29 :
+    higham9_16_fosterT 29 ≤ (1333961090927391893183843880668916908672523999064499483540211310603864090502010146922701557783509 / 596046447753906250000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 28) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_28
+  have h2 := higham9_16_fosterS_le_29
+  have h0 := higham9_16_fosterS_pos (k := 29) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 28]
+
+lemma higham9_16_fosterT_le_30 :
+    higham9_16_fosterT 30 ≤ (1919570009844516934291551344282571431579762034653814756814364075958960426232392601421767541650469451 / 745058059692382812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := by
+  have hrec := higham9_16_fosterT_succ (n := 29) (by norm_num)
+  norm_num at hrec
+  rw [hrec]
+  have h1 := higham9_16_fosterT_le_29
+  have h2 := higham9_16_fosterS_le_30
+  have h0 := higham9_16_fosterS_pos (k := 30) (by norm_num)
+  nlinarith [h1, h2, h0, higham9_16_fosterT_pos 29]
+
+
+/-- Lower bound `(N−D)/N ≤ ln(N/D)` for `0 < D ≤ N`. -/
+lemma higham9_16_log_ratio_ge {N D : ℝ} (hD : 0 < D) (hND : D ≤ N) :
+    (N - D) / N ≤ Real.log (N / D) := by
+  have hN : (0 : ℝ) < N := lt_of_lt_of_le hD hND
+  have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < D / N by positivity)
+  have hlog : Real.log (D / N) = - Real.log (N / D) := by
+    rw [← Real.log_inv]
+    congr 1
+    field_simp
+  rw [hlog] at h
+  have heq : (N - D) / N = 1 - D / N := by field_simp
+  rw [heq]
+  linarith
+
+lemma higham9_16_log3_ge : (197149738681 / 180000000000 : ℝ) ≤ Real.log 3 := by
+  have hN : Real.log (9 : ℝ) = 2 * Real.log 3 := by
+    rw [show (9 : ℝ) = 3 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+    rw [show (8 : ℝ) = 2 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (9 : ℝ) = Real.log 8 + Real.log ((9 : ℝ) / 8) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 9 : ℝ) ≤ Real.log ((9 : ℝ) / 8) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 8 by norm_num) (show (8 : ℝ) ≤ 9 by norm_num)
+    have heq : ((9 : ℝ) - 8) / 9 = (1 / 9 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  linarith
+
+lemma higham9_16_log5_ge : (16093434207 / 10000000000 : ℝ) ≤ Real.log 5 := by
+  have hN : Real.log (128 : ℝ) = 7 * Real.log 2 := by
+    rw [show (128 : ℝ) = 2 ^ 7 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (125 : ℝ) = 3 * Real.log 5 := by
+    rw [show (125 : ℝ) = 5 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (128 : ℝ) = Real.log 125 + Real.log ((128 : ℝ) / 125) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : Real.log ((128 : ℝ) / 125) ≤ (3 / 125 : ℝ) := by
+    have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 128 / 125 by norm_num)
+    have heq : (128 : ℝ) / 125 - 1 = (3 / 125 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  linarith
+
+lemma higham9_16_log7_ge : (34294569716353 / 17640000000000 : ℝ) ≤ Real.log 7 := by
+  have hN : Real.log (49 : ℝ) = 2 * Real.log 7 := by
+    rw [show (49 : ℝ) = 7 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (48 : ℝ) = 4 * Real.log 2 + Real.log 3 := by
+    rw [show (48 : ℝ) = 2 ^ 4 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (49 : ℝ) = Real.log 48 + Real.log ((49 : ℝ) / 48) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 49 : ℝ) ≤ Real.log ((49 : ℝ) / 48) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 48 by norm_num) (show (48 : ℝ) ≤ 49 by norm_num)
+    have heq : ((49 : ℝ) - 48) / 49 = (1 / 49 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  linarith
+
+lemma higham9_16_log11_ge : (104376854844049 / 43560000000000 : ℝ) ≤ Real.log 11 := by
+  have hN : Real.log (121 : ℝ) = 2 * Real.log 11 := by
+    rw [show (121 : ℝ) = 11 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (120 : ℝ) = 3 * Real.log 2 + Real.log 3 + Real.log 5 := by
+    rw [show (120 : ℝ) = 2 ^ 3 * 3 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (121 : ℝ) = Real.log 120 + Real.log ((121 : ℝ) / 120) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 121 : ℝ) ≤ Real.log ((121 : ℝ) / 120) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 120 by norm_num) (show (120 : ℝ) ≤ 121 by norm_num)
+    have heq : ((121 : ℝ) - 120) / 121 = (1 / 121 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h5 := higham9_16_log5_ge
+  linarith
+
+lemma higham9_16_log13_ge : (5092588066055941 / 1987440000000000 : ℝ) ≤ Real.log 13 := by
+  have hN : Real.log (169 : ℝ) = 2 * Real.log 13 := by
+    rw [show (169 : ℝ) = 13 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (168 : ℝ) = 3 * Real.log 2 + Real.log 3 + Real.log 7 := by
+    rw [show (168 : ℝ) = 2 ^ 3 * 3 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (169 : ℝ) = Real.log 168 + Real.log ((169 : ℝ) / 168) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 169 : ℝ) ≤ Real.log ((169 : ℝ) / 168) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 168 by norm_num) (show (168 : ℝ) ≤ 169 by norm_num)
+    have heq : ((169 : ℝ) - 168) / 169 = (1 / 169 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h7 := higham9_16_log7_ge
+  linarith
+
+lemma higham9_16_log17_ge : (18401258159603 / 6502500000000 : ℝ) ≤ Real.log 17 := by
+  have hN : Real.log (289 : ℝ) = 2 * Real.log 17 := by
+    rw [show (289 : ℝ) = 17 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (288 : ℝ) = 5 * Real.log 2 + 2 * Real.log 3 := by
+    rw [show (288 : ℝ) = 2 ^ 5 * 3 ^ 2 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (289 : ℝ) = Real.log 288 + Real.log ((289 : ℝ) / 288) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 289 : ℝ) ≤ Real.log ((289 : ℝ) / 288) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 288 by norm_num) (show (288 : ℝ) ≤ 289 by norm_num)
+    have heq : ((289 : ℝ) - 288) / 289 = (1 / 289 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  linarith
+
+lemma higham9_16_log19_ge : (7644387162649 / 2599200000000 : ℝ) ≤ Real.log 19 := by
+  have hN : Real.log (361 : ℝ) = 2 * Real.log 19 := by
+    rw [show (361 : ℝ) = 19 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (360 : ℝ) = 3 * Real.log 2 + 2 * Real.log 3 + Real.log 5 := by
+    rw [show (360 : ℝ) = 2 ^ 3 * 3 ^ 2 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (361 : ℝ) = Real.log 360 + Real.log ((361 : ℝ) / 360) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 361 : ℝ) ≤ Real.log ((361 : ℝ) / 360) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 360 by norm_num) (show (360 : ℝ) ≤ 361 by norm_num)
+    have heq : ((361 : ℝ) - 360) / 361 = (1 / 361 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h5 := higham9_16_log5_ge
+  linarith
+
+lemma higham9_16_log23_ge : (48129019594290289 / 15362160000000000 : ℝ) ≤ Real.log 23 := by
+  have hN : Real.log (529 : ℝ) = 2 * Real.log 23 := by
+    rw [show (529 : ℝ) = 23 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (528 : ℝ) = 4 * Real.log 2 + Real.log 3 + Real.log 11 := by
+    rw [show (528 : ℝ) = 2 ^ 4 * 3 * 11 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (529 : ℝ) = Real.log 528 + Real.log ((529 : ℝ) / 528) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 529 : ℝ) ≤ Real.log ((529 : ℝ) / 528) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 528 by norm_num) (show (528 : ℝ) ≤ 529 by norm_num)
+    have heq : ((529 : ℝ) - 528) / 529 = (1 / 529 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h11 := higham9_16_log11_ge
+  linarith
+
+lemma higham9_16_log29_ge : (6655471367186021 / 1978032000000000 : ℝ) ≤ Real.log 29 := by
+  have hN : Real.log (841 : ℝ) = 2 * Real.log 29 := by
+    rw [show (841 : ℝ) = 29 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hD : Real.log (840 : ℝ) = 3 * Real.log 2 + Real.log 3 + Real.log 5 + Real.log 7 := by
+    rw [show (840 : ℝ) = 2 ^ 3 * 3 * 5 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  have hsplit : Real.log (841 : ℝ) = Real.log 840 + Real.log ((841 : ℝ) / 840) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hratio : (1 / 841 : ℝ) ≤ Real.log ((841 : ℝ) / 840) := by
+    have h := higham9_16_log_ratio_ge
+      (show (0 : ℝ) < 840 by norm_num) (show (840 : ℝ) ≤ 841 by norm_num)
+    have heq : ((841 : ℝ) - 840) / 841 = (1 / 841 : ℝ) := by norm_num
+    linarith [heq ▸ h]
+  have h2 := Real.log_two_gt_d9
+  have h3 := higham9_16_log3_ge
+  have h5 := higham9_16_log5_ge
+  have h7 := higham9_16_log7_ge
+  linarith
+
+lemma higham9_16_log_lb_2 : (693147 / 1000000 : ℝ) ≤ Real.log (2 : ℝ) := by
+  have h := Real.log_two_gt_d9
+  linarith
+
+lemma higham9_16_log_lb_3 : (273819 / 250000 : ℝ) ≤ Real.log (3 : ℝ) := by
+  have h := higham9_16_log3_ge
+  linarith
+
+lemma higham9_16_log_lb_4 : (693147 / 500000 : ℝ) ≤ Real.log (4 : ℝ) := by
+  have hfac : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9]
+
+lemma higham9_16_log_lb_5 : (1609343 / 1000000 : ℝ) ≤ Real.log (5 : ℝ) := by
+  have h := higham9_16_log5_ge
+  linarith
+
+lemma higham9_16_log_lb_6 : (1788423 / 1000000 : ℝ) ≤ Real.log (6 : ℝ) := by
+  have hfac : Real.log (6 : ℝ) = Real.log 2 + Real.log 3 := by
+    rw [show (6 : ℝ) = 2 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_7 : (243017 / 125000 : ℝ) ≤ Real.log (7 : ℝ) := by
+  have h := higham9_16_log7_ge
+  linarith
+
+lemma higham9_16_log_lb_8 : (2079441 / 1000000 : ℝ) ≤ Real.log (8 : ℝ) := by
+  have hfac : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+    rw [show (8 : ℝ) = 2 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9]
+
+lemma higham9_16_log_lb_9 : (273819 / 125000 : ℝ) ≤ Real.log (9 : ℝ) := by
+  have hfac : Real.log (9 : ℝ) = 2 * Real.log 3 := by
+    rw [show (9 : ℝ) = 3 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_10 : (230249 / 100000 : ℝ) ≤ Real.log (10 : ℝ) := by
+  have hfac : Real.log (10 : ℝ) = Real.log 2 + Real.log 5 := by
+    rw [show (10 : ℝ) = 2 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_11 : (1198081 / 500000 : ℝ) ≤ Real.log (11 : ℝ) := by
+  have h := higham9_16_log11_ge
+  linarith
+
+lemma higham9_16_log_lb_12 : (248157 / 100000 : ℝ) ≤ Real.log (12 : ℝ) := by
+  have hfac : Real.log (12 : ℝ) = 2 * Real.log 2 + Real.log 3 := by
+    rw [show (12 : ℝ) = 2 ^ 2 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_13 : (512477 / 200000 : ℝ) ≤ Real.log (13 : ℝ) := by
+  have h := higham9_16_log13_ge
+  linarith
+
+lemma higham9_16_log_lb_14 : (2637283 / 1000000 : ℝ) ≤ Real.log (14 : ℝ) := by
+  have hfac : Real.log (14 : ℝ) = Real.log 2 + Real.log 7 := by
+    rw [show (14 : ℝ) = 2 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log7_ge]
+
+lemma higham9_16_log_lb_15 : (2704619 / 1000000 : ℝ) ≤ Real.log (15 : ℝ) := by
+  have hfac : Real.log (15 : ℝ) = Real.log 3 + Real.log 5 := by
+    rw [show (15 : ℝ) = 3 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge, higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_16 : (693147 / 250000 : ℝ) ≤ Real.log (16 : ℝ) := by
+  have hfac : Real.log (16 : ℝ) = 4 * Real.log 2 := by
+    rw [show (16 : ℝ) = 2 ^ 4 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9]
+
+lemma higham9_16_log_lb_17 : (1414937 / 500000 : ℝ) ≤ Real.log (17 : ℝ) := by
+  have h := higham9_16_log17_ge
+  linarith
+
+lemma higham9_16_log_lb_18 : (2883699 / 1000000 : ℝ) ≤ Real.log (18 : ℝ) := by
+  have hfac : Real.log (18 : ℝ) = Real.log 2 + 2 * Real.log 3 := by
+    rw [show (18 : ℝ) = 2 * 3 ^ 2 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_19 : (2941053 / 1000000 : ℝ) ≤ Real.log (19 : ℝ) := by
+  have h := higham9_16_log19_ge
+  linarith
+
+lemma higham9_16_log_lb_20 : (2995637 / 1000000 : ℝ) ≤ Real.log (20 : ℝ) := by
+  have hfac : Real.log (20 : ℝ) = 2 * Real.log 2 + Real.log 5 := by
+    rw [show (20 : ℝ) = 2 ^ 2 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_21 : (759853 / 250000 : ℝ) ≤ Real.log (21 : ℝ) := by
+  have hfac : Real.log (21 : ℝ) = Real.log 3 + Real.log 7 := by
+    rw [show (21 : ℝ) = 3 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge, higham9_16_log7_ge]
+
+lemma higham9_16_log_lb_22 : (308931 / 100000 : ℝ) ≤ Real.log (22 : ℝ) := by
+  have hfac : Real.log (22 : ℝ) = Real.log 2 + Real.log 11 := by
+    rw [show (22 : ℝ) = 2 * 11 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log11_ge]
+
+lemma higham9_16_log_lb_23 : (3132959 / 1000000 : ℝ) ≤ Real.log (23 : ℝ) := by
+  have h := higham9_16_log23_ge
+  linarith
+
+lemma higham9_16_log_lb_24 : (3174717 / 1000000 : ℝ) ≤ Real.log (24 : ℝ) := by
+  have hfac : Real.log (24 : ℝ) = 3 * Real.log 2 + Real.log 3 := by
+    rw [show (24 : ℝ) = 2 ^ 3 * 3 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_25 : (1609343 / 500000 : ℝ) ≤ Real.log (25 : ℝ) := by
+  have hfac : Real.log (25 : ℝ) = 2 * Real.log 5 := by
+    rw [show (25 : ℝ) = 5 ^ 2 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [higham9_16_log5_ge]
+
+lemma higham9_16_log_lb_26 : (813883 / 250000 : ℝ) ≤ Real.log (26 : ℝ) := by
+  have hfac : Real.log (26 : ℝ) = Real.log 2 + Real.log 13 := by
+    rw [show (26 : ℝ) = 2 * 13 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log13_ge]
+
+lemma higham9_16_log_lb_27 : (821457 / 250000 : ℝ) ≤ Real.log (27 : ℝ) := by
+  have hfac : Real.log (27 : ℝ) = 3 * Real.log 3 := by
+    rw [show (27 : ℝ) = 3 ^ 3 by norm_num]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [higham9_16_log3_ge]
+
+lemma higham9_16_log_lb_28 : (333043 / 100000 : ℝ) ≤ Real.log (28 : ℝ) := by
+  have hfac : Real.log (28 : ℝ) = 2 * Real.log 2 + Real.log 7 := by
+    rw [show (28 : ℝ) = 2 ^ 2 * 7 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_pow]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log7_ge]
+
+lemma higham9_16_log_lb_29 : (3364693 / 1000000 : ℝ) ≤ Real.log (29 : ℝ) := by
+  have h := higham9_16_log29_ge
+  linarith
+
+lemma higham9_16_log_lb_30 : (1698883 / 500000 : ℝ) ≤ Real.log (30 : ℝ) := by
+  have hfac : Real.log (30 : ℝ) = Real.log 2 + Real.log 3 + Real.log 5 := by
+    rw [show (30 : ℝ) = 2 * 3 * 5 by norm_num]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    rw [Real.log_mul (by norm_num) (by norm_num)]
+    try push_cast
+    try ring
+  linarith [Real.log_two_gt_d9, higham9_16_log3_ge, higham9_16_log5_ge]
+
+lemma higham9_16_expPartialSum_le_3 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 3
+  have hsum : ∑ i ∈ Finset.range 3, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_4 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 4
+  have hsum : ∑ i ∈ Finset.range 4, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_5 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 5
+  have hsum : ∑ i ∈ Finset.range 5, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_6 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 6
+  have hsum : ∑ i ∈ Finset.range 6, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_7 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 7
+  have hsum : ∑ i ∈ Finset.range 7, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_expPartialSum_le_8 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 + y ^ 7 / 5040 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 8
+  have hsum : ∑ i ∈ Finset.range 8, y ^ i / (Nat.factorial i : ℝ)
+      = 1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 / 720 + y ^ 7 / 5040 := by
+    rw [Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_succ,
+      Finset.sum_range_zero]
+    norm_num [Nat.factorial]
+    try ring
+  linarith [hsum ▸ h]
+
+lemma higham9_16_t3_head_1 :
+    higham9_16_fosterT 1 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (1 : ℝ) ^ 2) := by
+  rw [higham9_16_fosterT_one]
+  have h0 : 3 / 4 * Real.log (1 : ℝ) ^ 2 = 0 := by
+    rw [Real.log_one]
+    ring
+  rw [h0, Real.exp_zero]
+  norm_num
+
+lemma higham9_16_t3_head_2 :
+    higham9_16_fosterT 2 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (2 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_2
+  have hlog0 : (0 : ℝ) ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (693147 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 2
+      ≤ (2 : ℝ) := higham9_16_fosterT_le_2
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (693147 / 1000000 : ℝ) ^ 2) + (3 / 4 * (693147 / 1000000 : ℝ) ^ 2) ^ 2 / 2) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (693147 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_3 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (2 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (693147 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (2 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_3 :
+    higham9_16_fosterT 3 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (3 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_3
+  have hlog0 : (0 : ℝ) ≤ Real.log (3 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (273819 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 3
+      ≤ (1801 / 500 : ℝ) := higham9_16_fosterT_le_3
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (273819 / 250000 : ℝ) ^ 2) + (3 / 4 * (273819 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (273819 / 250000 : ℝ) ^ 2) ^ 3 / 6) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (273819 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_4 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (3 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (273819 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (3 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_4 :
+    higham9_16_fosterT 4 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (4 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_4
+  have hlog0 : (0 : ℝ) ≤ Real.log (4 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (693147 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 4
+      ≤ (1500233 / 250000 : ℝ) := higham9_16_fosterT_le_4
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (693147 / 500000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (693147 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (4 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (693147 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (4 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_5 :
+    higham9_16_fosterT 5 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (5 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_5
+  have hlog0 : (0 : ℝ) ≤ Real.log (5 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1609343 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 5
+      ≤ (23585162993 / 2500000000 : ℝ) := higham9_16_fosterT_le_5
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1609343 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (5 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1609343 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (5 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_6 :
+    higham9_16_fosterT 6 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (6 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_6
+  have hlog0 : (0 : ℝ) ≤ Real.log (6 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1788423 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 6
+      ≤ (354555755273769 / 25000000000000 : ℝ) := higham9_16_fosterT_le_6
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1788423 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (6 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1788423 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (6 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_7 :
+    higham9_16_fosterT 7 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (7 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_7
+  have hlog0 : (0 : ℝ) ≤ Real.log (7 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (243017 / 125000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 7
+      ≤ (1285973724377960163 / 62500000000000000 : ℝ) := higham9_16_fosterT_le_7
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (243017 / 125000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (243017 / 125000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (7 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (243017 / 125000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (7 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_8 :
+    higham9_16_fosterT 8 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (8 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_8
+  have hlog0 : (0 : ℝ) ≤ Real.log (8 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2079441 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 8
+      ≤ (4530485430983553654249 / 156250000000000000000 : ℝ) := higham9_16_fosterT_le_8
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) ^ 4 / 24) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2079441 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_5 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (8 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2079441 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (8 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_9 :
+    higham9_16_fosterT 9 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (9 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_9
+  have hlog0 : (0 : ℝ) ≤ Real.log (9 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (273819 / 125000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 9
+      ≤ (31156148308873898480270373 / 781250000000000000000000 : ℝ) := higham9_16_fosterT_le_9
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (273819 / 125000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (273819 / 125000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (9 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (273819 / 125000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (9 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_10 :
+    higham9_16_fosterT 10 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (10 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_10
+  have hlog0 : (0 : ℝ) ≤ Real.log (10 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (230249 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 10
+      ≤ (209898971156883454061581502901 / 3906250000000000000000000000 : ℝ) := higham9_16_fosterT_le_10
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (230249 / 100000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (230249 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (10 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (230249 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (10 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_11 :
+    higham9_16_fosterT 11 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (11 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_11
+  have hlog0 : (0 : ℝ) ≤ Real.log (11 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1198081 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 11
+      ≤ (2778432681203666281413154353900537 / 39062500000000000000000000000000 : ℝ) := higham9_16_fosterT_le_11
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1198081 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (11 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1198081 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (11 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_12 :
+    higham9_16_fosterT 12 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (12 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_12
+  have hlog0 : (0 : ℝ) ≤ Real.log (12 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (248157 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 12
+      ≤ (18107045783404293155969526924369799629 / 195312500000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_12
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (248157 / 100000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (248157 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (12 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (248157 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (12 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_13 :
+    higham9_16_fosterT 13 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (13 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_13
+  have hlog0 : (0 : ℝ) ≤ Real.log (13 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (512477 / 200000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 13
+      ≤ (232802287637228997106300207666622513830053 / 1953125000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_13
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (512477 / 200000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (512477 / 200000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (13 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (512477 / 200000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (13 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_14 :
+    higham9_16_fosterT 14 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (14 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_14
+  have hlog0 : (0 : ℝ) ≤ Real.log (14 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2637283 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 14
+      ≤ (2957287459855719950241331537989105793183163259 / 19531250000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_14
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2637283 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (14 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2637283 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (14 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_15 :
+    higham9_16_fosterT 15 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (15 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_15
+  have hlog0 : (0 : ℝ) ≤ Real.log (15 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2704619 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 15
+      ≤ (18580637110273488447366286053185551698569814756297 / 97656250000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_15
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) ^ 5 / 120) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2704619 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_6 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (15 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2704619 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (15 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_16 :
+    higham9_16_fosterT 16 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (16 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_16
+  have hlog0 : (0 : ℝ) ≤ Real.log (16 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (693147 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 16
+      ≤ (57804362050060822559756515911460251334250693706839967 / 244140625000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_16
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (693147 / 250000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (693147 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (16 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (693147 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (16 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_17 :
+    higham9_16_fosterT 17 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (17 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_17
+  have hlog0 : (0 : ℝ) ≤ Real.log (17 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1414937 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 17
+      ≤ (142603361177500049254919324753572440041596461374774198589 / 488281250000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_17
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1414937 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (17 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1414937 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (17 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_18 :
+    higham9_16_fosterT 18 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (18 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_18
+  have hlog0 : (0 : ℝ) ≤ Real.log (18 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2883699 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 18
+      ≤ (436223681841972650670798214421178094087243575345434273483751 / 1220703125000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_18
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2883699 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (18 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2883699 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (18 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_19 :
+    higham9_16_fosterT 19 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (19 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_19
+  have hlog0 : (0 : ℝ) ≤ Real.log (19 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2941053 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 19
+      ≤ (2649186419826299907523757556179814565391830233072822342866819823 / 6103515625000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_19
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2941053 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (19 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2941053 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (19 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_20 :
+    higham9_16_fosterT 20 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (20 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_20
+  have hlog0 : (0 : ℝ) ≤ Real.log (20 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (2995637 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 20
+      ≤ (31957135782364655784459087400197103102321648101557455922002447524849 / 61035156250000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_20
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (2995637 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (20 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (2995637 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (20 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_21 :
+    higham9_16_fosterT 21 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (21 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_21
+  have hlog0 : (0 : ℝ) ≤ Real.log (21 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (759853 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 21
+      ≤ (95775535939746873386023884938390717997657979360367695398241335231972453 / 152587890625000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_21
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (759853 / 250000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (759853 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (21 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (759853 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (21 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_22 :
+    higham9_16_fosterT 22 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (22 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_22
+  have hlog0 : (0 : ℝ) ≤ Real.log (22 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (308931 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 22
+      ≤ (1141548612865842983888018684580678967814085455996222561451638474629879667307 / 1525878906250000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_22
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (308931 / 100000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (308931 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (22 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (308931 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (22 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_23 :
+    higham9_16_fosterT 23 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (23 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_23
+  have hlog0 : (0 : ℝ) ≤ Real.log (23 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (3132959 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 23
+      ≤ (2706611761104913714798492301140789832687196616167043693201834823347444691184897 / 3051757812500000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_23
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (3132959 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (23 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (3132959 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (23 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_24 :
+    higham9_16_fosterT 24 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (24 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_24
+  have hlog0 : (0 : ℝ) ≤ Real.log (24 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (3174717 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 24
+      ≤ (6384897144446491453209643338391123215309096817538056072263128348276622026505172023 / 6103515625000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_24
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) ^ 6 / 720) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (3174717 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_7 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (24 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (3174717 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (24 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_25 :
+    higham9_16_fosterT 25 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (25 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_25
+  have hlog0 : (0 : ℝ) ≤ Real.log (25 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1609343 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 25
+      ≤ (3747934623790090483034060639635589327386439831894838914418456340438377129558535977501 / 3051757812500000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_25
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1609343 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (25 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1609343 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (25 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_26 :
+    higham9_16_fosterT 26 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (26 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_26
+  have hlog0 : (0 : ℝ) ≤ Real.log (26 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (813883 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 26
+      ≤ (5475732485357322195712762594507596007311588594398359653965364713380468986285021063128961 / 3814697265625000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_26
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (813883 / 250000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (813883 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (26 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (813883 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (26 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_27 :
+    higham9_16_fosterT 27 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (27 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_27
+  have hlog0 : (0 : ℝ) ≤ Real.log (27 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (821457 / 250000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 27
+      ≤ (1593438153238980758952413915001710438127672280969922659303921131593716475008941129370527651 / 953674316406250000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_27
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (821457 / 250000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (821457 / 250000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (27 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (821457 / 250000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (27 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_28 :
+    higham9_16_fosterT 28 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (28 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_28
+  have hlog0 : (0 : ℝ) ≤ Real.log (28 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (333043 / 100000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 28
+      ≤ (3695183077361196380010647868888966506018072019569250646925793104165828505545734479010253622669 / 1907348632812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_28
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (333043 / 100000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (333043 / 100000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (28 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (333043 / 100000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (28 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_29 :
+    higham9_16_fosterT 29 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (29 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_29
+  have hlog0 : (0 : ℝ) ≤ Real.log (29 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (3364693 / 1000000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 29
+      ≤ (1333961090927391893183843880668916908672523999064499483540211310603864090502010146922701557783509 / 596046447753906250000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_29
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (3364693 / 1000000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (29 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (3364693 / 1000000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (29 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+lemma higham9_16_t3_head_30 :
+    higham9_16_fosterT 30 ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (30 : ℝ) ^ 2) := by
+  have hl := higham9_16_log_lb_30
+  have hlog0 : (0 : ℝ) ≤ Real.log (30 : ℝ) := Real.log_nonneg (by norm_num)
+  have hy : (0 : ℝ) ≤ 3 / 4 * (1698883 / 500000 : ℝ) ^ 2 := by positivity
+  calc higham9_16_fosterT 30
+      ≤ (1919570009844516934291551344282571431579762034653814756814364075958960426232392601421767541650469451 / 745058059692382812500000000000000000000000000000000000000000000000000000000000000000000000000000 : ℝ) := higham9_16_fosterT_le_30
+    _ ≤ 3 / 2 * (1 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 2 / 2 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 3 / 6 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 4 / 24 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 5 / 120 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 6 / 720 + (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) ^ 7 / 5040) := by norm_num
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * (1698883 / 500000 : ℝ) ^ 2) := by
+        linarith [higham9_16_expPartialSum_le_8 hy]
+    _ ≤ 3 / 2 * Real.exp (3 / 4 * Real.log (30 : ℝ) ^ 2) := by
+        have hsq : 3 / 4 * (1698883 / 500000 : ℝ) ^ 2 ≤ 3 / 4 * Real.log (30 : ℝ) ^ 2 := by
+          nlinarith [hl, hlog0]
+        linarith [Real.exp_le_exp.mpr hsq]
+
+/-- **Foster Theorem 3 (exponential form)**: `t_n ≤ (3/2)·e^{(3/4)ln²n}`
+for all `n ≥ 1`. -/
+theorem higham9_16_fosterT_le_exp {n : ℕ} (hn : 1 ≤ n) :
+    higham9_16_fosterT n ≤
+      3 / 2 * Real.exp (3 / 4 * Real.log (n : ℝ) ^ 2) := by
+  by_cases h30 : n ≤ 30
+  · interval_cases n <;> push_cast <;>
+      first
+        | exact higham9_16_t3_head_1
+        | exact higham9_16_t3_head_2
+        | exact higham9_16_t3_head_3
+        | exact higham9_16_t3_head_4
+        | exact higham9_16_t3_head_5
+        | exact higham9_16_t3_head_6
+        | exact higham9_16_t3_head_7
+        | exact higham9_16_t3_head_8
+        | exact higham9_16_t3_head_9
+        | exact higham9_16_t3_head_10
+        | exact higham9_16_t3_head_11
+        | exact higham9_16_t3_head_12
+        | exact higham9_16_t3_head_13
+        | exact higham9_16_t3_head_14
+        | exact higham9_16_t3_head_15
+        | exact higham9_16_t3_head_16
+        | exact higham9_16_t3_head_17
+        | exact higham9_16_t3_head_18
+        | exact higham9_16_t3_head_19
+        | exact higham9_16_t3_head_20
+        | exact higham9_16_t3_head_21
+        | exact higham9_16_t3_head_22
+        | exact higham9_16_t3_head_23
+        | exact higham9_16_t3_head_24
+        | exact higham9_16_t3_head_25
+        | exact higham9_16_t3_head_26
+        | exact higham9_16_t3_head_27
+        | exact higham9_16_t3_head_28
+        | exact higham9_16_t3_head_29
+        | exact higham9_16_t3_head_30
+  · have hbase : higham9_16_fosterT 30 ≤
+        3 / 2 * Real.exp (3 / 4 * Real.log ((30 : ℕ) : ℝ) ^ 2) := by
+      push_cast
+      exact higham9_16_t3_head_30
+    exact higham9_16_fosterT_le_exp_of_base hbase n (by omega)
+
+/-- **Higham eq. (9.16) / Foster [435, 1997], Theorems 1 and 3**: the growth
+factor of GE with rook pivoting is at most `(3/2)·n^{(3/4)·ln n}`. -/
+theorem higham9_16_RookPivotGEUTrace_growthFactorEntry_le_fosterBound
+    {n : ℕ} (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (htrace : higham9_16_RookPivotGEUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ higham9_16_rookPivotFosterBound n := by
+  rw [higham9_16_rookPivotFosterBound_eq_three_halves_mul_exp_log_sq hn]
+  exact le_trans
+    (higham9_16_RookPivotGEUTrace_growthFactorEntry_le_fosterT hn A U
+      hAmax htrace)
+    (higham9_16_fosterT_le_exp (by omega))
+
+
+/-! ## Theorem 9.11 (Bohte), general bandwidth `p`: the leading term
+`rho <= 2^(2p-1)` of the Bohte growth bound, proved unconditionally.
+
+Higham (2nd ed., §9.5, Theorem 9.11) states Bohte's sharp bound
+`rho_np <= 2^(2p-1) - (p-1)·2^(p-2)` with "Proof. See Bohte [146, 1975]"
+(source paywalled; requested).  The leading term `2^(2p-1)` is proved here
+from first principles by a band-shaped active-stage invariant: the first
+stage that touches a column cannot grow it (the pivot window meets that
+column in at most one nonzero), and each of the remaining `2p-1` touching
+stages at most doubles it.  At `p = 1` this recovers the sharp tridiagonal
+constant `2`. -/
+
+/-- **Theorem 9.11 support**, band-tracked active-stage invariant for GEPP on
+a matrix of lower and upper bandwidth `p`.  For the active (trailing) stage
+`S`: (1) lower bandwidth `p` is preserved; (2) pivot-window rows (`i <= p`)
+have support in columns `<= 2p`; (3) window entries obey the per-column fill
+bound `M·2^(2p-1-j)` (truncated subtraction; columns `>= 2p-1` are still at
+the original magnitude `M`); (4) in the extreme window column `j = 2p` at
+most one window row is nonzero (it is an untouched original entry); (5) rows
+below the window are untouched original rows: entries `<= M` and upper
+bandwidth `p`. -/
+def higham9_11_BandActiveBound (n p : ℕ) (M : ℝ)
+    (S : Fin n → Fin n → ℝ) : Prop :=
+  (∀ i j : Fin n, j.val + p < i.val → S i j = 0) ∧
+  (∀ i j : Fin n, i.val ≤ p → 2 * p < j.val → S i j = 0) ∧
+  (∀ i j : Fin n, i.val ≤ p → |S i j| ≤ M * 2 ^ (2 * p - 1 - j.val)) ∧
+  (∀ i i' j : Fin n, i.val ≤ p → i'.val ≤ p → j.val = 2 * p →
+    S i j ≠ 0 → S i' j ≠ 0 → i = i') ∧
+  (∀ i j : Fin n, p < i.val →
+    |S i j| ≤ M ∧ (i.val + p < j.val → S i j = 0))
+
+/-- **Theorem 9.11 support**, a banded matrix with entries bounded by `M`
+satisfies the band-tracked active-stage invariant. -/
+theorem higham9_11_bandActiveBound_of_isBanded {n p : ℕ} {M : ℝ}
+    {A : Fin n → Fin n → ℝ} (hM : 0 ≤ M)
+    (hband : IsBanded n p p A)
+    (hbound : ∀ i j : Fin n, |A i j| ≤ M) :
+    higham9_11_BandActiveBound n p M A := by
+  have hMpow : ∀ k : ℕ, M ≤ M * 2 ^ k := fun k =>
+    le_mul_of_one_le_right hM (one_le_pow₀ one_le_two)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro i j hij
+    exact hband i j (Or.inl hij)
+  · intro i j hi hj
+    exact hband i j (Or.inr (by omega))
+  · intro i j _
+    exact le_trans (hbound i j) (hMpow _)
+  · intro i i' j hi hi' hj hne hne'
+    have hiv : i.val = p := by
+      by_contra h
+      exact hne (hband i j (Or.inr (by omega)))
+    have hiv' : i'.val = p := by
+      by_contra h
+      exact hne' (hband i' j (Or.inr (by omega)))
+    exact Fin.ext (by omega)
+  · intro i j hi
+    refine ⟨hbound i j, fun hj => hband i j (Or.inr (by omega))⟩
+
+/-- **Theorem 9.11 support**, a nonzero first-column pivot of a band-tracked
+stage lies within the pivot window (`r <= p`). -/
+theorem higham9_11_band_pivot_val_le {m p : ℕ} {M : ℝ}
+    {S : Fin (m + 1) → Fin (m + 1) → ℝ} {r : Fin (m + 1)}
+    (hS : higham9_11_BandActiveBound (m + 1) p M S) (hpivot : S r 0 ≠ 0) :
+    r.val ≤ p := by
+  by_contra h
+  exact hpivot (hS.1 r 0 (by simp only [Fin.val_zero]; omega))
+
+/-- **Theorem 9.11 support**, every entry of a band-tracked active stage is
+bounded by `2^(2p-1)·M`. -/
+theorem higham9_11_bandActive_entry_abs_le {n p : ℕ} {M : ℝ}
+    {S : Fin n → Fin n → ℝ}
+    (hM : 0 ≤ M)
+    (hS : higham9_11_BandActiveBound n p M S)
+    (i j : Fin n) :
+    |S i j| ≤ 2 ^ (2 * p - 1) * M := by
+  by_cases hi : i.val ≤ p
+  · have h := hS.2.2.1 i j hi
+    have hpow : (2 : ℝ) ^ (2 * p - 1 - j.val) ≤ 2 ^ (2 * p - 1) :=
+      pow_le_pow_right₀ one_le_two (by omega)
+    calc |S i j| ≤ M * 2 ^ (2 * p - 1 - j.val) := h
+      _ ≤ M * 2 ^ (2 * p - 1) := by
+          exact mul_le_mul_of_nonneg_left hpow hM
+      _ = 2 ^ (2 * p - 1) * M := by ring
+  · have h := (hS.2.2.2.2 i j (by omega)).1
+    calc |S i j| ≤ M := h
+      _ ≤ 2 ^ (2 * p - 1) * M :=
+          le_mul_of_one_le_left hM (one_le_pow₀ one_le_two)
+
+/-- **Theorem 9.11 support**, one partial-pivoting Gaussian elimination step
+preserves the band-tracked active-stage invariant: after moving the
+partial pivot into leading position, the first Schur complement is again
+band-tracked with the same fill profile.  This is the general-bandwidth
+analogue of the tridiagonal band-fill bookkeeping, and encodes the key
+observation that the first stage touching a column cannot grow it. -/
+theorem higham9_11_bandActive_schur_preserved {p m : ℕ}
+    {S : Fin (m + 1) → Fin (m + 1) → ℝ} {M : ℝ} {r : Fin (m + 1)}
+    (hM : 0 ≤ M)
+    (hS : higham9_11_BandActiveBound (m + 1) p M S)
+    (hchoice : higham9_1_partialPivotChoice S 0 r)
+    (hpivot : S r 0 ≠ 0) :
+    higham9_11_BandActiveBound m p M
+      (luFirstSchurComplement
+        (higham9_2_rowPermutedMatrix S (higham9_7_firstPivotRowSwap r))) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := hS
+  have hrle : r.val ≤ p :=
+    higham9_11_band_pivot_val_le ⟨h1, h2, h3, h4, h5⟩ hpivot
+  set σ : Fin (m + 1) → Fin (m + 1) := higham9_7_firstPivotRowSwap r
+    with hσdef
+  have hσ0 : σ 0 = r := by
+    simp [hσdef, higham9_7_firstPivotRowSwap]
+  have hσ_high : ∀ x : Fin (m + 1), p < x.val → σ x = x := by
+    intro x hx
+    have hx0 : x ≠ 0 := by
+      intro h
+      subst h
+      simp at hx
+    have hxr : x ≠ r := by
+      intro h
+      subst h
+      omega
+    simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+  have hσ_window : ∀ x : Fin (m + 1), x.val ≤ p → (σ x).val ≤ p := by
+    intro x hx
+    by_cases hx0 : x = 0
+    · subst hx0
+      rw [hσ0]
+      exact hrle
+    · by_cases hxr : x = r
+      · have hswap : σ x = 0 := by
+          simp [hσdef, higham9_7_firstPivotRowSwap, hxr, hx0]
+        rw [hswap]
+        simp
+      · have hid : σ x = x := by
+          simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+        rw [hid]
+        exact hx
+  have hσ_ne_r : ∀ x : Fin (m + 1), x ≠ 0 → σ x ≠ r := by
+    intro x hx0
+    by_cases hxr : x = r
+    · subst hxr
+      have hσx : σ x = 0 := by
+        simp [hσdef, higham9_7_firstPivotRowSwap, hx0]
+      rw [hσx]
+      intro h
+      exact hx0 h.symm
+    · have hσx : σ x = x := by
+        simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+      rw [hσx]
+      exact hxr
+  have hSchur : ∀ i j : Fin m,
+      luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j =
+        S (σ i.succ) j.succ - S (σ i.succ) 0 * S r j.succ / S r 0 := by
+    intro i j
+    show S (σ i.succ) j.succ - S (σ i.succ) 0 * S (σ 0) j.succ / S (σ 0) 0 = _
+    rw [hσ0]
+  have hmul : ∀ x : Fin (m + 1), |S x 0 / S r 0| ≤ 1 := fun x =>
+    higham9_1_partialPivot_multiplier_abs_le_one S 0 r x hchoice hpivot
+      (Nat.zero_le _)
+  have hzero_below : ∀ x : Fin (m + 1), p < x.val → S x 0 = 0 := by
+    intro x hx
+    exact h1 x 0 (by simp only [Fin.val_zero]; omega)
+  -- shifted rows below the window are pure shifts of untouched rows
+  have hshift : ∀ i : Fin m, p < i.val + 1 →
+      ∀ j : Fin m,
+        luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j =
+          S i.succ j.succ := by
+    intro i hi j
+    have hσs : σ i.succ = i.succ := hσ_high i.succ (by
+      simp only [Fin.val_succ]
+      omega)
+    rw [hSchur i j, hσs, hzero_below i.succ (by
+      simp only [Fin.val_succ]
+      omega)]
+    ring
+  have hMpow : ∀ k : ℕ, M ≤ M * 2 ^ k := fun k =>
+    le_mul_of_one_le_right hM (one_le_pow₀ one_le_two)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · -- clause 1: lower bandwidth p
+    intro i j hij
+    have hi : p < i.val + 1 := by omega
+    rw [hshift i (by omega) j]
+    exact h1 i.succ j.succ (by
+      simp only [Fin.val_succ]
+      omega)
+  · -- clause 2: window support ends at column 2p
+    intro i j hi hj
+    have hr_col : S r j.succ = 0 := h2 r j.succ hrle (by
+      simp only [Fin.val_succ]
+      omega)
+    have hlead : S (σ i.succ) j.succ = 0 := by
+      by_cases hip : i.val + 1 ≤ p
+      · exact h2 (σ i.succ) j.succ
+          (hσ_window i.succ (by simp only [Fin.val_succ]; omega)) (by
+          simp only [Fin.val_succ]
+          omega)
+      · have hσs : σ i.succ = i.succ := hσ_high i.succ (by
+          simp only [Fin.val_succ]
+          omega)
+        rw [hσs]
+        exact (h5 i.succ j.succ (by
+          simp only [Fin.val_succ]
+          omega)).2 (by
+          simp only [Fin.val_succ]
+          omega)
+    rw [hSchur i j, hr_col, hlead]
+    ring
+  · -- clause 3: per-column fill bound
+    intro i j hi
+    by_cases hip : i.val + 1 ≤ p
+    · -- window rows: at most doubling, with the extreme column protected
+      -- by the single-nonzero clause
+      have hσw : (σ i.succ).val ≤ p :=
+        hσ_window i.succ (by simp only [Fin.val_succ]; omega)
+      have habs : |luFirstSchurComplement
+          (higham9_2_rowPermutedMatrix S σ) i j| ≤
+          |S (σ i.succ) j.succ| + |S r j.succ| := by
+        rw [hSchur i j]
+        have hterm : |S (σ i.succ) 0 * S r j.succ / S r 0| ≤
+            |S r j.succ| := by
+          have heq : S (σ i.succ) 0 * S r j.succ / S r 0 =
+              S (σ i.succ) 0 / S r 0 * S r j.succ := by ring
+          rw [heq, abs_mul]
+          calc |S (σ i.succ) 0 / S r 0| * |S r j.succ| ≤
+              1 * |S r j.succ| :=
+                mul_le_mul_of_nonneg_right (hmul _) (abs_nonneg _)
+            _ = |S r j.succ| := one_mul _
+        calc |S (σ i.succ) j.succ - S (σ i.succ) 0 * S r j.succ / S r 0|
+            ≤ |S (σ i.succ) j.succ| +
+                |S (σ i.succ) 0 * S r j.succ / S r 0| := by
+              simpa [sub_eq_add_neg, abs_neg] using
+                abs_add_le (S (σ i.succ) j.succ)
+                  (-(S (σ i.succ) 0 * S r j.succ / S r 0))
+          _ ≤ |S (σ i.succ) j.succ| + |S r j.succ| := by linarith [hterm]
+      by_cases hj2 : j.val + 2 ≤ 2 * p
+      · -- interior columns: both terms carry the (j+1)-column bound
+        have hb1 : |S (σ i.succ) j.succ| ≤
+            M * 2 ^ (2 * p - 1 - (j.val + 1)) := by
+          have := h3 (σ i.succ) j.succ hσw
+          simpa [Fin.val_succ] using this
+        have hb2 : |S r j.succ| ≤ M * 2 ^ (2 * p - 1 - (j.val + 1)) := by
+          have := h3 r j.succ hrle
+          simpa [Fin.val_succ] using this
+        have hexp : 2 * p - 1 - j.val = (2 * p - 1 - (j.val + 1)) + 1 := by
+          omega
+        rw [hexp, pow_succ]
+        calc |luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j|
+            ≤ M * 2 ^ (2 * p - 1 - (j.val + 1)) +
+              M * 2 ^ (2 * p - 1 - (j.val + 1)) := by
+              linarith [habs, hb1, hb2]
+          _ = M * (2 ^ (2 * p - 1 - (j.val + 1)) * 2) := by ring
+      · by_cases hj1 : j.val + 1 = 2 * p
+        · -- second-to-extreme column: at most one of the two window terms
+          -- is nonzero, each bounded by `M`
+          have hne : σ i.succ ≠ r := hσ_ne_r i.succ (Fin.succ_ne_zero i)
+          have honeM : |S (σ i.succ) j.succ| ≤ M := by
+            have := h3 (σ i.succ) j.succ hσw
+            calc |S (σ i.succ) j.succ| ≤
+                M * 2 ^ (2 * p - 1 - j.succ.val) := this
+              _ = M := by
+                  simp only [Fin.val_succ]
+                  rw [show 2 * p - 1 - (j.val + 1) = 0 from by omega]
+                  ring
+          have hrM : |S r j.succ| ≤ M := by
+            have := h3 r j.succ hrle
+            calc |S r j.succ| ≤ M * 2 ^ (2 * p - 1 - j.succ.val) := this
+              _ = M := by
+                  simp only [Fin.val_succ]
+                  rw [show 2 * p - 1 - (j.val + 1) = 0 from by omega]
+                  ring
+          have hcases : S (σ i.succ) j.succ = 0 ∨ S r j.succ = 0 := by
+            by_contra h
+            push_neg at h
+            exact hne (h4 (σ i.succ) r j.succ hσw hrle (by
+              simp only [Fin.val_succ]
+              omega) h.1 h.2)
+          have hgoal : |luFirstSchurComplement
+              (higham9_2_rowPermutedMatrix S σ) i j| ≤ M := by
+            rcases hcases with hz | hz
+            · rw [hSchur i j, hz]
+              have heq : (0 : ℝ) - S (σ i.succ) 0 * S r j.succ / S r 0 =
+                  -(S (σ i.succ) 0 / S r 0 * S r j.succ) := by ring
+              rw [heq, abs_neg, abs_mul]
+              calc |S (σ i.succ) 0 / S r 0| * |S r j.succ| ≤ 1 * M :=
+                    mul_le_mul (hmul _) hrM (abs_nonneg _) zero_le_one
+                _ = M := one_mul M
+            · rw [hSchur i j, hz]
+              have heq : S (σ i.succ) j.succ -
+                  S (σ i.succ) 0 * 0 / S r 0 = S (σ i.succ) j.succ := by
+                ring
+              rw [heq]
+              exact honeM
+          exact le_trans hgoal (hMpow _)
+        · -- columns at or beyond 2p: the entry vanishes
+          have hj2p : 2 * p ≤ j.val := by omega
+          have hr_col : S r j.succ = 0 := h2 r j.succ hrle (by
+            simp only [Fin.val_succ]
+            omega)
+          have hlead : S (σ i.succ) j.succ = 0 :=
+            h2 (σ i.succ) j.succ hσw (by
+              simp only [Fin.val_succ]
+              omega)
+          rw [hSchur i j, hr_col, hlead]
+          have hz : (0 : ℝ) - S (σ i.succ) 0 * 0 / S r 0 = 0 := by ring
+          rw [hz, abs_zero]
+          exact mul_nonneg hM (by positivity)
+    · -- the entrant row (`i = p`): untouched original, multiplier zero
+      rw [hshift i (by omega) j]
+      calc |S i.succ j.succ| ≤ M := by
+            exact (h5 i.succ j.succ (by
+              simp only [Fin.val_succ]
+              omega)).1
+        _ ≤ M * 2 ^ (2 * p - 1 - j.val) := hMpow _
+  · -- clause 4: unique window nonzero in the extreme column
+    intro i i' j hi hi' hj hne hne'
+    have hzero_lt : ∀ x : Fin m, x.val + 1 ≤ p →
+        luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) x j = 0 := by
+      intro x hx
+      have hσw : (σ x.succ).val ≤ p :=
+        hσ_window x.succ (by simp only [Fin.val_succ]; omega)
+      have hr_col : S r j.succ = 0 := h2 r j.succ hrle (by
+        simp only [Fin.val_succ]
+        omega)
+      have hlead : S (σ x.succ) j.succ = 0 := h2 (σ x.succ) j.succ hσw (by
+        simp only [Fin.val_succ]
+        omega)
+      rw [hSchur x j, hr_col, hlead]
+      ring
+    have hiv : i.val = p := by
+      by_contra h
+      exact hne (hzero_lt i (by omega))
+    have hiv' : i'.val = p := by
+      by_contra h
+      exact hne' (hzero_lt i' (by omega))
+    exact Fin.ext (by omega)
+  · -- clause 5: rows below the window stay untouched originals
+    intro i j hi
+    rw [hshift i (by omega) j]
+    refine ⟨(h5 i.succ j.succ (by
+      simp only [Fin.val_succ]
+      omega)).1, fun hj => (h5 i.succ j.succ (by
+      simp only [Fin.val_succ]
+      omega)).2 (by
+      simp only [Fin.val_succ]
+      omega)⟩
+
+/-- **Theorem 9.11**, trace-level banded GEPP entry bound: along any explicit
+recursive partial-pivoting trace whose input satisfies the band-tracked
+invariant, every final upper-factor entry is bounded by `2^(2p-1)·M`. -/
+theorem higham9_11_banded_PartialPivotGEPPUTrace_entry_abs_le :
+    ∀ {n : ℕ} {A U : Fin n → Fin n → ℝ},
+      higham9_7_PartialPivotGEPPUTrace n A U →
+      ∀ (p : ℕ) (M : ℝ), 0 ≤ M →
+        higham9_11_BandActiveBound n p M A →
+        ∀ i j : Fin n, |U i j| ≤ 2 ^ (2 * p - 1) * M := by
+  intro n A U htrace
+  induction htrace with
+  | done =>
+      intro p M hM hA i j
+      exact Fin.elim0 i
+  | step hchoice hpivot _hnext ih =>
+      rename_i m A r U₁
+      intro p M hM hA i j
+      by_cases hi : i = 0
+      · subst hi
+        have hrow := higham9_11_bandActive_entry_abs_le hM hA r j
+        simpa [luFirstStepU, higham9_2_rowPermutedMatrix,
+          higham9_7_firstPivotRowSwap] using hrow
+      · by_cases hj : j = 0
+        · subst hj
+          have hzero : luFirstStepU
+              (higham9_2_rowPermutedMatrix A (higham9_7_firstPivotRowSwap r))
+              U₁ i 0 = 0 := by
+            simp [luFirstStepU, hi]
+          rw [hzero]
+          simp only [abs_zero]
+          exact mul_nonneg (by positivity) hM
+        · have hA' := higham9_11_bandActive_schur_preserved hM hA
+            hchoice hpivot
+          have hrec := ih p M hM hA' (i.pred hi) (j.pred hj)
+          simpa [luFirstStepU, hi, hj] using hrec
+
+/-- **Theorem 9.11** (Higham, 2nd ed., §9.5, Theorem 9.11; Bohte [146, 1975],
+leading term), banded GEPP entry bound: for a matrix of lower and upper
+bandwidth `p`, every entry of the exact partial-pivoting upper factor is
+bounded by `2^(2p-1)` times the max-entry norm of `A`. -/
+theorem higham9_11_banded_GEPPUTrace_entry_abs_le_pow_mul {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ) (p : ℕ)
+    (hA_band : IsBanded n p p A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U)
+    (i j : Fin n) :
+    |U i j| ≤ 2 ^ (2 * p - 1) * maxEntryNorm hn A := by
+  apply higham9_11_banded_PartialPivotGEPPUTrace_entry_abs_le htrace
+    p (maxEntryNorm hn A) (maxEntryNorm_nonneg hn A) ?_ i j
+  exact higham9_11_bandActiveBound_of_isBanded (maxEntryNorm_nonneg hn A)
+    hA_band (fun a b => entry_le_maxEntryNorm hn A a b)
+
+/-- **Theorem 9.11** (Higham, 2nd ed., §9.5, Theorem 9.11; Bohte [146, 1975],
+leading term), the banded GEPP growth-factor bound `rho <= 2^(2p-1)`:
+Gaussian elimination with partial pivoting on a matrix of lower and upper
+bandwidth `p` has max-entry growth factor at most `2^(2p-1)`, independent of
+the order `n`.  This proves the leading term of the printed Bohte constant
+`2^(2p-1) - (p-1)·2^(p-2)` unconditionally; at `p = 1` it recovers the sharp
+tridiagonal bound `2`. -/
+theorem higham9_11_banded_GEPPUTrace_growthFactorEntry_le_two_pow {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ) (p : ℕ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hA_band : IsBanded n p p A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ 2 ^ (2 * p - 1) := by
+  apply growthFactorEntry_le_of_entry_bound_factor hn A U (2 ^ (2 * p - 1))
+    hAmax
+  exact higham9_11_banded_GEPPUTrace_entry_abs_le_pow_mul hn A U p
+    hA_band htrace
+
+/-- **Theorem 9.11**, the Bohte scalar is dominated by its leading term:
+`bohteBound p <= 2^(2p-1)` for `p >= 1`.  Records precisely what remains
+citation-blocked: only the correction `-(p-1)·2^(p-2)` separates the proved
+unconditional bound from the printed sharp constant. -/
+theorem higham9_11_bohteBound_le_two_pow {p : ℕ} (hp : 1 ≤ p) :
+    higham9_11_bohteBound p ≤ 2 ^ (2 * p - 1) := by
+  unfold higham9_11_bohteBound
+  have hnn : (0 : ℝ) ≤ ((p : ℝ) - 1) * 2 ^ (p - 2) := by
+    apply mul_nonneg
+    · have : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp
+      linarith
+    · positivity
+  linarith
+
+/-- **Theorem 9.11**, consistency of the general banded bound with the sharp
+tridiagonal case: at `p = 1` the unconditional bound `2^(2p-1)` equals the
+printed Bohte constant `2`. -/
+theorem higham9_11_banded_GEPPUTrace_growthFactorEntry_le_bohteBound_one
+    {n : ℕ} (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hA_band : IsBanded n 1 1 A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ higham9_11_bohteBound 1 := by
+  rw [higham9_11_bohteBound_tridiagonal]
+  have h := higham9_11_banded_GEPPUTrace_growthFactorEntry_le_two_pow
+    hn A U 1 hAmax hA_band htrace
+  norm_num at h
+  exact h
+
+
+/-- **Theorem 9.11**, Higham's Bohte near-attainability example (n = 9, p = 4) at the concrete perturbation `eps = 1/1024`: rows 1 and 5 are interchanged on the first elimination stage and no other interchange occurs. -/
+noncomputable def higham9_11_bohteExample : Fin 9 → Fin 9 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => -1 | 0, 1 => -1 | 0, 2 => -1 | 0, 3 => -1 | 0, 4 => 1 | 0, 5 => 0 | 0, 6 => 0 | 0, 7 => 0 | 0, 8 => 0
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 0 | 1, 6 => 0 | 1, 7 => 0 | 1, 8 => 0
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 0 | 2, 6 => 0 | 2, 7 => 0 | 2, 8 => 0
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 0 | 3, 6 => 0 | 3, 7 => 0 | 3, 8 => 0
+  | 4, 0 => 1025 / 1024 | 4, 1 => 0 | 4, 2 => 0 | 4, 3 => 0 | 4, 4 => 0 | 4, 5 => 0 | 4, 6 => 0 | 4, 7 => 0 | 4, 8 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1 | 5, 6 => 0 | 5, 7 => 0 | 5, 8 => 1
+  | 6, 0 => 0 | 6, 1 => 0 | 6, 2 => -1 | 6, 3 => -1 | 6, 4 => -1 | 6, 5 => -1 | 6, 6 => 1 | 6, 7 => 0 | 6, 8 => 1
+  | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => -1 | 7, 4 => -1 | 7, 5 => -1 | 7, 6 => -1 | 7, 7 => 1 | 7, 8 => 1
+  | 8, 0 => 0 | 8, 1 => 0 | 8, 2 => 0 | 8, 3 => 0 | 8, 4 => -1 | 8, 5 => -1 | 8, 6 => -1 | 8, 7 => -1 | 8, 8 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-1 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage1 : Fin 8 → Fin 8 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0 | 0, 5 => 0 | 0, 6 => 0 | 0, 7 => 1024 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 0 | 1, 6 => 0 | 1, 7 => 1024 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 0 | 2, 6 => 0 | 2, 7 => 1024 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 0 | 3, 6 => 0 | 3, 7 => 1024 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1 | 4, 5 => 0 | 4, 6 => 0 | 4, 7 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1 | 5, 6 => 0 | 5, 7 => 1
+  | 6, 0 => 0 | 6, 1 => 0 | 6, 2 => -1 | 6, 3 => -1 | 6, 4 => -1 | 6, 5 => -1 | 6, 6 => 1 | 6, 7 => 1
+  | 7, 0 => 0 | 7, 1 => 0 | 7, 2 => 0 | 7, 3 => -1 | 7, 4 => -1 | 7, 5 => -1 | 7, 6 => -1 | 7, 7 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-2 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage2 : Fin 7 → Fin 7 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0 | 0, 5 => 0 | 0, 6 => 2048 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 0 | 1, 6 => 2048 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 0 | 2, 6 => 2048 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 0 | 3, 6 => 2049 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1 | 4, 5 => 0 | 4, 6 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1 | 5, 6 => 1
+  | 6, 0 => 0 | 6, 1 => 0 | 6, 2 => -1 | 6, 3 => -1 | 6, 4 => -1 | 6, 5 => -1 | 6, 6 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-3 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage3 : Fin 6 → Fin 6 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0 | 0, 5 => 4096 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 0 | 1, 5 => 4096 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 0 | 2, 5 => 4097 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 0 | 3, 5 => 3073 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1 | 4, 5 => 1
+  | 5, 0 => 0 | 5, 1 => -1 | 5, 2 => -1 | 5, 3 => -1 | 5, 4 => -1 | 5, 5 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-4 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage4 : Fin 5 → Fin 5 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 8192 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 0 | 1, 4 => 8193 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 0 | 2, 4 => 7169 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 1 | 3, 4 => 5121 / 1025
+  | 4, 0 => -1 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 1
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-5 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage5 : Fin 4 → Fin 4 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 3277 / 205
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 0 | 1, 3 => 15361 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 1 | 2, 3 => 13313 / 1025
+  | 3, 0 => -1 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 9217 / 1025
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-6 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage6 : Fin 3 → Fin 3 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 0 | 0, 2 => 31746 / 1025
+  | 1, 0 => -1 | 1, 1 => 1 | 1, 2 => 29698 / 1025
+  | 2, 0 => -1 | 2, 1 => -1 | 2, 2 => 25602 / 1025
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-7 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage7 : Fin 2 → Fin 2 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 1 | 0, 1 => 61444 / 1025
+  | 1, 0 => -1 | 1, 1 => 57348 / 1025
+  | _, _ => 0
+
+/-- **Theorem 9.11 example support**, exact stage-8 Schur complement of the Bohte example. -/
+noncomputable def higham9_11_bohteExStage8 : Fin 1 → Fin 1 → ℝ := fun i j =>
+  match i.val, j.val with
+  | 0, 0 => 118792 / 1025
+  | _, _ => 0
+
+
+lemma higham9_11_bohteExStage0_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExample 0 ⟨4, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExample]
+
+lemma higham9_11_bohteExStage0_pivot :
+    higham9_11_bohteExample ⟨4, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExample]
+
+
+lemma higham9_11_bohteExStage1_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage1 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage1]
+
+lemma higham9_11_bohteExStage1_pivot :
+    higham9_11_bohteExStage1 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage1]
+
+
+lemma higham9_11_bohteExStage2_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage2 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage2]
+
+lemma higham9_11_bohteExStage2_pivot :
+    higham9_11_bohteExStage2 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage2]
+
+
+lemma higham9_11_bohteExStage3_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage3 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage3]
+
+lemma higham9_11_bohteExStage3_pivot :
+    higham9_11_bohteExStage3 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage3]
+
+
+lemma higham9_11_bohteExStage4_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage4 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage4]
+
+lemma higham9_11_bohteExStage4_pivot :
+    higham9_11_bohteExStage4 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage4]
+
+
+lemma higham9_11_bohteExStage5_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage5 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage5]
+
+lemma higham9_11_bohteExStage5_pivot :
+    higham9_11_bohteExStage5 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage5]
+
+
+lemma higham9_11_bohteExStage6_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage6 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage6]
+
+lemma higham9_11_bohteExStage6_pivot :
+    higham9_11_bohteExStage6 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage6]
+
+
+lemma higham9_11_bohteExStage7_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage7 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage7]
+
+lemma higham9_11_bohteExStage7_pivot :
+    higham9_11_bohteExStage7 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage7]
+
+
+lemma higham9_11_bohteExStage8_choice :
+    higham9_1_partialPivotChoice higham9_11_bohteExStage8 0 ⟨0, by norm_num⟩ := by
+  refine ⟨by norm_num, ?_⟩
+  intro i _
+  fin_cases i <;> norm_num [higham9_11_bohteExStage8]
+
+lemma higham9_11_bohteExStage8_pivot :
+    higham9_11_bohteExStage8 ⟨0, by norm_num⟩ 0 ≠ 0 := by
+  norm_num [higham9_11_bohteExStage8]
+
+
+lemma higham9_11_bohteExStage1_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExample
+      (higham9_7_firstPivotRowSwap ⟨4, by norm_num⟩)) =
+      higham9_11_bohteExStage1 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExample, higham9_11_bohteExStage1, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage2_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage1
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage2 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage1, higham9_11_bohteExStage2, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage3_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage2
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage3 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage2, higham9_11_bohteExStage3, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage4_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage3
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage4 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage3, higham9_11_bohteExStage4, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage5_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage4
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage5 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage4, higham9_11_bohteExStage5, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage6_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage5
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage6 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage5, higham9_11_bohteExStage6, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage7_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage6
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage7 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage6, higham9_11_bohteExStage7, Fin.ext_iff]) <;>
+    try ring
+
+
+lemma higham9_11_bohteExStage8_schur :
+    luFirstSchurComplement (higham9_2_rowPermutedMatrix higham9_11_bohteExStage7
+      (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩)) =
+      higham9_11_bohteExStage8 := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [luFirstSchurComplement, higham9_2_rowPermutedMatrix,
+      higham9_7_firstPivotRowSwap, higham9_11_bohteExStage7, higham9_11_bohteExStage8, Fin.ext_iff]) <;>
+    try ring
+
+
+/-- **Theorem 9.11 example support**, the explicit upper factor produced by
+the GEPP trace on the Bohte example (nested first-step factors through the
+exact stage tables). -/
+noncomputable def higham9_11_bohteExampleU : Fin 9 → Fin 9 → ℝ :=
+  (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExample
+    (higham9_7_firstPivotRowSwap ⟨4, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage1
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage2
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage3
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage4
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage5
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage6
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage7
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (luFirstStepU (higham9_2_rowPermutedMatrix higham9_11_bohteExStage8
+    (higham9_7_firstPivotRowSwap ⟨0, by norm_num⟩))
+    (fun i _ => Fin.elim0 i))))))))))
+
+/-- **Theorem 9.11 example support**, the explicit GEPP trace of the Bohte
+example: rows 1 and 5 interchange at the first stage and no other
+interchange occurs. -/
+theorem higham9_11_bohteExample_trace_explicit :
+    higham9_7_PartialPivotGEPPUTrace 9 higham9_11_bohteExample
+      higham9_11_bohteExampleU := by
+  unfold higham9_11_bohteExampleU
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage0_choice higham9_11_bohteExStage0_pivot ?_
+  rw [higham9_11_bohteExStage1_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage1_choice higham9_11_bohteExStage1_pivot ?_
+  rw [higham9_11_bohteExStage2_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage2_choice higham9_11_bohteExStage2_pivot ?_
+  rw [higham9_11_bohteExStage3_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage3_choice higham9_11_bohteExStage3_pivot ?_
+  rw [higham9_11_bohteExStage4_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage4_choice higham9_11_bohteExStage4_pivot ?_
+  rw [higham9_11_bohteExStage5_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage5_choice higham9_11_bohteExStage5_pivot ?_
+  rw [higham9_11_bohteExStage6_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage6_choice higham9_11_bohteExStage6_pivot ?_
+  rw [higham9_11_bohteExStage7_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage7_choice higham9_11_bohteExStage7_pivot ?_
+  rw [higham9_11_bohteExStage8_schur]
+  refine higham9_7_PartialPivotGEPPUTrace.step higham9_11_bohteExStage8_choice higham9_11_bohteExStage8_pivot ?_
+  exact higham9_7_PartialPivotGEPPUTrace.done
+
+/-- **Theorem 9.11 example support**, the trailing `U` entry of the Bohte
+example is exactly `118792/1025` — the `116 + O(eps)` value printed in the
+text. -/
+lemma higham9_11_bohteExampleU_trailing :
+    higham9_11_bohteExampleU ⟨8, by norm_num⟩ ⟨8, by norm_num⟩ =
+      118792 / 1025 := by
+  unfold higham9_11_bohteExampleU
+  norm_num [luFirstStepU, higham9_2_rowPermutedMatrix,
+    higham9_7_firstPivotRowSwap, Fin.ext_iff, Fin.pred, higham9_11_bohteExample, higham9_11_bohteExStage1, higham9_11_bohteExStage2, higham9_11_bohteExStage3, higham9_11_bohteExStage4, higham9_11_bohteExStage5, higham9_11_bohteExStage6, higham9_11_bohteExStage7, higham9_11_bohteExStage8]
+
+/-- **Theorem 9.11 support**, generic max-entry growth-factor lower bound
+from a single witnessed `U` entry. -/
+theorem growthFactorEntry_ge_of_entry_ge {n : ℕ} (hn : 0 < n)
+    (A U : Fin n → Fin n → ℝ) (hA : 0 < maxEntryNorm hn A)
+    (i j : Fin n) (c : ℝ)
+    (h : c * maxEntryNorm hn A ≤ |U i j|) :
+    c ≤ growthFactorEntry hn A U hA := by
+  unfold growthFactorEntry
+  rw [le_div_iff₀ hA]
+  exact le_trans h (entry_le_maxEntryNorm hn U i j)
+
+/-- **Theorem 9.11 example support**, the Bohte example max-entry norm is at
+most the perturbed pivot `1 + eps = 1025/1024`. -/
+lemma higham9_11_bohteExample_maxEntryNorm_le (hn : 0 < 9) :
+    maxEntryNorm hn higham9_11_bohteExample ≤ 1025 / 1024 := by
+  unfold maxEntryNorm
+  apply Finset.sup'_le
+  intro i _
+  apply Finset.sup'_le
+  intro j _
+  fin_cases i <;> fin_cases j <;> norm_num [higham9_11_bohteExample]
+
+/-- **Theorem 9.11** (Higham, 2nd ed., §9.5, Theorem 9.11 example; Bohte),
+near-attainability witness: on Higham's explicit `n = 9`, `p = 4` example
+(at `eps = 1/1024`) partial pivoting produces growth factor at least `115`,
+within `1` of the printed sharp bound `2^(2p-1) - (p-1)2^(p-2) = 116` (and
+consistent with the proved unconditional bound `2^(2p-1) = 128`). -/
+theorem higham9_11_bohte_example_growthFactorEntry_ge (hn : 0 < 9)
+    (hAmax : 0 < maxEntryNorm hn higham9_11_bohteExample) :
+    (115 : ℝ) ≤ growthFactorEntry hn higham9_11_bohteExample
+      higham9_11_bohteExampleU hAmax := by
+  apply growthFactorEntry_ge_of_entry_ge hn _ _ hAmax
+    ⟨8, by norm_num⟩ ⟨8, by norm_num⟩
+  rw [higham9_11_bohteExampleU_trailing]
+  have hle := higham9_11_bohteExample_maxEntryNorm_le hn
+  rw [abs_of_pos (by norm_num)]
+  nlinarith [maxEntryNorm_nonneg hn higham9_11_bohteExample]
+
+/-- **Theorem 9.11**, near-attainability against the printed Bohte scalar:
+the example growth exceeds `bohteBound 4 - 1 = 115`, witnessing "this bound
+is almost attainable when n = 2p + 1" at `p = 4`. -/
+theorem higham9_11_bohte_example_growth_ge_bohteBound_sub_one (hn : 0 < 9)
+    (hAmax : 0 < maxEntryNorm hn higham9_11_bohteExample) :
+    higham9_11_bohteBound 4 - 1 ≤
+      growthFactorEntry hn higham9_11_bohteExample
+        higham9_11_bohteExampleU hAmax := by
+  have hg := higham9_11_bohte_example_growthFactorEntry_ge hn hAmax
+  have hb : higham9_11_bohteBound 4 = 116 := by
+    norm_num [higham9_11_bohteBound]
+    try rfl
+  rw [hb]
+  linarith
+
+
+/-! ## Theorem 9.11 (Bohte), the comparison matrix `B` of Bohte [146, 1975] §5
+
+Bohte's sharp growth analysis dominates every GEPP active window entrywise by
+a fixed `(p+1) × 2p` matrix `B` defined by `b(i,k) = b(i+1,k+1) + b(1,k+1)`
+with last row and last column equal to `1` (Bohte [146, 1975], eq. (9)).
+We define `b(i,k)` as `higham9_11_bohteBaux p (2p - k) i`, recursing on the
+distance `d = 2p - k` from the last column, and prove the properties of
+Bohte's Lemma 7 needed for the growth theorem, together with the closed form
+`b(1,1) = 2^(2p-1) - (p-1)·2^(p-2)` (the printed Theorem 9.11 constant). -/
+
+/-- **Bohte [146, 1975], eq. (9)**: the comparison matrix `B`, indexed by the
+distance `d = 2p - k` from the last column and the row index `i` (rows
+`i >= p+1` and the last column `d = 0` are all ones). -/
+noncomputable def higham9_11_bohteBaux (p : ℕ) : ℕ → ℕ → ℝ
+  | 0, _ => 1
+  | d + 1, i =>
+      if p + 1 ≤ i then 1
+      else higham9_11_bohteBaux p d (i + 1) + higham9_11_bohteBaux p d 1
+
+/-- **Bohte Lemma 7 support**, unfolding of the recurrence inside the window. -/
+lemma higham9_11_bohteBaux_succ {p d i : ℕ} (hi : i ≤ p) :
+    higham9_11_bohteBaux p (d + 1) i =
+      higham9_11_bohteBaux p d (i + 1) + higham9_11_bohteBaux p d 1 := by
+  conv_lhs => rw [higham9_11_bohteBaux]
+  rw [if_neg (by omega)]
+
+/-- **Bohte Lemma 7 support**, rows below the window are ones. -/
+lemma higham9_11_bohteBaux_high {p d i : ℕ} (hi : p + 1 ≤ i) :
+    higham9_11_bohteBaux p d i = 1 := by
+  cases d with
+  | zero => rfl
+  | succ d =>
+      conv_lhs => rw [higham9_11_bohteBaux]
+      rw [if_pos hi]
+
+/-- **Bohte Lemma 7 (a)**: all entries of `B` are at least `1`. -/
+lemma higham9_11_bohteBaux_one_le (p : ℕ) :
+    ∀ d i : ℕ, 1 ≤ higham9_11_bohteBaux p d i := by
+  intro d
+  induction d with
+  | zero => intro i; exact le_refl 1
+  | succ d ih =>
+      intro i
+      by_cases hi : p + 1 ≤ i
+      · rw [higham9_11_bohteBaux_high hi]
+      · rw [higham9_11_bohteBaux_succ (by omega)]
+        have h1 := ih (i + 1)
+        have h2 := ih 1
+        linarith
+
+/-- **Bohte Lemma 7 support**, entries are nonnegative. -/
+lemma higham9_11_bohteBaux_nonneg (p d i : ℕ) :
+    0 ≤ higham9_11_bohteBaux p d i :=
+  le_trans zero_le_one (higham9_11_bohteBaux_one_le p d i)
+
+/-- **Bohte Lemma 7 (b)**, row-antitone form: entries do not increase down a
+column, so the first row dominates. -/
+lemma higham9_11_bohteBaux_antitone_row (p : ℕ) :
+    ∀ d i : ℕ, higham9_11_bohteBaux p d (i + 1) ≤
+      higham9_11_bohteBaux p d i := by
+  intro d
+  induction d with
+  | zero => intro i; exact le_refl 1
+  | succ d ih =>
+      intro i
+      by_cases hi1 : p + 1 ≤ i
+      · rw [higham9_11_bohteBaux_high hi1,
+          higham9_11_bohteBaux_high (by omega)]
+      · by_cases hi2 : i = p
+        · rw [higham9_11_bohteBaux_high (show p + 1 ≤ i + 1 by omega),
+            higham9_11_bohteBaux_succ (show i ≤ p by omega),
+            higham9_11_bohteBaux_high (show p + 1 ≤ i + 1 by omega)]
+          have h2 := higham9_11_bohteBaux_one_le p d 1
+          linarith
+        · rw [higham9_11_bohteBaux_succ (by omega),
+            higham9_11_bohteBaux_succ (by omega)]
+          have h := ih (i + 1)
+          linarith
+
+/-- **Bohte Lemma 7 (b)**: the first row of `B` dominates every row. -/
+lemma higham9_11_bohteBaux_le_row_one (p d : ℕ) :
+    ∀ i : ℕ, 1 ≤ i → higham9_11_bohteBaux p d i ≤
+      higham9_11_bohteBaux p d 1 := by
+  intro i hi
+  induction i with
+  | zero => omega
+  | succ i ih =>
+      by_cases hi1 : 1 ≤ i
+      · exact le_trans (higham9_11_bohteBaux_antitone_row p d i) (ih hi1)
+      · have : i = 0 := by omega
+        subst this
+        exact le_refl _
+
+/-- **Bohte Lemma 7 (c,d) support**: the first-row values do not decrease
+with the distance from the last column, so `b(1,1)` is the maximum. -/
+lemma higham9_11_bohteBaux_row_one_mono (p : ℕ) :
+    Monotone (fun d => higham9_11_bohteBaux p d 1) := by
+  apply monotone_nat_of_le_succ
+  intro d
+  by_cases hp : 1 ≤ p
+  · rw [higham9_11_bohteBaux_succ (by omega)]
+    have h := higham9_11_bohteBaux_nonneg p d 2
+    linarith
+  · have hp0 : p = 0 := by omega
+    subst hp0
+    rw [higham9_11_bohteBaux_high (by omega),
+      higham9_11_bohteBaux_high (by omega)]
+
+/-- **Bohte Lemma 7 (d)**: every entry of `B` is at most the corner value. -/
+lemma higham9_11_bohteBaux_le_top (p D : ℕ) :
+    ∀ d i : ℕ, d ≤ D → 1 ≤ i →
+      higham9_11_bohteBaux p d i ≤ higham9_11_bohteBaux p D 1 := by
+  intro d i hd hi
+  calc higham9_11_bohteBaux p d i ≤ higham9_11_bohteBaux p d 1 :=
+        higham9_11_bohteBaux_le_row_one p d i hi
+    _ ≤ higham9_11_bohteBaux p D 1 :=
+        higham9_11_bohteBaux_row_one_mono p hd
+
+/-- **Bohte Lemma 7 (e), regime 1**: pure doubling before the window bottom
+is reached: `b`-entries with `d + i <= p + 1` equal `2^d`. -/
+lemma higham9_11_bohteBaux_pow {p : ℕ} :
+    ∀ d i : ℕ, 1 ≤ i → d + i ≤ p + 1 →
+      higham9_11_bohteBaux p d i = 2 ^ d := by
+  intro d
+  induction d with
+  | zero => intro i _ _; norm_num [higham9_11_bohteBaux]
+  | succ d ih =>
+      intro i hi hdi
+      rw [higham9_11_bohteBaux_succ (by omega)]
+      rw [ih (i + 1) (by omega) (by omega), ih 1 (by omega) (by omega)]
+      ring
+
+/-- **Bohte Lemma 7 support**, the diagonal unfolding of `B` into first-row
+values: inside the window, `b(i,k) = 1 + sum of the first-row values of the
+`p + 1 - i` previous columns`. -/
+lemma higham9_11_bohteBaux_eq_one_add_sum {p : ℕ} :
+    ∀ m d : ℕ, m ≤ p → m ≤ d →
+      higham9_11_bohteBaux p d (p + 1 - m) =
+        1 + ∑ t ∈ Finset.range m, higham9_11_bohteBaux p (d - 1 - t) 1 := by
+  intro m
+  induction m with
+  | zero =>
+      intro d _ _
+      rw [higham9_11_bohteBaux_high (by omega)]
+      simp
+  | succ m ih =>
+      intro d hm hd
+      have hidx : p + 1 - (m + 1) ≤ p := by omega
+      obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
+      rw [higham9_11_bohteBaux_succ hidx]
+      have hstep : p + 1 - (m + 1) + 1 = p + 1 - m := by omega
+      rw [hstep, ih d' (by omega) (by omega)]
+      rw [Finset.sum_range_succ']
+      have hre : ∀ t ∈ Finset.range m,
+          higham9_11_bohteBaux p (d' - 1 - t) 1 =
+            higham9_11_bohteBaux p (d' + 1 - 1 - (t + 1)) 1 := by
+        intro t ht
+        congr 1
+        omega
+      rw [Finset.sum_congr rfl hre]
+      have hlast : higham9_11_bohteBaux p (d' + 1 - 1 - 0) 1 =
+          higham9_11_bohteBaux p d' 1 := by
+        congr 1
+      rw [hlast]
+      ring
+
+/-- Auxiliary geometric identity: `∑ s < u, s·2^(s-1) = (u-2)·2^(u-1) + 1`
+for `u >= 1`. -/
+lemma higham9_11_sum_mul_two_pow {u : ℕ} (hu : 1 ≤ u) :
+    ∑ s ∈ Finset.range u, (s : ℝ) * 2 ^ (s - 1) =
+      ((u : ℝ) - 2) * 2 ^ (u - 1) + 1 := by
+  induction u with
+  | zero => omega
+  | succ u ih =>
+      by_cases hu1 : 1 ≤ u
+      · rw [Finset.sum_range_succ, ih hu1]
+        have he : u + 1 - 1 = (u - 1) + 1 := by omega
+        rw [he, pow_succ]
+        have hcast : ((u + 1 : ℕ) : ℝ) = (u : ℝ) + 1 := by push_cast; ring
+        rw [hcast]
+        ring
+      · have : u = 0 := by omega
+        subst this
+        norm_num
+        try rfl
+
+/-- Geometric block sum: `∑ t < m, 2^(a + m - 1 - t) = 2^a·(2^m - 1)`. -/
+lemma higham9_11_sum_two_pow_desc {a m : ℕ} :
+    ∑ t ∈ Finset.range m, (2 : ℝ) ^ (a + m - 1 - t) =
+      2 ^ a * (2 ^ m - 1) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      rw [Finset.sum_range_succ']
+      have hre : ∀ t ∈ Finset.range m,
+          (2 : ℝ) ^ (a + (m + 1) - 1 - (t + 1)) = 2 ^ (a + m - 1 - t) := by
+        intro t ht
+        congr 1
+        omega
+      rw [Finset.sum_congr rfl hre, ih]
+      have hlast : a + (m + 1) - 1 - 0 = a + m := by omega
+      rw [hlast, pow_add, pow_succ]
+      ring
+
+/-- **Bohte Lemma 7 (e), regime 2**: past the window bottom the first-row
+values satisfy `c(p+u) = 2^(p+u) - u·2^(u-1)` for `0 <= u <= p - 1`. -/
+lemma higham9_11_bohteBaux_row_one_regime2 {p : ℕ} (hp : 1 ≤ p) :
+    ∀ u : ℕ, u ≤ p - 1 →
+      higham9_11_bohteBaux p (p + u) 1 =
+        2 ^ (p + u) - (u : ℝ) * 2 ^ (u - 1) := by
+  intro u
+  induction u using Nat.strong_induction_on with
+  | _ u ihu =>
+      intro hu
+      cases u with
+      | zero =>
+          simpa using higham9_11_bohteBaux_pow (p := p) p 1 le_rfl (by omega)
+      | succ u =>
+          -- one recurrence step, then the diagonal unfolding at row 2
+          have hrow2 : higham9_11_bohteBaux p (p + u) 2 =
+              1 + ∑ t ∈ Finset.range (p - 1),
+                higham9_11_bohteBaux p (p + u - 1 - t) 1 := by
+            have h := higham9_11_bohteBaux_eq_one_add_sum (p := p)
+              (p - 1) (p + u) (by omega) (by omega)
+            have hidx : p + 1 - (p - 1) = 2 := by omega
+            rwa [hidx] at h
+          -- split the window sum at `t = u`
+          have hsplit : ∑ t ∈ Finset.range (p - 1),
+              higham9_11_bohteBaux p (p + u - 1 - t) 1 =
+              (∑ t ∈ Finset.range u,
+                higham9_11_bohteBaux p (p + u - 1 - t) 1) +
+              ∑ t ∈ Finset.Ico u (p - 1),
+                higham9_11_bohteBaux p (p + u - 1 - t) 1 := by
+            rw [Finset.range_eq_Ico,
+              ← Finset.sum_Ico_consecutive _ (Nat.zero_le u) (by omega)]
+          -- regime-2 part: indices `t < u` have `p + u - 1 - t >= p`
+          have hpart1 : ∑ t ∈ Finset.range u,
+              higham9_11_bohteBaux p (p + u - 1 - t) 1 =
+              ∑ t ∈ Finset.range u,
+                ((2 : ℝ) ^ (p + u - 1 - t) -
+                  ((u - 1 - t : ℕ) : ℝ) * 2 ^ (u - 1 - t - 1)) := by
+            apply Finset.sum_congr rfl
+            intro t ht
+            have ht' : t < u := Finset.mem_range.mp ht
+            have hidx : p + u - 1 - t = p + (u - 1 - t) := by omega
+            rw [hidx, ihu (u - 1 - t) (by omega) (by omega)]
+          -- regime-1 part: indices `u <= t <= p - 2` have exponents `<= p`
+          have hpart2 : ∑ t ∈ Finset.Ico u (p - 1),
+              higham9_11_bohteBaux p (p + u - 1 - t) 1 =
+              ∑ t ∈ Finset.Ico u (p - 1), (2 : ℝ) ^ (p + u - 1 - t) := by
+            apply Finset.sum_congr rfl
+            intro t ht
+            obtain ⟨ht1, ht2⟩ := Finset.mem_Ico.mp ht
+            exact higham9_11_bohteBaux_pow (p + u - 1 - t) 1 le_rfl (by omega)
+          -- evaluate the three sums
+          have hsum1 : ∑ t ∈ Finset.range u, (2 : ℝ) ^ (p + u - 1 - t) =
+              2 ^ p * (2 ^ u - 1) := by
+            exact higham9_11_sum_two_pow_desc
+          have hsum2 : ∑ t ∈ Finset.range u,
+              ((u - 1 - t : ℕ) : ℝ) * 2 ^ (u - 1 - t - 1) =
+              ∑ s ∈ Finset.range u, (s : ℝ) * 2 ^ (s - 1) :=
+            Finset.sum_range_reflect (fun s => (s : ℝ) * 2 ^ (s - 1)) u
+          have hsum3 : ∑ t ∈ Finset.Ico u (p - 1),
+              (2 : ℝ) ^ (p + u - 1 - t) = 2 ^ (u + 1) * (2 ^ (p - 1 - u) - 1) := by
+            rw [Finset.sum_Ico_eq_sum_range]
+            have := higham9_11_sum_two_pow_desc (a := u + 1) (m := p - 1 - u)
+            rw [← this]
+            apply Finset.sum_congr rfl
+            intro t ht
+            have ht' : t < p - 1 - u := Finset.mem_range.mp ht
+            congr 1
+            omega
+          -- one recurrence step at the top row
+          have hrec : higham9_11_bohteBaux p (p + (u + 1)) 1 =
+              higham9_11_bohteBaux p (p + u) 2 +
+                higham9_11_bohteBaux p (p + u) 1 := by
+            have hidx : p + (u + 1) = (p + u) + 1 := by omega
+            rw [hidx, higham9_11_bohteBaux_succ (by omega)]
+          have hih : higham9_11_bohteBaux p (p + u) 1 =
+              2 ^ (p + u) - (u : ℝ) * 2 ^ (u - 1) :=
+            ihu u (by omega) (by omega)
+          -- exponent bookkeeping
+          have e1 : (2 : ℝ) ^ (u + 1) * 2 ^ (p - 1 - u) = 2 ^ p := by
+            rw [← pow_add]
+            congr 1
+            omega
+          have e2 : (2 : ℝ) ^ (p + u) = 2 ^ p * 2 ^ u := pow_add 2 p u
+          have e3 : (2 : ℝ) ^ (p + (u + 1)) = 2 ^ p * 2 ^ u * 2 := by
+            rw [pow_add, pow_succ]
+            ring
+          have e5 : u + 1 - 1 = u := by omega
+          have e6 : (2 : ℝ) ^ (u + 1) * (2 ^ (p - 1 - u) - 1) =
+              2 ^ p - 2 ^ u * 2 := by
+            rw [mul_sub, e1, pow_succ]
+            ring
+          rw [hrec, hrow2, hsplit, hpart1, Finset.sum_sub_distrib,
+            hsum1, hsum2, hpart2, hsum3, hih, e5, e6, e2, e3]
+          by_cases hu1 : 1 ≤ u
+          · rw [higham9_11_sum_mul_two_pow hu1]
+            have e4 : (2 : ℝ) ^ u = 2 ^ (u - 1) * 2 := by
+              rw [← pow_succ]
+              congr 1
+              omega
+            rw [e4]
+            push_cast
+            ring
+          · have hu0 : u = 0 := by omega
+            subst hu0
+            simp only [Finset.range_zero, Finset.sum_empty, Nat.cast_zero]
+            push_cast
+            ring
+
+/-- **Bohte [146, 1975], Theorem (§5) scalar**: the corner of the comparison
+matrix equals the printed Theorem 9.11 constant,
+`b(1,1) = 2^(2p-1) - (p-1)·2^(p-2)`. -/
+theorem higham9_11_bohteBaux_top_eq_bohteBound {p : ℕ} (hp : 1 ≤ p) :
+    higham9_11_bohteBaux p (2 * p - 1) 1 = higham9_11_bohteBound p := by
+  have hidx : 2 * p - 1 = p + (p - 1) := by omega
+  rw [hidx, higham9_11_bohteBaux_row_one_regime2 hp (p - 1) le_rfl]
+  unfold higham9_11_bohteBound
+  have h1 : p + (p - 1) = 2 * p - 1 := by omega
+  rw [h1]
+  have h2 : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by
+    have : (1 : ℕ) ≤ p := hp
+    push_cast [this]
+    ring
+  rw [h2]
+  congr 2
+
+
+/-- **Theorem 9.11 (Bohte), sharp band-tracked invariant**: like
+`higham9_11_BandActiveBound`, but with the per-column fill profile replaced by
+Bohte's per-entry comparison matrix `B` (Bohte [146, 1975], §5): window entry
+`(i, j)` is bounded by `M·b(i+1, j+1) = M·bohteBaux p (2p-1-j) (i+1)`. -/
+def higham9_11_BandActiveBoundSharp (n p : ℕ) (M : ℝ)
+    (S : Fin n → Fin n → ℝ) : Prop :=
+  (∀ i j : Fin n, j.val + p < i.val → S i j = 0) ∧
+  (∀ i j : Fin n, i.val ≤ p → 2 * p < j.val → S i j = 0) ∧
+  (∀ i j : Fin n, i.val ≤ p →
+    |S i j| ≤ M * higham9_11_bohteBaux p (2 * p - 1 - j.val) (i.val + 1)) ∧
+  (∀ i i' j : Fin n, i.val ≤ p → i'.val ≤ p → j.val = 2 * p →
+    S i j ≠ 0 → S i' j ≠ 0 → i = i') ∧
+  (∀ i j : Fin n, p < i.val →
+    |S i j| ≤ M ∧ (i.val + p < j.val → S i j = 0))
+
+/-- **Theorem 9.11 support**, a banded matrix with entries bounded by `M`
+satisfies the sharp band-tracked invariant. -/
+theorem higham9_11_bandActiveBoundSharp_of_isBanded {n p : ℕ} {M : ℝ}
+    {A : Fin n → Fin n → ℝ} (hM : 0 ≤ M)
+    (hband : IsBanded n p p A)
+    (hbound : ∀ i j : Fin n, |A i j| ≤ M) :
+    higham9_11_BandActiveBoundSharp n p M A := by
+  have hMb : ∀ d i : ℕ, M ≤ M * higham9_11_bohteBaux p d i := fun d i =>
+    le_mul_of_one_le_right hM (higham9_11_bohteBaux_one_le p d i)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro i j hij
+    exact hband i j (Or.inl hij)
+  · intro i j hi hj
+    exact hband i j (Or.inr (by omega))
+  · intro i j _
+    exact le_trans (hbound i j) (hMb _ _)
+  · intro i i' j hi hi' hj hne hne'
+    have hiv : i.val = p := by
+      by_contra h
+      exact hne (hband i j (Or.inr (by omega)))
+    have hiv' : i'.val = p := by
+      by_contra h
+      exact hne' (hband i' j (Or.inr (by omega)))
+    exact Fin.ext (by omega)
+  · intro i j hi
+    refine ⟨hbound i j, fun hj => hband i j (Or.inr (by omega))⟩
+
+/-- **Theorem 9.11 support**, every entry of a sharply band-tracked stage is
+bounded by the Bohte corner value `b(1,1)·M`. -/
+theorem higham9_11_bandActiveSharp_entry_abs_le {n p : ℕ} {M : ℝ}
+    {S : Fin n → Fin n → ℝ}
+    (hM : 0 ≤ M)
+    (hS : higham9_11_BandActiveBoundSharp n p M S)
+    (i j : Fin n) :
+    |S i j| ≤ higham9_11_bohteBaux p (2 * p - 1) 1 * M := by
+  by_cases hi : i.val ≤ p
+  · have h := hS.2.2.1 i j hi
+    have htop := higham9_11_bohteBaux_le_top p (2 * p - 1)
+      (2 * p - 1 - j.val) (i.val + 1) (by omega) (by omega)
+    calc |S i j| ≤ M * higham9_11_bohteBaux p (2 * p - 1 - j.val)
+          (i.val + 1) := h
+      _ ≤ M * higham9_11_bohteBaux p (2 * p - 1) 1 :=
+          mul_le_mul_of_nonneg_left htop hM
+      _ = higham9_11_bohteBaux p (2 * p - 1) 1 * M := by ring
+  · have h := (hS.2.2.2.2 i j (by omega)).1
+    calc |S i j| ≤ M := h
+      _ ≤ higham9_11_bohteBaux p (2 * p - 1) 1 * M :=
+          le_mul_of_one_le_left hM (higham9_11_bohteBaux_one_le p _ _)
+
+/-- **Theorem 9.11 (Bohte [146, 1975], §5, main induction)**: one
+partial-pivoting Gaussian elimination step preserves the sharp band-tracked
+invariant.  The two swap cases close exactly against Bohte's recurrence
+`b(i,k) = b(i+1,k+1) + b(1,k+1)`: the displaced leading row lands on the
+recurrence with equality, and all other window rows use the first-row
+domination of Lemma 7(b). -/
+theorem higham9_11_bandActiveSharp_schur_preserved {p m : ℕ}
+    {S : Fin (m + 1) → Fin (m + 1) → ℝ} {M : ℝ} {r : Fin (m + 1)}
+    (hM : 0 ≤ M)
+    (hS : higham9_11_BandActiveBoundSharp (m + 1) p M S)
+    (hchoice : higham9_1_partialPivotChoice S 0 r)
+    (hpivot : S r 0 ≠ 0) :
+    higham9_11_BandActiveBoundSharp m p M
+      (luFirstSchurComplement
+        (higham9_2_rowPermutedMatrix S (higham9_7_firstPivotRowSwap r))) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := hS
+  have hrle : r.val ≤ p := by
+    by_contra h
+    exact hpivot (h1 r 0 (by simp only [Fin.val_zero]; omega))
+  set σ : Fin (m + 1) → Fin (m + 1) := higham9_7_firstPivotRowSwap r
+    with hσdef
+  have hσ0 : σ 0 = r := by
+    simp [hσdef, higham9_7_firstPivotRowSwap]
+  have hσr : σ r = 0 := by
+    by_cases h : r = 0
+    · subst h
+      simp [hσdef, higham9_7_firstPivotRowSwap]
+    · simp [hσdef, higham9_7_firstPivotRowSwap, h]
+  have hσ_high : ∀ x : Fin (m + 1), p < x.val → σ x = x := by
+    intro x hx
+    have hx0 : x ≠ 0 := by
+      intro h
+      subst h
+      simp at hx
+    have hxr : x ≠ r := by
+      intro h
+      subst h
+      omega
+    simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+  have hσ_window : ∀ x : Fin (m + 1), x.val ≤ p → (σ x).val ≤ p := by
+    intro x hx
+    by_cases hx0 : x = 0
+    · subst hx0
+      rw [hσ0]
+      exact hrle
+    · by_cases hxr : x = r
+      · subst hxr
+        rw [hσr]
+        simp
+      · have hid : σ x = x := by
+          simp [hσdef, higham9_7_firstPivotRowSwap, hx0, hxr]
+        rw [hid]
+        exact hx
+  have hSchur : ∀ i j : Fin m,
+      luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j =
+        S (σ i.succ) j.succ - S (σ i.succ) 0 * S r j.succ / S r 0 := by
+    intro i j
+    show S (σ i.succ) j.succ - S (σ i.succ) 0 * S (σ 0) j.succ / S (σ 0) 0 = _
+    rw [hσ0]
+  have hmul : ∀ x : Fin (m + 1), |S x 0 / S r 0| ≤ 1 := fun x =>
+    higham9_1_partialPivot_multiplier_abs_le_one S 0 r x hchoice hpivot
+      (Nat.zero_le _)
+  have hzero_below : ∀ x : Fin (m + 1), p < x.val → S x 0 = 0 := by
+    intro x hx
+    exact h1 x 0 (by simp only [Fin.val_zero]; omega)
+  have hshift : ∀ i : Fin m, p < i.val + 1 →
+      ∀ j : Fin m,
+        luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j =
+          S i.succ j.succ := by
+    intro i hi j
+    have hσs : σ i.succ = i.succ := hσ_high i.succ (by
+      simp only [Fin.val_succ]
+      omega)
+    rw [hSchur i j, hσs, hzero_below i.succ (by
+      simp only [Fin.val_succ]
+      omega)]
+    ring
+  have habs : ∀ i j : Fin m,
+      |luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j| ≤
+        |S (σ i.succ) j.succ| + |S r j.succ| := by
+    intro i j
+    rw [hSchur i j]
+    have hterm : |S (σ i.succ) 0 * S r j.succ / S r 0| ≤ |S r j.succ| := by
+      have heq : S (σ i.succ) 0 * S r j.succ / S r 0 =
+          S (σ i.succ) 0 / S r 0 * S r j.succ := by ring
+      rw [heq, abs_mul]
+      calc |S (σ i.succ) 0 / S r 0| * |S r j.succ| ≤ 1 * |S r j.succ| :=
+            mul_le_mul_of_nonneg_right (hmul _) (abs_nonneg _)
+        _ = |S r j.succ| := one_mul _
+    calc |S (σ i.succ) j.succ - S (σ i.succ) 0 * S r j.succ / S r 0|
+        ≤ |S (σ i.succ) j.succ| +
+            |S (σ i.succ) 0 * S r j.succ / S r 0| := by
+          simpa [sub_eq_add_neg, abs_neg] using
+            abs_add_le (S (σ i.succ) j.succ)
+              (-(S (σ i.succ) 0 * S r j.succ / S r 0))
+      _ ≤ |S (σ i.succ) j.succ| + |S r j.succ| := by linarith [hterm]
+  have hMb1 : ∀ d i : ℕ, M ≤ M * higham9_11_bohteBaux p d i := fun d i =>
+    le_mul_of_one_le_right hM (higham9_11_bohteBaux_one_le p d i)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · -- clause 1: lower bandwidth p
+    intro i j hij
+    rw [hshift i (by omega) j]
+    exact h1 i.succ j.succ (by
+      simp only [Fin.val_succ]
+      omega)
+  · -- clause 2: window support ends at column 2p
+    intro i j hi hj
+    have hr_col : S r j.succ = 0 := h2 r j.succ hrle (by
+      simp only [Fin.val_succ]
+      omega)
+    have hlead : S (σ i.succ) j.succ = 0 := by
+      by_cases hip : i.val + 1 ≤ p
+      · exact h2 (σ i.succ) j.succ
+          (hσ_window i.succ (by simp only [Fin.val_succ]; omega)) (by
+          simp only [Fin.val_succ]
+          omega)
+      · have hσs : σ i.succ = i.succ := hσ_high i.succ (by
+          simp only [Fin.val_succ]
+          omega)
+        rw [hσs]
+        exact (h5 i.succ j.succ (by
+          simp only [Fin.val_succ]
+          omega)).2 (by
+          simp only [Fin.val_succ]
+          omega)
+    rw [hSchur i j, hr_col, hlead]
+    ring
+  · -- clause 3: the sharp Bohte fill bound
+    intro i j hi
+    by_cases hip : i.val + 1 ≤ p
+    · have hσw : (σ i.succ).val ≤ p :=
+        hσ_window i.succ (by simp only [Fin.val_succ]; omega)
+      by_cases hj2 : j.val + 2 ≤ 2 * p
+      · -- interior columns: Bohte recurrence
+        have hb2 : |S r j.succ| ≤
+            M * higham9_11_bohteBaux p (2 * p - 2 - j.val) (r.val + 1) := by
+          have h := h3 r j.succ hrle
+          have hidx : 2 * p - 1 - j.succ.val = 2 * p - 2 - j.val := by
+            simp only [Fin.val_succ]
+            omega
+          rwa [hidx] at h
+        by_cases hir : i.succ = r
+        · -- displaced leading row: the recurrence closes with equality
+          have hb1 : |S (σ i.succ) j.succ| ≤
+              M * higham9_11_bohteBaux p (2 * p - 2 - j.val) 1 := by
+            have h := h3 (σ i.succ) j.succ hσw
+            have hσv : (σ i.succ).val = 0 := by
+              rw [hir, hσr]
+              rfl
+            have hidx : 2 * p - 1 - j.succ.val = 2 * p - 2 - j.val := by
+              simp only [Fin.val_succ]
+              omega
+            rw [hσv, hidx] at h
+            simpa using h
+          have hrv : r.val = i.val + 1 := by
+            rw [← hir]
+            rfl
+          calc |luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j|
+              ≤ |S (σ i.succ) j.succ| + |S r j.succ| := habs i j
+            _ ≤ M * higham9_11_bohteBaux p (2 * p - 2 - j.val) 1 +
+                M * higham9_11_bohteBaux p (2 * p - 2 - j.val)
+                  (r.val + 1) := by linarith [hb1, hb2]
+            _ = M * (higham9_11_bohteBaux p (2 * p - 2 - j.val)
+                  (r.val + 1) +
+                higham9_11_bohteBaux p (2 * p - 2 - j.val) 1) := by ring
+            _ = M * higham9_11_bohteBaux p (2 * p - 2 - j.val + 1)
+                  r.val := by
+                rw [higham9_11_bohteBaux_succ (by omega)]
+            _ = M * higham9_11_bohteBaux p (2 * p - 1 - j.val)
+                  (i.val + 1) := by
+                rw [← hrv]
+                congr 2
+                omega
+        · -- undisturbed window row: first-row domination then recurrence
+          have hσs : σ i.succ = i.succ := by
+            simp [hσdef, higham9_7_firstPivotRowSwap, Fin.succ_ne_zero i,
+              hir]
+          have hb1 : |S (σ i.succ) j.succ| ≤
+              M * higham9_11_bohteBaux p (2 * p - 2 - j.val)
+                (i.val + 2) := by
+            have h := h3 (σ i.succ) j.succ hσw
+            have hσv : (σ i.succ).val = i.val + 1 := by
+              rw [hσs]
+              rfl
+            have hidx : 2 * p - 1 - j.succ.val = 2 * p - 2 - j.val := by
+              simp only [Fin.val_succ]
+              omega
+            rw [hσv, hidx] at h
+            exact h
+          have hb2' : |S r j.succ| ≤
+              M * higham9_11_bohteBaux p (2 * p - 2 - j.val) 1 := by
+            have hrow1 := higham9_11_bohteBaux_le_row_one p
+              (2 * p - 2 - j.val) (r.val + 1) (by omega)
+            calc |S r j.succ| ≤ M * higham9_11_bohteBaux p
+                  (2 * p - 2 - j.val) (r.val + 1) := hb2
+              _ ≤ M * higham9_11_bohteBaux p (2 * p - 2 - j.val) 1 :=
+                  mul_le_mul_of_nonneg_left hrow1 hM
+          calc |luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) i j|
+              ≤ |S (σ i.succ) j.succ| + |S r j.succ| := habs i j
+            _ ≤ M * higham9_11_bohteBaux p (2 * p - 2 - j.val)
+                  (i.val + 2) +
+                M * higham9_11_bohteBaux p (2 * p - 2 - j.val) 1 := by
+                linarith [hb1, hb2']
+            _ = M * (higham9_11_bohteBaux p (2 * p - 2 - j.val)
+                  (i.val + 1 + 1) +
+                higham9_11_bohteBaux p (2 * p - 2 - j.val) 1) := by
+                ring_nf
+            _ = M * higham9_11_bohteBaux p (2 * p - 2 - j.val + 1)
+                  (i.val + 1) := by
+                rw [higham9_11_bohteBaux_succ (by omega)]
+            _ = M * higham9_11_bohteBaux p (2 * p - 1 - j.val)
+                  (i.val + 1) := by
+                congr 2
+                omega
+      · by_cases hj1 : j.val + 1 = 2 * p
+        · -- second-to-extreme column: single-nonzero extreme entries
+          have hne : σ i.succ ≠ r := by
+            intro h
+            have : σ (σ i.succ) = σ r := by rw [h]
+            rw [hσr] at this
+            have hinv := higham9_7_firstPivotRowSwap_involutive r i.succ
+            rw [hσdef] at this
+            rw [hinv] at this
+            exact Fin.succ_ne_zero i this
+          have honeM : |S (σ i.succ) j.succ| ≤ M := by
+            have h := h3 (σ i.succ) j.succ hσw
+            have hidx : 2 * p - 1 - j.succ.val = 0 := by
+              simp only [Fin.val_succ]
+              omega
+            rw [hidx] at h
+            calc |S (σ i.succ) j.succ| ≤
+                M * higham9_11_bohteBaux p 0 ((σ i.succ).val + 1) := h
+              _ = M := by
+                  rw [show higham9_11_bohteBaux p 0 ((σ i.succ).val + 1) =
+                    1 from rfl]
+                  ring
+          have hrM : |S r j.succ| ≤ M := by
+            have h := h3 r j.succ hrle
+            have hidx : 2 * p - 1 - j.succ.val = 0 := by
+              simp only [Fin.val_succ]
+              omega
+            rw [hidx] at h
+            calc |S r j.succ| ≤
+                M * higham9_11_bohteBaux p 0 (r.val + 1) := h
+              _ = M := by
+                  rw [show higham9_11_bohteBaux p 0 (r.val + 1) = 1 from rfl]
+                  ring
+          have hcases : S (σ i.succ) j.succ = 0 ∨ S r j.succ = 0 := by
+            by_contra h
+            push_neg at h
+            exact hne (h4 (σ i.succ) r j.succ hσw hrle (by
+              simp only [Fin.val_succ]
+              omega) h.1 h.2)
+          have hgoal : |luFirstSchurComplement
+              (higham9_2_rowPermutedMatrix S σ) i j| ≤ M := by
+            rcases hcases with hz | hz
+            · rw [hSchur i j, hz]
+              have heq : (0 : ℝ) - S (σ i.succ) 0 * S r j.succ / S r 0 =
+                  -(S (σ i.succ) 0 / S r 0 * S r j.succ) := by ring
+              rw [heq, abs_neg, abs_mul]
+              calc |S (σ i.succ) 0 / S r 0| * |S r j.succ| ≤ 1 * M :=
+                    mul_le_mul (hmul _) hrM (abs_nonneg _) zero_le_one
+                _ = M := one_mul M
+            · rw [hSchur i j, hz]
+              have heq : S (σ i.succ) j.succ -
+                  S (σ i.succ) 0 * 0 / S r 0 = S (σ i.succ) j.succ := by
+                ring
+              rw [heq]
+              exact honeM
+          exact le_trans hgoal (hMb1 _ _)
+        · -- columns at or beyond 2p: the entry vanishes
+          have hr_col : S r j.succ = 0 := h2 r j.succ hrle (by
+            simp only [Fin.val_succ]
+            omega)
+          have hlead : S (σ i.succ) j.succ = 0 :=
+            h2 (σ i.succ) j.succ hσw (by
+              simp only [Fin.val_succ]
+              omega)
+          rw [hSchur i j, hr_col, hlead]
+          have hz : (0 : ℝ) - S (σ i.succ) 0 * 0 / S r 0 = 0 := by ring
+          rw [hz, abs_zero]
+          exact mul_nonneg hM (higham9_11_bohteBaux_nonneg p _ _)
+    · -- the entrant row: untouched original, multiplier zero
+      rw [hshift i (by omega) j]
+      calc |S i.succ j.succ| ≤ M := by
+            exact (h5 i.succ j.succ (by
+              simp only [Fin.val_succ]
+              omega)).1
+        _ ≤ M * higham9_11_bohteBaux p (2 * p - 1 - j.val) (i.val + 1) :=
+            hMb1 _ _
+  · -- clause 4: unique window nonzero in the extreme column
+    intro i i' j hi hi' hj hne hne'
+    have hzero_lt : ∀ x : Fin m, x.val + 1 ≤ p →
+        luFirstSchurComplement (higham9_2_rowPermutedMatrix S σ) x j = 0 := by
+      intro x hx
+      have hσw : (σ x.succ).val ≤ p :=
+        hσ_window x.succ (by simp only [Fin.val_succ]; omega)
+      have hr_col : S r j.succ = 0 := h2 r j.succ hrle (by
+        simp only [Fin.val_succ]
+        omega)
+      have hlead : S (σ x.succ) j.succ = 0 := h2 (σ x.succ) j.succ hσw (by
+        simp only [Fin.val_succ]
+        omega)
+      rw [hSchur x j, hr_col, hlead]
+      ring
+    have hiv : i.val = p := by
+      by_contra h
+      exact hne (hzero_lt i (by omega))
+    have hiv' : i'.val = p := by
+      by_contra h
+      exact hne' (hzero_lt i' (by omega))
+    exact Fin.ext (by omega)
+  · -- clause 5: rows below the window stay untouched originals
+    intro i j hi
+    rw [hshift i (by omega) j]
+    refine ⟨(h5 i.succ j.succ (by
+      simp only [Fin.val_succ]
+      omega)).1, fun hj => (h5 i.succ j.succ (by
+      simp only [Fin.val_succ]
+      omega)).2 (by
+      simp only [Fin.val_succ]
+      omega)⟩
+
+/-- **Theorem 9.11**, trace-level sharp banded GEPP entry bound: along any
+explicit recursive partial-pivoting trace whose input satisfies the sharp
+band-tracked invariant, every final upper-factor entry is bounded by
+`b(1,1)·M`. -/
+theorem higham9_11_banded_PartialPivotGEPPUTrace_entry_abs_le_sharp :
+    ∀ {n : ℕ} {A U : Fin n → Fin n → ℝ},
+      higham9_7_PartialPivotGEPPUTrace n A U →
+      ∀ (p : ℕ) (M : ℝ), 0 ≤ M →
+        higham9_11_BandActiveBoundSharp n p M A →
+        ∀ i j : Fin n,
+          |U i j| ≤ higham9_11_bohteBaux p (2 * p - 1) 1 * M := by
+  intro n A U htrace
+  induction htrace with
+  | done =>
+      intro p M hM hA i j
+      exact Fin.elim0 i
+  | step hchoice hpivot _hnext ih =>
+      rename_i m A r U₁
+      intro p M hM hA i j
+      by_cases hi : i = 0
+      · subst hi
+        have hrow := higham9_11_bandActiveSharp_entry_abs_le hM hA r j
+        simpa [luFirstStepU, higham9_2_rowPermutedMatrix,
+          higham9_7_firstPivotRowSwap] using hrow
+      · by_cases hj : j = 0
+        · subst hj
+          have hzero : luFirstStepU
+              (higham9_2_rowPermutedMatrix A (higham9_7_firstPivotRowSwap r))
+              U₁ i 0 = 0 := by
+            simp [luFirstStepU, hi]
+          rw [hzero]
+          simp only [abs_zero]
+          exact mul_nonneg (higham9_11_bohteBaux_nonneg p _ _) hM
+        · have hA' := higham9_11_bandActiveSharp_schur_preserved hM hA
+            hchoice hpivot
+          have hrec := ih p M hM hA' (i.pred hi) (j.pred hj)
+          simpa [luFirstStepU, hi, hj] using hrec
+
+/-- **Theorem 9.11** (Higham, 2nd ed., §9.5, Theorem 9.11; Bohte [146, 1975],
+Theorem §5), sharp banded GEPP entry bound: for a matrix of lower and upper
+bandwidth `p >= 1`, every entry of the exact partial-pivoting upper factor is
+bounded by `(2^(2p-1) - (p-1)·2^(p-2))` times the max-entry norm of `A`. -/
+theorem higham9_11_banded_GEPPUTrace_entry_abs_le_bohteBound_mul {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ) (p : ℕ) (hp : 1 ≤ p)
+    (hA_band : IsBanded n p p A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U)
+    (i j : Fin n) :
+    |U i j| ≤ higham9_11_bohteBound p * maxEntryNorm hn A := by
+  rw [← higham9_11_bohteBaux_top_eq_bohteBound hp]
+  apply higham9_11_banded_PartialPivotGEPPUTrace_entry_abs_le_sharp htrace
+    p (maxEntryNorm hn A) (maxEntryNorm_nonneg hn A) ?_ i j
+  exact higham9_11_bandActiveBoundSharp_of_isBanded (maxEntryNorm_nonneg hn A)
+    hA_band (fun a b => entry_le_maxEntryNorm hn A a b)
+
+/-- **Theorem 9.11** (Higham, 2nd ed., §9.5, Theorem 9.11; Bohte [146, 1975]):
+the sharp banded GEPP growth-factor bound.  For a matrix with upper and lower
+bandwidths `p >= 1`, Gaussian elimination with partial pivoting has max-entry
+growth factor at most `2^(2p-1) - (p-1)·2^(p-2)`, independent of the order
+`n`.  Together with `higham9_11_bohte_example_growthFactorEntry_ge` (growth
+`>= bohteBound 4 - 1` on Higham's explicit `n = 2p + 1` example) this
+discharges both claims of the printed theorem. -/
+theorem higham9_11_banded_GEPPUTrace_growthFactorEntry_le_bohteBound {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ) (p : ℕ) (hp : 1 ≤ p)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hA_band : IsBanded n p p A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ higham9_11_bohteBound p := by
+  apply growthFactorEntry_le_of_entry_bound_factor hn A U
+    (higham9_11_bohteBound p) hAmax
+  exact fun i j => higham9_11_banded_GEPPUTrace_entry_abs_le_bohteBound_mul
+    hn A U p hp hA_band htrace i j
+
+/-- **Theorem 9.11**, pentadiagonal corollary: bandwidth-two GEPP growth is
+at most `7`. -/
+theorem higham9_11_pentadiagonal_GEPPUTrace_growthFactorEntry_le_seven
+    {n : ℕ} (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (hA_band : IsBanded n 2 2 A)
+    (htrace : higham9_7_PartialPivotGEPPUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ 7 := by
+  have h := higham9_11_banded_GEPPUTrace_growthFactorEntry_le_bohteBound
+    hn A U 2 (by norm_num) hAmax hA_band htrace
+  rwa [higham9_11_bohteBound_pentadiagonal_formula] at h
+
 end LeanFpAnalysis.FP
