@@ -109786,4 +109786,401 @@ theorem higham9_16_foster_lemma2 {n : ℕ} (hn : 1 ≤ n) {p : Fin n → ℝ}
     _ = higham9_16_fosterT n :=
         higham9_16_fosterBandValue_chapter_zero hn
 
+
+/-! ## Equation (9.16) / rook trace: row-max and enriched certificate -/
+
+/-- **Rook row-max property of the trace factor**: every entry of a
+rook-pivoting trace's upper factor is dominated by its row's diagonal
+entry. -/
+theorem higham9_16_RookPivotGEUTrace_row_max :
+    ∀ {n : ℕ} {A U : Fin n → Fin n → ℝ},
+      higham9_16_RookPivotGEUTrace n A U →
+      ∀ i j : Fin n, |U i j| ≤ |U i i| := by
+  intro n A U htrace
+  induction htrace with
+  | done =>
+      intro i
+      exact Fin.elim0 i
+  | step hchoice hpivot _hnext ih =>
+      rename_i m A r s U₁
+      intro i j
+      by_cases hi : i = 0
+      · subst hi
+        have hrow := hchoice.2.2.2
+          (higham9_7_firstPivotRowSwap s j) (Nat.zero_le _)
+        have hdiag0 : (higham9_7_firstPivotRowSwap s) 0 = s := by
+          simp [higham9_7_firstPivotRowSwap]
+        simpa [luFirstStepU, higham9_2_rowColPermutedMatrix,
+          higham9_2_rowPermutedMatrix, higham9_2_colPermutedMatrix,
+          higham9_7_firstPivotRowSwap, hdiag0] using hrow
+      · by_cases hj : j = 0
+        · subst hj
+          have hzero : luFirstStepU (higham9_2_rowColPermutedMatrix A
+              (higham9_7_firstPivotRowSwap r)
+              (higham9_7_firstPivotRowSwap s)) U₁ i 0 = 0 := by
+            simp [luFirstStepU, hi]
+          rw [hzero, abs_zero]
+          exact abs_nonneg _
+        · have hrec := ih (i.pred hi) (j.pred hj)
+          simpa [luFirstStepU, hi, hj] using hrec
+
+/-- **Enriched rook certificate**: a rook trace yields a `PAQ = LU`
+certificate whose `L` is bounded by one, whose `Uc` has the rook row-max
+property, and whose diagonal agrees with the trace factor's diagonal. -/
+theorem higham9_16_RookPivotGEUTrace_exists_spec_rook :
+    ∀ {n : ℕ} {A U : Fin n → Fin n → ℝ},
+      higham9_16_RookPivotGEUTrace n A U →
+      ∃ L Uc : Fin n → Fin n → ℝ,
+      ∃ sigma tau : Fin n → Fin n,
+        higham9_2_CompletePermutedLUFactSpec n A L Uc sigma tau ∧
+          (∀ i j : Fin n, |L i j| ≤ 1) ∧
+          (∀ i j : Fin n, |Uc i j| ≤ |Uc i i|) ∧
+          (∀ i : Fin n, Uc i i = U i i) := by
+  intro n A U htrace
+  induction htrace with
+  | done =>
+      let empty : Fin 0 → Fin 0 := fun i => Fin.elim0 i
+      let Z : Fin 0 → Fin 0 → ℝ := fun i => Fin.elim0 i
+      have hempty : IsPermutation 0 empty := by
+        constructor
+        · intro i
+          exact Fin.elim0 i
+        · intro i
+          exact Fin.elim0 i
+      refine ⟨Z, Z, empty, empty, ?_, ?_, ?_, ?_⟩
+      · refine ⟨hempty, ?_⟩
+        refine
+          { perm := hempty
+            L_diag := ?_
+            L_upper_zero := ?_
+            U_lower_zero := ?_
+            product_eq := ?_ }
+        · intro i
+          exact Fin.elim0 i
+        · intro i
+          exact Fin.elim0 i
+        · intro i
+          exact Fin.elim0 i
+        · intro i
+          exact Fin.elim0 i
+      · intro i
+        exact Fin.elim0 i
+      · intro i
+        exact Fin.elim0 i
+      · intro i
+        exact Fin.elim0 i
+  | step hchoice hpivot hnext ih =>
+      rename_i m A r s U₁
+      obtain ⟨L₁, Uc₁, sigma₁, tau₁, hLU₁, hL₁_bound, hrook₁, hdiag₁⟩ := ih
+      let sigma₀ : Fin (m + 1) → Fin (m + 1) :=
+        higham9_7_firstPivotRowSwap r
+      let tau₀ : Fin (m + 1) → Fin (m + 1) :=
+        higham9_7_firstPivotRowSwap s
+      let Aperm : Fin (m + 1) → Fin (m + 1) → ℝ :=
+        higham9_2_rowColPermutedMatrix A sigma₀ tau₀
+      let S : Fin m → Fin m → ℝ := luFirstSchurComplement Aperm
+      let sigmaExt : Fin (m + 1) → Fin (m + 1) :=
+        higham9_8_extendTrailingPerm sigma₁
+      let tauExt : Fin (m + 1) → Fin (m + 1) :=
+        higham9_8_extendTrailingPerm tau₁
+      let sigma : Fin (m + 1) → Fin (m + 1) := fun i => sigma₀ (sigmaExt i)
+      let tau : Fin (m + 1) → Fin (m + 1) := fun i => tau₀ (tauExt i)
+      let B : Fin (m + 1) → Fin (m + 1) → ℝ :=
+        higham9_2_rowColPermutedMatrix Aperm sigmaExt tauExt
+      let L : Fin (m + 1) → Fin (m + 1) → ℝ := luFirstStepL B L₁
+      let Uc : Fin (m + 1) → Fin (m + 1) → ℝ := luFirstStepU B Uc₁
+      have hsigmaExt : IsPermutation (m + 1) sigmaExt :=
+        higham9_8_extendTrailingPerm_isPermutation hLU₁.2.perm
+      have htauExt : IsPermutation (m + 1) tauExt :=
+        higham9_8_extendTrailingPerm_isPermutation hLU₁.1
+      have hsigma : IsPermutation (m + 1) sigma :=
+        higham9_8_isPermutation_comp
+          (by
+            show IsPermutation (m + 1) (higham9_7_firstPivotRowSwap r)
+            exact higham9_7_firstPivotRowSwap_isPermutation r)
+          hsigmaExt
+      have htau : IsPermutation (m + 1) tau :=
+        higham9_8_isPermutation_comp
+          (by
+            show IsPermutation (m + 1) (higham9_7_firstPivotRowSwap s)
+            exact higham9_7_firstPivotRowSwap_isPermutation s)
+          htauExt
+      have hpivotB : B 0 0 ≠ 0 := by
+        simpa [B, Aperm, sigmaExt, tauExt, higham9_2_rowColPermutedMatrix,
+          higham9_2_rowPermutedMatrix, higham9_2_colPermutedMatrix] using
+          hpivot
+      have hschur :
+          luFirstSchurComplement B =
+            higham9_2_rowColPermutedMatrix S sigma₁ tau₁ := by
+        simpa [B, S] using
+          higham9_8_luFirstSchurComplement_trailingPerm Aperm sigma₁ tau₁
+      have hLU₁_plain :
+          LUFactSpec m (higham9_2_rowColPermutedMatrix S sigma₁ tau₁) L₁
+            Uc₁ :=
+        higham9_2_completePermutedLUFactSpec_to_LUFactSpec hLU₁
+      have hS_B : LUFactSpec m (luFirstSchurComplement B) L₁ Uc₁ := by
+        simpa [hschur] using hLU₁_plain
+      have hLU_B : LUFactSpec (m + 1) B L Uc :=
+        LUFactSpec.of_firstSchurComplement_explicit hpivotB hS_B
+      -- row 0 of `Uc` is the rook pivot row, column-permuted
+      have hB_row0 : ∀ j : Fin (m + 1),
+          B 0 j = A r (tau₀ (tauExt j)) := by
+        intro j
+        simp [B, Aperm, sigmaExt, higham9_2_rowColPermutedMatrix,
+          higham9_2_rowPermutedMatrix, higham9_2_colPermutedMatrix,
+          sigma₀, higham9_7_firstPivotRowSwap]
+      have hB_00 : B 0 0 = A r s := by
+        rw [hB_row0 0]
+        simp [tauExt, tau₀, higham9_7_firstPivotRowSwap]
+      refine ⟨L, Uc, sigma, tau, ?_, ?_, ?_, ?_⟩
+      · refine ⟨htau, ?_⟩
+        refine
+          { perm := hsigma
+            L_diag := hLU_B.L_diag
+            L_upper_zero := hLU_B.L_upper_zero
+            U_lower_zero := hLU_B.U_lower_zero
+            product_eq := ?_ }
+        intro i j
+        have h := hLU_B.product_eq i j
+        simpa [L, Uc, B, Aperm, sigma, tau, sigma₀, tau₀,
+          higham9_2_rowColPermutedMatrix, higham9_2_rowPermutedMatrix,
+          higham9_2_colPermutedMatrix] using h
+      · intro i j
+        by_cases hi : i = 0
+        · subst i
+          by_cases hj : j = 0
+          · simp [L, luFirstStepL, hj]
+          · simp [L, luFirstStepL, hj]
+        · by_cases hj : j = 0
+          · have hratio :
+                |A (sigma₀ (sigmaExt i)) s / A r s| ≤ 1 :=
+              higham9_1_rookPivot_column_multiplier_abs_le_one
+                A (0 : Fin (m + 1)) r s (sigma₀ (sigmaExt i))
+                hchoice hpivot (Nat.zero_le _)
+            simpa [L, B, Aperm, sigma₀, tau₀, sigmaExt, tauExt,
+              luFirstStepL, hi, hj, higham9_2_rowColPermutedMatrix,
+              higham9_2_rowPermutedMatrix, higham9_2_colPermutedMatrix,
+              higham9_7_firstPivotRowSwap] using hratio
+          · simpa [L, luFirstStepL, hi, hj] using
+              hL₁_bound (i.pred hi) (j.pred hj)
+      · -- rook row-max for `Uc`
+        intro i j
+        by_cases hi : i = 0
+        · subst hi
+          have hUc0j : Uc 0 j = A r (tau₀ (tauExt j)) := by
+            rw [show Uc 0 j = B 0 j from by simp [Uc, luFirstStepU]]
+            exact hB_row0 j
+          have hUc00 : Uc 0 0 = A r s := by
+            rw [show Uc 0 0 = B 0 0 from by simp [Uc, luFirstStepU]]
+            exact hB_00
+          rw [hUc0j, hUc00]
+          exact hchoice.2.2.2 (tau₀ (tauExt j)) (Nat.zero_le _)
+        · by_cases hj : j = 0
+          · subst hj
+            have h0 : Uc i 0 = 0 := by
+              simp [Uc, luFirstStepU, hi]
+            rw [h0, abs_zero]
+            exact abs_nonneg _
+          · have hUc_ij : Uc i j = Uc₁ (i.pred hi) (j.pred hj) := by
+              simp [Uc, luFirstStepU, hi, hj]
+            have hUc_ii : Uc i i = Uc₁ (i.pred hi) (i.pred hi) := by
+              simp [Uc, luFirstStepU, hi]
+            rw [hUc_ij, hUc_ii]
+            exact hrook₁ (i.pred hi) (j.pred hj)
+      · -- diagonal agreement with the trace factor
+        intro i
+        by_cases hi : i = 0
+        · subst hi
+          have hUc00 : Uc 0 0 = A r s := by
+            rw [show Uc 0 0 = B 0 0 from by simp [Uc, luFirstStepU]]
+            exact hB_00
+          have hU00 : luFirstStepU Aperm U₁ 0 0 = A r s := by
+            rw [show luFirstStepU Aperm U₁ 0 0 = Aperm 0 0 from by
+              simp [luFirstStepU]]
+            simp [Aperm, sigma₀, tau₀, higham9_2_rowColPermutedMatrix,
+              higham9_2_rowPermutedMatrix, higham9_2_colPermutedMatrix,
+              higham9_7_firstPivotRowSwap]
+          rw [hUc00, hU00]
+        · have hUc_ii : Uc i i = Uc₁ (i.pred hi) (i.pred hi) := by
+            simp [Uc, luFirstStepU, hi]
+          have hU_ii : luFirstStepU Aperm U₁ i i =
+              U₁ (i.pred hi) (i.pred hi) := by
+            simp [luFirstStepU, hi]
+          rw [hUc_ii, hU_ii]
+          exact hdiag₁ (i.pred hi)
+
+
+/-! ## Equation (9.16): the rook-pivoting growth bound `ρ ≤ t_n` -/
+
+/-- **Equation (9.16), Foster's growth bound in `t_n` form** (Foster [435,
+1997], Theorem 1; Higham, 2nd ed., §9.4, eq. (9.16) support): the max-entry
+growth factor of any rook-pivoting trace is at most
+`t_n = s_1(1+s_2)⋯(1+s_n)`. -/
+theorem higham9_16_RookPivotGEUTrace_growthFactorEntry_le_fosterT {n : ℕ}
+    (hn : 0 < n) (A U : Fin n → Fin n → ℝ)
+    (hAmax : 0 < maxEntryNorm hn A)
+    (htrace : higham9_16_RookPivotGEUTrace n A U) :
+    growthFactorEntry hn A U hAmax ≤ higham9_16_fosterT n := by
+  classical
+  set M := maxEntryNorm hn A with hM
+  obtain ⟨L, Uc, sigma, tau, hspec, hL1, hrook, hdiag⟩ :=
+    higham9_16_RookPivotGEUTrace_exists_spec_rook htrace
+  have hLU' : LUFactSpec n
+      (higham9_2_rowColPermutedMatrix A sigma tau) L Uc :=
+    higham9_2_completePermutedLUFactSpec_to_LUFactSpec hspec
+  -- scaled matrices
+  set Ahat : Matrix (Fin n) (Fin n) ℝ :=
+    fun i j => higham9_2_rowColPermutedMatrix A sigma tau i j / M
+    with hAhat
+  set Uhat : Matrix (Fin n) (Fin n) ℝ := fun i j => Uc i j / M with hUhat
+  set Lhat : Matrix (Fin n) (Fin n) ℝ := fun i j => L i j with hLhat
+  have hLUmat : Lhat * Uhat = Ahat := by
+    ext i j
+    rw [Matrix.mul_apply]
+    show (∑ k : Fin n, L i k * (Uc k j / M)) = _
+    rw [show (∑ k : Fin n, L i k * (Uc k j / M)) =
+        (∑ k : Fin n, L i k * Uc k j) / M from by
+      rw [Finset.sum_div]
+      congr 1
+      funext k
+      ring]
+    rw [hLU'.product_eq i j]
+  have hAmax1 : ∀ i j : Fin n, |Ahat i j| ≤ 1 := by
+    intro i j
+    show |higham9_2_rowColPermutedMatrix A sigma tau i j / M| ≤ 1
+    rw [abs_div, abs_of_pos hAmax]
+    rw [div_le_one hAmax]
+    show |A (sigma i) (tau j)| ≤ M
+    exact entry_le_maxEntryNorm hn A (sigma i) (tau j)
+  have hUrook1 : ∀ i j : Fin n, |Uhat i j| ≤ |Uhat i i| := by
+    intro i j
+    show |Uc i j / M| ≤ |Uc i i / M|
+    rw [abs_div, abs_div, abs_of_pos hAmax]
+    exact div_le_div_of_nonneg_right (hrook i j) (le_of_lt hAmax)
+  obtain ⟨q, ⟨sigma', hq⟩, hfeas⟩ :=
+    higham9_16_fosterFeasible_of_rook Ahat Lhat Uhat hLUmat
+      hLU'.L_diag hLU'.L_upper_zero
+      (fun i j hij => by
+        show Uc i j / M = 0
+        rw [hLU'.U_lower_zero i j hij, zero_div]) hAmax1
+      (fun i j => hL1 i j) hUrook1
+  have hn1 : 1 ≤ n := hn
+  have hhead := higham9_16_foster_lemma2 hn1 hfeas
+  -- every scaled diagonal entry is bounded by the sorted head
+  have hdiag_le : ∀ i : Fin n, |Uhat i i| ≤ higham9_16_fosterT n := by
+    intro i
+    have h1 : |Uhat i i| = q (sigma'.symm i) := by
+      rw [hq (sigma'.symm i)]
+      congr 1
+      rw [Equiv.apply_symm_apply]
+    have h2 : q (sigma'.symm i) ≤ q ⟨0, hn1⟩ := by
+      apply hfeas.1
+      rw [Fin.le_def]
+      exact Nat.zero_le _
+    rw [h1]
+    exact le_trans h2 hhead
+  -- transfer to the trace factor and conclude
+  apply growthFactorEntry_le_of_entry_bound_factor hn A U _ hAmax
+  intro i j
+  calc |U i j|
+      ≤ |U i i| := higham9_16_RookPivotGEUTrace_row_max htrace i j
+    _ = |Uc i i| := by rw [hdiag i]
+    _ ≤ higham9_16_fosterT n * M := by
+        have h := hdiag_le i
+        show |Uc i i| ≤ _
+        have : |Uc i i / M| ≤ higham9_16_fosterT n := h
+        rw [abs_div, abs_of_pos hAmax, div_le_iff₀ hAmax] at this
+        exact this
+
+
+/-! ## Equation (9.16) / Foster Theorem 3: exp/log toolkit -/
+
+/-- `(1+x)^m ≤ e^(m x)` for `x ≥ 0`. -/
+lemma higham9_16_one_add_pow_le_exp {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
+    (1 + x) ^ m ≤ Real.exp ((m : ℝ) * x) := by
+  rw [Real.exp_nat_mul]
+  apply pow_le_pow_left₀ (by linarith)
+  linarith [Real.add_one_le_exp x]
+
+/-- `e^(m·x/(1+x)) ≤ (1+x)^m` for `x ≥ 0` — the elementary lower bound
+`ln(1+x) ≥ x/(1+x)`. -/
+lemma higham9_16_exp_le_one_add_pow {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
+    Real.exp ((m : ℝ) * (x / (1 + x))) ≤ (1 + x) ^ m := by
+  have hden : (0 : ℝ) < 1 + x := by linarith
+  rw [Real.exp_nat_mul]
+  apply pow_le_pow_left₀ (le_of_lt (Real.exp_pos _))
+  -- `e^(x/(1+x)) ≤ 1 + x` ⟺ `x/(1+x) ≤ ln(1+x)`
+  have hlog : x / (1 + x) ≤ Real.log (1 + x) := by
+    have h := Real.log_le_sub_one_of_pos
+      (show (0 : ℝ) < (1 + x)⁻¹ from by positivity)
+    rw [Real.log_inv] at h
+    have hsub : (1 + x)⁻¹ - 1 = -(x / (1 + x)) := by
+      field_simp
+      ring
+    rw [hsub] at h
+    linarith
+  calc Real.exp (x / (1 + x)) ≤ Real.exp (Real.log (1 + x)) :=
+        Real.exp_le_exp.mpr hlog
+    _ = 1 + x := Real.exp_log hden
+
+/-- `C_k ≤ √k · e^(1/2)` for `k ≥ 2`. -/
+lemma higham9_16_fosterStageConst_le_sqrt_mul_exp {k : ℕ} (hk : 2 ≤ k) :
+    higham9_16_fosterStageConst k ≤
+      Real.sqrt (k : ℝ) * Real.exp (1 / 2) := by
+  have hk1R : (0 : ℝ) < (k : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith
+  have hkR : (0 : ℝ) < (k : ℝ) := by linarith
+  have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+    push_cast [Nat.cast_sub (by omega : 1 ≤ k)]
+    ring
+  unfold higham9_16_fosterStageConst
+  rw [hcast]
+  rw [higham9_16_sqrt_pow (le_of_lt hkR) k,
+    higham9_16_sqrt_pow (le_of_lt hk1R) (k - 1)]
+  -- split off one factor of `√k` and compare the rest against `e^(1/2)`
+  have hsplit : Real.sqrt (k : ℝ) ^ k =
+      Real.sqrt (k : ℝ) * Real.sqrt (k : ℝ) ^ (k - 1) := by
+    calc Real.sqrt (k : ℝ) ^ k
+        = Real.sqrt (k : ℝ) ^ (1 + (k - 1)) := by
+          congr 1
+          omega
+      _ = Real.sqrt (k : ℝ) * Real.sqrt (k : ℝ) ^ (k - 1) := by
+          rw [pow_add, pow_one]
+  rw [hsplit, mul_div_assoc]
+  apply mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
+  rw [div_le_iff₀ (by positivity : (0:ℝ) < Real.sqrt ((k:ℝ) - 1) ^ (k-1))]
+  have hbase : Real.sqrt (k : ℝ) =
+      Real.sqrt ((k : ℝ) - 1) * Real.sqrt (1 + 1 / ((k : ℝ) - 1)) := by
+    rw [← Real.sqrt_mul (le_of_lt hk1R)]
+    congr 1
+    field_simp
+    ring
+  have hinner : (0 : ℝ) ≤ 1 / ((k : ℝ) - 1) := by positivity
+  have h1 := higham9_16_one_add_pow_le_exp hinner (k - 1)
+  have hexp_arg : ((k - 1 : ℕ) : ℝ) * (1 / ((k : ℝ) - 1)) = 1 := by
+    rw [hcast]
+    field_simp
+  rw [hexp_arg] at h1
+  have h2 : Real.sqrt (1 + 1 / ((k : ℝ) - 1)) ^ (k - 1) =
+      Real.sqrt ((1 + 1 / ((k : ℝ) - 1)) ^ (k - 1)) :=
+    (higham9_16_sqrt_pow (by linarith) (k - 1)).symm
+  calc Real.sqrt (k : ℝ) ^ (k - 1)
+      = Real.sqrt ((k : ℝ) - 1) ^ (k - 1) *
+        Real.sqrt (1 + 1 / ((k : ℝ) - 1)) ^ (k - 1) := by
+        rw [hbase, mul_pow]
+    _ ≤ Real.sqrt ((k : ℝ) - 1) ^ (k - 1) * Real.exp (1 / 2) := by
+        apply mul_le_mul_of_nonneg_left ?_ (by positivity)
+        rw [h2]
+        calc Real.sqrt ((1 + 1 / ((k : ℝ) - 1)) ^ (k - 1))
+            ≤ Real.sqrt (Real.exp 1) := Real.sqrt_le_sqrt h1
+          _ = Real.exp (1 / 2) := by
+              rw [show Real.exp 1 = Real.exp (1 / 2) ^ 2 from by
+                rw [sq, ← Real.exp_add]
+                congr 1
+                norm_num]
+              exact Real.sqrt_sq (le_of_lt (Real.exp_pos _))
+    _ = Real.exp (1 / 2) * Real.sqrt ((k : ℝ) - 1) ^ (k - 1) := by
+        ring
+
 end LeanFpAnalysis.FP
