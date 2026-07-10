@@ -110183,4 +110183,305 @@ lemma higham9_16_fosterStageConst_le_sqrt_mul_exp {k : ℕ} (hk : 2 ≤ k) :
     _ = Real.exp (1 / 2) * Real.sqrt ((k : ℝ) - 1) ^ (k - 1) := by
         ring
 
+
+/-! ## Equation (9.16) / Foster Theorem 3: the tail bound `s_n ≤ 3 ln n/(2n)` -/
+
+/-- The discrete drift term `G(n) = (3 ln n + (9/2) ln² n)/(2n)`. -/
+noncomputable def higham9_16_fosterG (n : ℕ) : ℝ :=
+  (3 * Real.log n + (9 / 2) * Real.log n ^ 2) / (2 * n)
+
+/-- `G` is nonincreasing from `31` on (discrete, via `ln(1+1/n) ≤ 1/n`). -/
+lemma higham9_16_fosterG_succ_le {n : ℕ} (hn : 8 ≤ n) :
+    higham9_16_fosterG (n + 1) ≤ higham9_16_fosterG n := by
+  have hnR : (8 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+  have hn1_pos : (0 : ℝ) < (n : ℝ) + 1 := by linarith
+  set L := Real.log n with hL
+  have hL2 : (2 : ℝ) ≤ L := by
+    rw [hL, show (2 : ℝ) = Real.log (Real.exp 2) from
+      (Real.log_exp 2).symm]
+    apply Real.log_le_log (Real.exp_pos 2)
+    calc Real.exp 2 = Real.exp 1 * Real.exp 1 := by
+          rw [← Real.exp_add]
+          norm_num
+      _ ≤ 2.7182818286 * 2.7182818286 := by
+          have h := Real.exp_one_lt_d9
+          have h0 := Real.exp_pos 1
+          nlinarith [h, h0]
+      _ ≤ (n : ℝ) := by nlinarith [hnR]
+  -- `ln(n+1) ≤ L + 1/n`
+  have hL' : Real.log ((n : ℝ) + 1) ≤ L + 1 / n := by
+    have hsplit : Real.log ((n : ℝ) + 1) =
+        L + Real.log (((n : ℝ) + 1) / n) := by
+      rw [hL, ← Real.log_mul (ne_of_gt hn_pos)
+        (by positivity : ((n : ℝ) + 1) / n ≠ 0)]
+      congr 1
+      field_simp
+    rw [hsplit]
+    have hlog := Real.log_le_sub_one_of_pos
+      (show (0 : ℝ) < ((n : ℝ) + 1) / n from by positivity)
+    have heq : ((n : ℝ) + 1) / n - 1 = 1 / n := by
+      field_simp
+      ring
+    rw [heq] at hlog
+    linarith
+  have hL'_nonneg : 0 ≤ Real.log ((n : ℝ) + 1) :=
+    Real.log_nonneg (by linarith)
+  have hL_nonneg : (0 : ℝ) ≤ L := by linarith
+  -- numerator comparison
+  have hnum : 3 * Real.log ((n : ℝ) + 1) +
+      (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2 ≤
+      (3 * L + (9 / 2) * L ^ 2) * ((n : ℝ) + 1) / n := by
+    have hsq : Real.log ((n : ℝ) + 1) ^ 2 ≤ (L + 1 / n) ^ 2 := by
+      apply pow_le_pow_left₀ hL'_nonneg hL'
+    have hexpand : 3 * (L + 1 / n) + (9 / 2) * (L + 1 / n) ^ 2 =
+        3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n := by
+      field_simp
+      ring
+    have hstep : 3 * Real.log ((n : ℝ) + 1) +
+        (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2 ≤
+        3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n := by
+      calc 3 * Real.log ((n : ℝ) + 1) +
+          (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2
+          ≤ 3 * (L + 1 / n) + (9 / 2) * (L + 1 / n) ^ 2 := by
+            have h1 : 3 * Real.log ((n : ℝ) + 1) ≤ 3 * (L + 1 / n) := by
+              linarith
+            have h2 : (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2 ≤
+                (9 / 2) * (L + 1 / n) ^ 2 := by
+              linarith
+            linarith
+        _ = 3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n :=
+            hexpand
+    -- and the correction is at most `(3L + (9/2)L²)/n`
+    have hinv : (1 : ℝ) / n ≤ 1 / 8 := by
+      rw [div_le_div_iff₀ hn_pos (by norm_num : (0:ℝ) < 8)]
+      linarith
+    have hcorr : 3 + 9 * L + (9 / 2) / n ≤ 3 * L + (9 / 2) * L ^ 2 := by
+      have h92 : (9 : ℝ) / 2 / n ≤ 9 / 16 := by
+        rw [div_div]
+        rw [div_le_div_iff₀ (by positivity) (by norm_num : (0:ℝ) < 16)]
+        nlinarith [hnR]
+      nlinarith [sq_nonneg (L - 2), hL2]
+    calc 3 * Real.log ((n : ℝ) + 1) +
+        (9 / 2) * Real.log ((n : ℝ) + 1) ^ 2
+        ≤ 3 * L + (9 / 2) * L ^ 2 + (3 + 9 * L + (9 / 2) / n) / n :=
+          hstep
+      _ ≤ 3 * L + (9 / 2) * L ^ 2 + (3 * L + (9 / 2) * L ^ 2) / n := by
+          have hd := div_le_div_of_nonneg_right hcorr (le_of_lt hn_pos)
+          linarith
+      _ = (3 * L + (9 / 2) * L ^ 2) * ((n : ℝ) + 1) / n := by
+          field_simp
+  unfold higham9_16_fosterG
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  push_cast
+  calc (3 * Real.log ((n : ℝ) + 1) +
+      9 / 2 * Real.log ((n : ℝ) + 1) ^ 2) * (2 * (n : ℝ))
+      ≤ ((3 * L + (9 / 2) * L ^ 2) * ((n : ℝ) + 1) / n) * (2 * n) := by
+        apply mul_le_mul_of_nonneg_right hnum (by positivity)
+    _ = (3 * Real.log (n : ℝ) + 9 / 2 * Real.log (n : ℝ) ^ 2) *
+        (2 * ((n : ℝ) + 1)) := by
+        rw [hL]
+        field_simp
+
+/-- `G(n) ≤ G(31)` for `n ≥ 31`. -/
+lemma higham9_16_fosterG_le_31 {n : ℕ} (hn : 31 ≤ n) :
+    higham9_16_fosterG n ≤ higham9_16_fosterG 31 := by
+  induction n, hn using Nat.le_induction with
+  | base => exact le_rfl
+  | succ m hm ih =>
+      calc higham9_16_fosterG (m + 1) ≤ higham9_16_fosterG m :=
+            higham9_16_fosterG_succ_le (by omega)
+        _ ≤ higham9_16_fosterG 31 := ih
+
+/-- Rational bracketing of `ln 31`. -/
+lemma higham9_16_log31_bounds :
+    (3.43 : ℝ) ≤ Real.log 31 ∧ Real.log 31 ≤ 3.435 := by
+  have h32 : Real.log 32 = 5 * Real.log 2 := by
+    rw [show (32 : ℝ) = 2 ^ 5 from by norm_num, Real.log_pow]
+    push_cast
+    ring
+  have hsplit : Real.log 31 = Real.log 32 + Real.log (31 / 32) := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]
+    congr 1
+    norm_num
+  have hlog2_lt := Real.log_two_lt_d9
+  have hlog2_gt := Real.log_two_gt_d9
+  constructor
+  · -- lower: `log(31/32) = −log(32/31) ≥ −1/31`
+    have hup : Real.log (32 / 31) ≤ 1 / 31 := by
+      have h := Real.log_le_sub_one_of_pos
+        (show (0 : ℝ) < 32 / 31 from by norm_num)
+      have : (32 : ℝ) / 31 - 1 = 1 / 31 := by norm_num
+      linarith [this ▸ h]
+    have hneg : Real.log (31 / 32) = -Real.log (32 / 31) := by
+      rw [← Real.log_inv]
+      norm_num
+    rw [hsplit, h32, hneg]
+    nlinarith [hlog2_gt, hup]
+  · -- upper: `log(31/32) ≤ 31/32 − 1 = −1/32`
+    have hup := Real.log_le_sub_one_of_pos
+      (show (0 : ℝ) < 31 / 32 from by norm_num)
+    rw [hsplit, h32]
+    nlinarith [hlog2_lt, hup]
+
+/-- Generic lower bound `1 - 1/x ≤ ln x`. -/
+lemma higham9_16_one_sub_inv_le_log {x : ℝ} (hx : 0 < x) :
+    1 - 1 / x ≤ Real.log x := by
+  have h := Real.log_le_sub_one_of_pos
+    (show (0 : ℝ) < 1 / x from by positivity)
+  rw [one_div, Real.log_inv] at h
+  have : (x⁻¹ : ℝ) = 1 / x := (one_div x).symm
+  linarith [this ▸ h]
+
+/-- The numeric endpoint of Theorem 3's tail bound. -/
+lemma higham9_16_t3_endpoint :
+    1 / 2 + higham9_16_fosterG 31 ≤
+      Real.log (3 / 2) + Real.log (Real.log 31) := by
+  obtain ⟨hlo, hhi⟩ := higham9_16_log31_bounds
+  -- `G(31) ≤ (3·3.435 + 4.5·3.435²)/62 ≤ 1.0227`
+  have hG : higham9_16_fosterG 31 ≤ 1.0227 := by
+    unfold higham9_16_fosterG
+    rw [show (((31 : ℕ)) : ℝ) = (31 : ℝ) from by norm_num]
+    have hlog_nonneg : (0 : ℝ) ≤ Real.log 31 :=
+      Real.log_nonneg (by norm_num)
+    have hsq : Real.log 31 ^ 2 ≤ 3.435 ^ 2 :=
+      pow_le_pow_left₀ hlog_nonneg hhi 2
+    rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2 * 31)]
+    nlinarith [hsq, hhi]
+  -- `log(3/2) ≥ 0.3598`
+  have hlog32 : (0.3598 : ℝ) ≤ Real.log (3 / 2) := by
+    have hsplit : Real.log (3 / 2) = Real.log 2 + Real.log (3 / 4) := by
+      rw [← Real.log_mul (by norm_num) (by norm_num)]
+      norm_num
+    have h34 := higham9_16_one_sub_inv_le_log
+      (show (0 : ℝ) < 3 / 4 from by norm_num)
+    have hlog2 := Real.log_two_gt_d9
+    rw [hsplit]
+    have : (1 : ℝ) - 1 / (3 / 4) = -1 / 3 := by norm_num
+    nlinarith [this ▸ h34, hlog2]
+  -- `log(log 31) ≥ log(3.43) ≥ 2 − e/3.43 ≥ 1.2074`
+  have hloglog : (1.2074 : ℝ) ≤ Real.log (Real.log 31) := by
+    have hmono : Real.log 3.43 ≤ Real.log (Real.log 31) :=
+      Real.log_le_log (by norm_num) hlo
+    have hsplit : Real.log (3.43 : ℝ) =
+        1 + Real.log (3.43 / Real.exp 1) := by
+      rw [Real.log_div (by norm_num) (ne_of_gt (Real.exp_pos 1)),
+        Real.log_exp]
+      ring
+    have hinner := higham9_16_one_sub_inv_le_log
+      (show (0 : ℝ) < 3.43 / Real.exp 1 from by positivity)
+    have hinv : (1 : ℝ) / (3.43 / Real.exp 1) = Real.exp 1 / 3.43 := by
+      field_simp
+    have hexp := Real.exp_one_lt_d9
+    have hediv : Real.exp 1 / 3.43 ≤ 0.79251 := by
+      rw [div_le_iff₀ (by norm_num : (0:ℝ) < 3.43)]
+      nlinarith [hexp]
+    rw [hinv] at hinner
+    have h343 : (1.2074 : ℝ) ≤ Real.log 3.43 := by
+      rw [hsplit]
+      linarith
+    linarith
+  linarith [hG, hlog32, hloglog]
+
+
+/-- **Foster Theorem 3, tail bound**: `s_n ≤ (3/2)·ln n / n` for `n ≥ 31`. -/
+theorem higham9_16_fosterS_le_tail {n : ℕ} (hn : 31 ≤ n) :
+    higham9_16_fosterS n ≤ 3 / 2 * Real.log n / n := by
+  have hnR : (31 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+  set L := Real.log (n : ℝ) with hLdef
+  have hL_pos : 0 < L := Real.log_pos (by linarith)
+  set x₀ : ℝ := 3 / 2 * L / n with hx₀
+  have hx₀_pos : 0 < x₀ := by
+    rw [hx₀]
+    positivity
+  have hden : (0 : ℝ) < 1 + x₀ := by linarith
+  -- the exponent estimate `E ≥ 3L/2 − G(n)`
+  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+    push_cast [Nat.cast_sub (by omega : 1 ≤ n)]
+    ring
+  have hE : 3 / 2 * L - higham9_16_fosterG n ≤
+      ((n - 1 : ℕ) : ℝ) * (x₀ / (1 + x₀)) := by
+    rw [hcast]
+    have hfrac : x₀ * (1 - x₀) ≤ x₀ / (1 + x₀) := by
+      rw [le_div_iff₀ hden]
+      nlinarith [sq_nonneg x₀, hx₀_pos]
+    have hmul : ((n : ℝ) - 1) * (x₀ * (1 - x₀)) ≤
+        ((n : ℝ) - 1) * (x₀ / (1 + x₀)) := by
+      apply mul_le_mul_of_nonneg_left hfrac (by linarith)
+    refine le_trans ?_ hmul
+    unfold higham9_16_fosterG
+    rw [hx₀, ← hLdef]
+    have hL_nonneg : (0 : ℝ) ≤ L := le_of_lt hL_pos
+    field_simp
+    nlinarith [hL_pos, hnR, sq_nonneg L, mul_pos hn_pos hn_pos]
+  -- the logarithmic endpoint chain
+  have hln_final : 1 / 2 + higham9_16_fosterG n ≤ Real.log (3 / 2 * L) := by
+    have hmono1 : Real.log 31 ≤ L := by
+      rw [hLdef]
+      exact Real.log_le_log (by norm_num) hnR
+    have hmono2 : Real.log (Real.log 31) ≤ Real.log L := by
+      apply Real.log_le_log ?_ hmono1
+      linarith [higham9_16_log31_bounds.1]
+    have hsplit : Real.log (3 / 2 * L) = Real.log (3 / 2) + Real.log L := by
+      rw [Real.log_mul (by norm_num) (ne_of_gt hL_pos)]
+    rw [hsplit]
+    have h31 := higham9_16_t3_endpoint
+    have hGle := higham9_16_fosterG_le_31 hn
+    linarith
+  -- assemble: stage value at `x₀` dominates the stage constant
+  have hstage_ge : higham9_16_fosterStageConst n ≤
+      higham9_16_fosterStage n x₀ := by
+    have hsqrt_exp : Real.sqrt (n : ℝ) = Real.exp (L / 2) := by
+      rw [show (n : ℝ) = Real.exp L from (Real.exp_log hn_pos).symm]
+      rw [show Real.exp L = Real.exp (L / 2) ^ 2 from by
+        rw [sq, ← Real.exp_add]
+        congr 1
+        ring]
+      exact Real.sqrt_sq (le_of_lt (Real.exp_pos _))
+    have hx₀_exp : x₀ = 3 / 2 * L * Real.exp (-L) := by
+      rw [hx₀, Real.exp_neg, show (n : ℝ) = Real.exp L from
+        (Real.exp_log hn_pos).symm]
+      field_simp
+    calc higham9_16_fosterStageConst n
+        ≤ Real.sqrt (n : ℝ) * Real.exp (1 / 2) :=
+          higham9_16_fosterStageConst_le_sqrt_mul_exp (by omega)
+      _ = Real.exp (L / 2 + 1 / 2) := by
+          rw [hsqrt_exp, ← Real.exp_add]
+      _ ≤ x₀ * Real.exp (((n - 1 : ℕ) : ℝ) * (x₀ / (1 + x₀))) := by
+          -- `e^(L/2 + 1/2) ≤ (3L/2)·e^(L/2 − G(n)) ≤ x₀·e^E`
+          have hkey : Real.exp (L / 2 + 1 / 2) ≤
+              3 / 2 * L * Real.exp (L / 2 - higham9_16_fosterG n) := by
+            have hexp32 : 3 / 2 * L =
+                Real.exp (Real.log (3 / 2 * L)) := by
+              rw [Real.exp_log (by positivity)]
+            rw [hexp32, ← Real.exp_add]
+            apply Real.exp_le_exp.mpr
+            linarith [hln_final]
+          calc Real.exp (L / 2 + 1 / 2)
+              ≤ 3 / 2 * L * Real.exp (L / 2 - higham9_16_fosterG n) :=
+                hkey
+            _ = x₀ * Real.exp (3 / 2 * L - higham9_16_fosterG n) := by
+                rw [hx₀_exp, mul_assoc (3 / 2 * L), ← Real.exp_add]
+                congr 2
+                ring
+            _ ≤ x₀ * Real.exp (((n - 1 : ℕ) : ℝ) * (x₀ / (1 + x₀))) := by
+                apply mul_le_mul_of_nonneg_left
+                  (Real.exp_le_exp.mpr hE) (le_of_lt hx₀_pos)
+      _ ≤ x₀ * (1 + x₀) ^ (n - 1) := by
+          apply mul_le_mul_of_nonneg_left
+            (higham9_16_exp_le_one_add_pow (le_of_lt hx₀_pos) (n - 1))
+            (le_of_lt hx₀_pos)
+      _ = higham9_16_fosterStage n x₀ := rfl
+  -- conclude by strict monotonicity of the stage function
+  by_contra hgt
+  push_neg at hgt
+  have hmono := higham9_16_fosterStage_strictMonoOn n
+    (Set.mem_Ici.mpr (le_of_lt hx₀_pos))
+    (Set.mem_Ici.mpr (higham9_16_fosterS_nonneg (by omega : 1 ≤ n)))
+    hgt
+  rw [(higham9_16_fosterS_spec (by omega : 1 ≤ n)).2] at hmono
+  linarith [hstage_ge, hmono]
+
+
 end LeanFpAnalysis.FP
