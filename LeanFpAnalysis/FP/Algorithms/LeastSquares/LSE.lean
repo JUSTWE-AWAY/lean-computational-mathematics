@@ -43554,6 +43554,163 @@ noncomputable def theorem20_8BAplusSmallGainResidualRadius {m n p : ℕ}
               (realRectToCMatrix (theorem20_8AP A B Bplus)))) +
     theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d y eps
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    the non-residual `B_A^+` residual-gap correction is monotone in the
+    perturbed-solution norm when the perturbation radius is nonnegative. -/
+theorem theorem20_8BAplusResidualGapCorrection_mono_of_vecNorm2_le
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x y : Fin n → ℝ) {eps : ℝ}
+    (heps : 0 ≤ eps) (hyx : vecNorm2 y ≤ vecNorm2 x) :
+    theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d y eps ≤
+      theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d x eps := by
+  let innerY : ℝ :=
+    eps * vecNorm2 d + (eps * frobNormRect B) * vecNorm2 y
+  let innerX : ℝ :=
+    eps * vecNorm2 d + (eps * frobNormRect B) * vecNorm2 x
+  let kB : ℝ := theorem20_8KappaB A APplus
+  let C1 : ℝ := complexMatrixOp2 (realRectToCMatrix (rectMatMul A Bplus))
+  let C2 : ℝ :=
+    complexMatrixOp2
+      (realRectToCMatrix
+        (rectMatMul A (theorem20_8BAplus A B Bplus APplus)))
+  have hinner : innerY ≤ innerX := by
+    dsimp [innerY, innerX]
+    exact add_le_add (le_refl _) <|
+      mul_le_mul_of_nonneg_left hyx
+        (mul_nonneg heps (frobNormRect_nonneg B))
+  have hkB : 0 ≤ kB := by
+    dsimp [kB]
+    exact theorem20_8KappaB_nonneg A APplus
+  have hC1 : 0 ≤ C1 := by
+    dsimp [C1]
+    exact complexMatrixOp2_nonneg _
+  have hC2 : 0 ≤ C2 := by
+    dsimp [C2]
+    exact complexMatrixOp2_nonneg _
+  have hAcoeff : 0 ≤ eps * frobNormRect A :=
+    mul_nonneg heps (frobNormRect_nonneg A)
+  have hterm1 : kB * (C1 * innerY) ≤ kB * (C1 * innerX) :=
+    mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left hinner hC1) hkB
+  have hterm2 : C2 * innerY ≤ C2 * innerX :=
+    mul_le_mul_of_nonneg_left hinner hC2
+  have hterm3 :
+      (eps * frobNormRect A) * vecNorm2 y ≤
+        (eps * frobNormRect A) * vecNorm2 x :=
+    mul_le_mul_of_nonneg_left hyx hAcoeff
+  dsimp [theorem20_8BAplusResidualGapCorrection, innerY, innerX, kB, C1, C2]
+  linarith
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    the `B_A^+` small-gain solution RHS is monotone in the
+    perturbed-solution norm when the perturbation radius is nonnegative. -/
+theorem theorem20_8BAplusSmallGainSolutionRHS_mono_of_vecNorm2_le
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x y : Fin n → ℝ) {eps : ℝ}
+    (heps : 0 ≤ eps) (hyx : vecNorm2 y ≤ vecNorm2 x) :
+    theorem20_8BAplusSmallGainSolutionRHS A b B Bplus APplus d y eps ≤
+      theorem20_8BAplusSmallGainSolutionRHS A b B Bplus APplus d x eps := by
+  let innerY : ℝ :=
+    eps * vecNorm2 d + (eps * frobNormRect B) * vecNorm2 y
+  let innerX : ℝ :=
+    eps * vecNorm2 d + (eps * frobNormRect B) * vecNorm2 x
+  let CBA : ℝ :=
+    complexMatrixOp2
+      (realRectToCMatrix (theorem20_8BAplus A B Bplus APplus))
+  let CAP : ℝ := complexMatrixOp2 (realRectToCMatrix APplus)
+  let dataY : ℝ := (eps * frobNormRect A) * vecNorm2 y + eps * vecNorm2 b
+  let dataX : ℝ := (eps * frobNormRect A) * vecNorm2 x + eps * vecNorm2 b
+  let corrY : ℝ :=
+    theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d y eps
+  let corrX : ℝ :=
+    theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d x eps
+  have hinner : innerY ≤ innerX := by
+    dsimp [innerY, innerX]
+    exact add_le_add (le_refl _) <|
+      mul_le_mul_of_nonneg_left hyx
+        (mul_nonneg heps (frobNormRect_nonneg B))
+  have hdata : dataY ≤ dataX := by
+    dsimp [dataY, dataX]
+    have hAcoeff : 0 ≤ eps * frobNormRect A :=
+      mul_nonneg heps (frobNormRect_nonneg A)
+    exact add_le_add
+      (mul_le_mul_of_nonneg_left hyx hAcoeff) (le_refl _)
+  have hcorr : corrY ≤ corrX := by
+    dsimp [corrY, corrX]
+    exact
+      theorem20_8BAplusResidualGapCorrection_mono_of_vecNorm2_le
+        A b B Bplus APplus d x y heps hyx
+  have hCBA : 0 ≤ CBA := by
+    dsimp [CBA]
+    exact complexMatrixOp2_nonneg _
+  have hCAP : 0 ≤ CAP := by
+    dsimp [CAP]
+    exact complexMatrixOp2_nonneg _
+  have hterm1 : CBA * innerY ≤ CBA * innerX :=
+    mul_le_mul_of_nonneg_left hinner hCBA
+  have hterm2 : CAP * (corrY + dataY) ≤ CAP * (corrX + dataX) :=
+    mul_le_mul_of_nonneg_left (add_le_add hcorr hdata) hCAP
+  dsimp [theorem20_8BAplusSmallGainSolutionRHS, innerY, innerX, CBA, CAP,
+    dataY, dataX, corrY, corrX]
+  linarith
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    the absorbed `B_A^+` small-gain residual radius is monotone in the
+    perturbed-solution norm under the small-gain denominator condition. -/
+theorem theorem20_8BAplusSmallGainResidualRadius_mono_of_vecNorm2_le
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x y : Fin n → ℝ) {eps : ℝ}
+    (heps : 0 ≤ eps) (hyx : vecNorm2 y ≤ vecNorm2 x)
+    (hgain :
+      complexMatrixOp2 (realRectToCMatrix APplus) *
+          complexMatrixOp2 (realRectToCMatrix (theorem20_8AP A B Bplus)) < 1) :
+    theorem20_8BAplusSmallGainResidualRadius A b B Bplus APplus d y eps ≤
+      theorem20_8BAplusSmallGainResidualRadius A b B Bplus APplus d x eps := by
+  let APop : ℝ :=
+    complexMatrixOp2 (realRectToCMatrix (theorem20_8AP A B Bplus))
+  let APnorm : ℝ := complexMatrixOp2 (realRectToCMatrix APplus)
+  let denom : ℝ := 1 - APnorm * APop
+  let solY : ℝ :=
+    theorem20_8BAplusSmallGainSolutionRHS A b B Bplus APplus d y eps
+  let solX : ℝ :=
+    theorem20_8BAplusSmallGainSolutionRHS A b B Bplus APplus d x eps
+  let corrY : ℝ :=
+    theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d y eps
+  let corrX : ℝ :=
+    theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d x eps
+  have hden : 0 < denom := by
+    dsimp [denom, APnorm, APop]
+    linarith
+  have hsol : solY ≤ solX := by
+    dsimp [solY, solX]
+    exact
+      theorem20_8BAplusSmallGainSolutionRHS_mono_of_vecNorm2_le
+        A b B Bplus APplus d x y heps hyx
+  have hcorr : corrY ≤ corrX := by
+    dsimp [corrY, corrX]
+    exact
+      theorem20_8BAplusResidualGapCorrection_mono_of_vecNorm2_le
+        A b B Bplus APplus d x y heps hyx
+  have hAPop : 0 ≤ APop := by
+    dsimp [APop]
+    exact complexMatrixOp2_nonneg _
+  have hdiv : solY / denom ≤ solX / denom :=
+    div_le_div_of_nonneg_right hsol (le_of_lt hden)
+  have hscaled : APop * (solY / denom) ≤ APop * (solX / denom) :=
+    mul_le_mul_of_nonneg_left hdiv hAPop
+  dsimp [theorem20_8BAplusSmallGainResidualRadius, APop, APnorm, denom, solY,
+    solX, corrY, corrX]
+  linarith
+
 /-- The source quantity `kappa_A(B)` in Theorem 20.8 is nonnegative. -/
 theorem theorem20_8KappaA_nonneg {n p : ℕ}
     (B : Fin p → Fin n → ℝ) (BAplus : Fin n → Fin p → ℝ) :
@@ -71661,6 +71818,42 @@ def theorem20_8BAplusResidualGapSmallGainConditions {m n p : ℕ}
         complexMatrixOp2
           (realRectToCMatrix
             (rectMatMul A (theorem20_8BAplus A B Bplus APplus)))
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    source-radius constructor for the bundled `B_A^+` residual-gap
+    small-gain conditions.
+
+    The residual-radius field in
+    `theorem20_8BAplusResidualGapSmallGainConditions` is stated with the
+    perturbed solution `y`.  This theorem discharges it from the same scalar
+    radius evaluated at the source solution `x`, provided the caller has the
+    usual comparison `||y||₂ <= ||x||₂`.  This removes one explicit
+    perturbed-vector scalar obligation from the small-gain residual route. -/
+theorem theorem20_8BAplusResidualGapSmallGainConditions_of_source_radius
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x y : Fin n → ℝ) {eps : ℝ}
+    (heps : 0 ≤ eps) (hyx : vecNorm2 y ≤ vecNorm2 x)
+    (hgain :
+      complexMatrixOp2 (realRectToCMatrix APplus) *
+          complexMatrixOp2 (realRectToCMatrix (theorem20_8AP A B Bplus)) < 1)
+    (hradius_source :
+      theorem20_8BAplusSmallGainResidualRadius A b B Bplus APplus d x eps ≤
+        eps * vecNorm2 (lsResidualHigham A b x))
+    (hresidualFactor :
+      1 + (theorem20_8KappaB A APplus)⁻¹ ≤
+        (frobNormRect B / frobNormRect A) *
+          complexMatrixOp2
+            (realRectToCMatrix
+              (rectMatMul A (theorem20_8BAplus A B Bplus APplus)))) :
+    theorem20_8BAplusResidualGapSmallGainConditions
+      A b B Bplus APplus d x y eps := by
+  refine ⟨hgain, ?_, hresidualFactor⟩
+  exact
+    (theorem20_8BAplusSmallGainResidualRadius_mono_of_vecNorm2_le
+      A b B Bplus APplus d x y heps hyx hgain).trans hradius_source
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
     supplied-GQR small-gain residual-gap handoff using the bundled scalar
