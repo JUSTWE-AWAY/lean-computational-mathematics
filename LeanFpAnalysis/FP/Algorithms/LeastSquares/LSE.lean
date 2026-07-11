@@ -43555,6 +43555,52 @@ noncomputable def theorem20_8BAplusSmallGainResidualRadius {m n p : ℕ}
     theorem20_8BAplusResidualGapCorrection A b B Bplus APplus d y eps
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    coefficient of the source-solution residual-gap radius after small-gain
+    absorption.  The radius is exactly `eps` times this coefficient. -/
+noncomputable def theorem20_8BAplusSmallGainResidualRadiusCoeff {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x : Fin n → ℝ) : ℝ :=
+  theorem20_8BAplusSmallGainResidualRadius A b B Bplus APplus d x 1
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    the source-solution small-gain residual radius is linear in the perturbation
+    parameter. -/
+theorem theorem20_8BAplusSmallGainResidualRadius_eq_eps_mul_coeff
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x : Fin n → ℝ) (eps : ℝ) :
+    theorem20_8BAplusSmallGainResidualRadius A b B Bplus APplus d x eps =
+      eps * theorem20_8BAplusSmallGainResidualRadiusCoeff
+        A b B Bplus APplus d x := by
+  dsimp [theorem20_8BAplusSmallGainResidualRadiusCoeff,
+    theorem20_8BAplusSmallGainResidualRadius,
+    theorem20_8BAplusSmallGainSolutionRHS,
+    theorem20_8BAplusResidualGapCorrection]
+  ring
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    a coefficient bound discharges the source residual-radius premise for
+    nonnegative perturbation radii. -/
+theorem theorem20_8BAplusSmallGainResidualRadius_le_eps_residual_of_coeff_le
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x : Fin n → ℝ) {eps : ℝ}
+    (heps : 0 ≤ eps)
+    (hcoeff :
+      theorem20_8BAplusSmallGainResidualRadiusCoeff A b B Bplus APplus d x ≤
+        vecNorm2 (lsResidualHigham A b x)) :
+    theorem20_8BAplusSmallGainResidualRadius A b B Bplus APplus d x eps ≤
+      eps * vecNorm2 (lsResidualHigham A b x) := by
+  rw [theorem20_8BAplusSmallGainResidualRadius_eq_eps_mul_coeff]
+  exact mul_le_mul_of_nonneg_left hcoeff heps
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
     the non-residual `B_A^+` residual-gap correction is monotone in the
     perturbed-solution norm when the perturbation radius is nonnegative. -/
 theorem theorem20_8BAplusResidualGapCorrection_mono_of_vecNorm2_le
@@ -71854,6 +71900,42 @@ theorem theorem20_8BAplusResidualGapSmallGainConditions_of_source_radius
   exact
     (theorem20_8BAplusSmallGainResidualRadius_mono_of_vecNorm2_le
       A b B Bplus APplus d x y heps hyx hgain).trans hradius_source
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    coefficient-bound constructor for the bundled `B_A^+` residual-gap
+    small-gain conditions.
+
+    The source residual-radius premise is discharged from a bound on the named
+    coefficient of the small-gain radius, avoiding an `eps`-scaled scalar
+    hypothesis in callers. -/
+theorem theorem20_8BAplusResidualGapSmallGainConditions_of_source_radius_coeff
+    {m n p : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin p → Fin n → ℝ) (Bplus : Fin n → Fin p → ℝ)
+    (APplus : Fin n → Fin m → ℝ) (d : Fin p → ℝ)
+    (x y : Fin n → ℝ) {eps : ℝ}
+    (heps : 0 ≤ eps) (hyx : vecNorm2 y ≤ vecNorm2 x)
+    (hgain :
+      complexMatrixOp2 (realRectToCMatrix APplus) *
+          complexMatrixOp2 (realRectToCMatrix (theorem20_8AP A B Bplus)) < 1)
+    (hcoeff :
+      theorem20_8BAplusSmallGainResidualRadiusCoeff
+          A b B Bplus APplus d x ≤
+        vecNorm2 (lsResidualHigham A b x))
+    (hresidualFactor :
+      1 + (theorem20_8KappaB A APplus)⁻¹ ≤
+        (frobNormRect B / frobNormRect A) *
+          complexMatrixOp2
+            (realRectToCMatrix
+              (rectMatMul A (theorem20_8BAplus A B Bplus APplus)))) :
+    theorem20_8BAplusResidualGapSmallGainConditions
+      A b B Bplus APplus d x y eps := by
+  exact
+    theorem20_8BAplusResidualGapSmallGainConditions_of_source_radius
+      A b B Bplus APplus d x y heps hyx hgain
+      (theorem20_8BAplusSmallGainResidualRadius_le_eps_residual_of_coeff_le
+        A b B Bplus APplus d x heps hcoeff)
+      hresidualFactor
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
     supplied-GQR small-gain residual-gap handoff using the bundled scalar
