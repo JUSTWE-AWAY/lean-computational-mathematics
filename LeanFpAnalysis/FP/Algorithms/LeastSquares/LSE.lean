@@ -72528,6 +72528,88 @@ theorem
       hgain hradius_source hresidualFactor
   exact hcore hcond
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
+    existential rank-tolerant `(AP)^+` handoff for the small-gain
+    residual-gap route with the residual-radius condition reduced to an
+    `eps`-independent source coefficient bound. -/
+theorem
+    LSEFullRowRank.exists_theorem20_8_rank_tolerant_APplus_solution_difference_relative_le_firstOrderRHS_plus_eps_sq_coefficient_BAplus_residual_gap_small_gain_coeff_of_minimizers
+    {r p k : ℕ}
+    (A DeltaA : Fin (r + (k + 1)) → Fin (p + (k + 1)) → ℝ)
+    (b Deltab : Fin (r + (k + 1)) → ℝ)
+    {B : Fin p → Fin (p + (k + 1)) → ℝ} (hB : LSEFullRowRank B)
+    (DeltaB : Fin p → Fin (p + (k + 1)) → ℝ)
+    (d Deltad : Fin p → ℝ)
+    (x y : Fin (p + (k + 1)) → ℝ) {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hxpos : 0 < vecNorm2 x) (hy_norm : vecNorm2 y ≤ vecNorm2 x)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hstack : LSEStackedFullColumnRank A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hy : IsLSEMinimizer
+      (fun i j => A i j + DeltaA i j)
+      (fun i => b i + Deltab i)
+      (fun i j => B i j + DeltaB i j)
+      (fun i => d i + Deltad i) y) :
+    ∃ APplus : Fin (p + (k + 1)) → Fin (r + (k + 1)) → ℝ,
+      RectMoorePenrosePseudoinverse (r + (k + 1)) (p + (k + 1))
+          (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
+        rectMatMul B APplus =
+          (fun _i : Fin p => fun _j : Fin (r + (k + 1)) => 0) ∧
+        0 < theorem20_8KappaB A APplus ∧
+        ((complexMatrixOp2 (realRectToCMatrix APplus) *
+            complexMatrixOp2
+              (realRectToCMatrix
+                (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) < 1) →
+          (theorem20_8BAplusSmallGainResidualRadiusCoeff A b B
+              (undetAplusOfGramNonsingInv B) APplus d x ≤
+            vecNorm2 (lsResidualHigham A b x)) →
+          (1 + (theorem20_8KappaB A APplus)⁻¹ ≤
+            (frobNormRect B / frobNormRect A) *
+              complexMatrixOp2
+                (realRectToCMatrix
+                  (rectMatMul A
+                    (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                      APplus)))) →
+          vecNorm2 (fun j : Fin (p + (k + 1)) => y j - x j) /
+              vecNorm2 x ≤
+            eps * theorem20_8FirstOrderRHS A b B d x
+                (lsResidualHigham A b x) APplus
+                (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                  APplus) +
+              eps ^ 2 *
+                theorem20_8FirstOrderRHS A b B d x
+                  (lsResidualHigham A b x) APplus
+                  (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                    APplus) *
+                (complexMatrixOp2
+                    (realRectToCMatrix
+                      (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                        APplus)) *
+                    frobNormRect B +
+                  complexMatrixOp2 (realRectToCMatrix APplus) *
+                    frobNormRect A)) := by
+  rcases
+      hB.exists_theorem20_8_rank_tolerant_APplus_solution_difference_relative_le_firstOrderRHS_plus_eps_sq_coefficient_BAplus_residual_gap_small_gain_source_radius_of_minimizers
+        A DeltaA b Deltab DeltaB d Deltad x y hApos hbpos hBpos hdpos
+        hxpos hy_norm hmax hstack hx hy with
+    ⟨APplus, hMP, hnull, hkappa_pos, hcore⟩
+  refine ⟨APplus, hMP, hnull, hkappa_pos, ?_⟩
+  intro hgain hcoeff hresidualFactor
+  have heps_nonneg : 0 ≤ eps :=
+    (theorem20_8MaxRelativePerturbation_nonneg A DeltaA b Deltab B DeltaB d
+      Deltad hApos).trans hmax
+  have hradius_source :
+      theorem20_8BAplusSmallGainResidualRadius A b B
+          (undetAplusOfGramNonsingInv B) APplus d x eps ≤
+        eps * vecNorm2 (lsResidualHigham A b x) :=
+    theorem20_8BAplusSmallGainResidualRadius_le_eps_residual_of_coeff_le
+      A b B (undetAplusOfGramNonsingInv B) APplus d x heps_nonneg hcoeff
+  exact hcore hgain hradius_source hresidualFactor
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
     existential rank-tolerant `(AP)^+` handoff for the residual-gap
     direct/data correction route.
@@ -72695,6 +72777,92 @@ theorem
       A b B (undetAplusOfGramNonsingInv B) APplus d x y heps_nonneg hy_norm
       hgain hradius_source hresidualFactor
   exact hcore hcond
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    existential rank-tolerant `(AP)^+` direct/data correction handoff with the
+    residual-radius condition reduced to an `eps`-independent source
+    coefficient bound. -/
+theorem
+    LSEFullRowRank.exists_theorem20_8_rank_tolerant_APplus_direct_data_correction_residual_relative_le_firstOrderRHS_plus_residualGapSmallGain_radius_coefficient_BAplus_residual_gap_small_gain_coeff_of_minimizers
+    {r p k : ℕ}
+    (A DeltaA : Fin (r + (k + 1)) → Fin (p + (k + 1)) → ℝ)
+    (b Deltab : Fin (r + (k + 1)) → ℝ)
+    {B : Fin p → Fin (p + (k + 1)) → ℝ} (hB : LSEFullRowRank B)
+    (DeltaB : Fin p → Fin (p + (k + 1)) → ℝ)
+    (d Deltad : Fin p → ℝ)
+    (x y : Fin (p + (k + 1)) → ℝ) {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hxpos : 0 < vecNorm2 x) (hy_norm : vecNorm2 y ≤ vecNorm2 x)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hstack : LSEStackedFullColumnRank A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hy : IsLSEMinimizer
+      (fun i j => A i j + DeltaA i j)
+      (fun i => b i + Deltab i)
+      (fun i j => B i j + DeltaB i j)
+      (fun i => d i + Deltad i) y) :
+    ∃ APplus : Fin (p + (k + 1)) → Fin (r + (k + 1)) → ℝ,
+      RectMoorePenrosePseudoinverse (r + (k + 1)) (p + (k + 1))
+          (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
+        rectMatMul B APplus =
+          (fun _i : Fin p => fun _j : Fin (r + (k + 1)) => 0) ∧
+        0 < theorem20_8KappaB A APplus ∧
+        ((complexMatrixOp2 (realRectToCMatrix APplus) *
+            complexMatrixOp2
+              (realRectToCMatrix
+                (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) < 1) →
+          (theorem20_8BAplusSmallGainResidualRadiusCoeff A b B
+              (undetAplusOfGramNonsingInv B) APplus d x ≤
+            vecNorm2 (lsResidualHigham A b x)) →
+          (1 + (theorem20_8KappaB A APplus)⁻¹ ≤
+            (frobNormRect B / frobNormRect A) *
+              complexMatrixOp2
+                (realRectToCMatrix
+                  (rectMatMul A
+                    (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                      APplus)))) →
+          let BAplus :=
+            theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+          let firstOrder :=
+            theorem20_8FirstOrderRHS A b B d x (lsResidualHigham A b x)
+              APplus BAplus
+          let dataCoeff :=
+            complexMatrixOp2 (realRectToCMatrix BAplus) * frobNormRect B +
+              complexMatrixOp2 (realRectToCMatrix APplus) * frobNormRect A
+          let solutionRadius :=
+            eps * firstOrder + eps ^ 2 * firstOrder * dataCoeff
+          (vecNorm2
+                (fun j : Fin (p + (k + 1)) =>
+                  rectMatMulVec BAplus
+                      (fun i : Fin p =>
+                        Deltad i - rectMatMulVec DeltaB y i) j +
+                    rectMatMulVec APplus
+                      (fun i : Fin (r + (k + 1)) =>
+                        rectMatMulVec DeltaA y i - Deltab i) j) +
+              eps * theorem20_8ResidualAmplifier A B APplus BAplus *
+                (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+              vecNorm2 x ≤
+            eps * firstOrder + eps * solutionRadius * dataCoeff) := by
+  rcases
+      hB.exists_theorem20_8_rank_tolerant_APplus_direct_data_correction_residual_relative_le_firstOrderRHS_plus_residualGapSmallGain_radius_coefficient_BAplus_residual_gap_small_gain_source_radius_of_minimizers
+        A DeltaA b Deltab DeltaB d Deltad x y hApos hbpos hBpos hdpos
+        hxpos hy_norm hmax hstack hx hy with
+    ⟨APplus, hMP, hnull, hkappa_pos, hcore⟩
+  refine ⟨APplus, hMP, hnull, hkappa_pos, ?_⟩
+  intro hgain hcoeff hresidualFactor
+  have heps_nonneg : 0 ≤ eps :=
+    (theorem20_8MaxRelativePerturbation_nonneg A DeltaA b Deltab B DeltaB d
+      Deltad hApos).trans hmax
+  have hradius_source :
+      theorem20_8BAplusSmallGainResidualRadius A b B
+          (undetAplusOfGramNonsingInv B) APplus d x eps ≤
+        eps * vecNorm2 (lsResidualHigham A b x) :=
+    theorem20_8BAplusSmallGainResidualRadius_le_eps_residual_of_coeff_le
+      A b B (undetAplusOfGramNonsingInv B) APplus d x heps_nonneg hcoeff
+  exact hcore hgain hradius_source hresidualFactor
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
     split-premise direct/data correction handoff for the small-gain
