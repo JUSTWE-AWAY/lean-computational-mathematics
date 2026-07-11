@@ -71283,9 +71283,179 @@ theorem
       A DeltaA b Deltab hB DeltaB h.liftedReducedGramAPplus d Deltad x y
       (lsResidualHigham A b x)
       (lsResidualHigham (fun i j => A i j + DeltaA i j)
-        (fun i => b i + Deltab i) y)
+      (fun i => b i + Deltab i) y)
       heps_nonneg hApos hbpos hBpos hdpos hxpos hyx hmax hx.1 hy.1 hMP
       hstack rfl rfl hgap
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    direct/data correction handoff for the small-gain scaled `B_A^+`
+    residual-gap route. -/
+theorem
+    GeneralizedQRFactorization.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_smallGainScaledResidualGap_radius_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_small_gain_scaled_of_minimizers
+    {r p q : ℕ}
+    (A DeltaA : Fin (r + q) → Fin (p + q) → ℝ)
+    (b Deltab : Fin (r + q) → ℝ)
+    {B : Fin p → Fin (p + q) → ℝ} (hB : LSEFullRowRank B)
+    (DeltaB : Fin p → Fin (p + q) → ℝ)
+    (d Deltad : Fin p → ℝ)
+    (h : GeneralizedQRFactorization r p q A B)
+    (x y : Fin (p + q) → ℝ)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hxpos : 0 < vecNorm2 x) (hyx : vecNorm2 y ≤ vecNorm2 x)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hstack : LSEStackedFullColumnRank A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hy : IsLSEMinimizer
+      (fun i j => A i j + DeltaA i j)
+      (fun i => b i + Deltab i)
+      (fun i j => B i j + DeltaB i j)
+      (fun i => d i + Deltad i) y)
+    (hgain :
+      complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+          complexMatrixOp2
+            (realRectToCMatrix
+              (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) < 1)
+    (hgapScale :
+      complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+          theorem20_8BAplusSmallGainResidualRadius A b B
+            (undetAplusOfGramNonsingInv B) h.liftedReducedGramAPplus d y eps ≤
+        eps * theorem20_8ResidualAmplifier A B h.liftedReducedGramAPplus
+            (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+              h.liftedReducedGramAPplus) *
+          (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) :
+    let APplus := h.liftedReducedGramAPplus
+    let BAplus := theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+    let firstOrder :=
+      theorem20_8FirstOrderRHS A b B d x (lsResidualHigham A b x)
+        APplus BAplus
+    let dataCoeff :=
+      complexMatrixOp2 (realRectToCMatrix BAplus) * frobNormRect B +
+        complexMatrixOp2 (realRectToCMatrix APplus) * frobNormRect A
+    let solutionRadius := eps * firstOrder + eps ^ 2 * firstOrder * dataCoeff
+    (vecNorm2
+          (fun j : Fin (p + q) =>
+            rectMatMulVec BAplus
+                (fun i : Fin p => Deltad i - rectMatMulVec DeltaB y i) j +
+              rectMatMulVec APplus
+                (fun i : Fin (r + q) =>
+                  rectMatMulVec DeltaA y i - Deltab i) j) +
+        eps * theorem20_8ResidualAmplifier A B APplus BAplus *
+          (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+        vecNorm2 x ≤
+      eps * firstOrder + eps * solutionRadius * dataCoeff := by
+  let APplus := h.liftedReducedGramAPplus
+  let BAplus := theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+  let firstOrder :=
+    theorem20_8FirstOrderRHS A b B d x (lsResidualHigham A b x)
+      APplus BAplus
+  let dataCoeff :=
+    complexMatrixOp2 (realRectToCMatrix BAplus) * frobNormRect B +
+      complexMatrixOp2 (realRectToCMatrix APplus) * frobNormRect A
+  let solutionRadius := eps * firstOrder + eps ^ 2 * firstOrder * dataCoeff
+  have heps_nonneg : 0 ≤ eps :=
+    (theorem20_8MaxRelativePerturbation_nonneg A DeltaA b Deltab B DeltaB d
+      Deltad hApos).trans hmax
+  have hsolution :
+      vecNorm2 (fun j : Fin (p + q) => y j - x j) / vecNorm2 x ≤
+        solutionRadius := by
+    dsimp [solutionRadius, firstOrder, dataCoeff, BAplus, APplus]
+    exact
+      h.theorem20_8_solution_difference_relative_le_firstOrderRHS_plus_eps_sq_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_small_gain_scaled_of_minimizers
+        A DeltaA b Deltab hB DeltaB d Deltad x y hApos hbpos hBpos hdpos
+        hxpos hyx hmax hstack hx hy hgain hgapScale
+  have hdirect :=
+    theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_eps_radius_coefficient_of_solution_difference_relative_bound
+      A DeltaA b Deltab B DeltaB (undetAplusOfGramNonsingInv B) APplus d
+      Deltad y x (lsResidualHigham A b x) heps_nonneg hApos hbpos hBpos
+      hdpos hxpos hmax hsolution
+  simpa [APplus, BAplus, firstOrder, dataCoeff, solutionRadius] using hdirect
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    existential rank-tolerant `(AP)^+` handoff for the small-gain scaled
+    residual-gap direct/data correction route. -/
+theorem
+    LSEFullRowRank.exists_theorem20_8_rank_tolerant_APplus_direct_data_correction_residual_relative_le_firstOrderRHS_plus_smallGainScaledResidualGap_radius_coefficient_BAplus_residual_gap_small_gain_scaled_of_minimizers
+    {r p q : ℕ}
+    (A DeltaA : Fin (r + q) → Fin (p + q) → ℝ)
+    (b Deltab : Fin (r + q) → ℝ)
+    {B : Fin p → Fin (p + q) → ℝ} (hB : LSEFullRowRank B)
+    (DeltaB : Fin p → Fin (p + q) → ℝ)
+    (d Deltad : Fin p → ℝ)
+    (x y : Fin (p + q) → ℝ) {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hxpos : 0 < vecNorm2 x) (hy_norm : vecNorm2 y ≤ vecNorm2 x)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hstack : LSEStackedFullColumnRank A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hy : IsLSEMinimizer
+      (fun i j => A i j + DeltaA i j)
+      (fun i => b i + Deltab i)
+      (fun i j => B i j + DeltaB i j)
+      (fun i => d i + Deltad i) y) :
+    ∃ APplus : Fin (p + q) → Fin (r + q) → ℝ,
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+          (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
+        rectMatMul B APplus =
+          (fun _i : Fin p => fun _j : Fin (r + q) => 0) ∧
+        ((complexMatrixOp2 (realRectToCMatrix APplus) *
+            complexMatrixOp2
+              (realRectToCMatrix
+                (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) < 1) →
+          (complexMatrixOp2 (realRectToCMatrix APplus) *
+              theorem20_8BAplusSmallGainResidualRadius A b B
+                (undetAplusOfGramNonsingInv B) APplus d y eps ≤
+            eps * theorem20_8ResidualAmplifier A B APplus
+                (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                  APplus) *
+              (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) →
+          let BAplus :=
+            theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+          let firstOrder :=
+            theorem20_8FirstOrderRHS A b B d x (lsResidualHigham A b x)
+              APplus BAplus
+          let dataCoeff :=
+            complexMatrixOp2 (realRectToCMatrix BAplus) * frobNormRect B +
+              complexMatrixOp2 (realRectToCMatrix APplus) * frobNormRect A
+          let solutionRadius :=
+            eps * firstOrder + eps ^ 2 * firstOrder * dataCoeff
+          (vecNorm2
+                (fun j : Fin (p + q) =>
+                  rectMatMulVec BAplus
+                      (fun i : Fin p =>
+                        Deltad i - rectMatMulVec DeltaB y i) j +
+                    rectMatMulVec APplus
+                      (fun i : Fin (r + q) =>
+                        rectMatMulVec DeltaA y i - Deltab i) j) +
+              eps * theorem20_8ResidualAmplifier A B APplus BAplus *
+                (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+              vecNorm2 x ≤
+            eps * firstOrder + eps * solutionRadius * dataCoeff) := by
+  rcases GeneralizedQRFactorization.exists_of_fullRowRank_stackedFullColumnRank
+      (A := A) (B := B) hB hstack with
+    ⟨h⟩
+  have hMP :
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+        (theorem20_8AP A B (undetAplusOfGramNonsingInv B))
+        h.liftedReducedGramAPplus :=
+    h.liftedReducedGramAPplus_rectMoorePenrosePseudoinverse_of_gram_projection
+      hB hstack
+  have hnull :
+      rectMatMul B h.liftedReducedGramAPplus =
+        (fun _i : Fin p => fun _j : Fin (r + q) => 0) :=
+    h.liftedReducedGramAPplus_constraint_annihilates
+  refine ⟨h.liftedReducedGramAPplus, hMP, hnull, ?_⟩
+  intro hgain hgapScale
+  simpa using
+    h.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_smallGainScaledResidualGap_radius_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_small_gain_scaled_of_minimizers
+      A DeltaA b Deltab hB DeltaB d Deltad x y hApos hbpos hBpos hdpos
+      hxpos hy_norm hmax hstack hx hy hgain hgapScale
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
     small-gain residual-gap handoff with the residual-amplifier scalar
