@@ -80175,6 +80175,111 @@ theorem
       hB hStack hxnorm hApos hbpos hBpos hdpos hmax hBsmall hStackSmall
       hKKTsmall
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    existence-plus-direct/data correction version of the KKT fallback route.
+    Under the single combined rank-preservation/KKT smallness threshold, the
+    unique perturbed minimizer also satisfies the direct/data correction bound
+    with the named KKT source-residual-ratio radius. -/
+theorem
+    IsLSEMinimizer.exists_unique_perturbed_lse_minimizer_and_direct_data_correction_bound_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (hx : IsLSEMinimizer A b B d x)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxnorm : 0 < vecNorm2 x)
+    (Bplus : Fin (p + q) → Fin p → ℝ)
+    (APplus : Fin (p + q) → Fin (r + q) → ℝ)
+    (res : Fin (r + q) → ℝ)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    ∃! y : Fin (p + q) → ℝ,
+      IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j)
+          (fun i => d i + Deltad i) y ∧
+        (vecNorm2
+              (fun j : Fin (p + q) =>
+                rectMatMulVec (theorem20_8BAplus A B Bplus APplus)
+                    (fun i : Fin p =>
+                      Deltad i - rectMatMulVec DeltaB y i) j +
+                  rectMatMulVec APplus
+                    (fun i : Fin (r + q) =>
+                      rectMatMulVec DeltaA y i - Deltab i) j) +
+            eps * theorem20_8ResidualAmplifier A B APplus
+              (theorem20_8BAplus A B Bplus APplus) *
+              (vecNorm2 res / frobNormRect A)) /
+            vecNorm2 x ≤
+          eps * theorem20_8FirstOrderRHS A b B d x res APplus
+              (theorem20_8BAplus A B Bplus APplus) +
+            eps *
+              theorem20_8KKTSourceResidualRatioCoupledBound hB
+                ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+                  hStack) b x eps *
+              (complexMatrixOp2
+                  (realRectToCMatrix (theorem20_8BAplus A B Bplus APplus)) *
+                  frobNormRect B +
+                complexMatrixOp2 (realRectToCMatrix APplus) *
+                  frobNormRect A) := by
+  rcases
+    theorem20_8_rank_kkt_smallness_conditions_of_eps_lt_threshold
+      hB hStack hApos hBpos hsmall with
+    ⟨hBsmall, hStackSmall, hKKTsmall⟩
+  rcases theorem20_8_exists_unique_perturbed_lse_minimizer_of_maxRelativePerturbation_lt_margins
+      (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
+      (B := B) (DeltaB := DeltaB) (d := d) (Deltad := Deltad)
+      hB hStack hApos hbpos hBpos hdpos hmax hBsmall hStackSmall with
+    ⟨y, hy, hyuniq⟩
+  have heps_nonneg : 0 ≤ eps :=
+    (theorem20_8MaxRelativePerturbation_nonneg A DeltaA b Deltab B DeltaB d
+      Deltad hApos).trans hmax
+  have hgain :
+      theorem20_8KKTSourceResidualRatioGainConditions hB
+        ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+          hStack) eps :=
+    theorem20_8KKTSourceResidualRatioGainConditions_of_linearized_smallnessThreshold
+      hB ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+        hStack) heps_nonneg hKKTsmall
+  have hdirect :
+      (vecNorm2
+            (fun j : Fin (p + q) =>
+              rectMatMulVec (theorem20_8BAplus A B Bplus APplus)
+                  (fun i : Fin p =>
+                    Deltad i - rectMatMulVec DeltaB y i) j +
+                rectMatMulVec APplus
+                  (fun i : Fin (r + q) =>
+                    rectMatMulVec DeltaA y i - Deltab i) j) +
+          eps * theorem20_8ResidualAmplifier A B APplus
+            (theorem20_8BAplus A B Bplus APplus) *
+            (vecNorm2 res / frobNormRect A)) /
+          vecNorm2 x ≤
+        eps * theorem20_8FirstOrderRHS A b B d x res APplus
+            (theorem20_8BAplus A B Bplus APplus) +
+          eps *
+            theorem20_8KKTSourceResidualRatioCoupledBound hB
+              ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+                hStack) b x eps *
+            (complexMatrixOp2
+                (realRectToCMatrix (theorem20_8BAplus A B Bplus APplus)) *
+                frobNormRect B +
+              complexMatrixOp2 (realRectToCMatrix APplus) *
+                frobNormRect A) :=
+    hx.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_eps_KKTSourceResidualRatioCoupledBound_of_maxRelativePerturbation_lseStackedFullColumnRank_gainConditions
+      hy hB hStack hxnorm Bplus APplus res hApos hbpos hBpos hdpos hmax
+      hBsmall hgain
+  refine ⟨y, ⟨hy, hdirect⟩, ?_⟩
+  intro z hz
+  exact hyuniq z hz.1
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
     perturbed-rank witness package for the reduced `AP` problem.
 
