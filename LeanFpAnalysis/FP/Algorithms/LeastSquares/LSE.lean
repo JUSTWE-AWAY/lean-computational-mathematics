@@ -43472,6 +43472,34 @@ theorem vecNorm2_le_one_add_relative_difference_mul {n : ℕ}
           vecNorm2 x := by
         ring
 
+/-- Elementary norm-growth corollary: any relative solution-difference bound
+    gives the corresponding perturbed-solution scale. -/
+theorem vecNorm2_le_one_add_relative_bound_mul {n : ℕ}
+    (x y : Fin n → ℝ) {radius : ℝ}
+    (hxnorm : 0 < vecNorm2 x)
+    (hrel :
+      vecNorm2 (fun j : Fin n => y j - x j) / vecNorm2 x ≤ radius) :
+    vecNorm2 y ≤ (1 + radius) * vecNorm2 x := by
+  have hbase := vecNorm2_le_one_add_relative_difference_mul x y hxnorm
+  have hfactor :
+      1 + vecNorm2 (fun j : Fin n => y j - x j) / vecNorm2 x ≤
+        1 + radius := by
+    simpa [add_comm] using add_le_add_left hrel 1
+  exact hbase.trans
+    (mul_le_mul_of_nonneg_right hfactor (le_of_lt hxnorm))
+
+/-- Elementary norm-growth corollary in the `eps * solutionRadius` form used
+    by Theorem 20.8 first-order plus remainder estimates. -/
+theorem vecNorm2_le_one_add_eps_solutionRadius_mul_of_solution_difference_bound
+    {n : ℕ} (x y : Fin n → ℝ) {eps solutionRadius : ℝ}
+    (hxnorm : 0 < vecNorm2 x)
+    (hdiff :
+      vecNorm2 (fun j : Fin n => y j - x j) ≤
+        eps * solutionRadius * vecNorm2 x) :
+    vecNorm2 y ≤ (1 + eps * solutionRadius) * vecNorm2 x := by
+  apply vecNorm2_le_one_add_relative_bound_mul x y hxnorm
+  exact (div_le_iff₀ hxnorm).2 (by simpa [mul_assoc] using hdiff)
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
     the explicit non-residual part of the `B_A^+` split residual-gap estimate.
 
