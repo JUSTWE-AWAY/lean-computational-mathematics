@@ -43445,6 +43445,33 @@ theorem real_le_div_one_sub_of_le_mul_add {x a b : ℝ}
   have hmul : (1 - a) * x ≤ b := by nlinarith
   exact (le_div_iff₀ hden).2 (by simpa [mul_comm] using hmul)
 
+/-- Elementary norm-growth bound used in coupled Theorem 20.8 small-gain
+    estimates: the perturbed solution norm is bounded by the source norm times
+    one plus the relative solution difference. -/
+theorem vecNorm2_le_one_add_relative_difference_mul {n : ℕ}
+    (x y : Fin n → ℝ) (hxnorm : 0 < vecNorm2 x) :
+    vecNorm2 y ≤
+      (1 + vecNorm2 (fun j : Fin n => y j - x j) / vecNorm2 x) *
+        vecNorm2 x := by
+  have hxne : vecNorm2 x ≠ 0 := ne_of_gt hxnorm
+  have hy_eq : y = fun j : Fin n => x j + (y j - x j) := by
+    ext j
+    ring
+  calc
+    vecNorm2 y = vecNorm2 (fun j : Fin n => x j + (y j - x j)) :=
+        congrArg vecNorm2 hy_eq
+    _ ≤ vecNorm2 x + vecNorm2 (fun j : Fin n => y j - x j) :=
+        vecNorm2_add_le x (fun j : Fin n => y j - x j)
+    _ =
+        vecNorm2 x +
+          (vecNorm2 (fun j : Fin n => y j - x j) / vecNorm2 x) *
+            vecNorm2 x := by
+        field_simp [hxne]
+    _ =
+        (1 + vecNorm2 (fun j : Fin n => y j - x j) / vecNorm2 x) *
+          vecNorm2 x := by
+        ring
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
     the explicit non-residual part of the `B_A^+` split residual-gap estimate.
 
@@ -75699,24 +75726,8 @@ theorem
               (1 + eps) * frobNormRect A)) +
       LSEKKTInverseSolutionConstrCoeff hB hnull *
         (eps * frobNormRect B + eps * frobNormRect B)
-  have hxne : vecNorm2 x ≠ 0 := ne_of_gt hxnorm
   have hyScale : vecNorm2 y ≤ (1 + E) * vecNorm2 x := by
-    have hy_eq : y = fun j : Fin n => x j + (y j - x j) := by
-      ext j
-      ring
-    have hdiff_eq :
-        vecNorm2 (fun j : Fin n => y j - x j) = E * vecNorm2 x := by
-      dsimp [E]
-      field_simp [hxne]
-    calc
-      vecNorm2 y = vecNorm2 (fun j : Fin n => x j + (y j - x j)) :=
-          congrArg vecNorm2 hy_eq
-      _ ≤ vecNorm2 x + vecNorm2 (fun j : Fin n => y j - x j) :=
-          vecNorm2_add_le x (fun j : Fin n => y j - x j)
-      _ = vecNorm2 x + E * vecNorm2 x := by
-          rw [hdiff_eq]
-      _ = (1 + E) * vecNorm2 x := by
-          ring
+    simpa [E] using vecNorm2_le_one_add_relative_difference_mul x y hxnorm
   have hraw :=
     hx.kkt_solution_difference_relative_le_of_inverseSolutionLinearMap_canonical_response_coeffs_relativeBudget_sourceResidual_scales_of_multiplier
       hB hnull hxnorm hbudget heps_nonneg hresidual hyScale mu hdx
@@ -76083,24 +76094,8 @@ theorem
       LSEKKTInverseSolutionConstrCoeff hB hnull *
         (eps * frobNormRect B + eps * frobNormRect B)) / solDenom
   let solSelf : ℝ := solMuCoeff * muSelf / solDenom
-  have hxne : vecNorm2 x ≠ 0 := ne_of_gt hxnorm
   have hyScale : vecNorm2 y ≤ (1 + E) * vecNorm2 x := by
-    have hy_eq : y = fun j : Fin n => x j + (y j - x j) := by
-      ext j
-      ring
-    have hdiff_eq :
-        vecNorm2 (fun j : Fin n => y j - x j) = E * vecNorm2 x := by
-      dsimp [E]
-      field_simp [hxne]
-    calc
-      vecNorm2 y = vecNorm2 (fun j : Fin n => x j + (y j - x j)) :=
-          congrArg vecNorm2 hy_eq
-      _ ≤ vecNorm2 x + vecNorm2 (fun j : Fin n => y j - x j) :=
-          vecNorm2_add_le x (fun j : Fin n => y j - x j)
-      _ = vecNorm2 x + E * vecNorm2 x := by
-          rw [hdiff_eq]
-      _ = (1 + E) * vecNorm2 x := by
-          ring
+    simpa [E] using vecNorm2_le_one_add_relative_difference_mul x y hxnorm
   rcases
       hx.exists_lagrange_kkt_difference_eq_inverseTriple_sourceNormal
         hy hB hBpert hnull with
@@ -77332,24 +77327,8 @@ theorem
               (1 + eps) * frobNormRect A)) +
       LSEKKTInverseSolutionConstrCoeff hB hnull *
         (eps * frobNormRect B + eps * frobNormRect B)
-  have hxne : vecNorm2 x ≠ 0 := ne_of_gt hxnorm
   have hyScale : vecNorm2 y ≤ (1 + E) * vecNorm2 x := by
-    have hy_eq : y = fun j : Fin n => x j + (y j - x j) := by
-      ext j
-      ring
-    have hdiff_eq :
-        vecNorm2 (fun j : Fin n => y j - x j) = E * vecNorm2 x := by
-      dsimp [E]
-      field_simp [hxne]
-    calc
-      vecNorm2 y = vecNorm2 (fun j : Fin n => x j + (y j - x j)) :=
-          congrArg vecNorm2 hy_eq
-      _ ≤ vecNorm2 x + vecNorm2 (fun j : Fin n => y j - x j) :=
-          vecNorm2_add_le x (fun j : Fin n => y j - x j)
-      _ = vecNorm2 x + E * vecNorm2 x := by
-          rw [hdiff_eq]
-      _ = (1 + E) * vecNorm2 x := by
-          ring
+    simpa [E] using vecNorm2_le_one_add_relative_difference_mul x y hxnorm
   have hraw :=
     hx.kkt_solution_difference_relative_le_of_inverseSolutionLinearMap_canonical_response_coeffs_relativeBudget_sourceResidual_scales
       hy hB hBpert hnull hxnorm hbudget heps_nonneg hresidual hyScale
