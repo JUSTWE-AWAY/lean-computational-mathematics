@@ -704,6 +704,52 @@ theorem theorem20_7_initialWeightedRowMax_sqrt_domination_of_ratio_le_nat
       hn A b hphi r (hrows r)
   exact (div_le_iff₀ hden).mp (hratio k hk r hkr)
 
+/-- Theorem 20.7 row-scale bridge: the pointwise `sqrt(m)` domination
+    hypothesis for source row maxima implies the corresponding active-suffix
+    source-row ratio bound. -/
+theorem theorem20_7_initialRowMax_ratio_le_of_sqrt_domination_nat
+    {m n : ℕ} (hn : 0 < n) (hnm : n ≤ m)
+    (A : Fin m → Fin n → ℝ)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hdom :
+      ∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+        theorem20_7_initialRowMax hn A
+            ⟨k, lt_of_lt_of_le hk hnm⟩ ≤
+          Real.sqrt (m : ℝ) * theorem20_7_initialRowMax hn A r) :
+    ∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+      theorem20_7_initialRowMax hn A
+          ⟨k, lt_of_lt_of_le hk hnm⟩ /
+        theorem20_7_initialRowMax hn A r ≤ Real.sqrt (m : ℝ) := by
+  intro k hk r hkr
+  have hden : 0 < theorem20_7_initialRowMax hn A r :=
+    theorem20_7_initialRowMax_pos_of_exists_entry_ne_zero hn A r (hrows r)
+  exact (div_le_iff₀ hden).mpr (hdom k hk r hkr)
+
+/-- Theorem 20.7 row-scale bridge: the pointwise weighted `sqrt(m)`
+    domination hypothesis implies the corresponding active-suffix weighted
+    source-row ratio bound. -/
+theorem theorem20_7_initialWeightedRowMax_ratio_le_of_sqrt_domination_nat
+    {m n : ℕ} (hn : 0 < n) (hnm : n ≤ m)
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) {phi : ℝ}
+    (hphi : 0 < phi)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hdom :
+      ∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+        theorem20_7_initialWeightedRowMax hn A b phi
+            ⟨k, lt_of_lt_of_le hk hnm⟩ ≤
+          Real.sqrt (m : ℝ) *
+            theorem20_7_initialWeightedRowMax hn A b phi r) :
+    ∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+      theorem20_7_initialWeightedRowMax hn A b phi
+          ⟨k, lt_of_lt_of_le hk hnm⟩ /
+        theorem20_7_initialWeightedRowMax hn A b phi r ≤
+          Real.sqrt (m : ℝ) := by
+  intro k hk r hkr
+  have hden : 0 < theorem20_7_initialWeightedRowMax hn A b phi r :=
+    theorem20_7_initialWeightedRowMax_pos_of_exists_entry_ne_zero
+      hn A b hphi r (hrows r)
+  exact (div_le_iff₀ hden).mpr (hdom k hk r hkr)
+
 /-- The additive-error accumulator used by the Chapter 19 row-wise QR bridge
     vanishes when every step budget is zero. -/
 theorem theorem20_7_scalarAffineGrowthBudget_zero_stepBudget
@@ -969,6 +1015,46 @@ theorem theorem20_7_activeInitialWeightedRowMaxRatioMax_le_sqrt_of_forall_nat
       Real.sqrt (m : ℝ) :=
   theorem20_7_activeInitialWeightedRowMaxRatioMax_le_of_forall_nat
     hm hn hnm A b phi (Real.sqrt_nonneg _) hpoint
+
+/-- Pointwise `sqrt(m)` source-row domination over every active suffix gives
+    the finite unweighted active-ratio maximum required by the Theorem 20.7
+    row-sorting wrappers. -/
+theorem theorem20_7_activeInitialRowMaxRatioMax_le_sqrt_of_sqrt_domination_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hnm : n ≤ m)
+    (A : Fin m → Fin n → ℝ)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hdom :
+      ∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+        theorem20_7_initialRowMax hn A
+            ⟨k, lt_of_lt_of_le hk hnm⟩ ≤
+          Real.sqrt (m : ℝ) * theorem20_7_initialRowMax hn A r) :
+    theorem20_7_activeInitialRowMaxRatioMax hm hn hnm A ≤
+      Real.sqrt (m : ℝ) :=
+  theorem20_7_activeInitialRowMaxRatioMax_le_sqrt_of_forall_nat
+    hm hn hnm A
+    (theorem20_7_initialRowMax_ratio_le_of_sqrt_domination_nat
+      hn hnm A hrows hdom)
+
+/-- Pointwise weighted `sqrt(m)` source-row domination over every active suffix
+    gives the finite weighted active-ratio maximum required by the Theorem 20.7
+    row-sorting wrappers. -/
+theorem theorem20_7_activeInitialWeightedRowMaxRatioMax_le_sqrt_of_sqrt_domination_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hnm : n ≤ m)
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) {phi : ℝ}
+    (hphi : 0 < phi)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hdom :
+      ∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+        theorem20_7_initialWeightedRowMax hn A b phi
+            ⟨k, lt_of_lt_of_le hk hnm⟩ ≤
+          Real.sqrt (m : ℝ) *
+            theorem20_7_initialWeightedRowMax hn A b phi r) :
+    theorem20_7_activeInitialWeightedRowMaxRatioMax hm hn hnm A b phi ≤
+      Real.sqrt (m : ℝ) :=
+  theorem20_7_activeInitialWeightedRowMaxRatioMax_le_sqrt_of_forall_nat
+    hm hn hnm A b phi
+    (theorem20_7_initialWeightedRowMax_ratio_le_of_sqrt_domination_nat
+      hn hnm A b hphi hrows hdom)
 
 /-- If `|b_i|` is dominated by `phi` times the source row maximum, then the
     weighted active-suffix source-row ratios are bounded by the corresponding
