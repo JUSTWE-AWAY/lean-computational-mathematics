@@ -79522,6 +79522,147 @@ theorem
     hx.exists_unique_perturbed_lse_minimizer_and_kkt_bound_of_maxRelativePerturbation_lseStackedFullColumnRank_gainConditions
       hB hStack hxnorm hApos hbpos hBpos hdpos hmax hBsmall hStackSmall hgain
 
+/-- Single source-facing smallness threshold for the current Theorem 20.8 KKT
+    route.  It is the minimum of the two rank-preservation radii and the
+    linearized KKT gain threshold. -/
+noncomputable def theorem20_8RankKKTSmallnessThreshold {m n p : ℕ}
+    {A : Fin m → Fin n → ℝ} {B : Fin p → Fin n → ℝ}
+    (hB : LSEFullRowRank B) (hStack : LSEStackedFullColumnRank A B) : ℝ :=
+  min (hB.transposeVecNorm2LowerMargin / frobNormRect B)
+    (min (hStack.vecNorm2LowerMargin / (frobNormRect A + frobNormRect B))
+      (theorem20_8KKTLinearizedGainSmallnessThreshold hB
+        ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+          hStack)))
+
+/-- Positivity of the combined rank-preservation/KKT smallness threshold under
+    the source nonzero-norm hypotheses used by the displayed maximum-relative
+    perturbation route. -/
+theorem theorem20_8RankKKTSmallnessThreshold_pos {m n p : ℕ}
+    {A : Fin m → Fin n → ℝ} {B : Fin p → Fin n → ℝ}
+    (hB : LSEFullRowRank B) (hStack : LSEStackedFullColumnRank A B)
+    (hApos : 0 < frobNormRect A) (hBpos : 0 < frobNormRect B) :
+    0 < theorem20_8RankKKTSmallnessThreshold hB hStack := by
+  have hBmargin_pos : 0 < hB.transposeVecNorm2LowerMargin :=
+    hB.transposeVecNorm2LowerMargin_pos
+  have hStackMargin_pos : 0 < hStack.vecNorm2LowerMargin :=
+    hStack.vecNorm2LowerMargin_pos
+  have hsum_pos : 0 < frobNormRect A + frobNormRect B :=
+    add_pos hApos hBpos
+  have hBquota :
+      0 < hB.transposeVecNorm2LowerMargin / frobNormRect B :=
+    div_pos hBmargin_pos hBpos
+  have hStackQuota :
+      0 < hStack.vecNorm2LowerMargin /
+        (frobNormRect A + frobNormRect B) :=
+    div_pos hStackMargin_pos hsum_pos
+  have hKKT :
+      0 <
+        theorem20_8KKTLinearizedGainSmallnessThreshold hB
+          ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+            hStack) :=
+    theorem20_8KKTLinearizedGainSmallnessThreshold_pos hB
+      ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+        hStack)
+  dsimp [theorem20_8RankKKTSmallnessThreshold]
+  exact lt_min hBquota (lt_min hStackQuota hKKT)
+
+/-- A strict comparison with the combined Theorem 20.8 smallness threshold
+    discharges both rank-preservation margins and the KKT gain threshold. -/
+theorem theorem20_8_rank_kkt_smallness_conditions_of_eps_lt_threshold
+    {m n p : ℕ}
+    {A : Fin m → Fin n → ℝ} {B : Fin p → Fin n → ℝ}
+    (hB : LSEFullRowRank B) (hStack : LSEStackedFullColumnRank A B)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hBpos : 0 < frobNormRect B)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    eps * frobNormRect B < hB.transposeVecNorm2LowerMargin ∧
+      eps * frobNormRect A + eps * frobNormRect B <
+        hStack.vecNorm2LowerMargin ∧
+      eps <
+        theorem20_8KKTLinearizedGainSmallnessThreshold hB
+          ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+            hStack) := by
+  have hBraw :
+      eps < hB.transposeVecNorm2LowerMargin / frobNormRect B :=
+    lt_of_lt_of_le hsmall (by
+      dsimp [theorem20_8RankKKTSmallnessThreshold]
+      exact min_le_left _ _)
+  have hrest :
+      eps <
+        min (hStack.vecNorm2LowerMargin /
+            (frobNormRect A + frobNormRect B))
+          (theorem20_8KKTLinearizedGainSmallnessThreshold hB
+            ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+              hStack)) :=
+    lt_of_lt_of_le hsmall (by
+      dsimp [theorem20_8RankKKTSmallnessThreshold]
+      exact min_le_right _ _)
+  have hStackRaw :
+      eps <
+        hStack.vecNorm2LowerMargin / (frobNormRect A + frobNormRect B) :=
+    lt_of_lt_of_le hrest (min_le_left _ _)
+  have hKKT :
+      eps <
+        theorem20_8KKTLinearizedGainSmallnessThreshold hB
+          ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+            hStack) :=
+    lt_of_lt_of_le hrest (min_le_right _ _)
+  have hBsmall : eps * frobNormRect B < hB.transposeVecNorm2LowerMargin := by
+    rw [lt_div_iff₀ hBpos] at hBraw
+    exact hBraw
+  have hsum_pos : 0 < frobNormRect A + frobNormRect B :=
+    add_pos hApos hBpos
+  have hStackMul :
+      eps * (frobNormRect A + frobNormRect B) <
+        hStack.vecNorm2LowerMargin := by
+    rw [lt_div_iff₀ hsum_pos] at hStackRaw
+    exact hStackRaw
+  have hStackSmall :
+      eps * frobNormRect A + eps * frobNormRect B <
+        hStack.vecNorm2LowerMargin := by
+    nlinarith
+  exact ⟨hBsmall, hStackSmall, hKKT⟩
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    GQR-shaped source-rank existence-plus-bound KKT route from one combined
+    rank-preservation and KKT smallness threshold. -/
+theorem
+    IsLSEMinimizer.exists_unique_perturbed_lse_minimizer_and_kkt_bound_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (hx : IsLSEMinimizer A b B d x)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxnorm : 0 < vecNorm2 x)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    ∃! y : Fin (p + q) → ℝ,
+      IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j)
+          (fun i => d i + Deltad i) y ∧
+        vecNorm2 (fun j => y j - x j) / vecNorm2 x ≤
+          theorem20_8KKTSourceResidualRatioCoupledBound hB
+            ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank A B).2
+              hStack) b x eps := by
+  rcases
+    theorem20_8_rank_kkt_smallness_conditions_of_eps_lt_threshold
+      hB hStack hApos hBpos hsmall with
+    ⟨hBsmall, hStackSmall, hKKTsmall⟩
+  exact
+    hx.exists_unique_perturbed_lse_minimizer_and_kkt_bound_of_maxRelativePerturbation_lseStackedFullColumnRank_linearized_smallnessThreshold
+      hB hStack hxnorm hApos hbpos hBpos hdpos hmax hBsmall hStackSmall
+      hKKTsmall
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
     perturbed-rank witness package for the reduced `AP` problem.
 
