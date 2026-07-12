@@ -97911,6 +97911,32 @@ theorem theorem20_10_householder_componentSourceRankBudget_lt_sourceRankRadius_o
         fp hBsrc hStack hp hq hu)
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10(b):
+    the same combined unit-roundoff threshold also supplies the printed
+    Householder source-rank budget condition.
+
+This is the non-conservative-budget companion to
+`theorem20_10_householder_componentSourceRankBudget_lt_sourceRankRadius_of_unit_roundoff_smallnessThreshold`.
+It uses the existing domination of the printed source-rank budget by the
+conservative component budget. -/
+theorem theorem20_10_householder_sourceRankBudget_lt_sourceRankRadius_of_unit_roundoff_smallnessThreshold
+    {r p q : ℕ} (fp : FPModel)
+    (A : Fin (r + q) → Fin (p + q) → ℝ)
+    (B : Fin p → Fin (p + q) → ℝ)
+    (hBsrc : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hp : 0 < p) (hq : 0 < q)
+    (hu :
+      fp.u <
+        theorem20_10_householder_componentUnitRoundoffSmallnessThreshold hBsrc hStack) :
+    theorem20_10_householder_sourceRankBudget fp A B <
+      theorem20_10_householder_sourceRankRadius hBsrc hStack := by
+  exact
+    theorem20_10_householder_sourceRankBudget_lt_sourceRankRadius_of_componentSourceRankBudget_lt
+      fp A B hBsrc hStack
+      (theorem20_10_householder_componentSourceRankBudget_lt_sourceRankRadius_of_unit_roundoff_smallnessThreshold
+        fp A B hBsrc hStack hp hq hu)
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10(b):
     the single combined unit-roundoff smallness threshold directly supplies
     both strict source-rank margin hypotheses for the conservative component
     route. -/
