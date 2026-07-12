@@ -8595,6 +8595,98 @@ theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_pe
         simpa [theorem20_7_beta_permuteRows,
           theorem20_7_initialWeightedRowMax_permuteRows] using hDeltab i)
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    concrete Cox--Higham QR witnesses plus active-row growth give the uniform
+    no-`sqrt(m)` `Delta A`/`Delta b` budgets.
+
+The concrete QR factorization and `Delta A` perturbation come from the Chapter
+19 `fl_householderQRPanel` Cox--Higham bridge.  The exact perturbed
+least-squares optimality and right-hand-side perturbation budget remain explicit
+because they are not supplied by the matrix-QR theorem. -/
+theorem Theorem20_7RowwiseBackwardError.exists_uniform_bounds_of_concrete_coxHigham_stageBound_active_row_geometric_entry_growth_rows_nonzero_nat
+    (fp : FPModel) {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hnm : n ≤ m)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ) {phi : ℝ}
+    (gammaTilde : ℝ) (xhat : Fin n → ℝ)
+    (Deltab : (Fin m → Fin n → ℝ) → Fin m → ℝ)
+    (hphi : 0 < phi) (hgamma : 0 ≤ gammaTilde)
+    (hvalid : gammaValid fp (n * householderConstructApplyGammaIndex m))
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hstageP : ∀ (Q : Fin m → Fin m → ℝ)
+        (Rhat DeltaA : Fin m → Fin n → ℝ),
+        IsUpperTrapezoidal m n Rhat →
+        IsOrthogonal m Q →
+        (∀ i j, Wave13.columnPermuteMatrix A (Wave13.pivotHeadPerm A hn) i j +
+          DeltaA i j = matMulRect m m n Q Rhat i j) →
+        Wave19.ConcreteEntrywiseStageBound A (Wave13.pivotHeadPerm A hn) DeltaA
+          (fun i => theorem20_7_stageRowMax hn Astage i) gammaTilde)
+    (hA : ∀ i : Fin m, ∀ k : ℕ, k < n → ∀ j : Fin n,
+      |Astage k i j| ≤
+        H19.Theorem19_6.active_row_growth_factor m ^ k *
+          theorem20_7_initialRowMax hn A i)
+    (hb : ∀ i : Fin m, ∀ k : ℕ, k < n →
+      |bstage k i| ≤
+        H19.Theorem19_6.active_row_growth_factor m ^ k *
+          theorem20_7_initialWeightedRowMax hn A b phi i)
+    (hExact : ∀ (π : Equiv.Perm (Fin n)) (Q : Fin m → Fin m → ℝ)
+        (Rhat DeltaA : Fin m → Fin n → ℝ),
+        IsOrthogonal m Q →
+        IsUpperTrapezoidal m n Rhat →
+        (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+          matMulRect m m n Q Rhat i j) →
+        IsLeastSquaresMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab DeltaA i) xhat)
+    (hDeltab : ∀ DeltaA i,
+      |Deltab DeltaA i| ≤
+        theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+          (theorem20_7_beta hn Astage A bstage b phi i)
+          (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Fin m → Fin m → ℝ)
+      (Rhat : Fin m → Fin n → ℝ) (DeltaA : Fin m → Fin n → ℝ),
+      IsOrthogonal m Q ∧
+      IsUpperTrapezoidal m n Rhat ∧
+      (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+        matMulRect m m n Q Rhat i j) ∧
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab DeltaA i) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaA i j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1))
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltab DeltaA i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1))
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  have hden := theorem20_7_denominators_pos_of_rows_nonzero hn A b hphi hrows
+  obtain ⟨π, Q, Rhat, DeltaA, hQ, hR, hfact, hDeltaA⟩ :=
+    theorem20_7_exists_deltaAEntryBudget_of_concrete_coxHigham_stageBound_no_sqrt_m
+      fp hn hnm Astage A gammaTilde hgamma hvalid hden.1 hstageP
+  let hcert :
+      Theorem20_7RowwiseBackwardError hn A b Astage bstage phi
+        (5 * gammaTilde) xhat :=
+    Theorem20_7RowwiseBackwardError.of_exact_perturbations
+      DeltaA (Deltab DeltaA) (hExact π Q Rhat DeltaA hQ hR hfact)
+      hDeltaA (hDeltab DeltaA)
+  have hgamma5 : 0 ≤ 5 * gammaTilde :=
+    mul_nonneg (by norm_num) hgamma
+  have hbounds :=
+    Theorem20_7RowwiseBackwardError.uniform_bounds_of_alphaBetaMax_le
+      hm hn A b Astage bstage phi (5 * gammaTilde) xhat
+      (le_of_lt hphi) hgamma5
+      (theorem20_7_alphaBetaMax_le_of_active_row_geometric_entry_growth_rows_nonzero_nat
+        hm hn Astage A bstage b hphi hrows hA hb)
+      hcert
+  refine ⟨π, Q, Rhat, DeltaA, hQ, hR, hfact, ?_, ?_, ?_⟩
+  · exact hbounds.1
+  · simpa [hcert, Theorem20_7RowwiseBackwardError.of_exact_perturbations] using
+      hbounds.2.1
+  · simpa [hcert, Theorem20_7RowwiseBackwardError.of_exact_perturbations] using
+      hbounds.2.2
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     row-sorting stage bounds with the printed
     `sqrt(m) * (1 + sqrt 2)^(n-1)` coefficient control each `Delta A`
