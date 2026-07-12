@@ -89044,6 +89044,62 @@ noncomputable def theorem20_10_gqr_xhat_of_transformed_tail
       (theorem20_10_gqr_y2hat_of_transformed_tail fp h beta d))
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10, computed GQR method:
+    exact trailing block of the transformed right-hand side `Uᵀ b`.
+
+    This names the specialization point at which the supplied-transformed-tail
+    API reduces to the ordinary computed GQR path. -/
+noncomputable def theorem20_10_gqr_exact_transformed_tail
+    {r p q : ℕ}
+    {A : Fin (r + q) → Fin (p + q) → ℝ}
+    {B : Fin p → Fin (p + q) → ℝ}
+    (h : GeneralizedQRFactorization r p q A B)
+    (b : Fin (r + q) → ℝ) : Fin q → ℝ :=
+  fun i : Fin q =>
+    matMulVec (r + q) (matTranspose h.U) b (Fin.natAdd r i)
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10, computed GQR method:
+    the supplied-transformed-tail trailing RHS reduces to the ordinary GQR RHS
+    when the supplied tail is the exact trailing block of `Uᵀ b`. -/
+theorem theorem20_10_gqr_rhs2hat_of_exact_transformed_tail_eq
+    {r p q : ℕ} (fp : FPModel)
+    {A : Fin (r + q) → Fin (p + q) → ℝ}
+    {B : Fin p → Fin (p + q) → ℝ}
+    (h : GeneralizedQRFactorization r p q A B)
+    (b : Fin (r + q) → ℝ) (d : Fin p → ℝ) :
+    theorem20_10_gqr_rhs2hat_of_transformed_tail fp h
+        (theorem20_10_gqr_exact_transformed_tail h b) d =
+      theorem20_10_gqr_rhs2hat fp h b d := by
+  rfl
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10, computed GQR method:
+    the supplied-transformed-tail second triangular solve reduces to the
+    ordinary GQR second solve at the exact tail `Uᵀ b`. -/
+theorem theorem20_10_gqr_y2hat_of_exact_transformed_tail_eq
+    {r p q : ℕ} (fp : FPModel)
+    {A : Fin (r + q) → Fin (p + q) → ℝ}
+    {B : Fin p → Fin (p + q) → ℝ}
+    (h : GeneralizedQRFactorization r p q A B)
+    (b : Fin (r + q) → ℝ) (d : Fin p → ℝ) :
+    theorem20_10_gqr_y2hat_of_transformed_tail fp h
+        (theorem20_10_gqr_exact_transformed_tail h b) d =
+      theorem20_10_gqr_y2hat fp h b d := by
+  rfl
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10, computed GQR method:
+    the supplied-transformed-tail returned vector reduces to the ordinary
+    computed GQR returned vector at the exact tail `Uᵀ b`. -/
+theorem theorem20_10_gqr_xhat_of_exact_transformed_tail_eq
+    {r p q : ℕ} (fp : FPModel)
+    {A : Fin (r + q) → Fin (p + q) → ℝ}
+    {B : Fin p → Fin (p + q) → ℝ}
+    (h : GeneralizedQRFactorization r p q A B)
+    (b : Fin (r + q) → ℝ) (d : Fin p → ℝ) :
+    theorem20_10_gqr_xhat_of_transformed_tail fp h
+        (theorem20_10_gqr_exact_transformed_tail h b) d =
+      theorem20_10_gqr_xhat fp h b d := by
+  rfl
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10, computed GQR method:
     the named computed vector carries the same Frobenius-bounded triangular
     perturbation witnesses as the raw `fl_forwardSub` calls.
 
