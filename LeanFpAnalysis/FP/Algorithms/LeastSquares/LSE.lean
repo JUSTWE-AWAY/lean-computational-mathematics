@@ -13,6 +13,7 @@ import LeanFpAnalysis.FP.Algorithms.QR.GramSchmidtPolar
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6RowSpecific
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6CoxHigham
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -712,6 +713,39 @@ theorem theorem20_7_pivot_row_entrywiseBudget_incurs_sqrt_m_of_ch19_row_specific
       |matMulVec m (householder m v β) w p| ≤ K * c :=
   Wave18D.pivotRow_entrywiseBudget_incurs_sqrt_m
     m p v β c w hvprefix horth hc hw
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    Cox--Higham's row-wise elementwise column-pivoted Householder QR backward
+    error, exposed at the weighted least-squares boundary.
+
+Unlike the earlier original-space transfer wrappers, this Chapter 19.6 route
+keeps the forward row-growth scale `alpha_i` and gives the printed `j^2`
+row-wise envelope without an ambient `sqrt(m)` factor.  The hard QR hypotheses
+remain explicit in the imported theorem: the factored perturbation identity,
+nonnegative row-growth scales, and the Cox--Higham stage-sum bound. -/
+theorem theorem20_7_coxHigham_rowwise_elementwise_backward_error_no_sqrt_m
+    {m n : ℕ} (A : Fin m → Fin n → ℝ) (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ)
+    (alpha : Fin m → ℝ) (gammaTilde : ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (halpha : ∀ i, 0 ≤ alpha i)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * alpha i) :
+    IsOrthogonal m Q ∧
+    IsUpperTrapezoidal m n Rhat ∧
+    (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j) ∧
+    (∀ i j, |DeltaA i j| ≤
+      (j.val : ℝ) ^ 2 * (5 * gammaTilde) * alpha i) :=
+  Wave19.H19_Theorem19_6_rowwise_elementwise_backward_error
+    A π Q Rhat DeltaA alpha gammaTilde hgamma halpha hQ hR hfact hstage
 
 /-- Source-shaped nonzero-row hypotheses discharge both denominator
     positivity side conditions used by the Theorem 20.7 row-growth bridges. -/
