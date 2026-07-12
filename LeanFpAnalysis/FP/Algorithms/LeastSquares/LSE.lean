@@ -7968,6 +7968,69 @@ theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_al
       hm hn A b Astage bstage phi gammaTilde xhat hphi hgamma hmax hcert
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
+    certificate-free uniform-budget handoff using Cox--Higham's `sqrt(m)`-free
+    `Delta A` perturbation envelope.
+
+This composes the Cox--Higham matrix-side certificate constructor with the
+existing finite `max_i {alpha_i, beta_i}` reduction.  The caller still provides
+the exact perturbed least-squares minimizer, the right-hand-side perturbation
+budget at gamma `5 * gammaTilde`, and the scalar `alphaBetaMax <= C` bound. -/
+theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_coxHigham_deltaA_no_sqrt_m_alphaBetaMax_le
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ)
+    (phi gammaTilde : ℝ) (xhat : Fin n → ℝ) {C : ℝ}
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (Deltab : Fin m → ℝ)
+    (hphi : 0 ≤ phi) (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hmax : theorem20_7_alphaBetaMax hm hn Astage A bstage b phi ≤ C)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i)
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi i)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaA i j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde) C
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde) C
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  have hgamma5 : 0 ≤ 5 * gammaTilde :=
+    mul_nonneg (by norm_num) hgamma
+  let hcert :
+      Theorem20_7RowwiseBackwardError hn A b Astage bstage phi
+        (5 * gammaTilde) xhat :=
+    Theorem20_7RowwiseBackwardError.of_exact_perturbations_coxHigham_deltaA_no_sqrt_m
+      Astage A bstage b phi gammaTilde xhat π Q Rhat DeltaA Deltab
+      hgamma hden hQ hR hfact hstage hExact hDeltab
+  simpa [hcert,
+    Theorem20_7RowwiseBackwardError.of_exact_perturbations_coxHigham_deltaA_no_sqrt_m]
+    using
+      Theorem20_7RowwiseBackwardError.uniform_bounds_of_alphaBetaMax_le
+        hm hn A b Astage bstage phi (5 * gammaTilde) xhat
+        hphi hgamma5 hmax hcert
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     row-sorting stage bounds with the printed
     `sqrt(m) * (1 + sqrt 2)^(n-1)` coefficient control each `Delta A`
     component budget. -/
