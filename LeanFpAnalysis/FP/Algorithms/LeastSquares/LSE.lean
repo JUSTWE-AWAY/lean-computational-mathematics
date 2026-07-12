@@ -87732,6 +87732,86 @@ theorem
       hB hStack hxpos hApos hbpos hBpos hdpos hmax hBsmall hStackSmall
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    supplied-GQR one-threshold residual-gap coefficient solution-difference
+    route.
+
+    This is the explicit-factor version of
+    `...rank_tolerant_solution_difference_bound...residual_gap_coeff_rank_kkt_smallnessThreshold`:
+    when the GQR record `h` is already in scope, the conclusion uses the
+    concrete lifted reduced-Gram candidate `h.liftedReducedGramAPplus` rather
+    than returning an existential `(AP)^+`. -/
+theorem
+    GeneralizedQRFactorization.exists_unique_perturbed_lse_minimizer_and_solution_difference_bound_liftedReducedGram_BAplus_residual_gap_coeff_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p k : ℕ}
+    {A DeltaA : Fin (r + (k + 1)) → Fin (p + (k + 1)) → ℝ}
+    {b Deltab : Fin (r + (k + 1)) → ℝ}
+    {B DeltaB : Fin p → Fin (p + (k + 1)) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + (k + 1)) → ℝ}
+    (h : GeneralizedQRFactorization r p (k + 1) A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxpos : 0 < vecNorm2 x)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    ∃! y : Fin (p + (k + 1)) → ℝ,
+      IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j)
+          (fun i => d i + Deltad i) y ∧
+        (vecNorm2 y ≤ vecNorm2 x →
+          (complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+              complexMatrixOp2
+                (realRectToCMatrix
+                  (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) <
+            1) →
+          (theorem20_8BAplusSmallGainResidualRadiusCoeff A b B
+              (undetAplusOfGramNonsingInv B) h.liftedReducedGramAPplus d x ≤
+            vecNorm2 (lsResidualHigham A b x)) →
+          (1 + (theorem20_8KappaB A h.liftedReducedGramAPplus)⁻¹ ≤
+            (frobNormRect B / frobNormRect A) *
+              complexMatrixOp2
+                (realRectToCMatrix
+                  (rectMatMul A
+                    (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                      h.liftedReducedGramAPplus)))) →
+          let APplus := h.liftedReducedGramAPplus
+          let BAplus :=
+            theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+          let firstOrder :=
+            theorem20_8FirstOrderRHS A b B d x (lsResidualHigham A b x)
+              APplus BAplus
+          let dataCoeff :=
+            complexMatrixOp2 (realRectToCMatrix BAplus) * frobNormRect B +
+              complexMatrixOp2 (realRectToCMatrix APplus) * frobNormRect A
+          vecNorm2 (fun j : Fin (p + (k + 1)) => y j - x j) /
+              vecNorm2 x ≤
+            eps * firstOrder + eps ^ 2 * firstOrder * dataCoeff) := by
+  rcases
+    theorem20_8_rank_kkt_smallness_conditions_of_eps_lt_threshold
+      hB hStack hApos hBpos hsmall with
+    ⟨hBsmall, hStackSmall, _hKKTsmall⟩
+  rcases theorem20_8_exists_unique_perturbed_lse_minimizer_of_maxRelativePerturbation_lt_margins
+      (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
+      (B := B) (DeltaB := DeltaB) (d := d) (Deltad := Deltad)
+      hB hStack hApos hbpos hBpos hdpos hmax hBsmall hStackSmall with
+    ⟨y, hy, hyuniq⟩
+  refine ⟨y, ⟨hy, ?_⟩, ?_⟩
+  · intro hy_norm hgain hcoeff hresidualFactor
+    simpa using
+      h.theorem20_8_solution_difference_relative_le_firstOrderRHS_plus_eps_sq_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_small_gain_coeff_of_minimizers
+        A DeltaA b Deltab hB DeltaB d Deltad x y hApos hbpos hBpos hdpos
+        hxpos hy_norm hmax hStack hx hy hgain hcoeff hresidualFactor
+  · intro z hz
+    exact hyuniq z hz.1
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
     supplied-GQR one-threshold residual-gap coefficient route.
 
     This is the explicit-factor version of
