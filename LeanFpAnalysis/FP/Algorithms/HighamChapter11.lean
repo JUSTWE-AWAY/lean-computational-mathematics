@@ -3346,6 +3346,87 @@ theorem higham11_4_bunchKaufmanPathLastPivotIndex_succ_val_eq_branch_end
     higham11_4_bunchKaufmanBranchLastLocalIndex]
   omega
 
+/-- Every local pivot slot in an earlier active branch is strictly before every
+local pivot slot in a later active branch. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val < u.val)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val <
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j).val := by
+  have hleft :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_lt_branch_end k step t i
+  have hbridge :=
+    higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_of_lt k step htu
+  have hright :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_prefix_le k step u j
+  omega
+
+/-- Local pivot slots from a strictly earlier branch and a later branch cannot
+embed to the same global path index. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val < u.val)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    higham11_4_bunchKaufmanPathLocalPivotIndex k step t i ≠
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step u j := by
+  intro hidx
+  have hlt :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
+      k step htu i j
+  have hval :
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val =
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j).val :=
+    congrArg Fin.val hidx
+  omega
+
+/-- Local pivot slots from branches with different path positions cannot embed
+to the same global path index. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_val_ne
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val ≠ u.val)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    higham11_4_bunchKaufmanPathLocalPivotIndex k step t i ≠
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step u j := by
+  rcases lt_or_gt_of_ne htu with hlt | hgt
+  · exact
+      higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_lt
+        k step hlt i j
+  · intro hidx
+    exact
+      higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_lt
+        k step hgt j i hidx.symm
+
+/-- Local pivot slots from distinct path branches cannot embed to the same
+global path index. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_ne
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t ≠ u)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    higham11_4_bunchKaufmanPathLocalPivotIndex k step t i ≠
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step u j := by
+  apply higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_val_ne
+  · intro hval
+    exact htu (Fin.ext hval)
+
+/-- The final pivot index of an earlier branch is strictly before the leading
+pivot index of a later branch. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_lt_leadingPivotIndex_of_branch_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val < u.val) :
+    (higham11_4_bunchKaufmanPathLastPivotIndex k step t).val <
+      (higham11_4_bunchKaufmanPathLeadingPivotIndex k step u).val := by
+  simpa [higham11_4_bunchKaufmanPathLastPivotIndex,
+    higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
+      k step htu
+      (higham11_4_bunchKaufmanBranchLastLocalIndex (step t))
+      (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step u))
+
 /-- **Equation (11.5)** first-order 2 by 2 pivot solve certificate.  The
 source theorem also includes `O(u^2)` terms, recorded in the ledger as a
 deferred asymptotic refinement. -/
