@@ -2040,6 +2040,44 @@ theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_row_sum_and_D_cap_o
         ci1 ci2 a11 a1r arr ω1 ωr K Amax hω1 hωr_le hcase ha1r hK
         hci1 (hci2.trans hωr_le) hω1_Amax hωr_Amax
 
+/-- **Theorem 11.4 / Algorithm 11.2 case-(4) natural-scale local producer
+package**: the accepted `2 × 2` branch supplies the two-step normalized
+Schur-growth bound, the weighted source-scale `CE⁻¹` row bound, and the local
+`D̂` pivot-block entry cap without requiring the extra `ωr ≤ ω1` row-maximum
+relaxation used by the source-six row-sum form. -/
+theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_weighted_row_sum_and_D_cap
+    (bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr Amax : ℝ)
+    (hω1 : 0 < ω1)
+    (hcase : higham11_2_BunchKaufmanPartialPivotCase
+      higham11_1_bunchParlettAlpha a11 arr ω1 ωr BunchKaufmanCase.case4)
+    (ha1r : |a1r| = ω1)
+    (hb : |bij| ≤ Amax)
+    (hci1 : |ci1| ≤ ω1) (hci2 : |ci2| ≤ ωr)
+    (hcj1 : |cj1| ≤ ω1) (hcj2 : |cj2| ≤ ωr)
+    (hωr_Amax : ωr ≤ Amax) (hω1_Amax : ω1 ≤ Amax) :
+    |higham11_4_twoByTwoSchurEntry bij ci1 ci2 cj1 cj2
+        (arr / (a11 * arr - a1r ^ 2)) (-(a1r / (a11 * arr - a1r ^ 2)))
+        (-(a1r / (a11 * arr - a1r ^ 2))) (a11 / (a11 * arr - a1r ^ 2))| ≤
+        (1 + higham11_1_bunchParlettAlpha⁻¹) ^ 2 * Amax ∧
+      (|ci1 * (arr / (a11 * arr - a1r ^ 2)) +
+          ci2 * (-(a1r / (a11 * arr - a1r ^ 2)))| * ω1 +
+        |ci1 * (-(a1r / (a11 * arr - a1r ^ 2))) +
+          ci2 * (a11 / (a11 * arr - a1r ^ 2))| * ωr ≤
+          2 * ωr / (1 - higham11_1_bunchParlettAlpha)) ∧
+      (∀ i j : Fin 2, |higham11_4_twoByTwoPivotBlock a11 a1r arr i j| ≤ Amax) := by
+  refine ⟨?_, ?_⟩
+  · exact
+      higham11_4_bunch_kaufman_case4_twoByTwo_schur_growth_source_factor_sq
+        bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr Amax hω1 hcase ha1r
+        hb hci1 hci2 hcj1 hcj2 hωr_Amax
+  · refine ⟨?_, ?_⟩
+    · exact
+        higham11_4_bunch_kaufman_case4_twoByTwo_multiplier_row_sum_asymmetric_scaled_bound
+          ci1 ci2 a11 a1r arr ω1 ωr hω1 hcase ha1r hci1 hci2
+    · exact
+        higham11_4_bunch_kaufman_case4_twoByTwo_pivotBlock_entries_le_Amax
+          a11 a1r arr ω1 ωr Amax hω1 hcase ha1r hω1_Amax hωr_Amax
+
 /-- **Theorem 11.4 / Algorithm 11.2 cases-(1)/(2) local producer dispatch**:
 the two branches that accept the leading scalar pivot `a₁₁` share the same
 growth, source-six row-cap, and scalar `D̂` cap package.  Case-(2) still
