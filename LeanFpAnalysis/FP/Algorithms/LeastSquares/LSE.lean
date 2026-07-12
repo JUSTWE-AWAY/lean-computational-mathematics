@@ -15,6 +15,7 @@ import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6RowSpecific
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6CoxHigham
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6CoxHighamConcrete
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ColPivot
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -747,6 +748,58 @@ theorem theorem20_7_coxHigham_rowwise_elementwise_backward_error_no_sqrt_m
       (j.val : ℝ) ^ 2 * (5 * gammaTilde) * alpha i) :=
   Wave19.H19_Theorem19_6_rowwise_elementwise_backward_error
     A π Q Rhat DeltaA alpha gammaTilde hgamma halpha hQ hR hfact hstage
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    per-stage column-pivoting discharge of the Cox--Higham recursive
+    `hratio` obligation.
+
+The newly merged Chapter 19 per-stage column-pivoting API proves the executed
+sigma-ordering for the pivoted stage.  This wrapper feeds that sigma-ratio
+directly into `Wave19.entrywise_recursive_cons`, replacing the abstract
+`∀ j, ||Eta_j|| / ||v|| <= gammaTilde` premise by the concrete pivot-scale
+conditions supplied by `Wave20.colPivot_ratio_le_of_sigma`. -/
+theorem theorem20_7_colPivot_entrywise_recursive_cons_of_sigma
+    {m p : ℕ}
+    (A : Fin (m + 1) → Fin (p + 1) → ℝ)
+    (Eta : Fin (m + 1) → Fin p → ℝ)
+    (v : Fin (m + 1) → ℝ)
+    (alpha : Fin (m + 1) → ℝ)
+    (u gamma gammaTilde : ℝ)
+    (hσpos :
+      0 < |vecNorm2
+        (panelFirstColumn (Nat.succ_pos p) (Wave20.colPivotSwap A))|)
+    (huγ : 0 ≤ u + 2 * gamma)
+    (hf : ∀ j : Fin p,
+      vecNorm2 (fun s : Fin (m + 1) => Eta s j) ≤
+        (u + 2 * gamma) *
+          |vecNorm2
+            (panelFirstColumn (Nat.succ_pos p) (Wave20.colPivotSwap A))|)
+    (hvscale :
+      Real.sqrt 2 *
+          |vecNorm2
+            (panelFirstColumn (Nat.succ_pos p) (Wave20.colPivotSwap A))| ≤
+        vecNorm2 v)
+    (hfold : (u + 2 * gamma) / Real.sqrt 2 ≤ gammaTilde)
+    (hvpos : 0 < vecNorm2 v)
+    (hvnorm : (∑ s : Fin (m + 1), v s * v s) = 2)
+    (halpha : ∀ i, 0 ≤ alpha i)
+    (hv2alpha : ∀ i, |v i| ≤ 2 * alpha i)
+    (hgamma : 0 ≤ gammaTilde)
+    (i : Fin (m + 1)) (j : Fin p) :
+    |matMulRect (m + 1) (m + 1) p (householder (m + 1) v 1) Eta i j| ≤
+      |Eta i j| + 4 * gammaTilde * alpha i := by
+  have hratio :
+      ∀ j : Fin p,
+        vecNorm2 (fun s : Fin (m + 1) => Eta s j) / vecNorm2 v ≤
+          gammaTilde := by
+    intro j
+    exact
+      Wave20.colPivot_ratio_le_of_sigma A
+        (fun s : Fin (m + 1) => Eta s j) v u gamma gammaTilde hσpos huγ
+        (hf j) hvscale hfold
+  exact
+    Wave19.entrywise_recursive_cons v Eta alpha gammaTilde hvpos hvnorm halpha
+      hv2alpha hratio hgamma i j
 
 /-- Source-shaped nonzero-row hypotheses discharge both denominator
     positivity side conditions used by the Theorem 20.7 row-growth bridges. -/
