@@ -3567,6 +3567,86 @@ theorem higham11_4_bunchKaufmanPathLastPivotIndex_lt_leadingPivotIndex_of_branch
       (higham11_4_bunchKaufmanBranchLastLocalIndex (step t))
       (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step u))
 
+/-- Two global path indices lie in the same active Bunch-Kaufman pivot block when
+both are represented by local slots of one path branch. -/
+def higham11_4_BunchKaufmanPathSameBranchPivotPair
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) : Prop :=
+  ∃ t : Fin k,
+    (∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = a) ∧
+    (∃ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t j = b)
+
+/-- A global `D̂` matrix for an active Bunch-Kaufman path is block diagonal
+relative to the accepted pivot blocks if entries outside same-branch pairs are
+zero. -/
+def higham11_4_BunchKaufmanPathBlockDiagonalD
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ) : Prop :=
+  ∀ a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+    ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair k step a b →
+      D a b = 0
+
+/-- Local `D̂` entry caps on each accepted Bunch-Kaufman pivot block. -/
+def higham11_4_BunchKaufmanPathLocalDEntryBound
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) : Prop :=
+  ∀ t : Fin k,
+    ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      |D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+          (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤ Dmax
+
+/-- A pair of embedded local indices is a same-branch pivot pair. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_local_indices
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k)
+    (i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    higham11_4_BunchKaufmanPathSameBranchPivotPair k step
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j) := by
+  exact ⟨t, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
+
+/-- Block-diagonal path `D̂` matrices inherit a global entry cap from the local
+pivot-block caps. -/
+theorem higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D)
+    (hlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D Dmax) :
+    ∀ a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      |D a b| ≤ Dmax := by
+  intro a b
+  by_cases hsame :
+      higham11_4_BunchKaufmanPathSameBranchPivotPair k step a b
+  · rcases hsame with ⟨t, ⟨i, hi⟩, ⟨j, hj⟩⟩
+    have hcap := hlocal t i j
+    rw [← hi, ← hj]
+    exact hcap
+  · have hz := hblock a b hsame
+    rw [hz]
+    simpa using hDmax
+
+/-- Max-entry norm form of the path-local `D̂` cap aggregation. -/
+theorem higham11_4_bunchKaufmanPath_maxEntryNorm_D_le_of_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D)
+    (hlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D Dmax) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) D ≤
+      Dmax :=
+  maxEntryNorm_le_of_entry_le_bound
+    (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) D Dmax
+    (higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+      k step D Dmax hDmax hblock hlocal)
+
 /-- **Equation (11.5)** first-order 2 by 2 pivot solve certificate.  The
 source theorem also includes `O(u^2)` terms, recorded in the ledger as a
 deferred asymptotic refinement. -/
