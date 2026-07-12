@@ -2208,6 +2208,507 @@ theorem higham11_4_bunch_kaufman_case4_twoByTwo_det_ne_zero_of_row_max_le
     lt_of_lt_of_le hscale_pos hlower
   exact abs_pos.mp hdet_abs_pos
 
+/-- Active Bunch-Kaufman branch labels for the finite pivot paths used in the
+Theorem 11.4 aggregation.  The `noAction` Algorithm 11.2 outcome is terminal
+and is therefore excluded from a path of consumed pivot blocks. -/
+inductive higham11_4_BunchKaufmanActiveBranch where
+  | case1
+  | case2
+  | case3
+  | case4
+  deriving DecidableEq, Repr
+
+/-- Embed an active branch label back into the Algorithm 11.2 case labels. -/
+def higham11_4_bunchKaufmanActiveBranch_toCase :
+    higham11_4_BunchKaufmanActiveBranch → BunchKaufmanCase
+  | higham11_4_BunchKaufmanActiveBranch.case1 => BunchKaufmanCase.case1
+  | higham11_4_BunchKaufmanActiveBranch.case2 => BunchKaufmanCase.case2
+  | higham11_4_BunchKaufmanActiveBranch.case3 => BunchKaufmanCase.case3
+  | higham11_4_BunchKaufmanActiveBranch.case4 => BunchKaufmanCase.case4
+
+/-- Pivot size consumed by an active Bunch-Kaufman branch. -/
+def higham11_4_bunchKaufmanActiveBranch_pivotSize :
+    higham11_4_BunchKaufmanActiveBranch → PivotSize
+  | higham11_4_BunchKaufmanActiveBranch.case1 => PivotSize.one
+  | higham11_4_BunchKaufmanActiveBranch.case2 => PivotSize.one
+  | higham11_4_BunchKaufmanActiveBranch.case3 => PivotSize.one
+  | higham11_4_BunchKaufmanActiveBranch.case4 => PivotSize.two
+
+/-- Number of rows/columns consumed by an active Bunch-Kaufman branch. -/
+def higham11_4_bunchKaufmanBranchSupportOffset :
+    higham11_4_BunchKaufmanActiveBranch → ℕ
+  | higham11_4_BunchKaufmanActiveBranch.case1 => 1
+  | higham11_4_BunchKaufmanActiveBranch.case2 => 1
+  | higham11_4_BunchKaufmanActiveBranch.case3 => 1
+  | higham11_4_BunchKaufmanActiveBranch.case4 => 2
+
+/-- Every active Bunch-Kaufman branch consumes at least one pivot index. -/
+theorem higham11_4_bunchKaufmanBranchSupportOffset_pos
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    0 < higham11_4_bunchKaufmanBranchSupportOffset s := by
+  cases s <;> simp [higham11_4_bunchKaufmanBranchSupportOffset]
+
+/-- Every active Bunch-Kaufman branch consumes at most two pivot indices. -/
+theorem higham11_4_bunchKaufmanBranchSupportOffset_le_two
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanBranchSupportOffset s ≤ 2 := by
+  cases s <;> simp [higham11_4_bunchKaufmanBranchSupportOffset]
+
+/-- Active branch embedding never yields the terminal no-action case. -/
+theorem higham11_4_bunchKaufmanActiveBranch_toCase_ne_noAction
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanActiveBranch_toCase s ≠ BunchKaufmanCase.noAction := by
+  cases s <;> simp [higham11_4_bunchKaufmanActiveBranch_toCase]
+
+/-- Total rows/columns consumed by a finite active Bunch-Kaufman pivot path. -/
+def higham11_4_bunchKaufmanPathPivotSpan (k : ℕ)
+    (step : Fin k → higham11_4_BunchKaufmanActiveBranch) : ℕ :=
+  ∑ t : Fin k, higham11_4_bunchKaufmanBranchSupportOffset (step t)
+
+/-- The empty Bunch-Kaufman pivot path consumes no rows/columns. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_zero
+    (step : Fin 0 → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPivotSpan 0 step = 0 := by
+  simp [higham11_4_bunchKaufmanPathPivotSpan]
+
+/-- Cons decomposition of the total consumed Bunch-Kaufman pivot span. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_cons
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPivotSpan (k + 1) step =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        higham11_4_bunchKaufmanPathPivotSpan k
+          (fun t : Fin k => step t.succ) := by
+  simp [higham11_4_bunchKaufmanPathPivotSpan, Fin.sum_univ_succ]
+
+/-- Any nonempty active Bunch-Kaufman pivot path consumes at least one
+row/column. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_pos
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k) :
+    0 < higham11_4_bunchKaufmanPathPivotSpan k step := by
+  cases k with
+  | zero =>
+      omega
+  | succ k =>
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      exact Nat.add_pos_left
+        (higham11_4_bunchKaufmanBranchSupportOffset_pos (step 0)) _
+
+/-- A length-`k` active Bunch-Kaufman pivot path consumes at least `k`
+rows/columns. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_ge_length
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    k ≤ higham11_4_bunchKaufmanPathPivotSpan k step := by
+  induction k with
+  | zero =>
+      simp [higham11_4_bunchKaufmanPathPivotSpan]
+  | succ k ih =>
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      have hstep : 1 ≤ higham11_4_bunchKaufmanBranchSupportOffset (step 0) :=
+        higham11_4_bunchKaufmanBranchSupportOffset_pos (step 0)
+      have htail := ih (fun t : Fin k => step t.succ)
+      omega
+
+/-- A length-`k` active Bunch-Kaufman pivot path consumes at most `2k`
+rows/columns. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_le_two_mul
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPivotSpan k step ≤ 2 * k := by
+  induction k with
+  | zero =>
+      simp [higham11_4_bunchKaufmanPathPivotSpan]
+  | succ k ih =>
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      have hstep := higham11_4_bunchKaufmanBranchSupportOffset_le_two (step 0)
+      have htail := ih (fun t : Fin k => step t.succ)
+      omega
+
+/-- Prefix span consumed before a branch of an active Bunch-Kaufman pivot path. -/
+def higham11_4_bunchKaufmanPathPrefixSpan (k : ℕ)
+    (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) : ℕ :=
+  ∑ r : Fin k,
+    if r.val < t.val then
+      higham11_4_bunchKaufmanBranchSupportOffset (step r)
+    else 0
+
+/-- The first active Bunch-Kaufman branch has zero prefix span. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_zero
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPrefixSpan (k + 1) step 0 = 0 := by
+  simp [higham11_4_bunchKaufmanPathPrefixSpan]
+
+/-- Prefix span after the head splits into the head branch span plus the tail
+prefix. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_succ
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    higham11_4_bunchKaufmanPathPrefixSpan (k + 1) step t.succ =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        higham11_4_bunchKaufmanPathPrefixSpan k
+          (fun r : Fin k => step r.succ) t := by
+  rw [higham11_4_bunchKaufmanPathPrefixSpan, Fin.sum_univ_succ]
+  simp [higham11_4_bunchKaufmanPathPrefixSpan, Fin.val_succ]
+
+/-- Start offsets for a finite active Bunch-Kaufman pivot path, relative to an
+ambient base offset. -/
+def higham11_4_BunchKaufmanPathStartOffsetsFrom
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ) : Prop :=
+  (∀ hk : 0 < k, starts ⟨0, hk⟩ = base) ∧
+  ∀ t : Fin k, ∀ hnext : t.val + 1 < k,
+    starts ⟨t.val + 1, hnext⟩ =
+      starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t)
+
+/-- Start offsets for an active Bunch-Kaufman pivot path beginning at row and
+column zero. -/
+abbrev higham11_4_BunchKaufmanPathStartOffsets
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ) : Prop :=
+  higham11_4_BunchKaufmanPathStartOffsetsFrom 0 k step starts
+
+/-- The head offset of a Bunch-Kaufman path schedule is its supplied base
+offset. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (hk : 0 < k) :
+    starts ⟨0, hk⟩ = base :=
+  hstarts.1 hk
+
+/-- Successor offsets advance by the local pivot span of the current branch. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) (hnext : t.val + 1 < k) :
+    starts ⟨t.val + 1, hnext⟩ =
+      starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) :=
+  hstarts.2 t hnext
+
+/-- Successor starts strictly increase along any scheduled active
+Bunch-Kaufman pivot path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_succ_lt
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) (hnext : t.val + 1 < k) :
+    starts t < starts ⟨t.val + 1, hnext⟩ := by
+  rw [higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+    base k step starts hstarts t hnext]
+  exact Nat.lt_add_of_pos_right
+    (higham11_4_bunchKaufmanBranchSupportOffset_pos (step t))
+
+/-- Cons constructor for active Bunch-Kaufman path start schedules. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_cons
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hhead : starts 0 = base)
+    (htail : higham11_4_BunchKaufmanPathStartOffsetsFrom
+      (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+      (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1) step starts := by
+  refine ⟨?_, ?_⟩
+  · intro hk
+    simpa using hhead
+  · intro t hnext
+    cases t using Fin.cases with
+    | zero =>
+        have hk : 0 < k := by omega
+        have htail_head :=
+          higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail hk
+        simpa [hhead, add_comm, add_left_comm, add_assoc] using htail_head
+    | succ t =>
+        have hnext' : t.val + 2 < k + 1 := by
+          simpa [Fin.val_succ, Nat.add_assoc] using hnext
+        have hnext_tail : t.val + 1 < k := by omega
+        have htail_succ :=
+          higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t hnext_tail
+        simpa using htail_succ
+
+/-- Tail projection for active Bunch-Kaufman path start schedules. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1)
+      step starts) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom
+      (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+      (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ) := by
+  refine ⟨?_, ?_⟩
+  · intro hk
+    have hhead :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+        base (k + 1) step starts hstarts (by omega)
+    have hzero : starts (0 : Fin (k + 1)) = base := by
+      simpa using hhead
+    have hnext0 : (0 : Fin (k + 1)).val + 1 < k + 1 := by
+      simpa using Nat.succ_lt_succ hk
+    have hsucc :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+        base (k + 1) step starts hstarts (0 : Fin (k + 1)) hnext0
+    simpa [hzero, add_comm, add_left_comm, add_assoc] using hsucc
+  · intro t hnext
+    have hnext_full : t.succ.val + 1 < k + 1 := by
+      rw [Fin.val_succ]
+      omega
+    have hsucc :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+        base (k + 1) step starts hstarts t.succ hnext_full
+    simpa [Fin.val_succ, Nat.add_assoc] using hsucc
+
+/-- A nonempty base-offset start schedule is equivalent to its head offset and
+scheduled tail. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_iff_head_tail
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1) step starts ↔
+      starts 0 = base ∧
+        higham11_4_BunchKaufmanPathStartOffsetsFrom
+          (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+          (fun t : Fin k => step t.succ)
+          (fun t : Fin k => starts t.succ) := by
+  constructor
+  · intro hstarts
+    exact
+      ⟨higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+          base (k + 1) step starts hstarts (by omega),
+        higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+          base k step starts hstarts⟩
+  · intro h
+    exact
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_cons
+        base k step starts h.1 h.2
+
+/-- Every finite active Bunch-Kaufman branch path has a base-offset start
+schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_exists
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    ∃ starts : Fin k → ℕ,
+      higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts := by
+  induction k generalizing base with
+  | zero =>
+      refine ⟨fun t => Fin.elim0 t, ?_⟩
+      refine ⟨?_, ?_⟩
+      · intro hk
+        omega
+      · intro t
+        exact Fin.elim0 t
+  | succ k ih =>
+      obtain ⟨tailStarts, htail⟩ := ih
+        (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+        (fun t : Fin k => step t.succ)
+      let starts : Fin (k + 1) → ℕ := fun t => Fin.cases base tailStarts t
+      refine ⟨starts, ?_⟩
+      exact
+        higham11_4_bunchKaufmanPathStartOffsetsFrom_cons
+          base k step starts (by simp [starts]) (by simpa [starts] using htail)
+
+/-- The base-offset start schedule for a finite active Bunch-Kaufman pivot path
+is unique. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_unique
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts₁ starts₂ : Fin k → ℕ)
+    (hstarts₁ : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts₁)
+    (hstarts₂ : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts₂) :
+    starts₁ = starts₂ := by
+  induction k generalizing base with
+  | zero =>
+      funext t
+      exact Fin.elim0 t
+  | succ k ih =>
+      funext t
+      cases t using Fin.cases with
+      | zero =>
+          have hhead₁ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts₁ hstarts₁ (by omega)
+          have hhead₂ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts₂ hstarts₂ (by omega)
+          have hzero₁ : starts₁ (0 : Fin (k + 1)) = base := by
+            simpa using hhead₁
+          have hzero₂ : starts₂ (0 : Fin (k + 1)) = base := by
+            simpa using hhead₂
+          rw [hzero₁, hzero₂]
+      | succ t =>
+          have htail₁ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts₁ hstarts₁
+          have htail₂ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts₂ hstarts₂
+          have htail_eq :=
+            ih (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+              (fun t : Fin k => step t.succ)
+              (fun t : Fin k => starts₁ t.succ)
+              (fun t : Fin k => starts₂ t.succ) htail₁ htail₂
+          exact congrFun htail_eq t
+
+/-- Every finite active Bunch-Kaufman pivot path has a unique base-offset start
+schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_exists_unique
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    ∃! starts : Fin k → ℕ,
+      higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_exists base k step
+  refine ⟨starts, hstarts, ?_⟩
+  intro starts' hstarts'
+  exact
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_unique
+      base k step starts' starts hstarts' hstarts
+
+/-- Scheduled starts equal the base plus the prefix span consumed by earlier
+branches. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_eq_base_add_prefixSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    starts t = base + higham11_4_bunchKaufmanPathPrefixSpan k step t := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          simpa [higham11_4_bunchKaufmanPathPrefixSpan] using hhead
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_eq := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun r : Fin k => step r.succ)
+            (fun r : Fin k => starts r.succ) htail t
+          rw [htail_eq]
+          simp [higham11_4_bunchKaufmanPathPrefixSpan_succ, add_assoc]
+
+/-- The explicit prefix-span starts form the canonical base-offset schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_base_add_prefixSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom base k step
+      (fun t => base + higham11_4_bunchKaufmanPathPrefixSpan k step t) := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_exists base k step
+  have hstarts_eq :
+      starts = fun t : Fin k =>
+        base + higham11_4_bunchKaufmanPathPrefixSpan k step t := by
+    funext t
+    exact
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_eq_base_add_prefixSpan
+        base k step starts hstarts t
+  simpa [hstarts_eq] using hstarts
+
+/-- Every start offset in a base-offset active Bunch-Kaufman path is at or
+after the base. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_base_le
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    base ≤ starts t := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          have hzero : starts (0 : Fin (k + 1)) = base := by
+            simpa using hhead
+          simp [hzero]
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_ge := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t
+          exact Nat.le_trans (Nat.le_add_right base _) htail_ge
+
+/-- Every scheduled start offset lies strictly before the end of the full
+base-offset Bunch-Kaufman path span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_lt_base_add_pivotSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    starts t < base + higham11_4_bunchKaufmanPathPivotSpan k step := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          have hzero : starts (0 : Fin (k + 1)) = base := by
+            simpa using hhead
+          have hspan_pos :
+              0 < higham11_4_bunchKaufmanPathPivotSpan (k + 1) step :=
+            higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (by omega)
+          rw [hzero]
+          exact Nat.lt_add_of_pos_right hspan_pos
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_lt := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t
+          rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+          simpa [Nat.add_assoc, add_comm, add_left_comm, add_assoc] using
+            htail_lt
+
+/-- The local branch block beginning at any scheduled start fits inside the
+full base-offset active Bunch-Kaufman path span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_base_add_pivotSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      base + higham11_4_bunchKaufmanPathPivotSpan k step := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          have hzero : starts (0 : Fin (k + 1)) = base := by
+            simpa using hhead
+          rw [hzero, higham11_4_bunchKaufmanPathPivotSpan_cons]
+          omega
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_le := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t
+          rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+          simpa [Nat.add_assoc, add_comm, add_left_comm, add_assoc] using
+            htail_le
+
 /-- **Equation (11.5)** first-order 2 by 2 pivot solve certificate.  The
 source theorem also includes `O(u^2)` terms, recorded in the ledger as a
 deferred asymptotic refinement. -/
