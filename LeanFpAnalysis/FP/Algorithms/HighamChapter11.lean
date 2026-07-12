@@ -2040,6 +2040,48 @@ theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_row_sum_and_D_cap_o
         ci1 ci2 a11 a1r arr ω1 ωr K Amax hω1 hωr_le hcase ha1r hK
         hci1 (hci2.trans hωr_le) hω1_Amax hωr_Amax
 
+/-- **Theorem 11.4 / Algorithm 11.2 case-(4) two-row local producer package**:
+under the concrete row-maximum dominance used by the source-six `CE⁻¹` cap,
+the accepted `2 × 2` branch supplies the two-step normalized growth bound,
+source-six row caps for both multiplier rows participating in the Schur update,
+and the local `D̂` pivot-block entry cap. -/
+theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_two_row_sums_and_D_cap_of_row_max_le
+    (bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr K Amax : ℝ)
+    (hω1 : 0 < ω1) (hωr_le : ωr ≤ ω1)
+    (hcase : higham11_2_BunchKaufmanPartialPivotCase
+      higham11_1_bunchParlettAlpha a11 arr ω1 ωr BunchKaufmanCase.case4)
+    (ha1r : |a1r| = ω1)
+    (hK : (1 - higham11_1_bunchParlettAlpha ^ 2) * ω1 * K = 1)
+    (hb : |bij| ≤ Amax)
+    (hci1 : |ci1| ≤ ω1) (hci2 : |ci2| ≤ ωr)
+    (hcj1 : |cj1| ≤ ω1) (hcj2 : |cj2| ≤ ωr)
+    (hωr_Amax : ωr ≤ Amax) (hω1_Amax : ω1 ≤ Amax) :
+    |higham11_4_twoByTwoSchurEntry bij ci1 ci2 cj1 cj2
+        (arr / (a11 * arr - a1r ^ 2)) (-(a1r / (a11 * arr - a1r ^ 2)))
+        (-(a1r / (a11 * arr - a1r ^ 2))) (a11 / (a11 * arr - a1r ^ 2))| ≤
+        (1 + higham11_1_bunchParlettAlpha⁻¹) ^ 2 * Amax ∧
+      (|ci1 * (arr / (a11 * arr - a1r ^ 2)) +
+          ci2 * (-(a1r / (a11 * arr - a1r ^ 2)))| +
+        |ci1 * (-(a1r / (a11 * arr - a1r ^ 2))) +
+          ci2 * (a11 / (a11 * arr - a1r ^ 2))| ≤ 6) ∧
+      (|cj1 * (arr / (a11 * arr - a1r ^ 2)) +
+          cj2 * (-(a1r / (a11 * arr - a1r ^ 2)))| +
+        |cj1 * (-(a1r / (a11 * arr - a1r ^ 2))) +
+          cj2 * (a11 / (a11 * arr - a1r ^ 2))| ≤ 6) ∧
+      (∀ i j : Fin 2, |higham11_4_twoByTwoPivotBlock a11 a1r arr i j| ≤ Amax) := by
+  rcases
+      higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_row_sum_and_D_cap_of_row_max_le
+        bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr K Amax hω1 hωr_le
+        hcase ha1r hK hb hci1 hci2 hcj1 hcj2 hωr_Amax hω1_Amax with
+    ⟨hgrowth, hrow_i, hD⟩
+  refine ⟨hgrowth, ?_⟩
+  refine ⟨hrow_i, ?_⟩
+  refine ⟨?_, hD⟩
+  exact
+    higham11_4_bunch_kaufman_case4_twoByTwo_multiplier_row_sum_le_six_of_row_max_le
+      cj1 cj2 a11 a1r arr ω1 ωr K hω1 hωr_le hcase ha1r hK
+      hcj1 (hcj2.trans hωr_le)
+
 /-- **Theorem 11.4 / Algorithm 11.2 case-(4) natural-scale local producer
 package**: the accepted `2 × 2` branch supplies the two-step normalized
 Schur-growth bound, the weighted source-scale `CE⁻¹` row bound, and the local
