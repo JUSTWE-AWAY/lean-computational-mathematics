@@ -2040,6 +2040,86 @@ theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_row_sum_and_D_cap_o
         ci1 ci2 a11 a1r arr ω1 ωr K Amax hω1 hωr_le hcase ha1r hK
         hci1 (hci2.trans hωr_le) hω1_Amax hωr_Amax
 
+/-- **Theorem 11.4 / Algorithm 11.2 case-(4) two-row local producer package**:
+under the concrete row-maximum dominance used by the source-six `CE⁻¹` cap,
+the accepted `2 × 2` branch supplies the two-step normalized growth bound,
+source-six row caps for both multiplier rows participating in the Schur update,
+and the local `D̂` pivot-block entry cap. -/
+theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_two_row_sums_and_D_cap_of_row_max_le
+    (bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr K Amax : ℝ)
+    (hω1 : 0 < ω1) (hωr_le : ωr ≤ ω1)
+    (hcase : higham11_2_BunchKaufmanPartialPivotCase
+      higham11_1_bunchParlettAlpha a11 arr ω1 ωr BunchKaufmanCase.case4)
+    (ha1r : |a1r| = ω1)
+    (hK : (1 - higham11_1_bunchParlettAlpha ^ 2) * ω1 * K = 1)
+    (hb : |bij| ≤ Amax)
+    (hci1 : |ci1| ≤ ω1) (hci2 : |ci2| ≤ ωr)
+    (hcj1 : |cj1| ≤ ω1) (hcj2 : |cj2| ≤ ωr)
+    (hωr_Amax : ωr ≤ Amax) (hω1_Amax : ω1 ≤ Amax) :
+    |higham11_4_twoByTwoSchurEntry bij ci1 ci2 cj1 cj2
+        (arr / (a11 * arr - a1r ^ 2)) (-(a1r / (a11 * arr - a1r ^ 2)))
+        (-(a1r / (a11 * arr - a1r ^ 2))) (a11 / (a11 * arr - a1r ^ 2))| ≤
+        (1 + higham11_1_bunchParlettAlpha⁻¹) ^ 2 * Amax ∧
+      (|ci1 * (arr / (a11 * arr - a1r ^ 2)) +
+          ci2 * (-(a1r / (a11 * arr - a1r ^ 2)))| +
+        |ci1 * (-(a1r / (a11 * arr - a1r ^ 2))) +
+          ci2 * (a11 / (a11 * arr - a1r ^ 2))| ≤ 6) ∧
+      (|cj1 * (arr / (a11 * arr - a1r ^ 2)) +
+          cj2 * (-(a1r / (a11 * arr - a1r ^ 2)))| +
+        |cj1 * (-(a1r / (a11 * arr - a1r ^ 2))) +
+          cj2 * (a11 / (a11 * arr - a1r ^ 2))| ≤ 6) ∧
+      (∀ i j : Fin 2, |higham11_4_twoByTwoPivotBlock a11 a1r arr i j| ≤ Amax) := by
+  rcases
+      higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_row_sum_and_D_cap_of_row_max_le
+        bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr K Amax hω1 hωr_le
+        hcase ha1r hK hb hci1 hci2 hcj1 hcj2 hωr_Amax hω1_Amax with
+    ⟨hgrowth, hrow_i, hD⟩
+  refine ⟨hgrowth, ?_⟩
+  refine ⟨hrow_i, ?_⟩
+  refine ⟨?_, hD⟩
+  exact
+    higham11_4_bunch_kaufman_case4_twoByTwo_multiplier_row_sum_le_six_of_row_max_le
+      cj1 cj2 a11 a1r arr ω1 ωr K hω1 hωr_le hcase ha1r hK
+      hcj1 (hcj2.trans hωr_le)
+
+/-- **Theorem 11.4 / Algorithm 11.2 case-(4) natural-scale local producer
+package**: the accepted `2 × 2` branch supplies the two-step normalized
+Schur-growth bound, the weighted source-scale `CE⁻¹` row bound, and the local
+`D̂` pivot-block entry cap without requiring the extra `ωr ≤ ω1` row-maximum
+relaxation used by the source-six row-sum form. -/
+theorem higham11_4_bunch_kaufman_case4_twoByTwo_local_growth_weighted_row_sum_and_D_cap
+    (bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr Amax : ℝ)
+    (hω1 : 0 < ω1)
+    (hcase : higham11_2_BunchKaufmanPartialPivotCase
+      higham11_1_bunchParlettAlpha a11 arr ω1 ωr BunchKaufmanCase.case4)
+    (ha1r : |a1r| = ω1)
+    (hb : |bij| ≤ Amax)
+    (hci1 : |ci1| ≤ ω1) (hci2 : |ci2| ≤ ωr)
+    (hcj1 : |cj1| ≤ ω1) (hcj2 : |cj2| ≤ ωr)
+    (hωr_Amax : ωr ≤ Amax) (hω1_Amax : ω1 ≤ Amax) :
+    |higham11_4_twoByTwoSchurEntry bij ci1 ci2 cj1 cj2
+        (arr / (a11 * arr - a1r ^ 2)) (-(a1r / (a11 * arr - a1r ^ 2)))
+        (-(a1r / (a11 * arr - a1r ^ 2))) (a11 / (a11 * arr - a1r ^ 2))| ≤
+        (1 + higham11_1_bunchParlettAlpha⁻¹) ^ 2 * Amax ∧
+      (|ci1 * (arr / (a11 * arr - a1r ^ 2)) +
+          ci2 * (-(a1r / (a11 * arr - a1r ^ 2)))| * ω1 +
+        |ci1 * (-(a1r / (a11 * arr - a1r ^ 2))) +
+          ci2 * (a11 / (a11 * arr - a1r ^ 2))| * ωr ≤
+          2 * ωr / (1 - higham11_1_bunchParlettAlpha)) ∧
+      (∀ i j : Fin 2, |higham11_4_twoByTwoPivotBlock a11 a1r arr i j| ≤ Amax) := by
+  refine ⟨?_, ?_⟩
+  · exact
+      higham11_4_bunch_kaufman_case4_twoByTwo_schur_growth_source_factor_sq
+        bij ci1 ci2 cj1 cj2 a11 a1r arr ω1 ωr Amax hω1 hcase ha1r
+        hb hci1 hci2 hcj1 hcj2 hωr_Amax
+  · refine ⟨?_, ?_⟩
+    · exact
+        higham11_4_bunch_kaufman_case4_twoByTwo_multiplier_row_sum_asymmetric_scaled_bound
+          ci1 ci2 a11 a1r arr ω1 ωr hω1 hcase ha1r hci1 hci2
+    · exact
+        higham11_4_bunch_kaufman_case4_twoByTwo_pivotBlock_entries_le_Amax
+          a11 a1r arr ω1 ωr Amax hω1 hcase ha1r hω1_Amax hωr_Amax
+
 /-- **Theorem 11.4 / Algorithm 11.2 cases-(1)/(2) local producer dispatch**:
 the two branches that accept the leading scalar pivot `a₁₁` share the same
 growth, source-six row-cap, and scalar `D̂` cap package.  Case-(2) still
@@ -2127,6 +2207,1225 @@ theorem higham11_4_bunch_kaufman_case4_twoByTwo_det_ne_zero_of_row_max_le
   have hdet_abs_pos : 0 < |a11 * arr - a1r ^ 2| :=
     lt_of_lt_of_le hscale_pos hlower
   exact abs_pos.mp hdet_abs_pos
+
+/-- Active Bunch-Kaufman branch labels for the finite pivot paths used in the
+Theorem 11.4 aggregation.  The `noAction` Algorithm 11.2 outcome is terminal
+and is therefore excluded from a path of consumed pivot blocks. -/
+inductive higham11_4_BunchKaufmanActiveBranch where
+  | case1
+  | case2
+  | case3
+  | case4
+  deriving DecidableEq, Repr
+
+/-- Embed an active branch label back into the Algorithm 11.2 case labels. -/
+def higham11_4_bunchKaufmanActiveBranch_toCase :
+    higham11_4_BunchKaufmanActiveBranch → BunchKaufmanCase
+  | higham11_4_BunchKaufmanActiveBranch.case1 => BunchKaufmanCase.case1
+  | higham11_4_BunchKaufmanActiveBranch.case2 => BunchKaufmanCase.case2
+  | higham11_4_BunchKaufmanActiveBranch.case3 => BunchKaufmanCase.case3
+  | higham11_4_BunchKaufmanActiveBranch.case4 => BunchKaufmanCase.case4
+
+/-- Pivot size consumed by an active Bunch-Kaufman branch. -/
+def higham11_4_bunchKaufmanActiveBranch_pivotSize :
+    higham11_4_BunchKaufmanActiveBranch → PivotSize
+  | higham11_4_BunchKaufmanActiveBranch.case1 => PivotSize.one
+  | higham11_4_BunchKaufmanActiveBranch.case2 => PivotSize.one
+  | higham11_4_BunchKaufmanActiveBranch.case3 => PivotSize.one
+  | higham11_4_BunchKaufmanActiveBranch.case4 => PivotSize.two
+
+/-- Number of rows/columns consumed by an active Bunch-Kaufman branch. -/
+def higham11_4_bunchKaufmanBranchSupportOffset :
+    higham11_4_BunchKaufmanActiveBranch → ℕ
+  | higham11_4_BunchKaufmanActiveBranch.case1 => 1
+  | higham11_4_BunchKaufmanActiveBranch.case2 => 1
+  | higham11_4_BunchKaufmanActiveBranch.case3 => 1
+  | higham11_4_BunchKaufmanActiveBranch.case4 => 2
+
+/-- Every active Bunch-Kaufman branch consumes at least one pivot index. -/
+theorem higham11_4_bunchKaufmanBranchSupportOffset_pos
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    0 < higham11_4_bunchKaufmanBranchSupportOffset s := by
+  cases s <;> simp [higham11_4_bunchKaufmanBranchSupportOffset]
+
+/-- Every active Bunch-Kaufman branch consumes at most two pivot indices. -/
+theorem higham11_4_bunchKaufmanBranchSupportOffset_le_two
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanBranchSupportOffset s ≤ 2 := by
+  cases s <;> simp [higham11_4_bunchKaufmanBranchSupportOffset]
+
+/-- Active branch embedding never yields the terminal no-action case. -/
+theorem higham11_4_bunchKaufmanActiveBranch_toCase_ne_noAction
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanActiveBranch_toCase s ≠ BunchKaufmanCase.noAction := by
+  cases s <;> simp [higham11_4_bunchKaufmanActiveBranch_toCase]
+
+/-- Total rows/columns consumed by a finite active Bunch-Kaufman pivot path. -/
+def higham11_4_bunchKaufmanPathPivotSpan (k : ℕ)
+    (step : Fin k → higham11_4_BunchKaufmanActiveBranch) : ℕ :=
+  ∑ t : Fin k, higham11_4_bunchKaufmanBranchSupportOffset (step t)
+
+/-- The empty Bunch-Kaufman pivot path consumes no rows/columns. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_zero
+    (step : Fin 0 → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPivotSpan 0 step = 0 := by
+  simp [higham11_4_bunchKaufmanPathPivotSpan]
+
+/-- Cons decomposition of the total consumed Bunch-Kaufman pivot span. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_cons
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPivotSpan (k + 1) step =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        higham11_4_bunchKaufmanPathPivotSpan k
+          (fun t : Fin k => step t.succ) := by
+  simp [higham11_4_bunchKaufmanPathPivotSpan, Fin.sum_univ_succ]
+
+/-- Any nonempty active Bunch-Kaufman pivot path consumes at least one
+row/column. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_pos
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k) :
+    0 < higham11_4_bunchKaufmanPathPivotSpan k step := by
+  cases k with
+  | zero =>
+      omega
+  | succ k =>
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      exact Nat.add_pos_left
+        (higham11_4_bunchKaufmanBranchSupportOffset_pos (step 0)) _
+
+/-- A length-`k` active Bunch-Kaufman pivot path consumes at least `k`
+rows/columns. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_ge_length
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    k ≤ higham11_4_bunchKaufmanPathPivotSpan k step := by
+  induction k with
+  | zero =>
+      simp [higham11_4_bunchKaufmanPathPivotSpan]
+  | succ k ih =>
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      have hstep : 1 ≤ higham11_4_bunchKaufmanBranchSupportOffset (step 0) :=
+        higham11_4_bunchKaufmanBranchSupportOffset_pos (step 0)
+      have htail := ih (fun t : Fin k => step t.succ)
+      omega
+
+/-- A length-`k` active Bunch-Kaufman pivot path consumes at most `2k`
+rows/columns. -/
+theorem higham11_4_bunchKaufmanPathPivotSpan_le_two_mul
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPivotSpan k step ≤ 2 * k := by
+  induction k with
+  | zero =>
+      simp [higham11_4_bunchKaufmanPathPivotSpan]
+  | succ k ih =>
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      have hstep := higham11_4_bunchKaufmanBranchSupportOffset_le_two (step 0)
+      have htail := ih (fun t : Fin k => step t.succ)
+      omega
+
+/-- Prefix span consumed before a branch of an active Bunch-Kaufman pivot path. -/
+def higham11_4_bunchKaufmanPathPrefixSpan (k : ℕ)
+    (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) : ℕ :=
+  ∑ r : Fin k,
+    if r.val < t.val then
+      higham11_4_bunchKaufmanBranchSupportOffset (step r)
+    else 0
+
+/-- The first active Bunch-Kaufman branch has zero prefix span. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_zero
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPrefixSpan (k + 1) step 0 = 0 := by
+  simp [higham11_4_bunchKaufmanPathPrefixSpan]
+
+/-- Prefix span after the head splits into the head branch span plus the tail
+prefix. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_succ
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    higham11_4_bunchKaufmanPathPrefixSpan (k + 1) step t.succ =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        higham11_4_bunchKaufmanPathPrefixSpan k
+          (fun r : Fin k => step r.succ) t := by
+  rw [higham11_4_bunchKaufmanPathPrefixSpan, Fin.sum_univ_succ]
+  simp [higham11_4_bunchKaufmanPathPrefixSpan, Fin.val_succ]
+
+/-- Start offsets for a finite active Bunch-Kaufman pivot path, relative to an
+ambient base offset. -/
+def higham11_4_BunchKaufmanPathStartOffsetsFrom
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ) : Prop :=
+  (∀ hk : 0 < k, starts ⟨0, hk⟩ = base) ∧
+  ∀ t : Fin k, ∀ hnext : t.val + 1 < k,
+    starts ⟨t.val + 1, hnext⟩ =
+      starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t)
+
+/-- Start offsets for an active Bunch-Kaufman pivot path beginning at row and
+column zero. -/
+abbrev higham11_4_BunchKaufmanPathStartOffsets
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ) : Prop :=
+  higham11_4_BunchKaufmanPathStartOffsetsFrom 0 k step starts
+
+/-- The head offset of a Bunch-Kaufman path schedule is its supplied base
+offset. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (hk : 0 < k) :
+    starts ⟨0, hk⟩ = base :=
+  hstarts.1 hk
+
+/-- Successor offsets advance by the local pivot span of the current branch. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) (hnext : t.val + 1 < k) :
+    starts ⟨t.val + 1, hnext⟩ =
+      starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) :=
+  hstarts.2 t hnext
+
+/-- Successor starts strictly increase along any scheduled active
+Bunch-Kaufman pivot path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_succ_lt
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) (hnext : t.val + 1 < k) :
+    starts t < starts ⟨t.val + 1, hnext⟩ := by
+  rw [higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+    base k step starts hstarts t hnext]
+  exact Nat.lt_add_of_pos_right
+    (higham11_4_bunchKaufmanBranchSupportOffset_pos (step t))
+
+/-- Cons constructor for active Bunch-Kaufman path start schedules. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_cons
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hhead : starts 0 = base)
+    (htail : higham11_4_BunchKaufmanPathStartOffsetsFrom
+      (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+      (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1) step starts := by
+  refine ⟨?_, ?_⟩
+  · intro hk
+    simpa using hhead
+  · intro t hnext
+    cases t using Fin.cases with
+    | zero =>
+        have hk : 0 < k := by omega
+        have htail_head :=
+          higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail hk
+        simpa [hhead, add_comm, add_left_comm, add_assoc] using htail_head
+    | succ t =>
+        have hnext' : t.val + 2 < k + 1 := by
+          simpa [Fin.val_succ, Nat.add_assoc] using hnext
+        have hnext_tail : t.val + 1 < k := by omega
+        have htail_succ :=
+          higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t hnext_tail
+        simpa using htail_succ
+
+/-- Tail projection for active Bunch-Kaufman path start schedules. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1)
+      step starts) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom
+      (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+      (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ) := by
+  refine ⟨?_, ?_⟩
+  · intro hk
+    have hhead :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+        base (k + 1) step starts hstarts (by omega)
+    have hzero : starts (0 : Fin (k + 1)) = base := by
+      simpa using hhead
+    have hnext0 : (0 : Fin (k + 1)).val + 1 < k + 1 := by
+      simpa using Nat.succ_lt_succ hk
+    have hsucc :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+        base (k + 1) step starts hstarts (0 : Fin (k + 1)) hnext0
+    simpa [hzero, add_comm, add_left_comm, add_assoc] using hsucc
+  · intro t hnext
+    have hnext_full : t.succ.val + 1 < k + 1 := by
+      rw [Fin.val_succ]
+      omega
+    have hsucc :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_succ
+        base (k + 1) step starts hstarts t.succ hnext_full
+    simpa [Fin.val_succ, Nat.add_assoc] using hsucc
+
+/-- A nonempty base-offset start schedule is equivalent to its head offset and
+scheduled tail. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_iff_head_tail
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1) step starts ↔
+      starts 0 = base ∧
+        higham11_4_BunchKaufmanPathStartOffsetsFrom
+          (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+          (fun t : Fin k => step t.succ)
+          (fun t : Fin k => starts t.succ) := by
+  constructor
+  · intro hstarts
+    exact
+      ⟨higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+          base (k + 1) step starts hstarts (by omega),
+        higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+          base k step starts hstarts⟩
+  · intro h
+    exact
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_cons
+        base k step starts h.1 h.2
+
+/-- Every finite active Bunch-Kaufman branch path has a base-offset start
+schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_exists
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    ∃ starts : Fin k → ℕ,
+      higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts := by
+  induction k generalizing base with
+  | zero =>
+      refine ⟨fun t => Fin.elim0 t, ?_⟩
+      refine ⟨?_, ?_⟩
+      · intro hk
+        omega
+      · intro t
+        exact Fin.elim0 t
+  | succ k ih =>
+      obtain ⟨tailStarts, htail⟩ := ih
+        (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+        (fun t : Fin k => step t.succ)
+      let starts : Fin (k + 1) → ℕ := fun t => Fin.cases base tailStarts t
+      refine ⟨starts, ?_⟩
+      exact
+        higham11_4_bunchKaufmanPathStartOffsetsFrom_cons
+          base k step starts (by simp [starts]) (by simpa [starts] using htail)
+
+/-- The base-offset start schedule for a finite active Bunch-Kaufman pivot path
+is unique. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_unique
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts₁ starts₂ : Fin k → ℕ)
+    (hstarts₁ : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts₁)
+    (hstarts₂ : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts₂) :
+    starts₁ = starts₂ := by
+  induction k generalizing base with
+  | zero =>
+      funext t
+      exact Fin.elim0 t
+  | succ k ih =>
+      funext t
+      cases t using Fin.cases with
+      | zero =>
+          have hhead₁ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts₁ hstarts₁ (by omega)
+          have hhead₂ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts₂ hstarts₂ (by omega)
+          have hzero₁ : starts₁ (0 : Fin (k + 1)) = base := by
+            simpa using hhead₁
+          have hzero₂ : starts₂ (0 : Fin (k + 1)) = base := by
+            simpa using hhead₂
+          rw [hzero₁, hzero₂]
+      | succ t =>
+          have htail₁ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts₁ hstarts₁
+          have htail₂ :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts₂ hstarts₂
+          have htail_eq :=
+            ih (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+              (fun t : Fin k => step t.succ)
+              (fun t : Fin k => starts₁ t.succ)
+              (fun t : Fin k => starts₂ t.succ) htail₁ htail₂
+          exact congrFun htail_eq t
+
+/-- Every finite active Bunch-Kaufman pivot path has a unique base-offset start
+schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_exists_unique
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    ∃! starts : Fin k → ℕ,
+      higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_exists base k step
+  refine ⟨starts, hstarts, ?_⟩
+  intro starts' hstarts'
+  exact
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_unique
+      base k step starts' starts hstarts' hstarts
+
+/-- Scheduled starts equal the base plus the prefix span consumed by earlier
+branches. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_eq_base_add_prefixSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    starts t = base + higham11_4_bunchKaufmanPathPrefixSpan k step t := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          simpa [higham11_4_bunchKaufmanPathPrefixSpan] using hhead
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_eq := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun r : Fin k => step r.succ)
+            (fun r : Fin k => starts r.succ) htail t
+          rw [htail_eq]
+          simp [higham11_4_bunchKaufmanPathPrefixSpan_succ, add_assoc]
+
+/-- The explicit prefix-span starts form the canonical base-offset schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_base_add_prefixSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom base k step
+      (fun t => base + higham11_4_bunchKaufmanPathPrefixSpan k step t) := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_exists base k step
+  have hstarts_eq :
+      starts = fun t : Fin k =>
+        base + higham11_4_bunchKaufmanPathPrefixSpan k step t := by
+    funext t
+    exact
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_eq_base_add_prefixSpan
+        base k step starts hstarts t
+  simpa [hstarts_eq] using hstarts
+
+/-- Every start offset in a base-offset active Bunch-Kaufman path is at or
+after the base. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_base_le
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    base ≤ starts t := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          have hzero : starts (0 : Fin (k + 1)) = base := by
+            simpa using hhead
+          simp [hzero]
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_ge := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t
+          exact Nat.le_trans (Nat.le_add_right base _) htail_ge
+
+/-- Every scheduled start offset lies strictly before the end of the full
+base-offset Bunch-Kaufman path span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_lt_base_add_pivotSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    starts t < base + higham11_4_bunchKaufmanPathPivotSpan k step := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          have hzero : starts (0 : Fin (k + 1)) = base := by
+            simpa using hhead
+          have hspan_pos :
+              0 < higham11_4_bunchKaufmanPathPivotSpan (k + 1) step :=
+            higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (by omega)
+          rw [hzero]
+          exact Nat.lt_add_of_pos_right hspan_pos
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_lt := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t
+          rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+          simpa [Nat.add_assoc, add_comm, add_left_comm, add_assoc] using
+            htail_lt
+
+/-- The local branch block beginning at any scheduled start fits inside the
+full base-offset active Bunch-Kaufman path span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_base_add_pivotSpan
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    (t : Fin k) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      base + higham11_4_bunchKaufmanPathPivotSpan k step := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          have hhead :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+              base (k + 1) step starts hstarts (by omega)
+          have hzero : starts (0 : Fin (k + 1)) = base := by
+            simpa using hhead
+          rw [hzero, higham11_4_bunchKaufmanPathPivotSpan_cons]
+          omega
+      | succ t =>
+          have htail :=
+            higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+              base k step starts hstarts
+          have htail_le := ih
+            (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+            (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ)
+            htail t
+          rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+          simpa [Nat.add_assoc, add_comm, add_left_comm, add_assoc] using
+            htail_le
+
+/-- Earlier branches end no later than any later branch's start in a scheduled
+active Bunch-Kaufman path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_of_lt
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    {t u : Fin k} (htu : t.val < u.val) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      starts u := by
+  induction k generalizing base with
+  | zero =>
+      exact Fin.elim0 t
+  | succ k ih =>
+      cases t using Fin.cases with
+      | zero =>
+          cases u using Fin.cases with
+          | zero =>
+              omega
+          | succ u =>
+              have htail :=
+                higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+                  base k step starts hstarts
+              have htail_base_le :=
+                higham11_4_bunchKaufmanPathStartOffsetsFrom_base_le
+                  (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+                  k (fun t : Fin k => step t.succ)
+                  (fun t : Fin k => starts t.succ) htail u
+              have hhead :=
+                higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+                  base (k + 1) step starts hstarts (by omega)
+              have hzero : starts (0 : Fin (k + 1)) = base := by
+                simpa using hhead
+              simpa [hzero, add_comm, add_left_comm, add_assoc] using
+                htail_base_le
+      | succ t =>
+          cases u using Fin.cases with
+          | zero =>
+              simp [Fin.val_succ] at htu
+          | succ u =>
+              have htail :=
+                higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+                  base k step starts hstarts
+              have htu_tail : t.val < u.val := by
+                simpa [Fin.val_succ] using htu
+              exact
+                ih (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+                  (fun t : Fin k => step t.succ)
+                  (fun t : Fin k => starts t.succ) htail htu_tail
+
+/-- Start offsets are strictly ordered along a scheduled active
+Bunch-Kaufman path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_lt_of_lt
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    {t u : Fin k} (htu : t.val < u.val) :
+    starts t < starts u := by
+  have hend :=
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_of_lt
+      base k step starts hstarts htu
+  exact Nat.lt_of_lt_of_le
+    (Nat.lt_add_of_pos_right
+      (higham11_4_bunchKaufmanBranchSupportOffset_pos (step t))) hend
+
+/-- Start offsets are monotone with respect to path index in a scheduled
+active Bunch-Kaufman path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_le_of_le
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    {t u : Fin k} (htu : t.val ≤ u.val) :
+    starts t ≤ starts u := by
+  by_cases hEq : t = u
+  · subst u
+    exact le_rfl
+  · have hval_ne : t.val ≠ u.val := by
+      intro hval
+      exact hEq (Fin.ext hval)
+    have hlt : t.val < u.val := lt_of_le_of_ne htu hval_ne
+    exact
+      (higham11_4_bunchKaufmanPathStartOffsetsFrom_lt_of_lt
+        base k step starts hstarts hlt).le
+
+/-- Branch endpoints are monotone with respect to path index in a scheduled
+active Bunch-Kaufman path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_branch_end_of_le
+    (base k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base k step starts)
+    {t u : Fin k} (htu : t.val ≤ u.val) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      starts u + higham11_4_bunchKaufmanBranchSupportOffset (step u) := by
+  by_cases hEq : t = u
+  · subst u
+    exact le_rfl
+  · have hval_ne : t.val ≠ u.val := by
+      intro hval
+      exact hEq (Fin.ext hval)
+    have hlt : t.val < u.val := lt_of_le_of_ne htu hval_ne
+    have hend :=
+      higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_of_lt
+        base k step starts hstarts hlt
+    exact Nat.le_trans hend (Nat.le_add_right (starts u) _)
+
+/-- The end of the last branch in a nonempty scheduled active
+Bunch-Kaufman path is exactly the base plus the total pivot span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsetsFrom_last_branch_end_eq
+    (base k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsetsFrom base (k + 1)
+      step starts) :
+    starts (Fin.last k) +
+        higham11_4_bunchKaufmanBranchSupportOffset (step (Fin.last k)) =
+      base + higham11_4_bunchKaufmanPathPivotSpan (k + 1) step := by
+  induction k generalizing base with
+  | zero =>
+      have hhead :=
+        higham11_4_bunchKaufmanPathStartOffsetsFrom_head
+          base 1 step starts hstarts (by omega)
+      have hzero : starts (0 : Fin 1) = base := by
+        simpa using hhead
+      simp [Fin.last, hzero, higham11_4_bunchKaufmanPathPivotSpan_cons,
+        higham11_4_bunchKaufmanPathPivotSpan_zero]
+  | succ k ih =>
+      have htail :=
+        higham11_4_bunchKaufmanPathStartOffsetsFrom_tail
+          base (k + 1) step starts hstarts
+      have htail_last := ih
+        (base + higham11_4_bunchKaufmanBranchSupportOffset (step 0))
+        (fun t : Fin (k + 1) => step t.succ)
+        (fun t : Fin (k + 1) => starts t.succ) htail
+      rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+      simpa [Fin.last, Nat.add_assoc, add_comm, add_left_comm, add_assoc] using
+        htail_last
+
+/-- A zero-based active Bunch-Kaufman path schedule starts at offset `0`. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_head
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    (hk : 0 < k) :
+    starts ⟨0, hk⟩ = 0 :=
+  hstarts.1 hk
+
+/-- A zero-based active Bunch-Kaufman path schedule advances by each branch's
+pivot span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_succ
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    (t : Fin k) (hnext : t.val + 1 < k) :
+    starts ⟨t.val + 1, hnext⟩ =
+      starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) :=
+  hstarts.2 t hnext
+
+/-- Successor starts strictly increase along any zero-based scheduled active
+Bunch-Kaufman path. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_succ_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    (t : Fin k) (hnext : t.val + 1 < k) :
+    starts t < starts ⟨t.val + 1, hnext⟩ :=
+  higham11_4_bunchKaufmanPathStartOffsetsFrom_succ_lt
+    0 k step starts hstarts t hnext
+
+/-- Tail projection for zero-based active Bunch-Kaufman path schedules. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets (k + 1) step starts) :
+    higham11_4_BunchKaufmanPathStartOffsetsFrom
+      (higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+      (fun t : Fin k => step t.succ) (fun t : Fin k => starts t.succ) := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets, zero_add] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_tail 0 k step starts hstarts
+
+/-- A nonempty zero-based start schedule is equivalent to its zero head and
+scheduled tail. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_iff_head_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ) :
+    higham11_4_BunchKaufmanPathStartOffsets (k + 1) step starts ↔
+      starts 0 = 0 ∧
+        higham11_4_BunchKaufmanPathStartOffsetsFrom
+          (higham11_4_bunchKaufmanBranchSupportOffset (step 0)) k
+          (fun t : Fin k => step t.succ)
+          (fun t : Fin k => starts t.succ) := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets, zero_add] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_iff_head_tail 0 k step starts
+
+/-- Every finite active Bunch-Kaufman branch path has a zero-based start
+schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_exists
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    ∃ starts : Fin k → ℕ,
+      higham11_4_BunchKaufmanPathStartOffsets k step starts := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_exists 0 k step
+
+/-- The zero-based start schedule for a finite active Bunch-Kaufman pivot path
+is unique. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_unique
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts₁ starts₂ : Fin k → ℕ)
+    (hstarts₁ : higham11_4_BunchKaufmanPathStartOffsets k step starts₁)
+    (hstarts₂ : higham11_4_BunchKaufmanPathStartOffsets k step starts₂) :
+    starts₁ = starts₂ :=
+  higham11_4_bunchKaufmanPathStartOffsetsFrom_unique
+    0 k step starts₁ starts₂ hstarts₁ hstarts₂
+
+/-- Every finite active Bunch-Kaufman pivot path has a unique zero-based start
+schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_exists_unique
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    ∃! starts : Fin k → ℕ,
+      higham11_4_BunchKaufmanPathStartOffsets k step starts := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_exists_unique 0 k step
+
+/-- Zero-based scheduled starts are exactly the prefix spans. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    (t : Fin k) :
+    starts t = higham11_4_bunchKaufmanPathPrefixSpan k step t := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_eq_base_add_prefixSpan
+      0 k step starts hstarts t
+
+/-- The explicit prefix-span starts form the canonical zero-based schedule. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_prefixSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_BunchKaufmanPathStartOffsets k step
+      (fun t => higham11_4_bunchKaufmanPathPrefixSpan k step t) := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_base_add_prefixSpan 0 k step
+
+/-- Every zero-based start offset lies strictly before the full path span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_lt_pivotSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    (t : Fin k) :
+    starts t < higham11_4_bunchKaufmanPathPivotSpan k step := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_lt_base_add_pivotSpan
+      0 k step starts hstarts t
+
+/-- Every zero-based branch block fits inside the full path span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_branch_end_le_pivotSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    (t : Fin k) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      higham11_4_bunchKaufmanPathPivotSpan k step := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_base_add_pivotSpan
+      0 k step starts hstarts t
+
+/-- Earlier zero-based scheduled branches end no later than any later branch's
+start. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_branch_end_le_of_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    {t u : Fin k} (htu : t.val < u.val) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      starts u := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_of_lt
+      0 k step starts hstarts htu
+
+/-- Zero-based scheduled branch starts are strictly ordered by path index. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_lt_of_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    {t u : Fin k} (htu : t.val < u.val) :
+    starts t < starts u := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_lt_of_lt
+      0 k step starts hstarts htu
+
+/-- Zero-based scheduled start offsets are monotone with respect to path
+index. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_le_of_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    {t u : Fin k} (htu : t.val ≤ u.val) :
+    starts t ≤ starts u := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_le_of_le
+      0 k step starts hstarts htu
+
+/-- Zero-based scheduled branch endpoints are monotone with respect to path
+index. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_branch_end_le_branch_end_of_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin k → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets k step starts)
+    {t u : Fin k} (htu : t.val ≤ u.val) :
+    starts t + higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      starts u + higham11_4_bunchKaufmanBranchSupportOffset (step u) := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_branch_end_le_branch_end_of_le
+      0 k step starts hstarts htu
+
+/-- The end of the last branch in a nonempty zero-based scheduled path is the
+total Bunch-Kaufman pivot span. -/
+theorem higham11_4_bunchKaufmanPathStartOffsets_last_branch_end_eq
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (starts : Fin (k + 1) → ℕ)
+    (hstarts : higham11_4_BunchKaufmanPathStartOffsets (k + 1) step starts) :
+    starts (Fin.last k) +
+        higham11_4_bunchKaufmanBranchSupportOffset (step (Fin.last k)) =
+      higham11_4_bunchKaufmanPathPivotSpan (k + 1) step := by
+  simpa [higham11_4_BunchKaufmanPathStartOffsets] using
+    higham11_4_bunchKaufmanPathStartOffsetsFrom_last_branch_end_eq
+      0 k step starts hstarts
+
+/-- The explicit prefix span plus the last branch span is the full pivot span. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_last_add_branch_eq_pivotSpan
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    higham11_4_bunchKaufmanPathPrefixSpan (k + 1) step (Fin.last k) +
+        higham11_4_bunchKaufmanBranchSupportOffset (step (Fin.last k)) =
+      higham11_4_bunchKaufmanPathPivotSpan (k + 1) step := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists (k + 1) step
+  have hprefix :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      (k + 1) step starts hstarts (Fin.last k)
+  have hlast :=
+    higham11_4_bunchKaufmanPathStartOffsets_last_branch_end_eq
+      k step starts hstarts
+  rw [hprefix] at hlast
+  simpa using hlast
+
+/-- Every explicit prefix span lies strictly before the full path span. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_lt_pivotSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t <
+      higham11_4_bunchKaufmanPathPivotSpan k step := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hprefix :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hlt :=
+    higham11_4_bunchKaufmanPathStartOffsets_lt_pivotSpan
+      k step starts hstarts t
+  simpa [hprefix] using hlt
+
+/-- Every explicit prefix branch block fits inside the full path span. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_pivotSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      higham11_4_bunchKaufmanPathPivotSpan k step := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hprefix :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hle :=
+    higham11_4_bunchKaufmanPathStartOffsets_branch_end_le_pivotSpan
+      k step starts hstarts t
+  simpa [hprefix] using hle
+
+/-- Earlier explicit prefix branch blocks end no later than any later branch's
+prefix start. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_of_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) {t u : Fin k}
+    (htu : t.val < u.val) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      higham11_4_bunchKaufmanPathPrefixSpan k step u := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hpref_t :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hpref_u :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts u
+  have hle :=
+    higham11_4_bunchKaufmanPathStartOffsets_branch_end_le_of_lt
+      k step starts hstarts htu
+  simpa [hpref_t, hpref_u] using hle
+
+/-- If `u` is the immediate successor of `t` in an active Bunch-Kaufman pivot
+path, then the end of branch `t` is exactly the prefix of branch `u`. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_branch_end_eq_of_succ
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) {t u : Fin k}
+    (htu : t.val + 1 = u.val) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) =
+      higham11_4_bunchKaufmanPathPrefixSpan k step u := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hnext : t.val + 1 < k := by
+    rw [htu]
+    exact u.isLt
+  have hsucc :=
+    higham11_4_bunchKaufmanPathStartOffsets_succ k step starts hstarts t hnext
+  have hidx : (⟨t.val + 1, hnext⟩ : Fin k) = u := by
+    apply Fin.ext
+    simp [htu]
+  rw [hidx] at hsucc
+  have hpref_t :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hpref_u :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts u
+  rw [hpref_t, hpref_u] at hsucc
+  exact hsucc.symm
+
+/-- Explicit prefix spans are strictly ordered by path index. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_lt_of_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) {t u : Fin k}
+    (htu : t.val < u.val) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t <
+      higham11_4_bunchKaufmanPathPrefixSpan k step u := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hpref_t :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hpref_u :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts u
+  have hlt :=
+    higham11_4_bunchKaufmanPathStartOffsets_lt_of_lt
+      k step starts hstarts htu
+  simpa [hpref_t, hpref_u] using hlt
+
+/-- Explicit prefix spans are monotone by path index. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_le_of_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) {t u : Fin k}
+    (htu : t.val ≤ u.val) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t ≤
+      higham11_4_bunchKaufmanPathPrefixSpan k step u := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hpref_t :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hpref_u :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts u
+  have hle :=
+    higham11_4_bunchKaufmanPathStartOffsets_le_of_le
+      k step starts hstarts htu
+  simpa [hpref_t, hpref_u] using hle
+
+/-- Explicit prefix branch endpoints are monotone by path index. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_branch_end_of_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) {t u : Fin k}
+    (htu : t.val ≤ u.val) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤
+      higham11_4_bunchKaufmanPathPrefixSpan k step u +
+        higham11_4_bunchKaufmanBranchSupportOffset (step u) := by
+  obtain ⟨starts, hstarts⟩ :=
+    higham11_4_bunchKaufmanPathStartOffsets_exists k step
+  have hpref_t :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts t
+  have hpref_u :=
+    higham11_4_bunchKaufmanPathStartOffsets_eq_prefixSpan
+      k step starts hstarts u
+  have hle :=
+    higham11_4_bunchKaufmanPathStartOffsets_branch_end_le_branch_end_of_le
+      k step starts hstarts htu
+  simpa [hpref_t, hpref_u] using hle
+
+/-- Earlier explicit prefix branch endpoints are strictly before later branch
+endpoints in an active Bunch-Kaufman pivot path. -/
+theorem higham11_4_bunchKaufmanPathPrefixSpan_branch_end_lt_branch_end_of_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) {t u : Fin k}
+    (htu : t.val < u.val) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) <
+      higham11_4_bunchKaufmanPathPrefixSpan k step u +
+        higham11_4_bunchKaufmanBranchSupportOffset (step u) := by
+  have hle :=
+    higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_of_lt
+      k step htu
+  have hpos := higham11_4_bunchKaufmanBranchSupportOffset_pos (step u)
+  omega
+
+/-- A branch-local pivot slot lies inside the total consumed span of an active
+Bunch-Kaufman pivot path. -/
+theorem higham11_4_bunchKaufmanPath_local_index_lt_pivotSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t + i.val <
+      higham11_4_bunchKaufmanPathPivotSpan k step := by
+  have hend :=
+    higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_pivotSpan
+      k step t
+  have hi := i.isLt
+  omega
+
+/-- Embed a branch-local pivot slot as an index into the full consumed active
+Bunch-Kaufman path span. -/
+def higham11_4_bunchKaufmanPathLocalPivotIndex
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    Fin (higham11_4_bunchKaufmanPathPivotSpan k step) :=
+  ⟨higham11_4_bunchKaufmanPathPrefixSpan k step t + i.val,
+    higham11_4_bunchKaufmanPath_local_index_lt_pivotSpan k step t i⟩
+
+@[simp] theorem higham11_4_bunchKaufmanPathLocalPivotIndex_val
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val =
+      higham11_4_bunchKaufmanPathPrefixSpan k step t + i.val :=
+  rfl
+
+/-- Local slot embedding is injective within each active path branch. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_injective
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    Function.Injective
+      (fun i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) =>
+        higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) := by
+  intro i j hij
+  apply Fin.ext
+  have hval :
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val =
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j).val :=
+    congrArg Fin.val hij
+  have hsum :
+      higham11_4_bunchKaufmanPathPrefixSpan k step t + i.val =
+        higham11_4_bunchKaufmanPathPrefixSpan k step t + j.val := by
+    simpa using hval
+  omega
+
+/-- The embedded branch-local pivot index starts at or after the branch prefix. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_prefix_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t ≤
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val := by
+  simp [higham11_4_bunchKaufmanPathLocalPivotIndex]
+
+/-- The embedded branch-local pivot index is strictly before the branch end. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_lt_branch_end
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val <
+      higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) := by
+  simp [higham11_4_bunchKaufmanPathLocalPivotIndex]
+
+/-- The embedded local pivot index is exactly in its branch interval. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_branch_interval
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    higham11_4_bunchKaufmanPathPrefixSpan k step t ≤
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val ∧
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val <
+        higham11_4_bunchKaufmanPathPrefixSpan k step t +
+          higham11_4_bunchKaufmanBranchSupportOffset (step t) := by
+  exact
+    ⟨higham11_4_bunchKaufmanPathLocalPivotIndex_prefix_le k step t i,
+      higham11_4_bunchKaufmanPathLocalPivotIndex_lt_branch_end k step t i⟩
+
+/-- The leading local pivot slot of any active branch. -/
+def higham11_4_bunchKaufmanBranchLeadingLocalIndex
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    Fin (higham11_4_bunchKaufmanBranchSupportOffset s) :=
+  ⟨0, higham11_4_bunchKaufmanBranchSupportOffset_pos s⟩
+
+@[simp] theorem higham11_4_bunchKaufmanBranchLeadingLocalIndex_val
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    (higham11_4_bunchKaufmanBranchLeadingLocalIndex s).val = 0 :=
+  rfl
+
+/-- The final local pivot slot of an active branch.  For scalar branches this is
+the leading slot; for the case-(4) 2 by 2 branch it is the second slot. -/
+def higham11_4_bunchKaufmanBranchLastLocalIndex
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    Fin (higham11_4_bunchKaufmanBranchSupportOffset s) :=
+  ⟨higham11_4_bunchKaufmanBranchSupportOffset s - 1, by
+    have hpos := higham11_4_bunchKaufmanBranchSupportOffset_pos s
+    omega⟩
+
+@[simp] theorem higham11_4_bunchKaufmanBranchLastLocalIndex_val
+    (s : higham11_4_BunchKaufmanActiveBranch) :
+    (higham11_4_bunchKaufmanBranchLastLocalIndex s).val =
+      higham11_4_bunchKaufmanBranchSupportOffset s - 1 :=
+  rfl
+
+/-- The leading global pivot index for a branch in an active path. -/
+def higham11_4_bunchKaufmanPathLeadingPivotIndex
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    Fin (higham11_4_bunchKaufmanPathPivotSpan k step) :=
+  higham11_4_bunchKaufmanPathLocalPivotIndex k step t
+    (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t))
+
+@[simp] theorem higham11_4_bunchKaufmanPathLeadingPivotIndex_val
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t).val =
+      higham11_4_bunchKaufmanPathPrefixSpan k step t := by
+  simp [higham11_4_bunchKaufmanPathLeadingPivotIndex]
+
+/-- The final global pivot index for a branch in an active path. -/
+def higham11_4_bunchKaufmanPathLastPivotIndex
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    Fin (higham11_4_bunchKaufmanPathPivotSpan k step) :=
+  higham11_4_bunchKaufmanPathLocalPivotIndex k step t
+    (higham11_4_bunchKaufmanBranchLastLocalIndex (step t))
+
+@[simp] theorem higham11_4_bunchKaufmanPathLastPivotIndex_val
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    (higham11_4_bunchKaufmanPathLastPivotIndex k step t).val =
+      higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        (higham11_4_bunchKaufmanBranchSupportOffset (step t) - 1) := by
+  simp [higham11_4_bunchKaufmanPathLastPivotIndex]
+
+/-- The successor of a branch's final global pivot index is its branch end. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_succ_val_eq_branch_end
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k) :
+    (higham11_4_bunchKaufmanPathLastPivotIndex k step t).val + 1 =
+      higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) := by
+  have hpos := higham11_4_bunchKaufmanBranchSupportOffset_pos (step t)
+  simp [higham11_4_bunchKaufmanPathLastPivotIndex,
+    higham11_4_bunchKaufmanPathLocalPivotIndex,
+    higham11_4_bunchKaufmanBranchLastLocalIndex]
+  omega
+
+/-- Every local pivot slot in an earlier active branch is strictly before every
+local pivot slot in a later active branch. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val < u.val)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val <
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j).val := by
+  have hleft :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_lt_branch_end k step t i
+  have hbridge :=
+    higham11_4_bunchKaufmanPathPrefixSpan_branch_end_le_of_lt k step htu
+  have hright :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_prefix_le k step u j
+  omega
+
+/-- Local pivot slots from a strictly earlier branch and a later branch cannot
+embed to the same global path index. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val < u.val)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    higham11_4_bunchKaufmanPathLocalPivotIndex k step t i ≠
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step u j := by
+  intro hidx
+  have hlt :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
+      k step htu i j
+  have hval :
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i).val =
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j).val :=
+    congrArg Fin.val hidx
+  omega
+
+/-- Local pivot slots from branches with different path positions cannot embed
+to the same global path index. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_val_ne
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val ≠ u.val)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    higham11_4_bunchKaufmanPathLocalPivotIndex k step t i ≠
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step u j := by
+  rcases lt_or_gt_of_ne htu with hlt | hgt
+  · exact
+      higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_lt
+        k step hlt i j
+  · intro hidx
+    exact
+      higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_lt
+        k step hgt j i hidx.symm
+
+/-- Local pivot slots from distinct path branches cannot embed to the same
+global path index. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_ne
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t ≠ u)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u))) :
+    higham11_4_bunchKaufmanPathLocalPivotIndex k step t i ≠
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step u j := by
+  apply higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_val_ne
+  · intro hval
+    exact htu (Fin.ext hval)
+
+/-- The final pivot index of an earlier branch is strictly before the leading
+pivot index of a later branch. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_lt_leadingPivotIndex_of_branch_lt
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k} (htu : t.val < u.val) :
+    (higham11_4_bunchKaufmanPathLastPivotIndex k step t).val <
+      (higham11_4_bunchKaufmanPathLeadingPivotIndex k step u).val := by
+  simpa [higham11_4_bunchKaufmanPathLastPivotIndex,
+    higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
+      k step htu
+      (higham11_4_bunchKaufmanBranchLastLocalIndex (step t))
+      (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step u))
 
 /-- **Equation (11.5)** first-order 2 by 2 pivot solve certificate.  The
 source theorem also includes `O(u^2)` terms, recorded in the ledger as a
@@ -21437,6 +22736,120 @@ theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranc
           (higham11_7_tridiagonalPathTailDim k step s) (step s))
         localOffset (ΔA s) hEsupp)
 
+/-- A fixed family of local zero-prefix support depths produces the named
+ambient support-after-branch-end family when every depth reaches the later
+accepted `2 × 2` branch end. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_family_and_branch_end_le
+    (k : ℕ) (step : Fin k → PivotSize)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (offset : Fin k → ℕ)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (offset s) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s + offset s) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd
+      k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
+    k step ΔA
+    (fun t hstep s hst => ⟨offset s, hEsupp s, hend t hstep s hst⟩)
+
+/-- Branch-support special case of the support-depth producer.  The reach
+inequality is explicit because ordinary branch-local support does not by
+itself reach later pivot blocks. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd
+      k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_family_and_branch_end_le
+    k step ΔA (fun s => higham11_7_tridiagonalBranchSupportOffset (step s))
+    hEsupp hend
+
+/-- Supported-witness branch-support producer for the named ambient
+support-after-branch-end family, with the reach condition kept explicit. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd
+      k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step ΔA
+    (higham11_7_tridiagonalConcretePathSupportedWitnesses_leadingBlockSupport_family
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit)
+    hend
+
+/-- Residual-witness branch-support producer for the named ambient
+support-after-branch-end family, with the reach condition kept explicit. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd
+      k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step ΔA
+    (higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit)
+    hend
+
 /-- Ambient zero-prefix support on the already lifted earlier perturbation
 discharges a single second-pivot prefix column. -/
 theorem higham11_7_tridiagonalLiftLocalBlockPerturbation_pathSecondPivot_two_zeroBeforePrefix_of_lifted_support_at_current_prefix
@@ -21686,6 +23099,207 @@ theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of
     k step A b x_hat ΔA hrows
     (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
       k step ΔA hdeep)
+
+/-- Branch-matrix combined local-block second-pivot rows reduce to bare
+branch-matrix rows when branch-local support is known to reach every later
+accepted `2 × 2` branch end.  The reach inequality is an explicit hypothesis;
+ordinary branch support alone is not strengthened. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_branchMatrix_combined_rows_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_branchMatrix_combined_rows_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hrows
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+
+/-- Local-block combined second-pivot rows reduce to bare branch-matrix rows
+when branch-local support is known to reach every later accepted `2 × 2`
+branch end. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hrows
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+
+/-- Residual-witness branch-support version of the branch-matrix combined-row
+to base-row extraction.  The branch-end reach condition remains explicit. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_branchMatrix_combined_rows_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_branchMatrix_combined_rows_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hrows
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+
+/-- Residual-witness branch-support version of the local-block combined-row to
+base-row extraction. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hrows
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+
+/-- Supported-witness branch-support version of the branch-matrix combined-row
+to base-row extraction. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_branchMatrix_combined_rows_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_branchMatrix_combined_rows_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hrows
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+
+/-- Supported-witness branch-support version of the local-block combined-row to
+base-row extraction. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hrows
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
 
 /-- Pointwise zero of every earlier lifted perturbation gives the summed
 earlier-lift prefix-zero condition. -/
@@ -22401,6 +24015,119 @@ theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRo
     k step ΔA
     (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
       k step ΔA hdeep)
+
+/-- A fixed local support-depth family produces the full-row earlier-lift zero
+certificate when its depths reach every later accepted `2 × 2` branch end. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_leadingBlockSupport_family_and_branch_end_le
+    (k : ℕ) (step : Fin k → PivotSize)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (offset : Fin k → ℕ)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (offset s) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s + offset s) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow
+        k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_liftedSupportAfterBranchEnd
+    k step ΔA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_family_and_branch_end_le
+      k step ΔA offset hEsupp hend)
+
+/-- Branch-support special case of the full-row earlier-lift zero certificate.
+The reach condition is explicit and supplies the missing depth beyond ordinary
+branch-local support. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow
+        k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_liftedSupportAfterBranchEnd
+    k step ΔA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+
+/-- Supported-witness version of the full-row earlier-lift zero certificate
+from branch support plus the explicit branch-end reach condition. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_supportedWitnesses_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow
+        k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_liftedSupportAfterBranchEnd
+    k step ΔA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+
+/-- Residual-witness version of the full-row earlier-lift zero certificate from
+branch support plus the explicit branch-end reach condition. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_residualWitnesses_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s)) :
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow
+        k step ΔA :=
+  higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_liftedSupportAfterBranchEnd
+    k step ΔA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
 
 /-- Leading-support version of the full-row earlier-lift zero bridge.  The
 columns before each earlier branch end are supplied by support, while the
@@ -23937,6 +25664,212 @@ theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_o
   higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_deepLeadingBlockSupport
     k step A b x_hat ΔA hA.2 hdeep hrows
 
+/-- Local-block combined second-pivot rows with branch-local leading support
+and an explicit branch-end reach inequality. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+    hrows
+
+/-- Symmetric-tridiagonal source form of the local-block branch-end-reach
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isSymTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step A b x_hat ΔA hA.2 hEsupp hend hrows
+
+/-- Residual-witness branch-end-reach source form of the local-block combined
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hrows
+
+/-- Supported-witness branch-end-reach source form of the local-block combined
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hrows
+
+/-- Symmetric-tridiagonal residual-witness branch-end-reach source form of the
+local-block combined second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isSymTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hrows
+
+/-- Symmetric-tridiagonal supported-witness branch-end-reach source form of the
+local-block combined second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isSymTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hrows
+
 /-- Local-block combined second-pivot rows, tridiagonal base support, and the
 support-reduced after-earlier-branch-end condition give the full ambient
 combined second-pivot handoff. -/
@@ -25087,6 +27020,213 @@ theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base
   higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_deepLeadingBlockSupport
     k step A b x_hat ΔA hA.2 hdeep hrows
 
+/-- Branch-matrix second-pivot handoff from branch-local leading support plus
+an explicit branch-end reach inequality.  This is a source-facing specialization
+of the lifted-support handoff; the base row equation remains explicit. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+    hrows
+
+/-- Symmetric-tridiagonal branch-end-reach source form of the branch-matrix
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isSymTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step A b x_hat ΔA hA.2 hEsupp hend hrows
+
+/-- Residual-witness branch-end-reach source form of the branch-matrix
+second-pivot base-row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hrows
+
+/-- Supported-witness branch-end-reach source form of the branch-matrix
+second-pivot base-row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hrows
+
+/-- Symmetric-tridiagonal residual-witness branch-end-reach source form of the
+branch-matrix second-pivot base-row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isSymTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hrows
+
+/-- Symmetric-tridiagonal supported-witness branch-end-reach source form of the
+branch-matrix second-pivot base-row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isSymTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hrows
+
 /-- Initial-only accepted `2 × 2` branches have vacuous earlier-lift side
 conditions, so branch-matrix base rows and tridiagonal base support give the
 combined second-pivot handoff directly. -/
@@ -25717,6 +27857,224 @@ theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of
   higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_deepLeadingBlockSupport
     k step A b x_hat ΔA hA.2 hdeep hrows
 
+/-- Full ambient base-row second-pivot handoff from branch-local leading
+support plus an explicit branch-end reach inequality. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows : ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep) j *
+          x_hat j) =
+        b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+    hrows
+
+/-- Symmetric-tridiagonal branch-end-reach source form of the full-base-row
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isSymTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows : ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep) j *
+          x_hat j) =
+        b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step A b x_hat ΔA hA.2 hEsupp hend hrows
+
+/-- Residual-witness branch-end-reach source form of the full-base-row
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows : ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep) j *
+          x_hat j) =
+        b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hrows
+
+/-- Supported-witness branch-end-reach source form of the full-base-row
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows : ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep) j *
+          x_hat j) =
+        b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hrows
+
+/-- Symmetric-tridiagonal residual-witness branch-end-reach source form of the
+full-base-row second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isSymTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows : ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep) j *
+          x_hat j) =
+        b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hrows
+
+/-- Symmetric-tridiagonal supported-witness branch-end-reach source form of the
+full-base-row second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isSymTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows : ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep) j *
+          x_hat j) =
+        b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_full_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hrows
+
 /-- Full ambient second-pivot base rows, tridiagonal support, and an
 initial-only `2 × 2` branch shape feed the combined second-pivot handoff through
 the branch-matrix base-row bridge. -/
@@ -26311,6 +28669,212 @@ theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve
         k step A b x_hat ΔA :=
   higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_deepLeadingBlockSupport
     k step A b x_hat ΔA hA.2 hdeep hsolve
+
+/-- Global base-solve second-pivot handoff from branch-local leading support
+plus an explicit branch-end reach inequality. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hsolve : ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step ΔA hEsupp hend)
+    hsolve
+
+/-- Symmetric-tridiagonal branch-end-reach source form of the global-base-solve
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isSymTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hsolve : ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step A b x_hat ΔA hA.2 hEsupp hend hsolve
+
+/-- Residual-witness branch-end-reach source form of the global-base-solve
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hsolve : ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hsolve
+
+/-- Supported-witness branch-end-reach source form of the global-base-solve
+second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hsolve : ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k step A b x_hat ΔA hA
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit hend)
+    hsolve
+
+/-- Symmetric-tridiagonal residual-witness branch-end-reach source form of the
+global-base-solve second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isSymTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hsolve : ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hsolve
+
+/-- Symmetric-tridiagonal supported-witness branch-end-reach source form of the
+global-base-solve second-pivot handoff. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isSymTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hsolve : ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA hA.2 hwit
+    hend hsolve
 
 /-- Global base solve source form of the initial-only second-pivot handoff. -/
 theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_global_base_solve_of_isTridiagonal_and_two_only_at_zero
@@ -27301,6 +29865,140 @@ theorem higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combine
   higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_deepLeadingBlockSupport
     k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hA.2 hwit
     hdeep hrow_second
+
+/-- Residual-witness local second-pivot rows restrict to the local-block
+combined row predicate under branch support plus the explicit branch-end reach
+inequality. -/
+theorem higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hA hwit
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u_loc tail_fl tail_exact ΔA hwit hend)
+    hrow_second
+
+/-- Supported-witness local second-pivot rows restrict to the local-block
+combined row predicate under branch support plus the explicit branch-end reach
+inequality. -/
+theorem higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_liftedSupportAfterBranchEnd
+    k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hA hwit
+    (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_supportedWitnesses_and_branch_support_reaches_branch_end
+      k fp step A c_bound c_rec u_loc tail_fl tail_exact ΔA hwit hend)
+    hrow_second
+
+/-- Symmetric-tridiagonal residual-witness version of the branch-end-reach
+local-row to local-block combined second-pivot handoff. -/
+theorem higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hA.2 hwit
+    hend hrow_second
+
+/-- Symmetric-tridiagonal supported-witness version of the branch-end-reach
+local-row to local-block combined second-pivot handoff. -/
+theorem higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA :=
+  higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hA.2 hwit
+    hend hrow_second
 
 /-- Residual-witness local second-pivot rows restrict to the local-block
 combined row predicate under tridiagonal base support and the support-reduced
@@ -34590,6 +37288,62 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hdeep hrow_second_localBlock
 
+/-- **Theorem 11.7 local-block residual-witness endpoint from branch support
+and explicit branch-end reach, uniform component-cap form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_localBlock :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_localBlock
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-block
+component-cap endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_localBlock =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_localBlock
+
 /-- **Theorem 11.7 local-row lifted-support source endpoint, uniform
 component-cap form**, zero common offset.  This routes explicit second-pivot
 local rows through the local-block combined row bridge internally. -/
@@ -34700,6 +37454,313 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hdeep hrow_second_local
+
+/-- **Theorem 11.7 local-row residual-witness endpoint from branch support and
+explicit branch-end reach, uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_local
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-row
+component-cap endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_local
+
+/-- **Theorem 11.7 local-block support-reduced endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hearlierPrefixAfter :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ t : Fin (k + 1), ∀ hstep : step t = PivotSize.two,
+            ∀ j : Fin (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1),
+              j.val < higham11_7_tridiagonalPathPrefixSpan (k + 1) step t →
+              ∀ s : Fin (k + 1), s.val < t.val →
+                higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+                    higham11_7_tridiagonalBranchSupportOffset (step s) ≤ j.val →
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan (k + 1) step s)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim (k + 1) step s) (step s))
+                  (Δloc s)
+                  (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    (k + 1) step t hstep)
+                  j = 0)
+      (hrow_second_localBlock :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_combined_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_residualWitnesses_after_earlier_branch_end
+          (k + 1) fp step A b x_hat c_bound c_rec
+          (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc hA hwit
+          (hearlierPrefixAfter Δloc hwit)
+          (hrow_second_localBlock Δloc hwit))
+
+/-- Symmetric-tridiagonal source form of the local-block support-reduced
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_isSymTridiagonal_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter hrow_second_localBlock =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierPrefixAfter hrow_second_localBlock
+
+/-- **Theorem 11.7 local-row support-reduced endpoint, uniform component-cap
+form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierPrefixAfter
+      (fun Δloc hwit =>
+        higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_after_earlier_branch_end
+          (k + 1) fp step A b x_hat c_bound c_rec
+          (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc hA hwit
+          (hearlierPrefixAfter Δloc hwit) (hrow_second_local Δloc hwit))
+
+/-- Symmetric-tridiagonal source form of the support-reduced local-row
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_isSymTridiagonal_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierPrefixAfter hrow_second_local
+
+/-- **Theorem 11.7 local-block non-adjacent support-reduced endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hearlierPrefixAfter :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ t : Fin (k + 1), ∀ hstep : step t = PivotSize.two,
+            ∀ j : Fin (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1),
+              j.val < higham11_7_tridiagonalPathPrefixSpan (k + 1) step t →
+              ∀ s : Fin (k + 1), s.val + 1 < t.val →
+                higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+                    higham11_7_tridiagonalBranchSupportOffset (step s) ≤ j.val →
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan (k + 1) step s)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim (k + 1) step s) (step s))
+                  (Δloc s)
+                  (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    (k + 1) step t hstep)
+                  j = 0)
+      (hrow_second_localBlock :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_combined_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_localBlock_rows_of_isTridiagonal_and_residualWitnesses_after_nonadjacent_earlier_branch_end
+          (k + 1) fp step A b x_hat c_bound c_rec
+          (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc hA hwit
+          (hearlierPrefixAfter Δloc hwit)
+          (hrow_second_localBlock Δloc hwit))
+
+/-- Symmetric-tridiagonal source form of the local-block non-adjacent
+support-reduced component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_isSymTridiagonal_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter hrow_second_localBlock =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierPrefixAfter hrow_second_localBlock
+
+/-- **Theorem 11.7 local-row non-adjacent support-reduced endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierPrefixAfter
+      (fun Δloc hwit =>
+        higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combinedLocalBlock_rows_of_local_rows_of_isTridiagonal_and_after_nonadjacent_earlier_branch_end
+          (k + 1) fp step A b x_hat c_bound c_rec
+          (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc hA hwit
+          (hearlierPrefixAfter Δloc hwit) (hrow_second_local Δloc hwit))
+
+/-- Symmetric-tridiagonal source form of the non-adjacent support-reduced
+local-row component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_isSymTridiagonal_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierPrefixAfter hrow_second_local
 
 /-- **Theorem 11.7 decomposed branch-matrix second-pivot endpoint, uniform
 component-cap form**, zero common offset.  This accepts branch-matrix base
@@ -34967,6 +38028,129 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hsupp hsolve
 
+/-- **Theorem 11.7 branch-matrix endpoint from residual-witness branch support
+and explicit branch-end reach, uniform component-cap form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach branch-matrix
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_base
+
+/-- **Theorem 11.7 full-base-row endpoint from residual-witness branch support
+and explicit branch-end reach, uniform component-cap form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach full-base-row
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_base
+
+/-- **Theorem 11.7 global base-solve endpoint from residual-witness branch
+support and explicit branch-end reach, uniform component-cap form**, zero
+common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach global
+base-solve component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hsolve
+
 /-- **Theorem 11.7 branch-matrix deep-support endpoint, uniform component-cap
 form**, zero common offset.  Local deep leading-support certificates supply the
 two earlier-lift side conditions required by the decomposed branch-matrix
@@ -35107,6 +38291,875 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hdeep hsolve
+
+/-- **Theorem 11.7 branch-matrix support-reduced prefix endpoint, uniform
+component-cap form**, zero common offset.  Residual-witness support supplies
+the discarded leading columns while the caller provides the after-branch-end
+zero facts. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal
+      (hearlierPrefixAfter :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ t : Fin (k + 1), ∀ hstep : step t = PivotSize.two,
+            ∀ j : Fin (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1),
+              j.val < higham11_7_tridiagonalPathPrefixSpan (k + 1) step t →
+              ∀ s : Fin (k + 1), s.val < t.val →
+                higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+                    higham11_7_tridiagonalBranchSupportOffset (step s) ≤ j.val →
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan (k + 1) step s)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim (k + 1) step s) (step s))
+                  (Δloc s)
+                  (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    (k + 1) step t hstep)
+                  j = 0)
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsSumZeroBeforePrefix_of_residualWitnesses_and_after_earlier_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit (hearlierPrefixAfter Δloc hwit))
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix support-reduced
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixAfter hrow_second_base
+
+/-- **Theorem 11.7 full-base-row support-reduced endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefixAfter
+      (higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_full_base_rows_of_isTridiagonal
+        (k + 1) step A b x_hat hA hrow_second_base)
+
+/-- Symmetric-tridiagonal source form of the full-base-row support-reduced
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixAfter hrow_second_base
+
+/-- **Theorem 11.7 global base-solve support-reduced endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefixAfter
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
+
+/-- Symmetric-tridiagonal source form of the global base-solve
+support-reduced component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixAfter hsolve
+
+/-- **Theorem 11.7 branch-matrix non-adjacent support-reduced prefix endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal
+      (hearlierPrefixAfter :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ t : Fin (k + 1), ∀ hstep : step t = PivotSize.two,
+            ∀ j : Fin (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1),
+              j.val < higham11_7_tridiagonalPathPrefixSpan (k + 1) step t →
+              ∀ s : Fin (k + 1), s.val + 1 < t.val →
+                higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+                    higham11_7_tridiagonalBranchSupportOffset (step s) ≤ j.val →
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan (k + 1) step s)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim (k + 1) step s) (step s))
+                  (Δloc s)
+                  (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    (k + 1) step t hstep)
+                  j = 0)
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsSumZeroBeforePrefix_of_residualWitnesses_and_after_nonadjacent_earlier_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit (hearlierPrefixAfter Δloc hwit))
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix non-adjacent
+support-reduced component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixAfter hrow_second_base
+
+/-- **Theorem 11.7 full-base-row non-adjacent support-reduced endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefixAfter
+      (higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_full_base_rows_of_isTridiagonal
+        (k + 1) step A b x_hat hA hrow_second_base)
+
+/-- Symmetric-tridiagonal source form of the full-base-row non-adjacent
+support-reduced component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixAfter hrow_second_base
+
+/-- **Theorem 11.7 global base-solve non-adjacent support-reduced endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefixAfter
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
+
+/-- Symmetric-tridiagonal source form of the global base-solve non-adjacent
+support-reduced component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixAfter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixAfter hsolve
+
+/-- **Theorem 11.7 branch-matrix pointwise-prefix endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_each_earlier_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal
+      (hearlierPrefixEach :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ t : Fin (k + 1), ∀ hstep : step t = PivotSize.two,
+            ∀ j : Fin (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1),
+              j.val < higham11_7_tridiagonalPathPrefixSpan (k + 1) step t →
+              ∀ s : Fin (k + 1), s.val < t.val →
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan (k + 1) step s)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim (k + 1) step s) (step s))
+                  (Δloc s)
+                  (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    (k + 1) step t hstep)
+                  j = 0)
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsSumZeroBeforePrefix_of_each
+          (k + 1) step Δloc (hearlierPrefixEach Δloc hwit))
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix pointwise-prefix
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_each_earlier_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixEach hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_each_earlier_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixEach hrow_second_base
+
+/-- **Theorem 11.7 full-base-row pointwise-prefix endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_each_earlier_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixEach hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_each_earlier_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefixEach
+      (higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_full_base_rows_of_isTridiagonal
+        (k + 1) step A b x_hat hA hrow_second_base)
+
+/-- Symmetric-tridiagonal source form of the full-base-row pointwise-prefix
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_each_earlier_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixEach hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_each_earlier_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixEach hrow_second_base
+
+/-- **Theorem 11.7 global base-solve pointwise-prefix endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_each_earlier_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixEach hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_each_earlier_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefixEach
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
+
+/-- Symmetric-tridiagonal source form of the global base-solve pointwise-prefix
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_each_earlier_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefixEach hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_each_earlier_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefixEach hsolve
+
+/-- **Theorem 11.7 branch-matrix full-row earlier-lift endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_earlier_full_row_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hearlier :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow
+            (k + 1) step Δloc)
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnCurrentLocalBlock_of_fullSecondPivotRow
+          (k + 1) step Δloc (hearlier Δloc hwit))
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsSumZeroBeforePrefix_of_fullSecondPivotRow
+          (k + 1) step Δloc (hearlier Δloc hwit))
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix full-row
+earlier-lift component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_earlier_full_row_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlier hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlier hrow_second_base
+
+/-- **Theorem 11.7 full-base-row full-row earlier-lift endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_earlier_full_row_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlier hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlier
+      (higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_full_base_rows_of_isTridiagonal
+        (k + 1) step A b x_hat hA hrow_second_base)
+
+/-- Symmetric-tridiagonal source form of the full-base-row full-row
+earlier-lift component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_earlier_full_row_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlier hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlier hrow_second_base
+
+/-- **Theorem 11.7 global base-solve/full-row earlier-lift endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_earlier_full_row_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlier hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlier
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
+
+/-- Symmetric-tridiagonal source form of the global base-solve/full-row
+earlier-lift component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_earlier_full_row_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlier hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlier hsolve
+
+/-- **Theorem 11.7 branch-matrix current-local/earlier-branch endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_currentLocalBlock_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_family_of_residualWitnesses_currentLocalBlock_and_after_earlier_branch_end
+        (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+        tail_fl tail_exact hlocal hafter)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix current-local/
+earlier-branch component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_currentLocalBlock_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_currentLocalBlock_and_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hlocal hafter hrow_second_base
+
+/-- **Theorem 11.7 full-base-row current-local/earlier-branch endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_currentLocalBlock_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_family_of_residualWitnesses_currentLocalBlock_and_after_earlier_branch_end
+        (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+        tail_fl tail_exact hlocal hafter)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the full-base-row current-local/
+earlier-branch component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_currentLocalBlock_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_currentLocalBlock_and_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hlocal hafter hrow_second_base
+
+/-- **Theorem 11.7 global base-solve current-local/earlier-branch endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_currentLocalBlock_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_family_of_residualWitnesses_currentLocalBlock_and_after_earlier_branch_end
+        (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+        tail_fl tail_exact hlocal hafter)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the global base-solve current-local/
+earlier-branch component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_currentLocalBlock_and_after_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_currentLocalBlock_and_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hlocal hafter hsolve
+
+/-- **Theorem 11.7 branch-matrix current-local/non-adjacent endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_currentLocalBlock_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_family_of_residualWitnesses_currentLocalBlock_and_after_nonadjacent_earlier_branch_end
+        (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+        tail_fl tail_exact hlocal hafter)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix current-local/
+non-adjacent component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_currentLocalBlock_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_currentLocalBlock_and_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hlocal hafter hrow_second_base
+
+/-- **Theorem 11.7 full-base-row current-local/non-adjacent endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_currentLocalBlock_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_family_of_residualWitnesses_currentLocalBlock_and_after_nonadjacent_earlier_branch_end
+        (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+        tail_fl tail_exact hlocal hafter)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the full-base-row current-local/
+non-adjacent component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_currentLocalBlock_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_currentLocalBlock_and_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hlocal hafter hrow_second_base
+
+/-- **Theorem 11.7 global base-solve current-local/non-adjacent endpoint,
+uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_currentLocalBlock_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_family_of_residualWitnesses_currentLocalBlock_and_after_nonadjacent_earlier_branch_end
+        (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+        tail_fl tail_exact hlocal hafter)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the global base-solve current-local/
+non-adjacent component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_currentLocalBlock_and_after_nonadjacent_earlier_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hlocal hafter hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_currentLocalBlock_and_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hlocal hafter hsolve
+
+/-- **Theorem 11.7 branch-matrix initial-only endpoint, uniform component-cap
+form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_two_only_at_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (htwo_zero : ∀ t : Fin (k + 1), step t = PivotSize.two → t.val = 0)
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc _hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_two_only_at_zero
+          (k + 1) step Δloc htwo_zero)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-matrix initial-only
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_two_only_at_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      htwo_zero hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_two_only_at_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 htwo_zero hrow_second_base
+
+/-- **Theorem 11.7 full-base-row initial-only endpoint, uniform component-cap
+form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_two_only_at_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      htwo_zero hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc _hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_two_only_at_zero
+          (k + 1) step Δloc htwo_zero)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the full-base-row initial-only
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_two_only_at_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      htwo_zero hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_full_base_rows_of_two_only_at_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 htwo_zero hrow_second_base
+
+/-- **Theorem 11.7 global base-solve initial-only endpoint, uniform
+component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_two_only_at_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      htwo_zero hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_earlier_full_row_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc _hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnFullSecondPivotRow_of_two_only_at_zero
+          (k + 1) step Δloc htwo_zero)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the global base-solve initial-only
+component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_two_only_at_zero :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      htwo_zero hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_global_base_solve_of_two_only_at_zero
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 htwo_zero hsolve
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from initial
 local branches and a terminal last branch, scalar-budget form**, zero common
@@ -37393,6 +41446,58 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hA.2 hdeep hrow_second_localBlock
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
+local-block combined second-pivot rows plus residual-witness branch support and
+explicit branch-end reach, coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_localBlock :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_localBlock
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-block
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_localBlock =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_localBlock
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local second-pivot rows plus the named lifted-support family,
 coefficient-sum form**, zero common offset. -/
 def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd :=
@@ -37507,6 +41612,58 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hdeep hrow_second_local
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus residual-witness branch support and explicit branch-end
+reach, coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_local
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-row
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local-block combined second-pivot rows plus support-reduced prefix facts,
@@ -38449,6 +42606,115 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hsupp hsolve
+
+/-- **Theorem 11.7 branch-matrix endpoint from residual-witness branch support
+and explicit branch-end reach, coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach branch-matrix
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_base
+
+/-- **Theorem 11.7 full-base-row endpoint from residual-witness branch support
+and explicit branch-end reach, coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach full-base-row
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hrow_second_base
+
+/-- **Theorem 11.7 global base-solve endpoint from residual-witness branch
+support and explicit branch-end reach, coefficient-sum form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach global
+base-solve coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hend hsolve
 
 /-- **Theorem 11.7 full-row second-pivot endpoint, pointwise-prefix form**.
 This coefficient-sum wrapper lets callers supply pointwise zero facts for each
@@ -40775,6 +45041,58 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hrow_second_localBlock
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
+local-block combined second-pivot rows plus residual-witness branch support and
+explicit branch-end reach, uniform coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_localBlock :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_localBlock
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-block
+uniform-coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_localBlock =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hend
+      hrow_second_localBlock
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local second-pivot rows plus the named lifted-support family, uniform
 coefficient form**, zero common offset. -/
 def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd :=
@@ -40887,6 +45205,58 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
       hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
       hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hdeep
+      hrow_second_local
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus residual-witness branch support and explicit branch-end
+reach, uniform coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_local
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-row uniform
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hend
       hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
@@ -41583,6 +45953,114 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
       hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
       hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hsupp hsolve
+
+/-- **Theorem 11.7 branch-matrix endpoint from residual-witness branch support
+and explicit branch-end reach, uniform coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach branch-matrix
+uniform-coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hend
+      hrow_second_base
+
+/-- **Theorem 11.7 full-base-row endpoint from residual-witness branch support
+and explicit branch-end reach, uniform coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach full-base-row
+uniform-coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hend
+      hrow_second_base
+
+/-- **Theorem 11.7 global base-solve endpoint from residual-witness branch
+support and explicit branch-end reach, uniform coefficient form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit hend)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach global
+base-solve uniform-coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hA.2 hend hsolve
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from full
 ambient second-pivot base rows, uniform pointwise-prefix form**, zero common
@@ -43885,6 +48363,61 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hrow_zero_base hA.2 hdeep hrow_second_localBlock
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
+local-block combined second-pivot rows plus residual-witness branch support and
+explicit branch-end reach, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_localBlock :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec u_loc tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec u_loc tail_fl tail_exact Δloc
+          hwit hend)
+      hrow_second_localBlock
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-block
+scalar-budget endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_localBlock =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_localBlock_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hend hrow_second_localBlock
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local second-pivot rows plus the named lifted-support family, scalar-budget
 form**, zero common offset. -/
 def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd :=
@@ -44002,6 +48535,61 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
       hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
       hrow_zero_base hA.2 hdeep hrow_second_local
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus residual-witness branch support and explicit branch-end
+reach, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec u_loc tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec u_loc tail_fl tail_exact Δloc
+          hwit hend)
+      hrow_second_local
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach local-row
+scalar-budget endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hend hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local-block combined second-pivot rows plus support-reduced prefix facts,
@@ -44727,6 +49315,124 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
       hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
       hrow_zero_base hA.2 hsupp hsolve
+
+/-- **Theorem 11.7 branch-matrix endpoint from residual-witness branch support
+and explicit branch-end reach, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      (hend : ∀ t : Fin (k + 1), ∀ _hstep : step t = PivotSize.two,
+        ∀ s : Fin (k + 1), s.val < t.val →
+          higham11_7_tridiagonalPathPrefixSpan (k + 1) step t +
+              higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+            higham11_7_tridiagonalPathPrefixSpan (k + 1) step s +
+              higham11_7_tridiagonalBranchSupportOffset (step s))
+      hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec u_loc tail_fl tail_exact Δloc
+          hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach branch-matrix
+scalar-budget endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hend hrow_second_base
+
+/-- **Theorem 11.7 full-base-row endpoint from residual-witness branch support
+and explicit branch-end reach, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec u_loc tail_fl tail_exact Δloc
+          hwit hend)
+      hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach full-base-row
+scalar-budget endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hend hrow_second_base
+
+/-- **Theorem 11.7 global base-solve endpoint from residual-witness branch
+support and explicit branch-end reach, scalar-budget form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_liftedSupportAfterBranchEnd
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_residualWitnesses_and_branch_support_reaches_branch_end
+          (k + 1) fp step A c_bound c_rec u_loc tail_fl tail_exact Δloc
+          hwit hend)
+      hsolve
+
+/-- Symmetric-tridiagonal source form of the branch-end-reach global
+base-solve scalar-budget endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal_and_branch_support_reaches_branch_end :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hend hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hend hsolve
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from full
 ambient second-pivot base rows, scalar-budget pointwise-prefix form**, zero
