@@ -5645,6 +5645,79 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_D_caps_uniform
       k step D_hat Dmax hDmax hblock hlocal)
     hrows hbudget
 
+/-- Exact-coefficient max-entry product target for a finite active
+Bunch-Kaufman path from local block-diagonal `D̂` caps and per-row `|L̂|`
+row-sum caps. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_local_D_caps_row_sum_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ)
+    (Lrow : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat Dmax)
+    (hrows :
+      ∀ r : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          |L_hat r q|) ≤ Lrow r)
+    (hbudget :
+      ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        Lrow i * Dmax * Lrow j ≤
+          ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+              (3 + higham11_1_bunchParlettAlpha) /
+              (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+            (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_higham_const_row_sum_bounds
+    (higham11_4_bunchKaufmanPathPivotSpan k step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+    L_hat D_hat Dmax Lrow ρ_n Amax hDmax hρ hAmax
+    (higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+      k step D_hat Dmax hDmax hblock hlocal)
+    hrows hbudget
+
+/-- Scalar Bunch-Kaufman max-entry product certificate for a finite active path
+from local block-diagonal `D̂` caps and per-row `|L̂|` row-sum caps. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_D_caps_row_sum_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ)
+    (Lrow : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat Dmax)
+    (hrows :
+      ∀ r : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          |L_hat r q|) ≤ Lrow r)
+    (hbudget :
+      ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        Lrow i * Dmax * Lrow j ≤
+          ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+              (3 + higham11_1_bunchParlettAlpha) /
+              (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+            (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ρ_n Amax :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_higham_const_row_sum_bounds
+    (higham11_4_bunchKaufmanPathPivotSpan k step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+    L_hat D_hat Dmax Lrow ρ_n Amax hDmax hρ hAmax
+    (higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+      k step D_hat Dmax hDmax hblock hlocal)
+    hrows hbudget
+
 /-- Exact-coefficient uniform entry caps for `|L̂|` and `|D̂|` package directly
 into the scalar product certificate, deriving `0≤Dmax` from the `D̂` cap. -/
 theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_higham_const_uniform_entry_bounds_entry_nonneg
