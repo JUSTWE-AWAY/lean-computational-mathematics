@@ -3281,6 +3281,131 @@ theorem higham11_4_bunchKaufmanPathLocalPivotIndex_branch_interval
     ⟨higham11_4_bunchKaufmanPathLocalPivotIndex_prefix_le k step t i,
       higham11_4_bunchKaufmanPathLocalPivotIndex_lt_branch_end k step t i⟩
 
+/-- The range of the branch-local pivot-slot embedding is exactly the branch's
+half-open interval inside the full consumed path span. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_mem_range_iff
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) :
+    (∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = j) ↔
+      higham11_4_bunchKaufmanPathPrefixSpan k step t ≤ j.val ∧
+        j.val <
+          higham11_4_bunchKaufmanPathPrefixSpan k step t +
+            higham11_4_bunchKaufmanBranchSupportOffset (step t) := by
+  constructor
+  · rintro ⟨i, hi⟩
+    have hval :
+        higham11_4_bunchKaufmanPathPrefixSpan k step t + i.val = j.val := by
+      simpa using congrArg Fin.val hi
+    constructor <;> omega
+  · rintro ⟨hjlo, hjhi⟩
+    let i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) :=
+      ⟨j.val - higham11_4_bunchKaufmanPathPrefixSpan k step t, by
+        omega⟩
+    refine ⟨i, ?_⟩
+    apply Fin.ext
+    simp [i, higham11_4_bunchKaufmanPathLocalPivotIndex]
+    omega
+
+/-- A full path index has no local preimage in a branch exactly when it lies
+before the branch prefix or at/after the branch end. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_not_exists_iff_lt_prefixSpan_or_branch_end_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) :
+    (¬ ∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = j) ↔
+      j.val < higham11_4_bunchKaufmanPathPrefixSpan k step t ∨
+        higham11_4_bunchKaufmanPathPrefixSpan k step t +
+          higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤ j.val := by
+  rw [higham11_4_bunchKaufmanPathLocalPivotIndex_mem_range_iff]
+  constructor
+  · intro hnot
+    by_cases hjlo : higham11_4_bunchKaufmanPathPrefixSpan k step t ≤ j.val
+    · right
+      exact le_of_not_gt (fun hjhi => hnot ⟨hjlo, hjhi⟩)
+    · left
+      exact Nat.lt_of_not_ge hjlo
+  · intro haway hin
+    rcases haway with hlt | hge
+    · exact (not_lt_of_ge hin.1) hlt
+    · exact (not_lt_of_ge hge) hin.2
+
+/-- A full path index strictly before a branch prefix has no local preimage in
+that branch. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_not_exists_of_lt_prefixSpan
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hj : j.val < higham11_4_bunchKaufmanPathPrefixSpan k step t) :
+    ¬ ∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = j :=
+  (higham11_4_bunchKaufmanPathLocalPivotIndex_not_exists_iff_lt_prefixSpan_or_branch_end_le
+    k step t j).2 (Or.inl hj)
+
+/-- A full path index at or after a branch end has no local preimage in that
+branch. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_not_exists_of_branch_end_le
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (t : Fin k)
+    (j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hj :
+      higham11_4_bunchKaufmanPathPrefixSpan k step t +
+        higham11_4_bunchKaufmanBranchSupportOffset (step t) ≤ j.val) :
+    ¬ ∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = j :=
+  (higham11_4_bunchKaufmanPathLocalPivotIndex_not_exists_iff_lt_prefixSpan_or_branch_end_le
+    k step t j).2 (Or.inr hj)
+
+/-- Every consumed global pivot-path index is represented by some branch-local
+pivot slot. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) :
+    ∃ t : Fin k, ∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = j := by
+  induction k with
+  | zero =>
+      have hj := j.isLt
+      simp [higham11_4_bunchKaufmanPathPivotSpan_zero] at hj
+  | succ k ih =>
+      let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch :=
+        fun t => step t.succ
+      have hspan_cons :
+          higham11_4_bunchKaufmanPathPivotSpan (k + 1) step =
+            higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+              higham11_4_bunchKaufmanPathPivotSpan k tailStep := by
+        simpa [tailStep] using
+          higham11_4_bunchKaufmanPathPivotSpan_cons k step
+      by_cases hjhead :
+          j.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0)
+      · let i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)) :=
+          ⟨j.val, hjhead⟩
+        refine ⟨0, i, ?_⟩
+        apply Fin.ext
+        simp [i, higham11_4_bunchKaufmanPathLocalPivotIndex,
+          higham11_4_bunchKaufmanPathPrefixSpan_zero]
+      · have hjlo :
+            higham11_4_bunchKaufmanBranchSupportOffset (step 0) ≤ j.val :=
+          Nat.le_of_not_gt hjhead
+        let jtail : Fin (higham11_4_bunchKaufmanPathPivotSpan k tailStep) :=
+          ⟨j.val - higham11_4_bunchKaufmanBranchSupportOffset (step 0), by
+            have hjhi := j.isLt
+            omega⟩
+        have hjval :
+            j.val =
+              higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+                jtail.val := by
+          dsimp [jtail]
+          omega
+        rcases ih tailStep jtail with ⟨t, i, hi⟩
+        refine ⟨t.succ, i, ?_⟩
+        apply Fin.ext
+        have hi_val :
+            (higham11_4_bunchKaufmanPathLocalPivotIndex k tailStep t i).val =
+              jtail.val :=
+          congrArg Fin.val hi
+        simp [higham11_4_bunchKaufmanPathLocalPivotIndex,
+          higham11_4_bunchKaufmanPathPrefixSpan_succ, tailStep] at hi_val ⊢
+        omega
+
 /-- The leading local pivot slot of any active branch. -/
 def higham11_4_bunchKaufmanBranchLeadingLocalIndex
     (s : higham11_4_BunchKaufmanActiveBranch) :
@@ -3413,6 +3538,21 @@ theorem higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_ne
   · intro hval
     exact htu (Fin.ext hval)
 
+/-- Equal embedded local pivot slots must come from the same path branch. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    {t u : Fin k}
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)))
+    (hidx :
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i =
+        higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) :
+    t = u := by
+  by_contra hne
+  exact
+    higham11_4_bunchKaufmanPathLocalPivotIndex_ne_of_branch_ne
+      k step hne i j hidx
+
 /-- The final pivot index of an earlier branch is strictly before the leading
 pivot index of a later branch. -/
 theorem higham11_4_bunchKaufmanPathLastPivotIndex_lt_leadingPivotIndex_of_branch_lt
@@ -3426,6 +3566,86 @@ theorem higham11_4_bunchKaufmanPathLastPivotIndex_lt_leadingPivotIndex_of_branch
       k step htu
       (higham11_4_bunchKaufmanBranchLastLocalIndex (step t))
       (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step u))
+
+/-- Two global path indices lie in the same active Bunch-Kaufman pivot block when
+both are represented by local slots of one path branch. -/
+def higham11_4_BunchKaufmanPathSameBranchPivotPair
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) : Prop :=
+  ∃ t : Fin k,
+    (∃ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t i = a) ∧
+    (∃ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      higham11_4_bunchKaufmanPathLocalPivotIndex k step t j = b)
+
+/-- A global `D̂` matrix for an active Bunch-Kaufman path is block diagonal
+relative to the accepted pivot blocks if entries outside same-branch pairs are
+zero. -/
+def higham11_4_BunchKaufmanPathBlockDiagonalD
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ) : Prop :=
+  ∀ a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+    ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair k step a b →
+      D a b = 0
+
+/-- Local `D̂` entry caps on each accepted Bunch-Kaufman pivot block. -/
+def higham11_4_BunchKaufmanPathLocalDEntryBound
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) : Prop :=
+  ∀ t : Fin k,
+    ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      |D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+          (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤ Dmax
+
+/-- A pair of embedded local indices is a same-branch pivot pair. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_local_indices
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k)
+    (i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t))) :
+    higham11_4_BunchKaufmanPathSameBranchPivotPair k step
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+      (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j) := by
+  exact ⟨t, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
+
+/-- Block-diagonal path `D̂` matrices inherit a global entry cap from the local
+pivot-block caps. -/
+theorem higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D)
+    (hlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D Dmax) :
+    ∀ a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      |D a b| ≤ Dmax := by
+  intro a b
+  by_cases hsame :
+      higham11_4_BunchKaufmanPathSameBranchPivotPair k step a b
+  · rcases hsame with ⟨t, ⟨i, hi⟩, ⟨j, hj⟩⟩
+    have hcap := hlocal t i j
+    rw [← hi, ← hj]
+    exact hcap
+  · have hz := hblock a b hsame
+    rw [hz]
+    simpa using hDmax
+
+/-- Max-entry norm form of the path-local `D̂` cap aggregation. -/
+theorem higham11_4_bunchKaufmanPath_maxEntryNorm_D_le_of_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D)
+    (hlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D Dmax) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) D ≤
+      Dmax :=
+  maxEntryNorm_le_of_entry_le_bound
+    (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) D Dmax
+    (higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+      k step D Dmax hDmax hblock hlocal)
 
 /-- **Equation (11.5)** first-order 2 by 2 pivot solve certificate.  The
 source theorem also includes `O(u^2)` terms, recorded in the ledger as a
