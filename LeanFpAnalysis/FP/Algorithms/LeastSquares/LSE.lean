@@ -12,6 +12,7 @@ import Mathlib.Tactic.Ring
 import LeanFpAnalysis.FP.Algorithms.QR.GramSchmidtPolar
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6RowSpecific
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -693,6 +694,24 @@ theorem theorem20_7_packaged_original_space_sqrt_m_j_sq_of_reducedDiff_bound
   Wave18C.theorem19_6_packaged_original_space_printed_j_sq
     jbound Q Rhat AP DeltaA gammaTildeClass alpha rowMax
     hγ hα hrowMax hQ hfact hE_reduced i j
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    the Chapter 19 row-specific route's concrete pivot-row obstruction exposed
+    at the row-wise least-squares boundary.
+
+An entrywise per-step perturbation budget `c` is amplified by an exact
+Householder reflector into a pivot-row bound with the `sqrt(m)` factor.  This is
+the local Chapter 20.7-facing form of the reason the available per-step route
+does not by itself prove the printed Powell--Reid row-local envelope. -/
+theorem theorem20_7_pivot_row_entrywiseBudget_incurs_sqrt_m_of_ch19_row_specific_route
+    (m : ℕ) (p : Fin m) (v : Fin m → ℝ) (β c : ℝ) (w : Fin m → ℝ)
+    (hvprefix : ∀ i : Fin m, i.val < p.val → v i = 0)
+    (horth : IsOrthogonal m (householder m v β))
+    (hc : 0 ≤ c) (hw : ∀ i : Fin m, |w i| ≤ c) :
+    ∃ K : ℝ, K = Real.sqrt (m : ℝ) ∧
+      |matMulVec m (householder m v β) w p| ≤ K * c :=
+  Wave18D.pivotRow_entrywiseBudget_incurs_sqrt_m
+    m p v β c w hvprefix horth hc hw
 
 /-- Source-shaped nonzero-row hypotheses discharge both denominator
     positivity side conditions used by the Theorem 20.7 row-growth bridges. -/
@@ -88543,6 +88562,92 @@ theorem
   hx.exists_unique_perturbed_lse_minimizer_and_direct_data_correction_bound_sourceRightInverse_sourceResidual_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
     hB hStack hxnorm h.liftedReducedGramAPplus hApos hbpos hBpos hdpos
     hmax hsmall
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    source-rank, rank-tolerant KKT fallback route at the source-residual
+    surface.
+
+    Source full row rank of `B` and full column rank of `[A; B]` construct
+    exact GQR data internally.  The theorem returns the resulting lifted
+    reduced-Gram `(AP)^+` candidate together with its Moore--Penrose and
+    constraint-nullspace certificates, then states
+    the same unique perturbed minimizer direct/data correction bound with the
+    actual source residual `lsResidualHigham A b x`.  This removes supplied-GQR
+    data from the KKT fallback surface; it is still the KKT fallback bound, not
+    the residual-gap estimate for the full Elden-Cox-Higham theorem. -/
+theorem
+    IsLSEMinimizer.exists_unique_perturbed_lse_minimizer_and_rank_tolerant_direct_data_correction_bound_sourceRightInverse_sourceResidual_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (hx : IsLSEMinimizer A b B d x)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxnorm : 0 < vecNorm2 x)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    ∃ APplus : Fin (p + q) → Fin (r + q) → ℝ,
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+          (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
+        rectMatMul B APplus =
+          (fun _i : Fin p => fun _j : Fin (r + q) => 0) ∧
+        ∃! y : Fin (p + q) → ℝ,
+          IsLSEMinimizer
+              (fun i j => A i j + DeltaA i j)
+              (fun i => b i + Deltab i)
+              (fun i j => B i j + DeltaB i j)
+              (fun i => d i + Deltad i) y ∧
+            (vecNorm2
+                  (fun j : Fin (p + q) =>
+                    rectMatMulVec
+                        (theorem20_8BAplus A B hB.rightInverse APplus)
+                        (fun i : Fin p =>
+                          Deltad i - rectMatMulVec DeltaB y i) j +
+                      rectMatMulVec APplus
+                        (fun i : Fin (r + q) =>
+                          rectMatMulVec DeltaA y i - Deltab i) j) +
+                eps * theorem20_8ResidualAmplifier A B APplus
+                  (theorem20_8BAplus A B hB.rightInverse APplus) *
+                  (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+                vecNorm2 x ≤
+              eps * theorem20_8FirstOrderRHS A b B d x
+                  (lsResidualHigham A b x) APplus
+                  (theorem20_8BAplus A B hB.rightInverse APplus) +
+                eps *
+                  theorem20_8KKTSourceResidualRatioCoupledBound hB
+                    ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank
+                      A B).2 hStack) b x eps *
+                  (complexMatrixOp2
+                      (realRectToCMatrix
+                        (theorem20_8BAplus A B hB.rightInverse APplus)) *
+                      frobNormRect B +
+                    complexMatrixOp2 (realRectToCMatrix APplus) *
+                      frobNormRect A) := by
+  rcases GeneralizedQRFactorization.exists_of_fullRowRank_stackedFullColumnRank
+      (A := A) (B := B) hB hStack with
+    ⟨h⟩
+  have hMP :
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+        (theorem20_8AP A B (undetAplusOfGramNonsingInv B))
+        h.liftedReducedGramAPplus :=
+    h.liftedReducedGramAPplus_rectMoorePenrosePseudoinverse_of_gram_projection
+      hB hStack
+  have hnull :
+      rectMatMul B h.liftedReducedGramAPplus =
+        (fun _i : Fin p => fun _j : Fin (r + q) => 0) :=
+    h.liftedReducedGramAPplus_constraint_annihilates
+  refine
+    ⟨h.liftedReducedGramAPplus, hMP, hnull, ?_⟩
+  exact
+    h.exists_unique_perturbed_lse_minimizer_and_direct_data_correction_bound_sourceRightInverse_liftedReducedGram_sourceResidual_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+      hx hB hStack hxnorm hApos hbpos hBpos hdpos hmax hsmall
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
     perturbed-rank witness package for the reduced `AP` problem.
