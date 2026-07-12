@@ -90938,9 +90938,10 @@ theorem
 
     This theorem deliberately keeps the residual-gap component estimates
     explicit.  Its purpose is to ensure that the reduced minimizer, reduced
-    residual orthogonality, rank-tolerant source `(AP)^+`, solution-difference
-    implication, and KKT fallback bound all refer to the same perturbed
-    minimizer selected from the one combined rank/KKT smallness threshold. -/
+    residual orthogonality, rank-tolerant source `(AP)^+`, nonnegative
+    `kappa_B(A)` certificate, solution-difference implication, and KKT fallback
+    bound all refer to the same perturbed minimizer selected from the one
+    combined rank/KKT smallness threshold. -/
 theorem
     IsLSEMinimizer.exists_rank_tolerant_solution_difference_and_sourceResidual_kkt_bound_with_perturbed_reduced_minimizer_orthogonal_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
     {r p q : ℕ}
@@ -90960,10 +90961,11 @@ theorem
         ≤ eps)
     (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hBsrc hStack) :
     ∃ APplus : Fin (p + q) → Fin (r + q) → ℝ,
-      RectMoorePenrosePseudoinverse (r + q) (p + q)
+        RectMoorePenrosePseudoinverse (r + q) (p + q)
           (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
         rectMatMul B APplus =
           (fun _i : Fin p => fun _j : Fin (r + q) => 0) ∧
+        0 ≤ theorem20_8KappaB A APplus ∧
         ∃ hBpert : LSEFullRowRank (fun i j => B i j + DeltaB i j),
         ∃ _hStackPert : LSEStackedFullColumnRank
             (fun i j => A i j + DeltaA i j)
@@ -91073,6 +91075,9 @@ theorem
       rectMatMul B h.liftedReducedGramAPplus =
         (fun _i : Fin p => fun _j : Fin (r + q) => 0) :=
     h.liftedReducedGramAPplus_constraint_annihilates
+  have hkappa_nonneg :
+      0 ≤ theorem20_8KappaB A h.liftedReducedGramAPplus :=
+    theorem20_8KappaB_nonneg A h.liftedReducedGramAPplus
   rcases
     theorem20_8_exists_perturbed_reduced_minimizer_orthogonal_with_ranks_of_maxRelativePerturbation_rank_kkt_smallnessThreshold
       (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
@@ -91164,8 +91169,8 @@ theorem
     h.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_eps_KKTSourceResidualRatioCoupledBound_sourceRightInverse_liftedReducedGram_sourceResidual_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
       hx hy hBsrc hStack hxnorm hApos hbpos hBpos hdpos hmax hsmall
   exact
-    ⟨h.liftedReducedGramAPplus, hMP, hnull, hBpert, hStackPert, x0, y, s,
-      hfeas, hy, hred, hs, horth, hsolution, hbound⟩
+    ⟨h.liftedReducedGramAPplus, hMP, hnull, hkappa_nonneg, hBpert, hStackPert,
+      x0, y, s, hfeas, hy, hred, hs, horth, hsolution, hbound⟩
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10, exact perturbed-data
     GQR core for the same-constraint-right-hand-side branch.
