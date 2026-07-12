@@ -14,6 +14,7 @@ import LeanFpAnalysis.FP.Algorithms.QR.Higham19
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6RowSpecific
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6CoxHigham
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6CoxHighamConcrete
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -7518,6 +7519,114 @@ theorem theorem20_7_deltaAEntryBudget_of_coxHigham_stageRowMax_no_sqrt_m
           (theorem20_7_initialRowMax hn A i) j := by
         rw [hbudget_eq]
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
+    a zero-based Cox--Higham `j^2` row-scale envelope implies the printed
+    one-based `Delta A` entry budget.
+
+This scalar bridge is useful when a Chapter 19 theorem already returned the
+final Cox--Higham `j^2` envelope instead of exposing the intermediate stage-sum
+hypothesis. -/
+theorem theorem20_7_deltaAEntryBudget_of_zeroBased_sq_stageRowMax_no_sqrt_m
+    {m n : ℕ} (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (gammaTilde : ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hDelta : ∀ i j,
+      |DeltaA i j| ≤
+        (j.val : ℝ) ^ 2 * gammaTilde *
+          theorem20_7_stageRowMax hn Astage i) :
+    ∀ i : Fin m, ∀ j : Fin n,
+      |DeltaA i j| ≤
+        theorem20_7_deltaAEntryBudget gammaTilde
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j := by
+  intro i j
+  have hcoeff_nonneg :
+      0 ≤ gammaTilde * theorem20_7_stageRowMax hn Astage i :=
+    mul_nonneg hgamma (theorem20_7_stageRowMax_nonneg hn Astage i)
+  have hcolBudget :
+      (j.val : ℝ) ^ 2 *
+          (gammaTilde * theorem20_7_stageRowMax hn Astage i) ≤
+        theorem20_7_sourceColumnFactor j *
+          (gammaTilde * theorem20_7_stageRowMax hn Astage i) :=
+    mul_le_mul_of_nonneg_right
+      (theorem20_7_zeroBasedColumnSq_le_sourceColumnFactor j) hcoeff_nonneg
+  have hratio :
+      theorem20_7_alpha hn Astage A i *
+          theorem20_7_initialRowMax hn A i =
+        theorem20_7_stageRowMax hn Astage i := by
+    dsimp [theorem20_7_alpha]
+    exact div_mul_cancel₀ _ (ne_of_gt (hden i))
+  have hbudget_eq :
+      theorem20_7_deltaAEntryBudget gammaTilde
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j =
+        theorem20_7_sourceColumnFactor j *
+          (gammaTilde * theorem20_7_stageRowMax hn Astage i) := by
+    dsimp [theorem20_7_deltaAEntryBudget]
+    rw [← hratio]
+    ring
+  calc
+    |DeltaA i j|
+        ≤ (j.val : ℝ) ^ 2 * gammaTilde *
+            theorem20_7_stageRowMax hn Astage i := hDelta i j
+    _ = (j.val : ℝ) ^ 2 *
+          (gammaTilde * theorem20_7_stageRowMax hn Astage i) := by ring
+    _ ≤ theorem20_7_sourceColumnFactor j *
+          (gammaTilde * theorem20_7_stageRowMax hn Astage i) :=
+        hcolBudget
+    _ = theorem20_7_deltaAEntryBudget gammaTilde
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j := by
+        rw [hbudget_eq]
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    concrete column-pivoted Householder QR supplies a `Delta A` perturbation
+    satisfying the printed no-`sqrt(m)` row-wise budget, once the concrete
+    Cox--Higham entrywise stage contract is available.
+
+This reuses the Chapter 19 concrete Cox--Higham theorem: the QR factorization
+identity, orthogonality, and upper-trapezoidal facts are obtained from the
+actual `fl_householderQRPanel` path.  The remaining hypothesis is precisely the
+named concrete entrywise stage contract from the Chapter 19 bridge. -/
+theorem theorem20_7_exists_deltaAEntryBudget_of_concrete_coxHigham_stageBound_no_sqrt_m
+    (fp : FPModel) {m n : ℕ} (hn : 0 < n) (hnm : n ≤ m)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (gammaTilde : ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (hvalid : gammaValid fp (n * householderConstructApplyGammaIndex m))
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hstageP : ∀ (Q : Fin m → Fin m → ℝ)
+        (Rhat DeltaA : Fin m → Fin n → ℝ),
+        IsUpperTrapezoidal m n Rhat →
+        IsOrthogonal m Q →
+        (∀ i j, Wave13.columnPermuteMatrix A (Wave13.pivotHeadPerm A hn) i j +
+          DeltaA i j = matMulRect m m n Q Rhat i j) →
+        Wave19.ConcreteEntrywiseStageBound A (Wave13.pivotHeadPerm A hn) DeltaA
+          (fun i => theorem20_7_stageRowMax hn Astage i) gammaTilde) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Fin m → Fin m → ℝ)
+      (Rhat : Fin m → Fin n → ℝ) (DeltaA : Fin m → Fin n → ℝ),
+      IsOrthogonal m Q ∧
+      IsUpperTrapezoidal m n Rhat ∧
+      (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+        matMulRect m m n Q Rhat i j) ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaA i j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+            (theorem20_7_alpha hn Astage A i)
+            (theorem20_7_initialRowMax hn A i) j) := by
+  obtain ⟨π, Q, Rhat, DeltaA, hQ, hR, hfact, hDelta⟩ :=
+    Wave19.theorem19_6_coxHigham_concrete_of_stageBound
+      fp m n A (fun i => theorem20_7_stageRowMax hn Astage i) gammaTilde
+      hgamma (fun i => theorem20_7_stageRowMax_nonneg hn Astage i)
+      hn hnm hvalid hstageP
+  refine ⟨π, Q, Rhat, DeltaA, hQ, hR, hfact, ?_⟩
+  exact
+    theorem20_7_deltaAEntryBudget_of_zeroBased_sq_stageRowMax_no_sqrt_m
+      hn Astage A DeltaA (5 * gammaTilde)
+      (mul_nonneg (by norm_num) hgamma) hden hDelta
+
 /-- Monotonicity of the Theorem 20.7 `Delta A` entry budget in the row ratio
     `alpha`. -/
 theorem theorem20_7_deltaAEntryBudget_le_of_alpha_le {n : ℕ}
@@ -8353,6 +8462,138 @@ theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_pe
             intro i k hk
             simpa using hb (σ.symm i) k hk))
         hcertOrig
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 row-policy support:
+    source-shaped `Delta b` budget version of the row-permuted Cox--Higham
+    active-row geometric wrapper. -/
+theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_permuteRows_coxHigham_deltaA_no_sqrt_m_active_row_geometric_entry_growth_source_deltab_rows_nonzero_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ)
+    (σ : Fin m ≃ Fin m) {phi : ℝ}
+    (gammaTilde : ℝ) (xhat : Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaAperm : Fin m → Fin n → ℝ) (Deltabperm : Fin m → ℝ)
+    (hphi : 0 < phi) (hgamma : 0 ≤ gammaTilde)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j,
+      Wave13.columnPermuteMatrix (fun r j => A (σ r) j) π i j +
+          DeltaAperm i j =
+        matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaAperm i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde *
+            theorem20_7_stageRowMax hn
+              (fun k r j => Astage k (σ r) j) i)
+    (hA : ∀ i : Fin m, ∀ k : ℕ, k < n → ∀ j : Fin n,
+      |Astage k (σ i) j| ≤
+        H19.Theorem19_6.active_row_growth_factor m ^ k *
+          theorem20_7_initialRowMax hn A (σ i))
+    (hb : ∀ i : Fin m, ∀ k : ℕ, k < n →
+      |bstage k (σ i)| ≤
+        H19.Theorem19_6.active_row_growth_factor m ^ k *
+          theorem20_7_initialWeightedRowMax hn A b phi (σ i))
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A (σ i) j + DeltaAperm i j)
+        (fun i => b (σ i) + Deltabperm i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltabperm i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi (σ i))
+            (theorem20_7_initialWeightedRowMax hn A b phi (σ i))) :
+    IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaAperm (σ.symm i) j)
+        (fun i => b i + Deltabperm (σ.symm i)) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaAperm (σ.symm i) j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1))
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltabperm (σ.symm i)| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1))
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  exact
+    Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_permuteRows_coxHigham_deltaA_no_sqrt_m_active_row_geometric_entry_growth_rows_nonzero_nat
+      hm hn Astage A bstage b σ gammaTilde xhat π Q Rhat DeltaAperm
+      Deltabperm hphi hgamma hrows hQ hR hfact hstage hA hb hExact
+      (by
+        intro i
+        simpa [theorem20_7_beta_permuteRows,
+          theorem20_7_initialWeightedRowMax_permuteRows] using hDeltab i)
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 row-policy support:
+    source-shaped `Delta b` budget version of the row-permuted Cox--Higham
+    accumulated-error wrapper. -/
+theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_permuteRows_coxHigham_deltaA_no_sqrt_m_active_row_geometric_entry_growth_with_relative_error_source_deltab_rows_nonzero_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ)
+    (σ : Fin m ≃ Fin m) {phi : ℝ}
+    (gammaTilde err : ℝ) (xhat : Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaAperm : Fin m → Fin n → ℝ) (Deltabperm : Fin m → ℝ)
+    (hphi : 0 < phi) (hgamma : 0 ≤ gammaTilde) (herr : 0 ≤ err)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j,
+      Wave13.columnPermuteMatrix (fun r j => A (σ r) j) π i j +
+          DeltaAperm i j =
+        matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaAperm i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde *
+            theorem20_7_stageRowMax hn
+              (fun k r j => Astage k (σ r) j) i)
+    (hA : ∀ i : Fin m, ∀ k : ℕ, k < n → ∀ j : Fin n,
+      |Astage k (σ i) j| ≤
+        (H19.Theorem19_6.active_row_growth_factor m ^ k + err) *
+          theorem20_7_initialRowMax hn A (σ i))
+    (hb : ∀ i : Fin m, ∀ k : ℕ, k < n →
+      |bstage k (σ i)| ≤
+        (H19.Theorem19_6.active_row_growth_factor m ^ k + err) *
+          theorem20_7_initialWeightedRowMax hn A b phi (σ i))
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A (σ i) j + DeltaAperm i j)
+        (fun i => b (σ i) + Deltabperm i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltabperm i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi (σ i))
+            (theorem20_7_initialWeightedRowMax hn A b phi (σ i))) :
+    IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaAperm (σ.symm i) j)
+        (fun i => b i + Deltabperm (σ.symm i)) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaAperm (σ.symm i) j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1) + err)
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltabperm (σ.symm i)| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1) + err)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  exact
+    Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_permuteRows_coxHigham_deltaA_no_sqrt_m_active_row_geometric_entry_growth_with_relative_error_rows_nonzero_nat
+      hm hn Astage A bstage b σ gammaTilde err xhat π Q Rhat DeltaAperm
+      Deltabperm hphi hgamma herr hrows hQ hR hfact hstage hA hb hExact
+      (by
+        intro i
+        simpa [theorem20_7_beta_permuteRows,
+          theorem20_7_initialWeightedRowMax_permuteRows] using hDeltab i)
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     row-sorting stage bounds with the printed
