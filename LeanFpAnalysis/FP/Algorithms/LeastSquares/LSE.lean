@@ -90732,6 +90732,152 @@ theorem
     ⟨x0, y, s, hfeas, hy, hred, hs, horth⟩
   exact ⟨hcond.1, hcond.2, x0, y, s, hfeas, hy, hred, hs, horth⟩
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8:
+    source-rank package tying the perturbed reduced-`AP` witness to the
+    source-residual KKT fallback bound.
+
+    The rank/KKT threshold preserves the perturbed (20.24) ranks, giving a
+    perturbed feasible base point, the perturbed LSE minimizer, the reduced
+    `AP` least-squares minimizer, and reduced residual orthogonality.  The same
+    perturbed minimizer is then used in the source-residual KKT direct/data
+    correction bound with the source lifted reduced-Gram `(AP)^+` candidate. -/
+theorem
+    IsLSEMinimizer.exists_rank_tolerant_sourceResidual_kkt_bound_and_perturbed_reduced_minimizer_orthogonal_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (hx : IsLSEMinimizer A b B d x)
+    (hBsrc : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxnorm : 0 < vecNorm2 x)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hBsrc hStack) :
+    ∃ APplus : Fin (p + q) → Fin (r + q) → ℝ,
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+          (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
+        rectMatMul B APplus =
+          (fun _i : Fin p => fun _j : Fin (r + q) => 0) ∧
+        ∃ hBpert : LSEFullRowRank (fun i j => B i j + DeltaB i j),
+        ∃ _hStackPert : LSEStackedFullColumnRank
+            (fun i j => A i j + DeltaA i j)
+            (fun i j => B i j + DeltaB i j),
+        ∃ (x0 y : Fin (p + q) → ℝ) (s : Fin (r + q) → ℝ),
+          LSEFeasible (fun i j => B i j + DeltaB i j)
+              (fun i => d i + Deltad i) x0 ∧
+          IsLSEMinimizer
+              (fun i j => A i j + DeltaA i j)
+              (fun i => b i + Deltab i)
+              (fun i j => B i j + DeltaB i j)
+              (fun i => d i + Deltad i) y ∧
+          IsLeastSquaresMinimizer
+              (theorem20_8AP (fun i j => A i j + DeltaA i j)
+                (fun i j => B i j + DeltaB i j) hBpert.rightInverse)
+              (fun i =>
+                b i + Deltab i -
+                  rectMatMulVec (fun i j => A i j + DeltaA i j) x0 i)
+              (fun j => y j - x0 j) ∧
+          s =
+              (fun i =>
+                b i + Deltab i -
+                  rectMatMulVec (fun i j => A i j + DeltaA i j) x0 i -
+                  rectMatMulVec
+                    (theorem20_8AP (fun i j => A i j + DeltaA i j)
+                      (fun i j => B i j + DeltaB i j) hBpert.rightInverse)
+                    (fun j => y j - x0 j) i) ∧
+          (∀ j : Fin (p + q),
+            ∑ i : Fin (r + q),
+              theorem20_8AP (fun i j => A i j + DeltaA i j)
+                  (fun i j => B i j + DeltaB i j) hBpert.rightInverse i j *
+                s i = 0) ∧
+          (vecNorm2
+                (fun j : Fin (p + q) =>
+                  rectMatMulVec (theorem20_8BAplus A B hBsrc.rightInverse APplus)
+                      (fun i : Fin p =>
+                        Deltad i - rectMatMulVec DeltaB y i) j +
+                    rectMatMulVec APplus
+                      (fun i : Fin (r + q) =>
+                        rectMatMulVec DeltaA y i - Deltab i) j) +
+              eps * theorem20_8ResidualAmplifier A B APplus
+                (theorem20_8BAplus A B hBsrc.rightInverse APplus) *
+                (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+              vecNorm2 x ≤
+            eps * theorem20_8FirstOrderRHS A b B d x
+                (lsResidualHigham A b x) APplus
+                (theorem20_8BAplus A B hBsrc.rightInverse APplus) +
+              eps *
+                theorem20_8KKTSourceResidualRatioCoupledBound hBsrc
+                  ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank
+                    A B).2 hStack) b x eps *
+                (complexMatrixOp2
+                    (realRectToCMatrix
+                      (theorem20_8BAplus A B hBsrc.rightInverse APplus)) *
+                    frobNormRect B +
+                  complexMatrixOp2 (realRectToCMatrix APplus) *
+                    frobNormRect A) := by
+  rcases GeneralizedQRFactorization.exists_of_fullRowRank_stackedFullColumnRank
+      (A := A) (B := B) hBsrc hStack with
+    ⟨h⟩
+  have hMP :
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+        (theorem20_8AP A B (undetAplusOfGramNonsingInv B))
+        h.liftedReducedGramAPplus :=
+    h.liftedReducedGramAPplus_rectMoorePenrosePseudoinverse_of_gram_projection
+      hBsrc hStack
+  have hnull :
+      rectMatMul B h.liftedReducedGramAPplus =
+        (fun _i : Fin p => fun _j : Fin (r + q) => 0) :=
+    h.liftedReducedGramAPplus_constraint_annihilates
+  rcases
+    theorem20_8_exists_perturbed_reduced_minimizer_orthogonal_with_ranks_of_maxRelativePerturbation_rank_kkt_smallnessThreshold
+      (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
+      (B := B) (DeltaB := DeltaB) (d := d) (Deltad := Deltad)
+      hBsrc hStack hApos hbpos hBpos hdpos hmax hsmall with
+    ⟨hBpert, hStackPert, x0, y, s, hfeas, hy, hred, hs, horth⟩
+  have hbound :
+      (vecNorm2
+            (fun j : Fin (p + q) =>
+              rectMatMulVec
+                  (theorem20_8BAplus A B hBsrc.rightInverse
+                    h.liftedReducedGramAPplus)
+                  (fun i : Fin p =>
+                    Deltad i - rectMatMulVec DeltaB y i) j +
+                rectMatMulVec h.liftedReducedGramAPplus
+                  (fun i : Fin (r + q) =>
+                    rectMatMulVec DeltaA y i - Deltab i) j) +
+          eps * theorem20_8ResidualAmplifier A B h.liftedReducedGramAPplus
+            (theorem20_8BAplus A B hBsrc.rightInverse
+              h.liftedReducedGramAPplus) *
+            (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+          vecNorm2 x ≤
+        eps * theorem20_8FirstOrderRHS A b B d x
+            (lsResidualHigham A b x) h.liftedReducedGramAPplus
+            (theorem20_8BAplus A B hBsrc.rightInverse
+              h.liftedReducedGramAPplus) +
+          eps *
+            theorem20_8KKTSourceResidualRatioCoupledBound hBsrc
+              ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank
+                A B).2 hStack) b x eps *
+            (complexMatrixOp2
+                (realRectToCMatrix
+                  (theorem20_8BAplus A B hBsrc.rightInverse
+                    h.liftedReducedGramAPplus)) *
+                frobNormRect B +
+              complexMatrixOp2
+                  (realRectToCMatrix h.liftedReducedGramAPplus) *
+                frobNormRect A) :=
+    h.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_eps_KKTSourceResidualRatioCoupledBound_sourceRightInverse_liftedReducedGram_sourceResidual_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+      hx hy hBsrc hStack hxnorm hApos hbpos hBpos hdpos hmax hsmall
+  exact
+    ⟨h.liftedReducedGramAPplus, hMP, hnull, hBpert, hStackPert, x0, y, s,
+      hfeas, hy, hred, hs, horth, hbound⟩
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10, exact perturbed-data
     GQR core for the same-constraint-right-hand-side branch.
 
