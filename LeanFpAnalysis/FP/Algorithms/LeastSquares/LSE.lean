@@ -1545,6 +1545,59 @@ theorem theorem20_7_activeRatioMax_fields_of_sqrtBalancedRowPolicy_abs_b_mono_na
       hm hn hnm A b σ hphi hrows hbdom hrowmax
   exact ⟨hAperm, hbperm, hwperm, hrowmax, hwmax⟩
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 row-policy support:
+    existential common-sort version of
+    `theorem20_7_activeRatioMax_fields_of_sqrtBalancedRowPolicy_abs_b_mono_nat`.
+
+The permutation is chosen from source row-max sorting and monotonicity of
+`|b|`.  For that permutation, callers only need to supply the explicit
+`sqrt(m)` active-suffix row-domination policy and source RHS domination to get
+the row-sorting, `|b|` sorting, weighted sorting, unweighted active-ratio, and
+weighted active-ratio fields used by the row-permuted Theorem 20.7 wrappers. -/
+theorem theorem20_7_exists_common_sorted_permuteRows_activeRatioMax_fields_of_sqrtBalancedRowPolicy_abs_b_mono_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hnm : n ≤ m)
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ) {phi : ℝ}
+    (hphi : 0 < phi)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hcompat :
+      ∀ i j : Fin m,
+        theorem20_7_initialRowMax hn A i ≤
+          theorem20_7_initialRowMax hn A j →
+        |b i| ≤ |b j|) :
+    ∃ σ : Fin m ≃ Fin m,
+      (∀ k : ℕ, ∀ hk : k < n, ∀ r : Fin m, k ≤ r.val →
+        theorem20_7_initialRowMax hn A
+            (σ ⟨k, lt_of_lt_of_le hk hnm⟩) ≤
+          Real.sqrt (m : ℝ) * theorem20_7_initialRowMax hn A (σ r)) →
+      (∀ i : Fin m,
+        |b i| ≤ phi * theorem20_7_initialRowMax hn A i) →
+      (∀ k : ℕ, ∀ hk : k < n, ∀ s : Fin m, k ≤ s.val →
+        theorem20_7_initialRowMax hn (fun r j => A (σ r) j) s ≤
+          theorem20_7_initialRowMax hn (fun r j => A (σ r) j)
+            ⟨k, lt_of_lt_of_le hk hnm⟩) ∧
+      (∀ k : ℕ, ∀ hk : k < n, ∀ s : Fin m, k ≤ s.val →
+        |(fun r => b (σ r)) s| ≤
+          |(fun r => b (σ r)) ⟨k, lt_of_lt_of_le hk hnm⟩|) ∧
+      (∀ k : ℕ, ∀ hk : k < n, ∀ s : Fin m, k ≤ s.val →
+        theorem20_7_initialWeightedRowMax hn
+            (fun r j => A (σ r) j) (fun r => b (σ r)) phi s ≤
+          theorem20_7_initialWeightedRowMax hn
+            (fun r j => A (σ r) j) (fun r => b (σ r)) phi
+              ⟨k, lt_of_lt_of_le hk hnm⟩) ∧
+      theorem20_7_activeInitialRowMaxRatioMax hm hn hnm
+          (fun r j => A (σ r) j) ≤ Real.sqrt (m : ℝ) ∧
+      theorem20_7_activeInitialWeightedRowMaxRatioMax hm hn hnm
+          (fun r j => A (σ r) j) (fun r => b (σ r)) phi ≤
+        Real.sqrt (m : ℝ) := by
+  rcases theorem20_7_exists_common_sorted_permuteRows_activeRatioMax_fields_of_abs_b_mono_initialRowMax_nat
+      hm hn hnm A b (le_of_lt hphi) hcompat with
+    ⟨σ, hσA, _, _, _, _, _, _⟩
+  refine ⟨σ, ?_⟩
+  intro hσsqrt hbdom
+  exact
+    theorem20_7_activeRatioMax_fields_of_sqrtBalancedRowPolicy_abs_b_mono_nat
+      hm hn hnm A b σ hphi hrows hσA hσsqrt hcompat hbdom
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     finite version of `max_i {α_i, β_i}`. -/
 noncomputable def theorem20_7_alphaBetaMax {m n : ℕ} (hm : 0 < m)
