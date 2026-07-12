@@ -7721,6 +7721,54 @@ def Theorem20_7RowwiseBackwardError.of_exact_perturbations {m n : ℕ}
   deltaA_bound := hDeltaA
   deltab_bound := hDeltab
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 certificate constructor:
+    use Cox--Higham's `sqrt(m)`-free QR matrix perturbation envelope for the
+    `Delta A` side of the row-wise backward-error certificate.
+
+The caller still supplies the exact perturbed least-squares optimality and the
+right-hand-side perturbation budget.  This constructor only composes the
+Chapter 19 Cox--Higham matrix-side result with the Chapter 20.7 certificate
+surface, using gamma `5 * gammaTilde`. -/
+def Theorem20_7RowwiseBackwardError.of_exact_perturbations_coxHigham_deltaA_no_sqrt_m
+    {m n : ℕ} {hn : 0 < n}
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ)
+    (phi gammaTilde : ℝ) (xhat : Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (Deltab : Fin m → ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i)
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi i)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    Theorem20_7RowwiseBackwardError hn A b Astage bstage phi
+      (5 * gammaTilde) xhat :=
+  Theorem20_7RowwiseBackwardError.of_exact_perturbations
+    DeltaA Deltab hExact
+    (by
+      have hA :=
+        theorem20_7_deltaAEntryBudget_of_coxHigham_stageRowMax_no_sqrt_m
+          hn Astage A π Q Rhat DeltaA gammaTilde hgamma hden hQ hR
+          hfact hstage
+      exact hA.2.2.2)
+    hDeltab
+
 /-- The exact least-squares minimizer component of a Theorem 20.7 row-wise
     backward-error certificate. -/
 theorem Theorem20_7RowwiseBackwardError.exactSolution {m n : ℕ}
