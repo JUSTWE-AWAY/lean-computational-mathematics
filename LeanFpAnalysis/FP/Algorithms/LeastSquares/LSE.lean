@@ -12,6 +12,7 @@ import Mathlib.Tactic.Ring
 import LeanFpAnalysis.FP.Algorithms.QR.GramSchmidtPolar
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6RowSpecific
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -693,6 +694,24 @@ theorem theorem20_7_packaged_original_space_sqrt_m_j_sq_of_reducedDiff_bound
   Wave18C.theorem19_6_packaged_original_space_printed_j_sq
     jbound Q Rhat AP DeltaA gammaTildeClass alpha rowMax
     hγ hα hrowMax hQ hfact hE_reduced i j
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    the Chapter 19 row-specific route's concrete pivot-row obstruction exposed
+    at the row-wise least-squares boundary.
+
+An entrywise per-step perturbation budget `c` is amplified by an exact
+Householder reflector into a pivot-row bound with the `sqrt(m)` factor.  This is
+the local Chapter 20.7-facing form of the reason the available per-step route
+does not by itself prove the printed Powell--Reid row-local envelope. -/
+theorem theorem20_7_pivot_row_entrywiseBudget_incurs_sqrt_m_of_ch19_row_specific_route
+    (m : ℕ) (p : Fin m) (v : Fin m → ℝ) (β c : ℝ) (w : Fin m → ℝ)
+    (hvprefix : ∀ i : Fin m, i.val < p.val → v i = 0)
+    (horth : IsOrthogonal m (householder m v β))
+    (hc : 0 ≤ c) (hw : ∀ i : Fin m, |w i| ≤ c) :
+    ∃ K : ℝ, K = Real.sqrt (m : ℝ) ∧
+      |matMulVec m (householder m v β) w p| ≤ K * c :=
+  Wave18D.pivotRow_entrywiseBudget_incurs_sqrt_m
+    m p v β c w hvprefix horth hc hw
 
 /-- Source-shaped nonzero-row hypotheses discharge both denominator
     positivity side conditions used by the Theorem 20.7 row-growth bridges. -/
