@@ -101581,6 +101581,70 @@ theorem theorem20_10_constructed_householder_returned_xhat_spec
         fp A B b d hp hq hB hStack hu)
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10(b):
+    transformed-tail identity for the named constructed rounded Householder
+    returned vector.
+
+    The full named-vector spec packages both the constructed returned-vector
+    route and the computed-`Bᵀ` component route.  This lemma extracts the
+    implementation-facing equality from the constructed route: for the
+    constructed rounded `Bᵀ`/reversed-`AQ2` GQR record, the named vector is
+    exactly `theorem20_10_gqr_xhat_of_transformed_tail`. -/
+theorem theorem20_10_constructed_householder_returned_xhat_eq_transformed_tail_of_source_ranks_unit_roundoff_smallnessThreshold_composed_conservative_gamma
+    {r p q : ℕ} (fp : FPModel)
+    (A : Fin (r + q) → Fin (p + q) → ℝ)
+    (B : Fin p → Fin (p + q) → ℝ)
+    (b : Fin (r + q) → ℝ) (d : Fin p → ℝ)
+    (hp : 0 < p) (hq : 0 < q)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hu :
+      fp.u <
+        theorem20_10_householder_componentUnitRoundoffSmallnessThreshold hB hStack) :
+    let Qb : Fin (p + q) → Fin (p + q) → ℝ :=
+      fl_householderQRPanel_Q fp (p + q) p (finiteTranspose B)
+    let Rb : Fin (p + q) → Fin p → ℝ :=
+      fl_householderQRPanel_R fp (p + q) p (finiteTranspose B)
+    let S : Fin p → Fin p → ℝ :=
+      matTranspose (fun i : Fin p => fun j : Fin p =>
+        Rb (Fin.castAdd q i) j)
+    let beta : Fin q → ℝ :=
+      theorem20_10_householder_reversed_AQ2_rhs_tail fp A Qb b
+    ∃ DeltaA0 : Fin (r + q) → Fin (p + q) → ℝ,
+    ∃ DeltaB0 : Fin p → Fin (p + q) → ℝ,
+    ∃ Deltab0 : Fin (r + q) → ℝ,
+      (∀ i j,
+        B i j + DeltaB0 i j =
+          matMulRect (p + q) (p + q) p Qb Rb j i) ∧
+      frobNormRect DeltaA0 ≤
+        theorem20_10_householder_gammaA fp r p q * frobNormRect A ∧
+      frobNormRect DeltaB0 ≤
+        theorem20_10_householder_gammaB fp r p q * frobNormRect B ∧
+      vecNorm2 Deltab0 ≤
+        theorem20_10_householder_rhs_conservative_gamma fp r p q *
+          vecNorm2 b ∧
+      ∃ hpert : GeneralizedQRFactorization r p q
+          (fun i j => A i j + DeltaA0 i j)
+          (fun i j => B i j + DeltaB0 i j),
+        hpert.Q = Qb ∧ hpert.S = S ∧
+        (∀ j : Fin q,
+          matMulVec (r + q) (matTranspose hpert.U)
+              (fun k => b k + Deltab0 k) (Fin.natAdd r j) =
+            beta j) ∧
+        theorem20_10_constructed_householder_returned_xhat
+            fp A B b d hp hq hB hStack hu =
+          theorem20_10_gqr_xhat_of_transformed_tail fp hpert beta d := by
+  have hspec :=
+    theorem20_10_constructed_householder_returned_xhat_spec
+      fp A B b d hp hq hB hStack hu
+  dsimp [Theorem20_10ConstructedHouseholderReturnedVectorPartBRoute] at hspec
+  rcases hspec.1 with
+    ⟨DeltaA0, DeltaB0, Deltab0, hDeltaBrep, hDeltaA0, hDeltaB0,
+      hDeltab0, hpert, hQeq, hSeq, htail, hxhat, _hrest⟩
+  exact
+    ⟨DeltaA0, DeltaB0, Deltab0, hDeltaBrep, hDeltaA0, hDeltaB0,
+      hDeltab0, hpert, hQeq, hSeq, htail, hxhat⟩
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10(b):
     certificate specification of the named constructed returned vector.
 
 The chosen proof-level returned vector satisfies the constructed rounded
