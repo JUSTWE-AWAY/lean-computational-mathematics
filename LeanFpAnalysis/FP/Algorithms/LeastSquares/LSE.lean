@@ -7395,6 +7395,18 @@ theorem theorem20_7_sourceColumnFactor_nonneg {n : ℕ} (j : Fin n) :
   dsimp [theorem20_7_sourceColumnFactor]
   exact sq_nonneg _
 
+/-- The zero-based Cox--Higham column square is bounded by the one-based
+    source column factor used in Higham Theorem 20.7. -/
+theorem theorem20_7_zeroBasedColumnSq_le_sourceColumnFactor {n : ℕ}
+    (j : Fin n) :
+    (j.val : ℝ) ^ 2 ≤ theorem20_7_sourceColumnFactor j := by
+  dsimp [theorem20_7_sourceColumnFactor]
+  have hj0 : 0 ≤ (j.val : ℝ) := by
+    exact_mod_cast Nat.zero_le j.val
+  have hjle : (j.val : ℝ) ≤ ((j.val + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.le_succ j.val
+  exact pow_le_pow_left₀ hj0 hjle 2
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     source dimension factor `n^2` in the perturbation bound for `Delta b_i`. -/
 noncomputable def theorem20_7_sourceDimensionFactor (n : ℕ) : ℝ :=
@@ -7419,6 +7431,92 @@ noncomputable def theorem20_7_deltaAEntryBudget {n : ℕ}
 noncomputable def theorem20_7_deltaBEntryBudget
     (n : ℕ) (gammaTilde beta weightedScale : ℝ) : ℝ :=
   theorem20_7_sourceDimensionFactor n * gammaTilde * beta * weightedScale
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    Cox--Higham's `sqrt(m)`-free matrix perturbation envelope, converted to
+    the Chapter 20.7 `Delta A` entry-budget surface.
+
+The imported Chapter 19 theorem uses the forward row-growth scale
+`stageRowMax_i`; this bridge rewrites it as the source ratio
+`alpha_i = stageRowMax_i / initialRowMax_i` times the initial source row scale.
+The gamma parameter is correspondingly `5 * gammaTilde`, matching the imported
+`j^2 * (5 * gammaTilde)` Cox--Higham conclusion. -/
+theorem theorem20_7_deltaAEntryBudget_of_coxHigham_stageRowMax_no_sqrt_m
+    {m n : ℕ} (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (gammaTilde : ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i) :
+    IsOrthogonal m Q ∧
+    IsUpperTrapezoidal m n Rhat ∧
+    (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j) ∧
+    (∀ i j, |DeltaA i j| ≤
+      theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+        (theorem20_7_alpha hn Astage A i)
+        (theorem20_7_initialRowMax hn A i) j) := by
+  have hqr :=
+    theorem20_7_coxHigham_rowwise_elementwise_backward_error_no_sqrt_m
+      A π Q Rhat DeltaA
+      (fun i => theorem20_7_stageRowMax hn Astage i) gammaTilde hgamma
+      (fun i => theorem20_7_stageRowMax_nonneg hn Astage i)
+      hQ hR hfact hstage
+  refine ⟨hqr.1, hqr.2.1, hqr.2.2.1, ?_⟩
+  intro i j
+  have hraw :
+      |DeltaA i j| ≤
+        (j.val : ℝ) ^ 2 * (5 * gammaTilde) *
+          theorem20_7_stageRowMax hn Astage i :=
+    hqr.2.2.2 i j
+  have hcoeff_nonneg :
+      0 ≤ (5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i :=
+    mul_nonneg (mul_nonneg (by norm_num) hgamma)
+      (theorem20_7_stageRowMax_nonneg hn Astage i)
+  have hcolBudget :
+      (j.val : ℝ) ^ 2 *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) ≤
+        theorem20_7_sourceColumnFactor j *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) :=
+    mul_le_mul_of_nonneg_right
+      (theorem20_7_zeroBasedColumnSq_le_sourceColumnFactor j) hcoeff_nonneg
+  have hratio :
+      theorem20_7_alpha hn Astage A i *
+          theorem20_7_initialRowMax hn A i =
+        theorem20_7_stageRowMax hn Astage i := by
+    dsimp [theorem20_7_alpha]
+    exact div_mul_cancel₀ _ (ne_of_gt (hden i))
+  have hbudget_eq :
+      theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j =
+        theorem20_7_sourceColumnFactor j *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) := by
+    dsimp [theorem20_7_deltaAEntryBudget]
+    rw [← hratio]
+    ring
+  calc
+    |DeltaA i j|
+        ≤ (j.val : ℝ) ^ 2 * (5 * gammaTilde) *
+            theorem20_7_stageRowMax hn Astage i := hraw
+    _ = (j.val : ℝ) ^ 2 *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) := by ring
+    _ ≤ theorem20_7_sourceColumnFactor j *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) :=
+        hcolBudget
+    _ = theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j := by
+        rw [hbudget_eq]
 
 /-- Monotonicity of the Theorem 20.7 `Delta A` entry budget in the row ratio
     `alpha`. -/
