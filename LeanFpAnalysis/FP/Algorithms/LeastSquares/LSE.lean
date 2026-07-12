@@ -13,6 +13,7 @@ import LeanFpAnalysis.FP.Algorithms.QR.GramSchmidtPolar
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6RowSpecific
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6CoxHigham
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -712,6 +713,39 @@ theorem theorem20_7_pivot_row_entrywiseBudget_incurs_sqrt_m_of_ch19_row_specific
       |matMulVec m (householder m v β) w p| ≤ K * c :=
   Wave18D.pivotRow_entrywiseBudget_incurs_sqrt_m
     m p v β c w hvprefix horth hc hw
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    Cox--Higham's row-wise elementwise column-pivoted Householder QR backward
+    error, exposed at the weighted least-squares boundary.
+
+Unlike the earlier original-space transfer wrappers, this Chapter 19.6 route
+keeps the forward row-growth scale `alpha_i` and gives the printed `j^2`
+row-wise envelope without an ambient `sqrt(m)` factor.  The hard QR hypotheses
+remain explicit in the imported theorem: the factored perturbation identity,
+nonnegative row-growth scales, and the Cox--Higham stage-sum bound. -/
+theorem theorem20_7_coxHigham_rowwise_elementwise_backward_error_no_sqrt_m
+    {m n : ℕ} (A : Fin m → Fin n → ℝ) (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ)
+    (alpha : Fin m → ℝ) (gammaTilde : ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (halpha : ∀ i, 0 ≤ alpha i)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * alpha i) :
+    IsOrthogonal m Q ∧
+    IsUpperTrapezoidal m n Rhat ∧
+    (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j) ∧
+    (∀ i j, |DeltaA i j| ≤
+      (j.val : ℝ) ^ 2 * (5 * gammaTilde) * alpha i) :=
+  Wave19.H19_Theorem19_6_rowwise_elementwise_backward_error
+    A π Q Rhat DeltaA alpha gammaTilde hgamma halpha hQ hR hfact hstage
 
 /-- Source-shaped nonzero-row hypotheses discharge both denominator
     positivity side conditions used by the Theorem 20.7 row-growth bridges. -/
@@ -7361,6 +7395,18 @@ theorem theorem20_7_sourceColumnFactor_nonneg {n : ℕ} (j : Fin n) :
   dsimp [theorem20_7_sourceColumnFactor]
   exact sq_nonneg _
 
+/-- The zero-based Cox--Higham column square is bounded by the one-based
+    source column factor used in Higham Theorem 20.7. -/
+theorem theorem20_7_zeroBasedColumnSq_le_sourceColumnFactor {n : ℕ}
+    (j : Fin n) :
+    (j.val : ℝ) ^ 2 ≤ theorem20_7_sourceColumnFactor j := by
+  dsimp [theorem20_7_sourceColumnFactor]
+  have hj0 : 0 ≤ (j.val : ℝ) := by
+    exact_mod_cast Nat.zero_le j.val
+  have hjle : (j.val : ℝ) ≤ ((j.val + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.le_succ j.val
+  exact pow_le_pow_left₀ hj0 hjle 2
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     source dimension factor `n^2` in the perturbation bound for `Delta b_i`. -/
 noncomputable def theorem20_7_sourceDimensionFactor (n : ℕ) : ℝ :=
@@ -7385,6 +7431,92 @@ noncomputable def theorem20_7_deltaAEntryBudget {n : ℕ}
 noncomputable def theorem20_7_deltaBEntryBudget
     (n : ℕ) (gammaTilde beta weightedScale : ℝ) : ℝ :=
   theorem20_7_sourceDimensionFactor n * gammaTilde * beta * weightedScale
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    Cox--Higham's `sqrt(m)`-free matrix perturbation envelope, converted to
+    the Chapter 20.7 `Delta A` entry-budget surface.
+
+The imported Chapter 19 theorem uses the forward row-growth scale
+`stageRowMax_i`; this bridge rewrites it as the source ratio
+`alpha_i = stageRowMax_i / initialRowMax_i` times the initial source row scale.
+The gamma parameter is correspondingly `5 * gammaTilde`, matching the imported
+`j^2 * (5 * gammaTilde)` Cox--Higham conclusion. -/
+theorem theorem20_7_deltaAEntryBudget_of_coxHigham_stageRowMax_no_sqrt_m
+    {m n : ℕ} (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (gammaTilde : ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i) :
+    IsOrthogonal m Q ∧
+    IsUpperTrapezoidal m n Rhat ∧
+    (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j) ∧
+    (∀ i j, |DeltaA i j| ≤
+      theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+        (theorem20_7_alpha hn Astage A i)
+        (theorem20_7_initialRowMax hn A i) j) := by
+  have hqr :=
+    theorem20_7_coxHigham_rowwise_elementwise_backward_error_no_sqrt_m
+      A π Q Rhat DeltaA
+      (fun i => theorem20_7_stageRowMax hn Astage i) gammaTilde hgamma
+      (fun i => theorem20_7_stageRowMax_nonneg hn Astage i)
+      hQ hR hfact hstage
+  refine ⟨hqr.1, hqr.2.1, hqr.2.2.1, ?_⟩
+  intro i j
+  have hraw :
+      |DeltaA i j| ≤
+        (j.val : ℝ) ^ 2 * (5 * gammaTilde) *
+          theorem20_7_stageRowMax hn Astage i :=
+    hqr.2.2.2 i j
+  have hcoeff_nonneg :
+      0 ≤ (5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i :=
+    mul_nonneg (mul_nonneg (by norm_num) hgamma)
+      (theorem20_7_stageRowMax_nonneg hn Astage i)
+  have hcolBudget :
+      (j.val : ℝ) ^ 2 *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) ≤
+        theorem20_7_sourceColumnFactor j *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) :=
+    mul_le_mul_of_nonneg_right
+      (theorem20_7_zeroBasedColumnSq_le_sourceColumnFactor j) hcoeff_nonneg
+  have hratio :
+      theorem20_7_alpha hn Astage A i *
+          theorem20_7_initialRowMax hn A i =
+        theorem20_7_stageRowMax hn Astage i := by
+    dsimp [theorem20_7_alpha]
+    exact div_mul_cancel₀ _ (ne_of_gt (hden i))
+  have hbudget_eq :
+      theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j =
+        theorem20_7_sourceColumnFactor j *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) := by
+    dsimp [theorem20_7_deltaAEntryBudget]
+    rw [← hratio]
+    ring
+  calc
+    |DeltaA i j|
+        ≤ (j.val : ℝ) ^ 2 * (5 * gammaTilde) *
+            theorem20_7_stageRowMax hn Astage i := hraw
+    _ = (j.val : ℝ) ^ 2 *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) := by ring
+    _ ≤ theorem20_7_sourceColumnFactor j *
+          ((5 * gammaTilde) * theorem20_7_stageRowMax hn Astage i) :=
+        hcolBudget
+    _ = theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+          (theorem20_7_alpha hn Astage A i)
+          (theorem20_7_initialRowMax hn A i) j := by
+        rw [hbudget_eq]
 
 /-- Monotonicity of the Theorem 20.7 `Delta A` entry budget in the row ratio
     `alpha`. -/
@@ -7589,6 +7721,54 @@ def Theorem20_7RowwiseBackwardError.of_exact_perturbations {m n : ℕ}
   deltaA_bound := hDeltaA
   deltab_bound := hDeltab
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 certificate constructor:
+    use Cox--Higham's `sqrt(m)`-free QR matrix perturbation envelope for the
+    `Delta A` side of the row-wise backward-error certificate.
+
+The caller still supplies the exact perturbed least-squares optimality and the
+right-hand-side perturbation budget.  This constructor only composes the
+Chapter 19 Cox--Higham matrix-side result with the Chapter 20.7 certificate
+surface, using gamma `5 * gammaTilde`. -/
+def Theorem20_7RowwiseBackwardError.of_exact_perturbations_coxHigham_deltaA_no_sqrt_m
+    {m n : ℕ} {hn : 0 < n}
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ)
+    (phi gammaTilde : ℝ) (xhat : Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (Deltab : Fin m → ℝ)
+    (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i)
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi i)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    Theorem20_7RowwiseBackwardError hn A b Astage bstage phi
+      (5 * gammaTilde) xhat :=
+  Theorem20_7RowwiseBackwardError.of_exact_perturbations
+    DeltaA Deltab hExact
+    (by
+      have hA :=
+        theorem20_7_deltaAEntryBudget_of_coxHigham_stageRowMax_no_sqrt_m
+          hn Astage A π Q Rhat DeltaA gammaTilde hgamma hden hQ hR
+          hfact hstage
+      exact hA.2.2.2)
+    hDeltab
+
 /-- The exact least-squares minimizer component of a Theorem 20.7 row-wise
     backward-error certificate. -/
 theorem Theorem20_7RowwiseBackwardError.exactSolution {m n : ℕ}
@@ -7786,6 +7966,199 @@ theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_al
   simpa [hcert, Theorem20_7RowwiseBackwardError.of_exact_perturbations] using
     Theorem20_7RowwiseBackwardError.uniform_bounds_of_alphaBetaMax_le
       hm hn A b Astage bstage phi gammaTilde xhat hphi hgamma hmax hcert
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
+    certificate-free uniform-budget handoff using Cox--Higham's `sqrt(m)`-free
+    `Delta A` perturbation envelope.
+
+This composes the Cox--Higham matrix-side certificate constructor with the
+existing finite `max_i {alpha_i, beta_i}` reduction.  The caller still provides
+the exact perturbed least-squares minimizer, the right-hand-side perturbation
+budget at gamma `5 * gammaTilde`, and the scalar `alphaBetaMax <= C` bound. -/
+theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_coxHigham_deltaA_no_sqrt_m_alphaBetaMax_le
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ)
+    (phi gammaTilde : ℝ) (xhat : Fin n → ℝ) {C : ℝ}
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (Deltab : Fin m → ℝ)
+    (hphi : 0 ≤ phi) (hgamma : 0 ≤ gammaTilde)
+    (hden : ∀ i : Fin m, 0 < theorem20_7_initialRowMax hn A i)
+    (hmax : theorem20_7_alphaBetaMax hm hn Astage A bstage b phi ≤ C)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i)
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi i)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaA i j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde) C
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde) C
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  have hgamma5 : 0 ≤ 5 * gammaTilde :=
+    mul_nonneg (by norm_num) hgamma
+  let hcert :
+      Theorem20_7RowwiseBackwardError hn A b Astage bstage phi
+        (5 * gammaTilde) xhat :=
+    Theorem20_7RowwiseBackwardError.of_exact_perturbations_coxHigham_deltaA_no_sqrt_m
+      Astage A bstage b phi gammaTilde xhat π Q Rhat DeltaA Deltab
+      hgamma hden hQ hR hfact hstage hExact hDeltab
+  simpa [hcert,
+    Theorem20_7RowwiseBackwardError.of_exact_perturbations_coxHigham_deltaA_no_sqrt_m]
+    using
+      Theorem20_7RowwiseBackwardError.uniform_bounds_of_alphaBetaMax_le
+        hm hn A b Astage bstage phi (5 * gammaTilde) xhat
+        hphi hgamma5 hmax hcert
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
+    Cox--Higham `Delta A` plus active-row geometric growth gives the uniform
+    active-row perturbation budgets without an explicit `alphaBetaMax`
+    hypothesis.
+
+This wrapper discharges the finite `max_i {alpha_i, beta_i}` premise from the
+source-shaped nonzero-row and positive-`phi` assumptions, then uses the
+`sqrt(m)`-free Cox--Higham matrix-side perturbation bridge.  The caller still
+supplies the exact perturbed least-squares minimizer and the concrete
+right-hand-side perturbation budget. -/
+theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_coxHigham_deltaA_no_sqrt_m_active_row_geometric_entry_growth_rows_nonzero_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ) {phi : ℝ}
+    (gammaTilde : ℝ) (xhat : Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (Deltab : Fin m → ℝ)
+    (hphi : 0 < phi) (hgamma : 0 ≤ gammaTilde)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i)
+    (hA : ∀ i : Fin m, ∀ k : ℕ, k < n → ∀ j : Fin n,
+      |Astage k i j| ≤
+        H19.Theorem19_6.active_row_growth_factor m ^ k *
+          theorem20_7_initialRowMax hn A i)
+    (hb : ∀ i : Fin m, ∀ k : ℕ, k < n →
+      |bstage k i| ≤
+        H19.Theorem19_6.active_row_growth_factor m ^ k *
+          theorem20_7_initialWeightedRowMax hn A b phi i)
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi i)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaA i j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1))
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1))
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  have hden := theorem20_7_denominators_pos_of_rows_nonzero hn A b hphi hrows
+  exact
+    Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_coxHigham_deltaA_no_sqrt_m_alphaBetaMax_le
+      hm hn Astage A bstage b phi gammaTilde xhat π Q Rhat DeltaA
+      Deltab (le_of_lt hphi) hgamma hden.1
+      (theorem20_7_alphaBetaMax_le_of_active_row_geometric_entry_growth_rows_nonzero_nat
+        hm hn Astage A bstage b hphi hrows hA hb)
+      hQ hR hfact hstage hExact hDeltab
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
+    Cox--Higham `Delta A` plus active-row accumulated-error growth gives the
+    uniform active-row perturbation budgets without an explicit `alphaBetaMax`
+    hypothesis. -/
+theorem Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_coxHigham_deltaA_no_sqrt_m_active_row_geometric_entry_growth_with_relative_error_rows_nonzero_nat
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Astage : ℕ → Fin m → Fin n → ℝ) (A : Fin m → Fin n → ℝ)
+    (bstage : ℕ → Fin m → ℝ) (b : Fin m → ℝ) {phi : ℝ}
+    (gammaTilde err : ℝ) (xhat : Fin n → ℝ)
+    (π : Equiv.Perm (Fin n))
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (DeltaA : Fin m → Fin n → ℝ) (Deltab : Fin m → ℝ)
+    (hphi : 0 < phi) (hgamma : 0 ≤ gammaTilde) (herr : 0 ≤ err)
+    (hrows : ∀ i : Fin m, ∃ j : Fin n, A i j ≠ 0)
+    (hQ : IsOrthogonal m Q)
+    (hR : IsUpperTrapezoidal m n Rhat)
+    (hfact : ∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+      matMulRect m m n Q Rhat i j)
+    (hstage : ∀ (i : Fin m) (j : Fin n),
+      |DeltaA i j| ≤
+        (∑ s ∈ Finset.range j.val, (1 + 4 * ((s : ℝ) + 1))) *
+          gammaTilde * theorem20_7_stageRowMax hn Astage i)
+    (hA : ∀ i : Fin m, ∀ k : ℕ, k < n → ∀ j : Fin n,
+      |Astage k i j| ≤
+        (H19.Theorem19_6.active_row_growth_factor m ^ k + err) *
+          theorem20_7_initialRowMax hn A i)
+    (hb : ∀ i : Fin m, ∀ k : ℕ, k < n →
+      |bstage k i| ≤
+        (H19.Theorem19_6.active_row_growth_factor m ^ k + err) *
+          theorem20_7_initialWeightedRowMax hn A b phi i)
+    (hExact :
+      IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat)
+    (hDeltab :
+      ∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (theorem20_7_beta hn Astage A bstage b phi i)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) :
+    IsLeastSquaresMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i) xhat ∧
+      (∀ i : Fin m, ∀ j : Fin n,
+        |DeltaA i j| ≤
+          theorem20_7_deltaAEntryBudget (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1) + err)
+            (theorem20_7_initialRowMax hn A i) j) ∧
+      (∀ i : Fin m,
+        |Deltab i| ≤
+          theorem20_7_deltaBEntryBudget n (5 * gammaTilde)
+            (H19.Theorem19_6.active_row_growth_factor m ^ (n - 1) + err)
+            (theorem20_7_initialWeightedRowMax hn A b phi i)) := by
+  have hden := theorem20_7_denominators_pos_of_rows_nonzero hn A b hphi hrows
+  exact
+    Theorem20_7RowwiseBackwardError.uniform_bounds_of_exact_perturbations_coxHigham_deltaA_no_sqrt_m_alphaBetaMax_le
+      hm hn Astage A bstage b phi gammaTilde xhat π Q Rhat DeltaA
+      Deltab (le_of_lt hphi) hgamma hden.1
+      (theorem20_7_alphaBetaMax_le_of_active_row_geometric_entry_growth_with_relative_error_rows_nonzero_nat
+        hm hn Astage A bstage b err hphi herr hrows hA hb)
+      hQ hR hfact hstage hExact hDeltab
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.7 support:
     row-sorting stage bounds with the printed
@@ -87928,6 +88301,204 @@ theorem
   refine ⟨y, ⟨hy, ?_⟩, ?_⟩
   · refine ⟨h.liftedReducedGramAPplus, hMP, hnull, ?_⟩
     intro hy_norm hgapScaleAP hgapScaleCorr hgapScale
+    simpa using
+      h.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_additiveScaledResidualGap_radius_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_additive_scaled_of_minimizers
+        A DeltaA b Deltab hB DeltaB d Deltad x y hApos hbpos hBpos hdpos
+        hxpos hy_norm hmax hStack hx hy hgapScaleAP hgapScaleCorr hgapScale
+  · intro z hz
+    exact hyuniq z hz.1
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    supplied-GQR one-threshold additive-scaled residual-gap
+    solution-difference route.
+
+    This is the explicit-factor version of the source-rank additive-scaled
+    wrapper: the conclusion uses the supplied GQR record's concrete lifted
+    reduced-Gram candidate `h.liftedReducedGramAPplus` instead of returning an
+    existential `(AP)^+`. -/
+theorem
+    GeneralizedQRFactorization.exists_unique_perturbed_lse_minimizer_and_solution_difference_bound_liftedReducedGram_BAplus_residual_gap_additive_scaled_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (h : GeneralizedQRFactorization r p q A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxpos : 0 < vecNorm2 x)
+    {eps gapAP gapCorr : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    ∃! y : Fin (p + q) → ℝ,
+      IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j)
+          (fun i => d i + Deltad i) y ∧
+        (vecNorm2 y ≤ vecNorm2 x →
+          (complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+              (complexMatrixOp2
+                  (realRectToCMatrix
+                    (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) *
+                vecNorm2 (fun j : Fin (p + q) => y j - x j)) ≤
+            gapAP) →
+          (complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+              ((theorem20_8KappaB A h.liftedReducedGramAPplus *
+                    (complexMatrixOp2
+                        (realRectToCMatrix
+                          (rectMatMul A (undetAplusOfGramNonsingInv B))) *
+                      (eps * vecNorm2 d + (eps * frobNormRect B) *
+                        vecNorm2 y)) +
+                  complexMatrixOp2
+                      (realRectToCMatrix
+                        (rectMatMul A
+                          (theorem20_8BAplus A B
+                            (undetAplusOfGramNonsingInv B)
+                            h.liftedReducedGramAPplus))) *
+                    (eps * vecNorm2 d + (eps * frobNormRect B) *
+                      vecNorm2 y)) +
+                (eps * frobNormRect A) * vecNorm2 y +
+                eps * vecNorm2 b) ≤
+            gapCorr) →
+          (gapAP + gapCorr ≤
+            eps * theorem20_8ResidualAmplifier A B h.liftedReducedGramAPplus
+                (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                  h.liftedReducedGramAPplus) *
+              (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) →
+          let APplus := h.liftedReducedGramAPplus
+          let BAplus :=
+            theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+          vecNorm2 (fun j : Fin (p + q) => y j - x j) / vecNorm2 x ≤
+            eps *
+                theorem20_8FirstOrderRHS A b B d x
+                  (lsResidualHigham A b x) APplus BAplus +
+              eps ^ 2 *
+                theorem20_8FirstOrderRHS A b B d x
+                  (lsResidualHigham A b x) APplus BAplus *
+                (complexMatrixOp2 (realRectToCMatrix BAplus) *
+                    frobNormRect B +
+                  complexMatrixOp2 (realRectToCMatrix APplus) *
+                    frobNormRect A)) := by
+  rcases
+    theorem20_8_rank_kkt_smallness_conditions_of_eps_lt_threshold
+      hB hStack hApos hBpos hsmall with
+    ⟨hBsmall, hStackSmall, _hKKTsmall⟩
+  rcases theorem20_8_exists_unique_perturbed_lse_minimizer_of_maxRelativePerturbation_lt_margins
+      (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
+      (B := B) (DeltaB := DeltaB) (d := d) (Deltad := Deltad)
+      hB hStack hApos hbpos hBpos hdpos hmax hBsmall hStackSmall with
+    ⟨y, hy, hyuniq⟩
+  refine ⟨y, ⟨hy, ?_⟩, ?_⟩
+  · intro hy_norm hgapScaleAP hgapScaleCorr hgapScale
+    simpa using
+      h.theorem20_8_solution_difference_relative_le_firstOrderRHS_plus_eps_sq_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_additive_scaled_of_minimizers
+        A DeltaA b Deltab hB DeltaB d Deltad x y hApos hbpos hBpos hdpos
+        hxpos hy_norm hmax hStack hx hy hgapScaleAP hgapScaleCorr hgapScale
+  · intro z hz
+    exact hyuniq z hz.1
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 support:
+    supplied-GQR one-threshold additive-scaled residual-gap direct/data
+    correction route.
+
+    This is the explicit-factor direct/data companion of
+    `...residual_gap_additive_scaled_of_maxRelativePerturbation...`: the
+    concrete lifted reduced-Gram candidate is fixed by the supplied GQR record,
+    while the additive-scaled residual-gap scalar premises remain visible. -/
+theorem
+    GeneralizedQRFactorization.exists_unique_perturbed_lse_minimizer_and_direct_data_correction_bound_liftedReducedGram_BAplus_residual_gap_additive_scaled_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (h : GeneralizedQRFactorization r p q A B)
+    (hx : IsLSEMinimizer A b B d x)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxpos : 0 < vecNorm2 x)
+    {eps gapAP gapCorr : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hB hStack) :
+    ∃! y : Fin (p + q) → ℝ,
+      IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j)
+          (fun i => d i + Deltad i) y ∧
+        (vecNorm2 y ≤ vecNorm2 x →
+          (complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+              (complexMatrixOp2
+                  (realRectToCMatrix
+                    (theorem20_8AP A B (undetAplusOfGramNonsingInv B))) *
+                vecNorm2 (fun j : Fin (p + q) => y j - x j)) ≤
+            gapAP) →
+          (complexMatrixOp2 (realRectToCMatrix h.liftedReducedGramAPplus) *
+              ((theorem20_8KappaB A h.liftedReducedGramAPplus *
+                    (complexMatrixOp2
+                        (realRectToCMatrix
+                          (rectMatMul A (undetAplusOfGramNonsingInv B))) *
+                      (eps * vecNorm2 d + (eps * frobNormRect B) *
+                        vecNorm2 y)) +
+                  complexMatrixOp2
+                      (realRectToCMatrix
+                        (rectMatMul A
+                          (theorem20_8BAplus A B
+                            (undetAplusOfGramNonsingInv B)
+                            h.liftedReducedGramAPplus))) *
+                    (eps * vecNorm2 d + (eps * frobNormRect B) *
+                      vecNorm2 y)) +
+                (eps * frobNormRect A) * vecNorm2 y +
+                eps * vecNorm2 b) ≤
+            gapCorr) →
+          (gapAP + gapCorr ≤
+            eps * theorem20_8ResidualAmplifier A B h.liftedReducedGramAPplus
+                (theorem20_8BAplus A B (undetAplusOfGramNonsingInv B)
+                  h.liftedReducedGramAPplus) *
+              (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) →
+          let APplus := h.liftedReducedGramAPplus
+          let BAplus :=
+            theorem20_8BAplus A B (undetAplusOfGramNonsingInv B) APplus
+          let firstOrder :=
+            theorem20_8FirstOrderRHS A b B d x
+              (lsResidualHigham A b x) APplus BAplus
+          let dataCoeff :=
+            complexMatrixOp2 (realRectToCMatrix BAplus) * frobNormRect B +
+              complexMatrixOp2 (realRectToCMatrix APplus) * frobNormRect A
+          let solutionRadius := eps * firstOrder + eps ^ 2 * firstOrder * dataCoeff
+          (vecNorm2
+                (fun j : Fin (p + q) =>
+                  rectMatMulVec BAplus
+                      (fun i : Fin p =>
+                        Deltad i - rectMatMulVec DeltaB y i) j +
+                    rectMatMulVec APplus
+                      (fun i : Fin (r + q) =>
+                        rectMatMulVec DeltaA y i - Deltab i) j) +
+              eps * theorem20_8ResidualAmplifier A B APplus BAplus *
+                (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+              vecNorm2 x ≤
+            eps * firstOrder + eps * solutionRadius * dataCoeff) := by
+  rcases
+    theorem20_8_rank_kkt_smallness_conditions_of_eps_lt_threshold
+      hB hStack hApos hBpos hsmall with
+    ⟨hBsmall, hStackSmall, _hKKTsmall⟩
+  rcases theorem20_8_exists_unique_perturbed_lse_minimizer_of_maxRelativePerturbation_lt_margins
+      (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
+      (B := B) (DeltaB := DeltaB) (d := d) (Deltad := Deltad)
+      hB hStack hApos hbpos hBpos hdpos hmax hBsmall hStackSmall with
+    ⟨y, hy, hyuniq⟩
+  refine ⟨y, ⟨hy, ?_⟩, ?_⟩
+  · intro hy_norm hgapScaleAP hgapScaleCorr hgapScale
     simpa using
       h.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_additiveScaledResidualGap_radius_coefficient_of_liftedReducedGram_sourceKappaB_gramProjection_BAplus_residual_gap_additive_scaled_of_minimizers
         A DeltaA b Deltab hB DeltaB d Deltad x y hApos hbpos hBpos hdpos
