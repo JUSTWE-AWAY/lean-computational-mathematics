@@ -11,6 +11,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import LeanFpAnalysis.FP.Algorithms.QR.GramSchmidtPolar
 import LeanFpAnalysis.FP.Algorithms.QR.Higham19
+import LeanFpAnalysis.FP.Algorithms.QR.Higham19Thm6ElementwisePackaged
 import LeanFpAnalysis.FP.Algorithms.LeastSquares.LSQRSolve
 import LeanFpAnalysis.FP.Algorithms.Underdetermined.UnderdeterminedSpec
 
@@ -641,6 +642,57 @@ theorem theorem20_7_initialRowMax_sorted_not_imp_sqrt_row_domination_two_by_one 
       nlinarith [Real.sq_sqrt (show 0 ≤ (2 : ℝ) by norm_num),
         Real.sqrt_nonneg (2 : ℝ)]
     linarith
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    Chapter 19's packaged original-space pivoted Householder QR backward-error
+    result, exposed at the Chapter 20 row-wise least-squares boundary.
+
+    This is the fully proved `sqrt(m)` column-norm package for the concrete
+    computed pivoted QR.  It is weaker than the printed row-specific
+    Powell--Reid envelope, but it gives a reusable original-space perturbation
+    witness for later Theorem 20.7 handoffs. -/
+theorem theorem20_7_pivoted_householder_qr_packaged_original_space_column_norm
+    (fp : FPModel) (m n : ℕ) (A : Fin m → Fin n → ℝ)
+    (hn : 0 < n) (hnm : n ≤ m)
+    (hvalid : gammaValid fp (n * householderConstructApplyGammaIndex m)) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Fin m → Fin m → ℝ)
+      (Rhat : Fin m → Fin n → ℝ) (DeltaA : Fin m → Fin n → ℝ),
+      IsUpperTrapezoidal m n Rhat ∧
+      IsOrthogonal m Q ∧
+      (∀ i j, Wave13.columnPermuteMatrix A π i j + DeltaA i j =
+        matMulRect m m n Q Rhat i j) ∧
+      (∀ i j, |DeltaA i j| ≤
+        Real.sqrt (m : ℝ) *
+          (H19.Theorem19_4.gamma_tilde fp m n *
+            columnFrob (Wave13.columnPermuteMatrix A π) j)) :=
+  Wave18C.theorem19_6_packaged_original_space_column_norm
+    fp m n A hn hnm hvalid
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.7 QR dependency:
+    reduced-space `j^2` row-wise envelope transported to original space through
+    Chapter 19's packaged `sqrt(m)` transfer.
+
+    The hypothesis is exactly the still-separate reduced-difference estimate.
+    The conclusion is honest about the extra `sqrt(m)` factor and does not
+    claim the final row-specific Powell--Reid bound. -/
+theorem theorem20_7_packaged_original_space_sqrt_m_j_sq_of_reducedDiff_bound
+    {m n : ℕ} (jbound : ℕ)
+    (Q : Fin m → Fin m → ℝ) (Rhat : Fin m → Fin n → ℝ)
+    (AP DeltaA : Fin m → Fin n → ℝ)
+    (gammaTildeClass alpha rowMax : ℝ)
+    (hγ : 0 ≤ gammaTildeClass) (hα : 0 ≤ alpha) (hrowMax : 0 ≤ rowMax)
+    (hQ : IsOrthogonal m Q)
+    (hfact : ∀ i j, AP i j + DeltaA i j = matMulRect m m n Q Rhat i j)
+    (hE_reduced : ∀ (k : Fin m) (j : Fin n),
+      |Wave18C.reducedDiff Q Rhat AP k j| ≤
+        ((jbound : ℝ) ^ 2) * gammaTildeClass * alpha * rowMax)
+    (i : Fin m) (j : Fin n) :
+    |DeltaA i j| ≤
+      Real.sqrt (m : ℝ) *
+        (((jbound : ℝ) ^ 2) * gammaTildeClass * alpha * rowMax) :=
+  Wave18C.theorem19_6_packaged_original_space_printed_j_sq
+    jbound Q Rhat AP DeltaA gammaTildeClass alpha rowMax
+    hγ hα hrowMax hQ hfact hE_reduced i j
 
 /-- Source-shaped nonzero-row hypotheses discharge both denominator
     positivity side conditions used by the Theorem 20.7 row-growth bridges. -/
