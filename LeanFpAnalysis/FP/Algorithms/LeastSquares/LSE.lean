@@ -90732,6 +90732,152 @@ theorem
     ⟨x0, y, s, hfeas, hy, hred, hs, horth⟩
   exact ⟨hcond.1, hcond.2, x0, y, s, hfeas, hy, hred, hs, horth⟩
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8:
+    source-rank package tying the perturbed reduced-`AP` witness to the
+    source-residual KKT fallback bound.
+
+    The rank/KKT threshold preserves the perturbed (20.24) ranks, giving a
+    perturbed feasible base point, the perturbed LSE minimizer, the reduced
+    `AP` least-squares minimizer, and reduced residual orthogonality.  The same
+    perturbed minimizer is then used in the source-residual KKT direct/data
+    correction bound with the source lifted reduced-Gram `(AP)^+` candidate. -/
+theorem
+    IsLSEMinimizer.exists_rank_tolerant_sourceResidual_kkt_bound_and_perturbed_reduced_minimizer_orthogonal_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+    {r p q : ℕ}
+    {A DeltaA : Fin (r + q) → Fin (p + q) → ℝ}
+    {b Deltab : Fin (r + q) → ℝ}
+    {B DeltaB : Fin p → Fin (p + q) → ℝ}
+    {d Deltad : Fin p → ℝ} {x : Fin (p + q) → ℝ}
+    (hx : IsLSEMinimizer A b B d x)
+    (hBsrc : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hxnorm : 0 < vecNorm2 x)
+    {eps : ℝ}
+    (hApos : 0 < frobNormRect A) (hbpos : 0 < vecNorm2 b)
+    (hBpos : 0 < frobNormRect B) (hdpos : 0 < vecNorm2 d)
+    (hmax :
+      theorem20_8MaxRelativePerturbation A DeltaA b Deltab B DeltaB d Deltad
+        ≤ eps)
+    (hsmall : eps < theorem20_8RankKKTSmallnessThreshold hBsrc hStack) :
+    ∃ APplus : Fin (p + q) → Fin (r + q) → ℝ,
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+          (theorem20_8AP A B (undetAplusOfGramNonsingInv B)) APplus ∧
+        rectMatMul B APplus =
+          (fun _i : Fin p => fun _j : Fin (r + q) => 0) ∧
+        ∃ hBpert : LSEFullRowRank (fun i j => B i j + DeltaB i j),
+        ∃ _hStackPert : LSEStackedFullColumnRank
+            (fun i j => A i j + DeltaA i j)
+            (fun i j => B i j + DeltaB i j),
+        ∃ (x0 y : Fin (p + q) → ℝ) (s : Fin (r + q) → ℝ),
+          LSEFeasible (fun i j => B i j + DeltaB i j)
+              (fun i => d i + Deltad i) x0 ∧
+          IsLSEMinimizer
+              (fun i j => A i j + DeltaA i j)
+              (fun i => b i + Deltab i)
+              (fun i j => B i j + DeltaB i j)
+              (fun i => d i + Deltad i) y ∧
+          IsLeastSquaresMinimizer
+              (theorem20_8AP (fun i j => A i j + DeltaA i j)
+                (fun i j => B i j + DeltaB i j) hBpert.rightInverse)
+              (fun i =>
+                b i + Deltab i -
+                  rectMatMulVec (fun i j => A i j + DeltaA i j) x0 i)
+              (fun j => y j - x0 j) ∧
+          s =
+              (fun i =>
+                b i + Deltab i -
+                  rectMatMulVec (fun i j => A i j + DeltaA i j) x0 i -
+                  rectMatMulVec
+                    (theorem20_8AP (fun i j => A i j + DeltaA i j)
+                      (fun i j => B i j + DeltaB i j) hBpert.rightInverse)
+                    (fun j => y j - x0 j) i) ∧
+          (∀ j : Fin (p + q),
+            ∑ i : Fin (r + q),
+              theorem20_8AP (fun i j => A i j + DeltaA i j)
+                  (fun i j => B i j + DeltaB i j) hBpert.rightInverse i j *
+                s i = 0) ∧
+          (vecNorm2
+                (fun j : Fin (p + q) =>
+                  rectMatMulVec (theorem20_8BAplus A B hBsrc.rightInverse APplus)
+                      (fun i : Fin p =>
+                        Deltad i - rectMatMulVec DeltaB y i) j +
+                    rectMatMulVec APplus
+                      (fun i : Fin (r + q) =>
+                        rectMatMulVec DeltaA y i - Deltab i) j) +
+              eps * theorem20_8ResidualAmplifier A B APplus
+                (theorem20_8BAplus A B hBsrc.rightInverse APplus) *
+                (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+              vecNorm2 x ≤
+            eps * theorem20_8FirstOrderRHS A b B d x
+                (lsResidualHigham A b x) APplus
+                (theorem20_8BAplus A B hBsrc.rightInverse APplus) +
+              eps *
+                theorem20_8KKTSourceResidualRatioCoupledBound hBsrc
+                  ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank
+                    A B).2 hStack) b x eps *
+                (complexMatrixOp2
+                    (realRectToCMatrix
+                      (theorem20_8BAplus A B hBsrc.rightInverse APplus)) *
+                    frobNormRect B +
+                  complexMatrixOp2 (realRectToCMatrix APplus) *
+                    frobNormRect A) := by
+  rcases GeneralizedQRFactorization.exists_of_fullRowRank_stackedFullColumnRank
+      (A := A) (B := B) hBsrc hStack with
+    ⟨h⟩
+  have hMP :
+      RectMoorePenrosePseudoinverse (r + q) (p + q)
+        (theorem20_8AP A B (undetAplusOfGramNonsingInv B))
+        h.liftedReducedGramAPplus :=
+    h.liftedReducedGramAPplus_rectMoorePenrosePseudoinverse_of_gram_projection
+      hBsrc hStack
+  have hnull :
+      rectMatMul B h.liftedReducedGramAPplus =
+        (fun _i : Fin p => fun _j : Fin (r + q) => 0) :=
+    h.liftedReducedGramAPplus_constraint_annihilates
+  rcases
+    theorem20_8_exists_perturbed_reduced_minimizer_orthogonal_with_ranks_of_maxRelativePerturbation_rank_kkt_smallnessThreshold
+      (A := A) (DeltaA := DeltaA) (b := b) (Deltab := Deltab)
+      (B := B) (DeltaB := DeltaB) (d := d) (Deltad := Deltad)
+      hBsrc hStack hApos hbpos hBpos hdpos hmax hsmall with
+    ⟨hBpert, hStackPert, x0, y, s, hfeas, hy, hred, hs, horth⟩
+  have hbound :
+      (vecNorm2
+            (fun j : Fin (p + q) =>
+              rectMatMulVec
+                  (theorem20_8BAplus A B hBsrc.rightInverse
+                    h.liftedReducedGramAPplus)
+                  (fun i : Fin p =>
+                    Deltad i - rectMatMulVec DeltaB y i) j +
+                rectMatMulVec h.liftedReducedGramAPplus
+                  (fun i : Fin (r + q) =>
+                    rectMatMulVec DeltaA y i - Deltab i) j) +
+          eps * theorem20_8ResidualAmplifier A B h.liftedReducedGramAPplus
+            (theorem20_8BAplus A B hBsrc.rightInverse
+              h.liftedReducedGramAPplus) *
+            (vecNorm2 (lsResidualHigham A b x) / frobNormRect A)) /
+          vecNorm2 x ≤
+        eps * theorem20_8FirstOrderRHS A b B d x
+            (lsResidualHigham A b x) h.liftedReducedGramAPplus
+            (theorem20_8BAplus A B hBsrc.rightInverse
+              h.liftedReducedGramAPplus) +
+          eps *
+            theorem20_8KKTSourceResidualRatioCoupledBound hBsrc
+              ((LSENullIntersectionTrivial.iff_lseStackedFullColumnRank
+                A B).2 hStack) b x eps *
+            (complexMatrixOp2
+                (realRectToCMatrix
+                  (theorem20_8BAplus A B hBsrc.rightInverse
+                    h.liftedReducedGramAPplus)) *
+                frobNormRect B +
+              complexMatrixOp2
+                  (realRectToCMatrix h.liftedReducedGramAPplus) *
+                frobNormRect A) :=
+    h.theorem20_8_direct_data_correction_residual_relative_le_firstOrderRHS_plus_eps_KKTSourceResidualRatioCoupledBound_sourceRightInverse_liftedReducedGram_sourceResidual_of_maxRelativePerturbation_lseStackedFullColumnRank_rank_kkt_smallnessThreshold
+      hx hy hBsrc hStack hxnorm hApos hbpos hBpos hdpos hmax hsmall
+  exact
+    ⟨h.liftedReducedGramAPplus, hMP, hnull, hBpert, hStackPert, x0, y, s,
+      hfeas, hy, hred, hs, horth, hbound⟩
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10, exact perturbed-data
     GQR core for the same-constraint-right-hand-side branch.
 
@@ -101905,6 +102051,147 @@ theorem theorem20_10_constructed_householder_returned_xhat_triangular_solve_frob
       hDeltab0, hpert, hQeq, hSeq, htail, hxhat, hrank,
       DeltaS, DeltaL22, hDeltaSbound, hDeltaL22bound, hDeltaSfrob,
       hDeltaL22frob, hSeqTri, hL22eq, hxhatTail⟩
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.10(b):
+    named returned-vector triangular-solve and exact perturbed-minimizer
+    package under the single source-rank unit-roundoff threshold.
+
+    The constructed GQR/triangular-solve witnesses and the source-facing exact
+    perturbed LSE minimizer witnesses are kept separate: the former expose the
+    computed triangular solves for the constructed rounded GQR record, while
+    the latter provide the backward-error/minimizer conclusion for the same
+    named returned vector. -/
+theorem theorem20_10_constructed_householder_returned_xhat_rank_preserved_triangular_solve_and_exact_perturbed_minimizer_of_source_ranks_unit_roundoff_smallnessThreshold_composed_conservative_gamma
+    {r p q : ℕ} (fp : FPModel)
+    (A : Fin (r + q) → Fin (p + q) → ℝ)
+    (B : Fin p → Fin (p + q) → ℝ)
+    (b : Fin (r + q) → ℝ) (d : Fin p → ℝ)
+    (hp : 0 < p) (hq : 0 < q)
+    (hB : LSEFullRowRank B)
+    (hStack : LSEStackedFullColumnRank A B)
+    (hu :
+      fp.u <
+        theorem20_10_householder_componentUnitRoundoffSmallnessThreshold hB hStack) :
+    let xhat : Fin (p + q) → ℝ :=
+      theorem20_10_constructed_householder_returned_xhat
+        fp A B b d hp hq hB hStack hu
+    let Qb : Fin (p + q) → Fin (p + q) → ℝ :=
+      fl_householderQRPanel_Q fp (p + q) p (finiteTranspose B)
+    let Rb : Fin (p + q) → Fin p → ℝ :=
+      fl_householderQRPanel_R fp (p + q) p (finiteTranspose B)
+    let S : Fin p → Fin p → ℝ :=
+      matTranspose (fun i : Fin p => fun j : Fin p =>
+        Rb (Fin.castAdd q i) j)
+    let beta : Fin q → ℝ :=
+      theorem20_10_householder_reversed_AQ2_rhs_tail fp A Qb b
+    let gammaA : ℝ :=
+      theorem20_10_householder_composed_partA_gammaA fp r p q
+    let gammaB : ℝ :=
+      theorem20_10_householder_composed_partA_gammaB fp r p q
+    ∃ DeltaA0 : Fin (r + q) → Fin (p + q) → ℝ,
+    ∃ DeltaB0 : Fin p → Fin (p + q) → ℝ,
+    ∃ Deltab0 : Fin (r + q) → ℝ,
+      (∀ i j,
+        B i j + DeltaB0 i j =
+          matMulRect (p + q) (p + q) p Qb Rb j i) ∧
+      frobNormRect DeltaA0 ≤
+        theorem20_10_householder_gammaA fp r p q * frobNormRect A ∧
+      frobNormRect DeltaB0 ≤
+        theorem20_10_householder_gammaB fp r p q * frobNormRect B ∧
+      vecNorm2 Deltab0 ≤
+        theorem20_10_householder_rhs_conservative_gamma fp r p q *
+          vecNorm2 b ∧
+      ∃ hpert : GeneralizedQRFactorization r p q
+          (fun i j => A i j + DeltaA0 i j)
+          (fun i j => B i j + DeltaB0 i j),
+        hpert.Q = Qb ∧ hpert.S = S ∧
+        (∀ j : Fin q,
+          matMulVec (r + q) (matTranspose hpert.U)
+              (fun k => b k + Deltab0 k) (Fin.natAdd r j) =
+            beta j) ∧
+        xhat = theorem20_10_gqr_xhat_of_transformed_tail fp hpert beta d ∧
+        (LSEFullRowRank (fun i j => B i j + DeltaB0 i j) ∧
+          LSEStackedFullColumnRank
+            (fun i j => A i j + DeltaA0 i j)
+            (fun i j => B i j + DeltaB0 i j)) ∧
+        (∃ (DeltaS : Fin p → Fin p → ℝ)
+          (DeltaL22 : Fin q → Fin q → ℝ),
+          (∀ i j, |DeltaS i j| ≤ gamma fp p * |hpert.S i j|) ∧
+          (∀ i j, |DeltaL22 i j| ≤ gamma fp q * |hpert.L22 i j|) ∧
+          frobNormRect DeltaS ≤ gamma fp p * frobNormRect hpert.S ∧
+          frobNormRect DeltaL22 ≤ gamma fp q * frobNormRect hpert.L22 ∧
+          rectMatMulVec (fun i j => hpert.S i j + DeltaS i j)
+            (theorem20_10_gqr_y1hat fp hpert d) = d ∧
+          rectMatMulVec (fun i j => hpert.L22 i j + DeltaL22 i j)
+            (theorem20_10_gqr_y2hat_of_transformed_tail fp hpert beta d) =
+              theorem20_10_gqr_rhs2hat_of_transformed_tail fp hpert beta d ∧
+          xhat =
+            matMulVec (p + q) hpert.Q
+              (Fin.append
+                (theorem20_10_gqr_y1hat fp hpert d)
+                (theorem20_10_gqr_y2hat_of_transformed_tail
+                  fp hpert beta d))) ∧
+        ∃ DeltaA : Fin (r + q) → Fin (p + q) → ℝ,
+        ∃ DeltaB : Fin p → Fin (p + q) → ℝ,
+        ∃ Deltab : Fin (r + q) → ℝ,
+          frobNormRect DeltaA ≤ gammaA * frobNormRect A ∧
+          frobNormRect DeltaB ≤ gammaB * frobNormRect B ∧
+          vecNorm2 Deltab ≤
+            gammaA * vecNorm2 b + gammaB * frobNormRect A * vecNorm2 xhat ∧
+          IsLSEMinimizer
+            (fun i j => A i j + DeltaA i j)
+            (fun i => b i + Deltab i)
+            (fun i j => B i j + DeltaB i j) d xhat ∧
+          (∃! x : Fin (p + q) → ℝ,
+            IsLSEMinimizer
+              (fun i j => A i j + DeltaA i j)
+              (fun i => b i + Deltab i)
+              (fun i j => B i j + DeltaB i j) d x) := by
+  dsimp
+  rcases
+    theorem20_10_constructed_householder_returned_xhat_triangular_solve_frob_perturbation_bound_of_source_ranks_unit_roundoff_smallnessThreshold_composed_conservative_gamma_rank_preserved
+      fp A B b d hp hq hB hStack hu with
+    ⟨DeltaA0, DeltaB0, Deltab0, hDeltaBrep, hDeltaA0, hDeltaB0,
+      hDeltab0, hpert, hQeq, hSeq, htail, hxhat, hrank,
+      DeltaS, DeltaL22, hDeltaSbound, hDeltaL22bound, hDeltaSfrob,
+      hDeltaL22frob, hSeqTri, hL22eq, hxhatTail⟩
+  have hspec :=
+    theorem20_10_constructed_householder_returned_xhat_spec
+      fp A B b d hp hq hB hStack hu
+  dsimp [Theorem20_10ConstructedHouseholderReturnedVectorPartBRoute] at hspec
+  rcases hspec.1 with
+    ⟨_DeltaA0_spec, _DeltaB0_spec, _Deltab0_spec, _hDeltaBrep_spec,
+      _hDeltaA0_spec, _hDeltaB0_spec, _hDeltab0_spec, _hpert_spec,
+      _hQeq_spec, _hSeq_spec, _htail_spec, _hxhat_spec, hminRaw⟩
+  rcases hminRaw with
+    ⟨DeltaA, DeltaB, Deltab, Deltad, hDeltad, hDeltaA, hDeltaB,
+      hDeltab, _hDeltadBound, hxhatMinRaw, huniqueRaw⟩
+  have hxhatMin :
+      IsLSEMinimizer
+        (fun i j => A i j + DeltaA i j)
+        (fun i => b i + Deltab i)
+        (fun i j => B i j + DeltaB i j) d
+        (theorem20_10_constructed_householder_returned_xhat
+          fp A B b d hp hq hB hStack hu) := by
+    simpa [hDeltad] using hxhatMinRaw
+  have hunique :
+      ∃! x : Fin (p + q) → ℝ,
+        IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j) d x := by
+    rcases huniqueRaw with ⟨x, hx, huniq⟩
+    refine ⟨x, ?_, ?_⟩
+    · simpa [hDeltad] using hx
+    · intro y hy
+      exact huniq y (by simpa [hDeltad] using hy)
+  exact
+    ⟨DeltaA0, DeltaB0, Deltab0, hDeltaBrep, hDeltaA0, hDeltaB0,
+      hDeltab0, hpert, hQeq, hSeq, htail, hxhat, hrank,
+      ⟨DeltaS, DeltaL22, hDeltaSbound, hDeltaL22bound, hDeltaSfrob,
+        hDeltaL22frob, hSeqTri, hL22eq, hxhatTail⟩,
+      DeltaA, DeltaB, Deltab, hDeltaA, hDeltaB, hDeltab, hxhatMin,
+      hunique⟩
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.10(b):
     certificate specification of the named constructed returned vector.
