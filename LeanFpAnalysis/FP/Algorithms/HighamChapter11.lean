@@ -83105,6 +83105,33 @@ theorem higham11_8_infNorm_le_printed_mul_infNorm_of_aasenGrowthBound
   higham11_8_Tmax_le_printed_mul_Amax_of_aasenGrowthBound
     n (infNorm T) (infNorm A) hA hbound
 
+/-- Exact equality `T_hat = T` lets a computed-middle infinity-norm estimate
+feed the printed Aasen growth-bound predicate for the exact middle factor. -/
+theorem higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+    (n : ℕ) (T T_hat A : Fin n → Fin n → ℝ) (hA : 0 < infNorm A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hThat : infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)) :=
+  higham11_8_aasenGrowthBound_of_infNorm_le_printed_mul_infNorm n T A hA
+    ((higham11_8_infNorm_T_le_T_hat_of_eq n T T_hat hEq).trans hThat)
+
+/-- Exact equality `T_hat = T` lets a printed Aasen growth-bound predicate for
+the exact middle factor feed the computed-middle product-form cap. -/
+theorem higham11_8_infNorm_T_hat_le_printed_mul_infNorm_of_T_hat_eq_T_and_aasenGrowthBound
+    (n : ℕ) (T T_hat A : Fin n → Fin n → ℝ) (hA : 0 < infNorm A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hbound :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A))) :
+    infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A := by
+  have hEq_symm : ∀ i j : Fin n, T i j = T_hat i j := by
+    intro i j
+    exact (hEq i j).symm
+  exact
+    (higham11_8_infNorm_T_le_T_hat_of_eq n T_hat T hEq_symm).trans
+      (higham11_8_infNorm_le_printed_mul_infNorm_of_aasenGrowthBound n T A hA hbound)
+
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
 /-- Real skew-symmetric matrix predicate, `A^T = -A`. -/
