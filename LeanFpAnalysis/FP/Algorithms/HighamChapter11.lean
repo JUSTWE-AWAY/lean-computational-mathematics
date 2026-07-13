@@ -4093,6 +4093,99 @@ theorem higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zer
   rw [← hi, ← hj]
   exact hzero t u htu i j
 
+/-- Package constructor from concrete off-branch zeros and scalar-branch /
+accepted-`2 × 2` branch-local `D̂` and source-six `L̂` caps. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_offbranch_local_entries_zero_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * Amax)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * Amax)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n Amax :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_scalar_and_twoByTwo_local_caps
+    k step L_hat D_hat ρ_n Amax
+    (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+      k step D_hat hzero)
+    hDscalar hDtwo hLscalar hLtwo
+
+/-- Source-norm package constructor from concrete off-branch zeros and
+scalar-branch / accepted-`2 × 2` branch-local `D̂` and source-six `L̂` caps. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_offbranch_local_entries_zero_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n
+        (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_scalar_and_twoByTwo_local_caps
+    k step hk A L_hat D_hat ρ_n
+    (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+      k step D_hat hzero)
+    hDscalar hDtwo hLscalar hLtwo
+
 /-- Package constructor from concrete off-branch zeros and the named
 branchwise source-six/growth caps. -/
 theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps
