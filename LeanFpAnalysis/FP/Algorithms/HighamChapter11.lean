@@ -4139,6 +4139,60 @@ theorem higham11_4_bunchKaufmanPath_L_row_sum_bound_of_uniform_local_caps
   higham11_4_bunchKaufmanPath_L_row_sum_bound_of_local_caps
     k step L (fun _ => Lrow) (fun t i => hlocal t i)
 
+/-- Branchwise source-six/growth caps plus block diagonality imply a global
+entry cap for the path `D̂` matrix. -/
+theorem higham11_4_bunchKaufmanPath_D_entry_bound_of_branchwise_source_six_growth_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L D Dmax) :
+    ∀ a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      |D a b| ≤ Dmax :=
+  higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+    k step D Dmax hDmax hblock
+    (higham11_4_BunchKaufmanPathLocalDEntryBound_of_branchwise_source_six_growth_caps
+      k step L D Dmax hcaps)
+
+/-- Max-entry norm aggregation for `D̂` from the named branchwise
+source-six/growth cap predicate. -/
+theorem higham11_4_bunchKaufmanPath_maxEntryNorm_D_le_of_branchwise_source_six_growth_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ) (hDmax : 0 ≤ Dmax)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L D Dmax) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) D ≤
+      Dmax :=
+  higham11_4_bunchKaufmanPath_maxEntryNorm_D_le_of_local_caps
+    k step hk D Dmax hDmax hblock
+    (higham11_4_BunchKaufmanPathLocalDEntryBound_of_branchwise_source_six_growth_caps
+      k step L D Dmax hcaps)
+
+/-- Branchwise source-six/growth caps imply the global source-six row-sum cap
+for every consumed path row of `L̂`. -/
+theorem higham11_4_bunchKaufmanPath_L_row_sum_bound_of_branchwise_source_six_growth_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L D Dmax) :
+    ∀ r : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step), |L r q|) ≤
+        6 :=
+  higham11_4_bunchKaufmanPath_L_row_sum_bound_of_local_caps
+    k step L (fun _ => 6)
+    (higham11_4_BunchKaufmanPathLocalLRowSumBound_of_branchwise_source_six_growth_caps
+      k step L D Dmax hcaps)
+
 /-- **Equation (11.5)** first-order 2 by 2 pivot solve certificate.  The
 source theorem also includes `O(u^2)` terms, recorded in the ledger as a
 deferred asymptotic refinement. -/
