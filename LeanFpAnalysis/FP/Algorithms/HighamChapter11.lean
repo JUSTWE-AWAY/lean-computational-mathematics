@@ -83076,6 +83076,35 @@ theorem higham11_8_Tmax_le_printed_mul_Amax_of_aasenGrowthBound
   rwa [higham11_8_aasenGrowthFactor_mul_Amax_eq Tmax Amax
     (ne_of_gt hA)] at hmul
 
+/-- The Aasen growth factor formed from matrix infinity norms is nonnegative. -/
+theorem higham11_8_aasenGrowthFactor_infNorm_nonneg (n : ℕ)
+    (T A : Fin n → Fin n → ℝ) :
+    0 ≤ higham11_8_aasenGrowthFactor (infNorm T) (infNorm A) :=
+  higham11_8_aasenGrowthFactor_nonneg (infNorm T) (infNorm A)
+    (infNorm_nonneg T) (infNorm_nonneg A)
+
+/-- A concrete infinity-norm estimate for `T` gives the printed Aasen
+growth-bound predicate after dividing by the positive source matrix norm. -/
+theorem higham11_8_aasenGrowthBound_of_infNorm_le_printed_mul_infNorm
+    (n : ℕ) (T A : Fin n → Fin n → ℝ) (hA : 0 < infNorm A)
+    (hT : infNorm T ≤ (4 : ℝ) ^ (n - 2) * infNorm A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)) :=
+  higham11_8_aasenGrowthBound_of_Tmax_le_printed_mul_Amax
+    n (infNorm T) (infNorm A) hA hT
+
+/-- The printed Aasen growth-bound predicate over infinity norms recovers the
+equivalent product-form infinity-norm estimate when the source norm is
+positive. -/
+theorem higham11_8_infNorm_le_printed_mul_infNorm_of_aasenGrowthBound
+    (n : ℕ) (T A : Fin n → Fin n → ℝ) (hA : 0 < infNorm A)
+    (hbound :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A))) :
+    infNorm T ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+  higham11_8_Tmax_le_printed_mul_Amax_of_aasenGrowthBound
+    n (infNorm T) (infNorm A) hA hbound
+
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
 /-- Real skew-symmetric matrix predicate, `A^T = -A`. -/
