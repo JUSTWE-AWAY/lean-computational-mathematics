@@ -83171,6 +83171,134 @@ theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_infNorm_T_hat_le
     higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_infNorm_T_hat_le_printed_mul_infNorm
       n T T_hat A γ hγ hA hThat hscaled
 
+/-- The Aasen growth factor formed from matrix max-entry norms is nonnegative. -/
+theorem higham11_8_aasenGrowthFactor_maxEntryNorm_nonneg (n : ℕ) (hn : 0 < n)
+    (T A : Fin n → Fin n → ℝ) :
+    0 ≤ higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A) :=
+  higham11_8_aasenGrowthFactor_nonneg (maxEntryNorm hn T) (maxEntryNorm hn A)
+    (maxEntryNorm_nonneg hn T) (maxEntryNorm_nonneg hn A)
+
+/-- A concrete max-entry-norm estimate for `T` gives the printed Aasen
+growth-bound predicate after dividing by the positive source max-entry norm. -/
+theorem higham11_8_aasenGrowthBound_of_maxEntryNorm_le_printed_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (T A : Fin n → Fin n → ℝ)
+    (hA : 0 < maxEntryNorm hn A)
+    (hT : maxEntryNorm hn T ≤ (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A)) :=
+  higham11_8_aasenGrowthBound_of_Tmax_le_printed_mul_Amax
+    n (maxEntryNorm hn T) (maxEntryNorm hn A) hA hT
+
+/-- The printed Aasen growth-bound predicate over max-entry norms recovers the
+equivalent product-form max-entry-norm estimate when the source max-entry norm
+is positive. -/
+theorem higham11_8_maxEntryNorm_le_printed_mul_maxEntryNorm_of_aasenGrowthBound
+    (n : ℕ) (hn : 0 < n) (T A : Fin n → Fin n → ℝ)
+    (hA : 0 < maxEntryNorm hn A)
+    (hbound :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A))) :
+    maxEntryNorm hn T ≤ (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A :=
+  higham11_8_Tmax_le_printed_mul_Amax_of_aasenGrowthBound
+    n (maxEntryNorm hn T) (maxEntryNorm hn A) hA hbound
+
+/-- Pointwise equality of the exact and computed Aasen middle factors gives
+the coefficient-one max-entry-norm exact-factor cap. -/
+theorem higham11_8_maxEntryNorm_T_le_T_hat_of_eq (n : ℕ) (hn : 0 < n)
+    (T T_hat : Fin n → Fin n → ℝ)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j) :
+    maxEntryNorm hn T ≤ maxEntryNorm hn T_hat :=
+  maxEntryNorm_le_of_entry_abs_le hn T T_hat
+    (higham11_8_abs_T_le_T_hat_of_eq n T T_hat hEq)
+
+/-- A relative componentwise `T_hat - T` comparison bounds the exact
+middle-factor max-entry norm by `(1+γ) ‖T_hat‖_max`. -/
+theorem higham11_8_maxEntryNorm_T_le_one_plus_gamma_T_hat_of_relative_error
+    (n : ℕ) (hn : 0 < n)
+    (T T_hat : Fin n → Fin n → ℝ) (γ : ℝ) (hγ : 0 ≤ γ)
+    (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j|) :
+    maxEntryNorm hn T ≤ (1 + γ) * maxEntryNorm hn T_hat := by
+  have hscale : 0 ≤ 1 + γ := by linarith
+  apply maxEntryNorm_le_of_entry_le_bound hn
+  intro i j
+  calc
+    |T i j| ≤ (1 + γ) * |T_hat i j| :=
+      higham11_8_abs_T_le_one_plus_gamma_T_hat_of_relative_error
+        n T T_hat γ hγ hThat i j
+    _ ≤ (1 + γ) * maxEntryNorm hn T_hat :=
+      mul_le_mul_of_nonneg_left (entry_le_maxEntryNorm hn T_hat i j) hscale
+
+/-- Exact equality `T_hat = T` lets a computed-middle max-entry-norm estimate
+feed the printed Aasen growth-bound predicate for the exact middle factor. -/
+theorem higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_maxEntryNorm_T_hat_le_printed_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (T T_hat A : Fin n → Fin n → ℝ)
+    (hA : 0 < maxEntryNorm hn A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hThat : maxEntryNorm hn T_hat ≤ (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A)) :=
+  higham11_8_aasenGrowthBound_of_maxEntryNorm_le_printed_mul_maxEntryNorm n hn T A hA
+    ((higham11_8_maxEntryNorm_T_le_T_hat_of_eq n hn T T_hat hEq).trans hThat)
+
+/-- Exact equality `T_hat = T` lets a printed Aasen growth-bound predicate for
+the exact middle factor feed the computed-middle max-entry product-form cap. -/
+theorem higham11_8_maxEntryNorm_T_hat_le_printed_mul_maxEntryNorm_of_T_hat_eq_T_and_aasenGrowthBound
+    (n : ℕ) (hn : 0 < n) (T T_hat A : Fin n → Fin n → ℝ)
+    (hA : 0 < maxEntryNorm hn A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hbound :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A))) :
+    maxEntryNorm hn T_hat ≤ (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A := by
+  have hEq_symm : ∀ i j : Fin n, T i j = T_hat i j := by
+    intro i j
+    exact (hEq i j).symm
+  exact
+    (higham11_8_maxEntryNorm_T_le_T_hat_of_eq n hn T_hat T hEq_symm).trans
+      (higham11_8_maxEntryNorm_le_printed_mul_maxEntryNorm_of_aasenGrowthBound
+        n hn T A hA hbound)
+
+/-- A relative `T_hat - T` comparison lets a scaled computed-middle
+max-entry-norm estimate feed the printed Aasen growth-bound predicate for the
+exact middle factor. -/
+theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_maxEntryNorm_T_hat_le_printed_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (T T_hat A : Fin n → Fin n → ℝ) (γ : ℝ)
+    (hγ : 0 ≤ γ) (hA : 0 < maxEntryNorm hn A)
+    (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j|)
+    (hTcap : (1 + γ) * maxEntryNorm hn T_hat ≤
+      (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A)) :=
+  higham11_8_aasenGrowthBound_of_maxEntryNorm_le_printed_mul_maxEntryNorm n hn T A hA
+    ((higham11_8_maxEntryNorm_T_le_one_plus_gamma_T_hat_of_relative_error
+      n hn T T_hat γ hγ hThat).trans hTcap)
+
+/-- A relative `T_hat - T` comparison plus a computed-middle source max-entry
+cap `‖T_hat‖_max ≤ κ‖A‖_max` feeds the printed Aasen growth-bound predicate
+whenever `(1+γ)κ` is within the printed `4^(n-2)` growth factor. -/
+theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (T T_hat A : Fin n → Fin n → ℝ) (γ κ : ℝ)
+    (hγ : 0 ≤ γ) (hA : 0 < maxEntryNorm hn A)
+    (hκ : (1 + γ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j|)
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (maxEntryNorm hn T) (maxEntryNorm hn A)) := by
+  have hscale_nonneg : 0 ≤ 1 + γ := by linarith
+  have hscaled :
+      (1 + γ) * maxEntryNorm hn T_hat ≤
+        (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A := by
+    calc
+      (1 + γ) * maxEntryNorm hn T_hat ≤
+          (1 + γ) * (κ * maxEntryNorm hn A) :=
+        mul_le_mul_of_nonneg_left hTcap hscale_nonneg
+      _ = ((1 + γ) * κ) * maxEntryNorm hn A := by ring
+      _ ≤ (4 : ℝ) ^ (n - 2) * maxEntryNorm hn A :=
+        mul_le_mul_of_nonneg_right hκ (le_of_lt hA)
+  exact
+    higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_maxEntryNorm_T_hat_le_printed_mul_maxEntryNorm
+      n hn T T_hat A γ hγ hA hThat hscaled
+
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
 /-- Real skew-symmetric matrix predicate, `A^T = -A`. -/
