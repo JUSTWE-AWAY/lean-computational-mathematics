@@ -3664,6 +3664,25 @@ def higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
         |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
           6
 
+/-- Package constructor from the named path-local source-six `L̂` row-sum
+predicate.  This is the predicate-level counterpart of the raw local-bound
+constructor below. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_local_L_row_sum_bound
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat (ρ_n * Amax))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n Amax := by
+  refine ⟨hblock, hDlocal, ?_⟩
+  intro t i
+  exact hLlocal t i
+
 /-- Source-norm constructor for the local Bunch-Kaufman path package.  Concrete
 pivot-path producers can supply the three genuine local obligations directly:
 block diagonality of `D̂`, growth-scaled local `D̂` caps, and source-six
@@ -3687,6 +3706,27 @@ theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_lo
       k step L_hat D_hat ρ_n
         (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
   ⟨hblock, hDlocal, hLlocal⟩
+
+/-- Source-norm package constructor from the named path-local source-six `L̂`
+row-sum predicate. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_local_L_row_sum_bound
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n
+        (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_local_L_row_sum_bound
+    k step L_hat D_hat ρ_n
+      (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+      hblock hDlocal hLlocal
 
 /-- A pair of embedded local indices is a same-branch pivot pair. -/
 theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_local_indices
@@ -6268,6 +6308,53 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_source_six_gro
   higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_maxEntryNorm_A
     k step hk A L_hat D_hat ρ_n hρ
     (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_local_bounds
+      k step hk A L_hat D_hat ρ_n hblock hDlocal hLlocal)
+
+/-- Source-norm path product bound directly from the named local source-six
+row-sum predicate. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_local_L_row_sum_source_six_growth_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+        maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_local_L_row_sum_bound
+      k step hk A L_hat D_hat ρ_n hblock hDlocal hLlocal)
+
+/-- Source-norm scalar product certificate directly from the named local
+source-six row-sum predicate. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_L_row_sum_source_six_growth_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ρ_n (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_local_L_row_sum_bound
       k step hk A L_hat D_hat ρ_n hblock hDlocal hLlocal)
 
 /-- **Theorem 11.3 path source-six/growth-`D̂` product bridge**.  A
