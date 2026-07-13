@@ -83132,6 +83132,45 @@ theorem higham11_8_infNorm_T_hat_le_printed_mul_infNorm_of_T_hat_eq_T_and_aasenG
     (higham11_8_infNorm_T_le_T_hat_of_eq n T_hat T hEq_symm).trans
       (higham11_8_infNorm_le_printed_mul_infNorm_of_aasenGrowthBound n T A hA hbound)
 
+/-- A relative `T_hat - T` comparison lets a scaled computed-middle
+infinity-norm estimate feed the printed Aasen growth-bound predicate for the
+exact middle factor. -/
+theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_infNorm_T_hat_le_printed_mul_infNorm
+    (n : ℕ) (T T_hat A : Fin n → Fin n → ℝ) (γ : ℝ)
+    (hγ : 0 ≤ γ) (hA : 0 < infNorm A)
+    (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j|)
+    (hTcap : (1 + γ) * infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)) :=
+  higham11_8_aasenGrowthBound_of_infNorm_le_printed_mul_infNorm n T A hA
+    ((higham11_8_infNorm_T_le_one_plus_gamma_T_hat_of_relative_error
+      n T T_hat γ hγ hThat).trans hTcap)
+
+/-- A relative `T_hat - T` comparison plus a computed-middle source cap
+`‖T_hat‖∞ ≤ κ‖A‖∞` feeds the printed Aasen growth-bound predicate whenever
+`(1+γ)κ` is within the printed `4^(n-2)` growth factor. -/
+theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_infNorm_T_hat_le_kappa_mul_infNorm
+    (n : ℕ) (T T_hat A : Fin n → Fin n → ℝ) (γ κ : ℝ)
+    (hγ : 0 ≤ γ) (hA : 0 < infNorm A)
+    (hκ : (1 + γ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j|)
+    (hTcap : infNorm T_hat ≤ κ * infNorm A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)) := by
+  have hscale_nonneg : 0 ≤ 1 + γ := by linarith
+  have hscaled :
+      (1 + γ) * infNorm T_hat ≤
+        (4 : ℝ) ^ (n - 2) * infNorm A := by
+    calc
+      (1 + γ) * infNorm T_hat ≤ (1 + γ) * (κ * infNorm A) :=
+        mul_le_mul_of_nonneg_left hTcap hscale_nonneg
+      _ = ((1 + γ) * κ) * infNorm A := by ring
+      _ ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+        mul_le_mul_of_nonneg_right hκ (le_of_lt hA)
+  exact
+    higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_infNorm_T_hat_le_printed_mul_infNorm
+      n T T_hat A γ hγ hA hThat hscaled
+
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
 /-- Real skew-symmetric matrix predicate, `A^T = -A`. -/
