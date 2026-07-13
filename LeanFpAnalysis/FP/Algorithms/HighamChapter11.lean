@@ -3614,6 +3614,38 @@ def higham11_4_BunchKaufmanPathLocalLRowSumBound
         |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
           Lrow (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
 
+/-- A uniform branch-local `|L̂|` row cap can be recorded as the row-dependent
+path-local row-sum predicate used by the Theorem 11.4 path aggregation route. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Lrow : ℝ)
+    (hlocal :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
+              Lrow) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => Lrow) := by
+  intro t i
+  exact hlocal t i
+
+/-- Source-six specialization of the branch-local `|L̂|` row-cap predicate used
+in the Theorem 11.4 Bunch-Kaufman path product route. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_source_six_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (hlocal :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
+              6) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) :=
+  higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_local_caps k step L 6 hlocal
+
 /-- Source-shaped path package for the local hypotheses used in the Theorem
 11.4 source-six/growth-`D̂` product route.  It keeps the path block-diagonal
 `D̂` shape, the local growth-scaled `D̂` cap, and source-six branch-local
