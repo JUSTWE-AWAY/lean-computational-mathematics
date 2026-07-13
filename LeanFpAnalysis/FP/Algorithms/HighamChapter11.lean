@@ -83299,6 +83299,126 @@ theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_maxEntryNorm_T_h
     higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_maxEntryNorm_T_hat_le_printed_mul_maxEntryNorm
       n hn T T_hat A γ hγ hA hThat hscaled
 
+/-- Source-norm version of the printed Aasen normwise backward-error bound,
+with the growth-factor estimate `‖T_hat‖∞ ≤ 4^(n-2) ‖A‖∞` already folded into
+the right-hand side. -/
+def higham11_8_aasenSourceNormwiseBackwardBound
+    (n : ℕ) (ΔA_inf γ15n25 A_inf : ℝ) : Prop :=
+  ΔA_inf ≤
+    ((n - 1 : ℕ) : ℝ) ^ 2 * (4 : ℝ) ^ (n - 2) * γ15n25 * A_inf
+
+/-- Transport the local `T_hat`-norm Aasen bound to the source `A` norm once a
+computed-middle growth-factor cap is available. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_T_hat_cap
+    (n : ℕ) (ΔA_inf γ15n25 T_hat_inf A_inf : ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25 T_hat_inf)
+    (hTcap : T_hat_inf ≤ (4 : ℝ) ^ (n - 2) * A_inf) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25 A_inf := by
+  change
+    ΔA_inf ≤ ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25 * T_hat_inf at hbound
+  change
+    ΔA_inf ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * (4 : ℝ) ^ (n - 2) * γ15n25 * A_inf
+  have hcoeff_nonneg : 0 ≤ ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25 :=
+    mul_nonneg (sq_nonneg _) hγ
+  have hscaled :
+      (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) * T_hat_inf ≤
+        (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) *
+          ((4 : ℝ) ^ (n - 2) * A_inf) :=
+    mul_le_mul_of_nonneg_left hTcap hcoeff_nonneg
+  calc
+    ΔA_inf ≤ ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25 * T_hat_inf := hbound
+    _ = (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) * T_hat_inf := by ring
+    _ ≤ (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) *
+        ((4 : ℝ) ^ (n - 2) * A_inf) := hscaled
+    _ = ((n - 1 : ℕ) : ℝ) ^ 2 * (4 : ℝ) ^ (n - 2) *
+        γ15n25 * A_inf := by ring
+
+/-- Matrix-shaped source-norm bridge: a proved Aasen normwise bound against
+`‖T_hat‖∞` becomes the source `‖A‖∞` form under the printed computed-middle
+growth cap. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+    (n : ℕ) (ΔA_inf γ15n25 : ℝ) (T_hat A : Fin n → Fin n → ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat))
+    (hTcap : infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) :=
+  higham11_8_aasenSourceNormwiseBackwardBound_of_T_hat_cap
+    n ΔA_inf γ15n25 (infNorm T_hat) (infNorm A) hγ hbound hTcap
+
+/-- If the computed Aasen middle factor is bounded by `κ‖A‖∞` and `κ` is no
+larger than the printed growth factor, then any existing `T_hat`-norm
+backward-error bound has the printed source-norm form. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm
+    (n : ℕ) (ΔA_inf γ15n25 κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) := by
+  have hprinted :
+      infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+    hTcap.trans (mul_le_mul_of_nonneg_right hκ (infNorm_nonneg A))
+  exact
+    higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+      n ΔA_inf γ15n25 T_hat A hγ hbound hprinted
+
+/-- Exact-middle growth-factor bridge: when `T_hat = T`, the printed Aasen
+growth-bound predicate for the exact middle factor upgrades a `T_hat`-norm
+backward-error result to the source `‖A‖∞` form. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_T_hat_eq_T_and_aasenGrowthBound
+    (n : ℕ) (ΔA_inf γ15n25 : ℝ)
+    (T T_hat A : Fin n → Fin n → ℝ)
+    (hγ : 0 ≤ γ15n25) (hA : 0 < infNorm A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hgrowth :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)))
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) :=
+  higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+    n ΔA_inf γ15n25 T_hat A hγ hbound
+    (higham11_8_infNorm_T_hat_le_printed_mul_infNorm_of_T_hat_eq_T_and_aasenGrowthBound
+      n T T_hat A hA hEq hgrowth)
+
+/-- Existential transport form for Aasen source wrappers: any existing result
+that already returns a perturbation and the `T_hat`-norm backward-error
+predicate also returns the same perturbation with the source `‖A‖∞` predicate
+once the computed middle factor satisfies the printed growth cap. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+    (n : ℕ) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 : ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hTcap : infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  rcases hres with ⟨DeltaA, hDeltaA, hsolve, hbound⟩
+  exact
+    ⟨DeltaA, hDeltaA, hsolve,
+      higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+        n (infNorm DeltaA) γ15n25 T_hat A hγ hbound hTcap⟩
+
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
 /-- Real skew-symmetric matrix predicate, `A^T = -A`. -/
