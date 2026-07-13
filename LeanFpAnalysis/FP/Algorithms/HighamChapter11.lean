@@ -4065,6 +4065,85 @@ theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_local_indices
       (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j) := by
   exact ⟨t, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
 
+/-- A concrete path `D̂` matrix is block diagonal when all entries between
+distinct active path branches are zero. -/
+theorem higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0) :
+    higham11_4_BunchKaufmanPathBlockDiagonalD k step D := by
+  intro a b hnot
+  rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+      k step a with
+    ⟨t, i, hi⟩
+  rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+      k step b with
+    ⟨u, j, hj⟩
+  have htu : t ≠ u := by
+    intro htu
+    subst u
+    exact hnot ⟨t, ⟨i, hi⟩, ⟨j, hj⟩⟩
+  rw [← hi, ← hj]
+  exact hzero t u htu i j
+
+/-- Package constructor from concrete off-branch zeros and the named
+branchwise source-six/growth caps. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat (ρ_n * Amax)) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n Amax :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_branchwise_source_six_growth_caps
+    k step L_hat D_hat ρ_n Amax
+    (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+      k step D_hat hzero)
+    hcaps
+
+/-- Source-norm package constructor from concrete off-branch zeros and the
+named branchwise source-six/growth caps. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n
+        (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps
+    k step L_hat D_hat ρ_n
+      (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+      hzero hcaps
+
 /-- Block-diagonal path `D̂` matrices inherit a global entry cap from the local
 pivot-block caps. -/
 theorem higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
