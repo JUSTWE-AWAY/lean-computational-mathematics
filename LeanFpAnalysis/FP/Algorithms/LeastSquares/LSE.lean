@@ -90840,6 +90840,67 @@ theorem theorem20_8_exists_perturbed_reduced_minimizer_orthogonal_of_conditions2
       A DeltaA b Deltab B DeltaB hBpert d Deltad x0 y s hx0 hy rfl
   exact ⟨x0, y, s, hx0, hy, hred, rfl, horth⟩
 
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.8 and equation (20.24):
+    uniqueness-enhanced perturbed-rank witness package for the reduced `AP`
+    problem.
+
+    This is the base same-witness layer for the reduced `AP` route under the
+    perturbed rank assumptions: the feasible base point, reduced
+    least-squares minimizer proof, and reduced residual orthogonality witness
+    are attached to the unique perturbed LSE minimizer. -/
+theorem
+    theorem20_8_exists_unique_perturbed_lse_minimizer_and_reduced_minimizer_orthogonal_of_conditions20_24
+    {r p q : ℕ}
+    (A DeltaA : Fin (r + q) → Fin (p + q) → ℝ)
+    (b Deltab : Fin (r + q) → ℝ)
+    (B DeltaB : Fin p → Fin (p + q) → ℝ)
+    (d Deltad : Fin p → ℝ)
+    (hBpert : LSEFullRowRank (fun i j => B i j + DeltaB i j))
+    (hStackPert : LSEStackedFullColumnRank
+      (fun i j => A i j + DeltaA i j)
+      (fun i j => B i j + DeltaB i j)) :
+    ∃! y : Fin (p + q) → ℝ,
+      IsLSEMinimizer
+          (fun i j => A i j + DeltaA i j)
+          (fun i => b i + Deltab i)
+          (fun i j => B i j + DeltaB i j)
+          (fun i => d i + Deltad i) y ∧
+        ∃ (x0 : Fin (p + q) → ℝ) (s : Fin (r + q) → ℝ),
+          LSEFeasible (fun i j => B i j + DeltaB i j)
+              (fun i => d i + Deltad i) x0 ∧
+          IsLeastSquaresMinimizer
+              (theorem20_8AP (fun i j => A i j + DeltaA i j)
+                (fun i j => B i j + DeltaB i j) hBpert.rightInverse)
+              (fun i =>
+                b i + Deltab i -
+                  rectMatMulVec (fun i j => A i j + DeltaA i j) x0 i)
+              (fun j => y j - x0 j) ∧
+          s =
+              (fun i =>
+                b i + Deltab i -
+                  rectMatMulVec (fun i j => A i j + DeltaA i j) x0 i -
+                  rectMatMulVec
+                    (theorem20_8AP (fun i j => A i j + DeltaA i j)
+                      (fun i j => B i j + DeltaB i j) hBpert.rightInverse)
+                    (fun j => y j - x0 j) i) ∧
+          (∀ j : Fin (p + q),
+            ∑ i : Fin (r + q),
+              theorem20_8AP (fun i j => A i j + DeltaA i j)
+                  (fun i j => B i j + DeltaB i j) hBpert.rightInverse i j *
+                s i = 0) := by
+  rcases exists_unique_lse_minimizer_of_fullRowRank_stackedFullColumnRank
+      (A := fun i j => A i j + DeltaA i j)
+      (B := fun i j => B i j + DeltaB i j)
+      (b := fun i => b i + Deltab i)
+      (d := fun i => d i + Deltad i) hBpert hStackPert with
+    ⟨_yuniq, _hyuniq, huniq⟩
+  rcases theorem20_8_exists_perturbed_reduced_minimizer_orthogonal_of_conditions20_24
+      A DeltaA b Deltab B DeltaB d Deltad hBpert hStackPert with
+    ⟨x0, y, s, hfeas, hy, hred, hs, horth⟩
+  refine ⟨y, ⟨hy, x0, s, hfeas, hred, hs, horth⟩, ?_⟩
+  intro z hz
+  exact (huniq z hz.1).trans (huniq y hy).symm
+
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.8:
     maximum-relative-perturbation version of the reduced `AP` witness package.
 
