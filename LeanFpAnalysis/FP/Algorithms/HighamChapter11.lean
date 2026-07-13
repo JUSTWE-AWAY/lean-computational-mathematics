@@ -24186,6 +24186,62 @@ theorem higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of
       k step A b x_hat ΔA hrows)
     hearlier
 
+/-- Under the current-local-block zero condition for strictly earlier lifted
+perturbations, the branch-matrix combined and bare base local-block
+second-pivot row handoffs are equivalent. -/
+theorem higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows_iff_base_rows_of_earlier_local_zero
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hearlier :
+      higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnCurrentLocalBlock
+        k step ΔA) :
+    higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA ↔
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  ⟨fun hrows =>
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_combined_rows_and_earlier_local_zero
+        k step A b x_hat ΔA hrows hearlier,
+    fun hrows =>
+      higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows_of_base_rows_and_earlier_local_zero
+        k step A b x_hat ΔA hrows hearlier⟩
+
+/-- Standard local-block combined second-pivot rows are equivalent to the bare
+branch-matrix base row handoff under the current-local-block zero condition for
+strictly earlier lifted perturbations. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows_iff_branchMatrix_base_rows_of_earlier_local_zero
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hearlier :
+      higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnCurrentLocalBlock
+        k step ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows
+        k step A b x_hat ΔA ↔
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat :=
+  ⟨fun hrows =>
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows_of_localBlock_combined_rows_and_earlier_local_zero
+        k step A b x_hat ΔA hrows hearlier,
+    fun hrows =>
+      higham11_7_ConcretePathSecondPivotCombinedLocalBlockSolveRows_of_branchMatrix_rows
+        k step A b x_hat ΔA
+        (higham11_7_ConcretePathSecondPivotBranchMatrixCombinedLocalBlockSolveRows_of_base_rows_and_earlier_local_zero
+          k step A b x_hat ΔA hrows hearlier)⟩
+
 /-- Outside-block zero condition for a combined second-pivot row.  Together
 with the local-block row equation this gives the full ambient combined
 second-pivot handoff. -/
