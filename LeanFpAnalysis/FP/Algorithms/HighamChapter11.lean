@@ -83419,6 +83419,60 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_err
       higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
         n (infNorm DeltaA) γ15n25 T_hat A hγ hbound hTcap⟩
 
+/-- Existential source-norm transport from a computed-middle cap
+`‖T_hat‖∞≤κ‖A‖∞`, when `κ` is within the printed Aasen growth factor. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kappa_mul_infNorm
+    (n : ℕ) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 κ : ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  have hprinted :
+      infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+    hTcap.trans (mul_le_mul_of_nonneg_right hκ (infNorm_nonneg A))
+  exact
+    higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+      n A T_hat rhs x_hat bound γ15n25 hγ hprinted hres
+
+/-- Exact-middle existential source-norm transport: when `T_hat = T`, the
+printed Aasen growth-bound predicate for `T` upgrades any existing
+`T_hat`-norm perturbation result to the source `‖A‖∞` result. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_T_hat_eq_T_and_aasenGrowthBound
+    (n : ℕ) (A T T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 : ℝ)
+    (hγ : 0 ≤ γ15n25) (hA : 0 < infNorm A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hgrowth :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)))
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) :=
+  higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+    n A T_hat rhs x_hat bound γ15n25 hγ
+    (higham11_8_infNorm_T_hat_le_printed_mul_infNorm_of_T_hat_eq_T_and_aasenGrowthBound
+      n T T_hat A hA hEq hgrowth)
+    hres
+
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
 /-- Real skew-symmetric matrix predicate, `A^T = -A`. -/
