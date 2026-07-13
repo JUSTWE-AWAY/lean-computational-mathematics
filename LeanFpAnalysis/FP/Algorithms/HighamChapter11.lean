@@ -3646,6 +3646,77 @@ theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_source_six_local_caps
     higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) :=
   higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_local_caps k step L 6 hlocal
 
+/-- Branch-local entry caps for `|L̂|` imply the path-local row-sum predicate,
+with row-dependent entry and row-sum budgets.  This is the local path analogue
+of the global entry-to-row-sum bridge used by the Theorem 11.4 product route. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_local_entry_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Lcap Lrow : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q| ≤
+              Lcap (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i))
+    (hbudget :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+              Lcap (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) ≤
+            Lrow (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L Lrow := by
+  intro t i
+  calc
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|)
+        ≤ ∑ _q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            Lcap (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) := by
+          exact Finset.sum_le_sum (fun q _ => hentry t i q)
+    _ = (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          Lcap (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) := by
+        simp
+    _ ≤ Lrow (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) :=
+        hbudget t i
+
+/-- Uniform branch-local entry caps for `|L̂|` imply a uniform path-local
+row-sum predicate. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_entry_bound
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Lcap Lrow : ℝ)
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q| ≤
+              Lcap)
+    (hbudget :
+      (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * Lcap ≤ Lrow) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => Lrow) :=
+  higham11_4_BunchKaufmanPathLocalLRowSumBound_of_local_entry_bounds
+    k step L (fun _ => Lcap) (fun _ => Lrow) hentry (fun _ _ => hbudget)
+
+/-- Source-six specialization of the path-local entry-to-row-sum bridge. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_source_six_entry_bound
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Lcap : ℝ)
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q| ≤
+              Lcap)
+    (hbudget :
+      (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * Lcap ≤ 6) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) :=
+  higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_entry_bound
+    k step L Lcap 6 hentry hbudget
+
 /-- Source-shaped path package for the local hypotheses used in the Theorem
 11.4 source-six/growth-`D̂` product route.  It keeps the path block-diagonal
 `D̂` shape, the local growth-scaled `D̂` cap, and source-six branch-local
