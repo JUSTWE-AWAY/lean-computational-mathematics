@@ -3417,6 +3417,22 @@ def higham11_4_bunchKaufmanBranchLeadingLocalIndex
     (higham11_4_bunchKaufmanBranchLeadingLocalIndex s).val = 0 :=
   rfl
 
+/-- In a scalar active Bunch-Kaufman branch, every branch-local pivot slot is
+the leading slot. -/
+theorem higham11_4_bunchKaufmanBranchLocalIndex_eq_leading_of_not_case4
+    (s : higham11_4_BunchKaufmanActiveBranch)
+    (hs : s ≠ higham11_4_BunchKaufmanActiveBranch.case4)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset s)) :
+    i = higham11_4_bunchKaufmanBranchLeadingLocalIndex s := by
+  cases s
+  · fin_cases i
+    rfl
+  · fin_cases i
+    rfl
+  · fin_cases i
+    rfl
+  · exact (hs rfl).elim
+
 /-- The final local pivot slot of an active branch.  For scalar branches this is
 the leading slot; for the case-(4) 2 by 2 branch it is the second slot. -/
 def higham11_4_bunchKaufmanBranchLastLocalIndex
@@ -3646,6 +3662,70 @@ theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_source_six_local_caps
     higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) :=
   higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_local_caps k step L 6 hlocal
 
+/-- Local `D̂` caps over a path can be supplied branchwise: scalar active
+branches only need the leading diagonal cap, while accepted `2 × 2` branches
+need the full local pivot-block cap. -/
+theorem higham11_4_BunchKaufmanPathLocalDEntryBound_of_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ)
+    (hscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤ Dmax)
+    (htwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤ Dmax) :
+    higham11_4_BunchKaufmanPathLocalDEntryBound k step D Dmax := by
+  intro t i j
+  by_cases hcase : step t = higham11_4_BunchKaufmanActiveBranch.case4
+  · exact htwo t hcase i j
+  · have hi :
+        i = higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t) :=
+      higham11_4_bunchKaufmanBranchLocalIndex_eq_leading_of_not_case4
+        (step t) hcase i
+    have hj :
+        j = higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t) :=
+      higham11_4_bunchKaufmanBranchLocalIndex_eq_leading_of_not_case4
+        (step t) hcase j
+    subst hi
+    subst hj
+    exact hscalar t hcase
+
+/-- Source-six local `L̂` row sums over a path can be supplied branchwise:
+scalar active branches only need the leading local row, while accepted `2 × 2`
+branches need both local pivot rows. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (hscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (htwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) := by
+  intro t i
+  by_cases hcase : step t = higham11_4_BunchKaufmanActiveBranch.case4
+  · exact htwo t hcase i
+  · have hi :
+        i = higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t) :=
+      higham11_4_bunchKaufmanBranchLocalIndex_eq_leading_of_not_case4
+        (step t) hcase i
+    subst hi
+    exact hscalar t hcase
+
 /-- Branch-local entry caps for `|L̂|` imply the path-local row-sum predicate,
 with row-dependent entry and row-sum budgets.  This is the local path analogue
 of the global entry-to-row-sum bridge used by the Theorem 11.4 product route. -/
@@ -3754,6 +3834,47 @@ theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_local_L_row_sum_b
   intro t i
   exact hLlocal t i
 
+/-- Package constructor from scalar-branch and accepted-`2 × 2` branch-local
+`D̂` and source-six `L̂` caps. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * Amax)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * Amax)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n Amax :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_local_L_row_sum_bound
+    k step L_hat D_hat ρ_n Amax hblock
+    (higham11_4_BunchKaufmanPathLocalDEntryBound_of_scalar_and_twoByTwo_local_caps
+      k step D_hat (ρ_n * Amax) hDscalar hDtwo)
+    (higham11_4_BunchKaufmanPathLocalLRowSumBound_of_scalar_and_twoByTwo_local_caps
+      k step L_hat hLscalar hLtwo)
+
 /-- Source-norm constructor for the local Bunch-Kaufman path package.  Concrete
 pivot-path producers can supply the three genuine local obligations directly:
 block diagonality of `D̂`, growth-scaled local `D̂` caps, and source-six
@@ -3798,6 +3919,46 @@ theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_lo
     k step L_hat D_hat ρ_n
       (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
       hblock hDlocal hLlocal
+
+/-- Source-norm package constructor from scalar-branch and accepted-`2 × 2`
+branch-local `D̂` and source-six `L̂` caps. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_maxEntryNorm_A_of_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      k step L_hat D_hat ρ_n
+        (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_scalar_and_twoByTwo_local_caps
+    k step L_hat D_hat ρ_n
+      (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+      hblock hDscalar hDtwo hLscalar hLtwo
 
 /-- A pair of embedded local indices is a same-branch pivot pair. -/
 theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_local_indices
