@@ -3614,6 +3614,24 @@ def higham11_4_BunchKaufmanPathLocalLRowSumBound
         |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
           Lrow (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
 
+/-- Source-shaped path package for the local hypotheses used in the Theorem
+11.4 source-six/growth-`D̂` product route.  It keeps the path block-diagonal
+`D̂` shape, the local growth-scaled `D̂` cap, and source-six branch-local
+`|L̂|` row sums together for callers that have already run the concrete pivot
+path analysis. -/
+def higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) : Prop :=
+  higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat ∧
+  higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat (ρ_n * Amax) ∧
+  ∀ t : Fin k,
+    ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+      (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
+          6
+
 /-- A pair of embedded local indices is a same-branch pivot pair. -/
 theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_local_indices
     (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
@@ -6051,6 +6069,48 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_LD_caps_unifor
     L_hat D_hat ρ_n Amax
     (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_local_LD_caps_uniform_six_row_sum_growth_D_bound
       k step hk L_hat D_hat ρ_n Amax hρ hAmax hblock hDlocal hLlocal)
+
+/-- Source-six path product bound from the packaged local `L̂`/`D̂` path
+hypotheses. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        k step L_hat D_hat ρ_n Amax) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax := by
+  rcases hpkg with ⟨hblock, hDlocal, hLlocal⟩
+  exact
+    higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_local_LD_caps_uniform_six_row_sum_growth_D_bound
+      k step hk L_hat D_hat ρ_n Amax hρ hAmax hblock hDlocal hLlocal
+
+/-- Source-six scalar Bunch-Kaufman product certificate from the packaged local
+`L̂`/`D̂` path hypotheses. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        k step L_hat D_hat ρ_n Amax) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ρ_n Amax :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_maxEntryNorm_absLDLTProduct
+    (higham11_4_bunchKaufmanPathPivotSpan k step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+    L_hat D_hat ρ_n Amax
+    (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
+      k step hk L_hat D_hat ρ_n Amax hρ hAmax hpkg)
 
 /-- Exact-coefficient uniform entry caps for `|L̂|` and `|D̂|` package directly
 into the scalar product certificate, deriving `0≤Dmax` from the `D̂` cap. -/
