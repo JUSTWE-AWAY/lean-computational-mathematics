@@ -19064,6 +19064,50 @@ theorem higham11_7_tridiagonalPathPivotSpan_le_two_mul
       have htail := ih (fun t : Fin k => step t.succ)
       omega
 
+/-- A length-`k` all-`1 × 1` tridiagonal pivot path consumes exactly `k`
+rows/columns. -/
+theorem higham11_7_tridiagonalPathPivotSpan_eq_length_of_all_one
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hone : ∀ t : Fin k, step t = PivotSize.one) :
+    higham11_7_tridiagonalPathPivotSpan k step = k := by
+  simp [higham11_7_tridiagonalPathPivotSpan,
+    higham11_7_tridiagonalBranchSupportOffset, hone]
+
+/-- A length-`k` tridiagonal pivot path with no accepted `2 × 2` branch consumes
+exactly `k` rows/columns. -/
+theorem higham11_7_tridiagonalPathPivotSpan_eq_length_of_no_secondPivot
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hno : ∀ t : Fin k, step t ≠ PivotSize.two) :
+    higham11_7_tridiagonalPathPivotSpan k step = k := by
+  calc
+    higham11_7_tridiagonalPathPivotSpan k step =
+        ∑ _t : Fin k, (1 : ℕ) := by
+      unfold higham11_7_tridiagonalPathPivotSpan
+      apply Finset.sum_congr rfl
+      intro t _ht
+      cases hstep : step t with
+      | one =>
+          simp [higham11_7_tridiagonalBranchSupportOffset]
+      | two =>
+          exact False.elim (hno t hstep)
+    _ = k := by simp
+
+/-- The ambient dimension of an all-`1 × 1` concrete tridiagonal path is
+`k+1`. -/
+theorem higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hone : ∀ t : Fin k, step t = PivotSize.one) :
+    higham11_7_tridiagonalPathPivotSpan k step + 1 = k + 1 := by
+  rw [higham11_7_tridiagonalPathPivotSpan_eq_length_of_all_one k step hone]
+
+/-- The ambient dimension of a concrete tridiagonal path with no accepted
+`2 × 2` branch is `k+1`. -/
+theorem higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hno : ∀ t : Fin k, step t ≠ PivotSize.two) :
+    higham11_7_tridiagonalPathPivotSpan k step + 1 = k + 1 := by
+  rw [higham11_7_tridiagonalPathPivotSpan_eq_length_of_no_secondPivot k step hno]
+
 /-- Prefix span consumed before a branch of a mixed tridiagonal pivot path. -/
 def higham11_7_tridiagonalPathPrefixSpan (k : ℕ)
     (step : Fin k → PivotSize) (t : Fin k) : ℕ :=
