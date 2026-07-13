@@ -19064,6 +19064,50 @@ theorem higham11_7_tridiagonalPathPivotSpan_le_two_mul
       have htail := ih (fun t : Fin k => step t.succ)
       omega
 
+/-- A length-`k` all-`1 × 1` tridiagonal pivot path consumes exactly `k`
+rows/columns. -/
+theorem higham11_7_tridiagonalPathPivotSpan_eq_length_of_all_one
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hone : ∀ t : Fin k, step t = PivotSize.one) :
+    higham11_7_tridiagonalPathPivotSpan k step = k := by
+  simp [higham11_7_tridiagonalPathPivotSpan,
+    higham11_7_tridiagonalBranchSupportOffset, hone]
+
+/-- A length-`k` tridiagonal pivot path with no accepted `2 × 2` branch consumes
+exactly `k` rows/columns. -/
+theorem higham11_7_tridiagonalPathPivotSpan_eq_length_of_no_secondPivot
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hno : ∀ t : Fin k, step t ≠ PivotSize.two) :
+    higham11_7_tridiagonalPathPivotSpan k step = k := by
+  calc
+    higham11_7_tridiagonalPathPivotSpan k step =
+        ∑ _t : Fin k, (1 : ℕ) := by
+      unfold higham11_7_tridiagonalPathPivotSpan
+      apply Finset.sum_congr rfl
+      intro t _ht
+      cases hstep : step t with
+      | one =>
+          simp [higham11_7_tridiagonalBranchSupportOffset]
+      | two =>
+          exact False.elim (hno t hstep)
+    _ = k := by simp
+
+/-- The ambient dimension of an all-`1 × 1` concrete tridiagonal path is
+`k+1`. -/
+theorem higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hone : ∀ t : Fin k, step t = PivotSize.one) :
+    higham11_7_tridiagonalPathPivotSpan k step + 1 = k + 1 := by
+  rw [higham11_7_tridiagonalPathPivotSpan_eq_length_of_all_one k step hone]
+
+/-- The ambient dimension of a concrete tridiagonal path with no accepted
+`2 × 2` branch is `k+1`. -/
+theorem higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+    (k : ℕ) (step : Fin k → PivotSize)
+    (hno : ∀ t : Fin k, step t ≠ PivotSize.two) :
+    higham11_7_tridiagonalPathPivotSpan k step + 1 = k + 1 := by
+  rw [higham11_7_tridiagonalPathPivotSpan_eq_length_of_no_secondPivot k step hno]
+
 /-- Prefix span consumed before a branch of a mixed tridiagonal pivot path. -/
 def higham11_7_tridiagonalPathPrefixSpan (k : ℕ)
     (step : Fin k → PivotSize) (t : Fin k) : ℕ :=
@@ -82987,6 +83031,79 @@ noncomputable def higham11_8_aasenGrowthFactor
 /-- The printed Aasen growth-factor bound `rho_n <= 4^(n-2)`. -/
 def higham11_8_aasenGrowthBound (n : ℕ) (ρ_n : ℝ) : Prop :=
   ρ_n ≤ (4 : ℝ) ^ (n - 2)
+
+/-- The printed Aasen growth-factor right-hand side is nonnegative. -/
+theorem higham11_8_aasenGrowthBound_rhs_nonneg (n : ℕ) :
+    0 ≤ (4 : ℝ) ^ (n - 2) :=
+  pow_nonneg (by norm_num) _
+
+/-- The Aasen growth factor is nonnegative when both numerator and source
+max-entry scale are nonnegative. -/
+theorem higham11_8_aasenGrowthFactor_nonneg (Tmax Amax : ℝ)
+    (hT : 0 ≤ Tmax) (hA : 0 ≤ Amax) :
+    0 ≤ higham11_8_aasenGrowthFactor Tmax Amax :=
+  div_nonneg hT hA
+
+/-- Multiplying the Aasen growth factor by a nonzero source scale recovers the
+tridiagonal max-entry scale. -/
+theorem higham11_8_aasenGrowthFactor_mul_Amax_eq (Tmax Amax : ℝ)
+    (hA : Amax ≠ 0) :
+    higham11_8_aasenGrowthFactor Tmax Amax * Amax = Tmax := by
+  rw [higham11_8_aasenGrowthFactor, div_mul_cancel₀ _ hA]
+
+/-- A concrete max-entry estimate for `T` gives the printed Aasen growth-bound
+predicate after dividing by the positive source scale. -/
+theorem higham11_8_aasenGrowthBound_of_Tmax_le_printed_mul_Amax
+    (n : ℕ) (Tmax Amax : ℝ) (hA : 0 < Amax)
+    (hT : Tmax ≤ (4 : ℝ) ^ (n - 2) * Amax) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor Tmax Amax) := by
+  dsimp [higham11_8_aasenGrowthBound, higham11_8_aasenGrowthFactor]
+  exact (div_le_iff₀ hA).mpr hT
+
+/-- The printed Aasen growth-bound predicate can be returned to the equivalent
+max-entry product form when the source scale is positive. -/
+theorem higham11_8_Tmax_le_printed_mul_Amax_of_aasenGrowthBound
+    (n : ℕ) (Tmax Amax : ℝ) (hA : 0 < Amax)
+    (hbound :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor Tmax Amax)) :
+    Tmax ≤ (4 : ℝ) ^ (n - 2) * Amax := by
+  have hmul :
+      higham11_8_aasenGrowthFactor Tmax Amax * Amax ≤
+        ((4 : ℝ) ^ (n - 2)) * Amax :=
+    mul_le_mul_of_nonneg_right hbound (le_of_lt hA)
+  rwa [higham11_8_aasenGrowthFactor_mul_Amax_eq Tmax Amax
+    (ne_of_gt hA)] at hmul
+
+/-- The Aasen growth factor formed from matrix infinity norms is nonnegative. -/
+theorem higham11_8_aasenGrowthFactor_infNorm_nonneg (n : ℕ)
+    (T A : Fin n → Fin n → ℝ) :
+    0 ≤ higham11_8_aasenGrowthFactor (infNorm T) (infNorm A) :=
+  higham11_8_aasenGrowthFactor_nonneg (infNorm T) (infNorm A)
+    (infNorm_nonneg T) (infNorm_nonneg A)
+
+/-- A concrete infinity-norm estimate for `T` gives the printed Aasen
+growth-bound predicate after dividing by the positive source matrix norm. -/
+theorem higham11_8_aasenGrowthBound_of_infNorm_le_printed_mul_infNorm
+    (n : ℕ) (T A : Fin n → Fin n → ℝ) (hA : 0 < infNorm A)
+    (hT : infNorm T ≤ (4 : ℝ) ^ (n - 2) * infNorm A) :
+    higham11_8_aasenGrowthBound n
+      (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)) :=
+  higham11_8_aasenGrowthBound_of_Tmax_le_printed_mul_Amax
+    n (infNorm T) (infNorm A) hA hT
+
+/-- The printed Aasen growth-bound predicate over infinity norms recovers the
+equivalent product-form infinity-norm estimate when the source norm is
+positive. -/
+theorem higham11_8_infNorm_le_printed_mul_infNorm_of_aasenGrowthBound
+    (n : ℕ) (T A : Fin n → Fin n → ℝ) (hA : 0 < infNorm A)
+    (hbound :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A))) :
+    infNorm T ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+  higham11_8_Tmax_le_printed_mul_Amax_of_aasenGrowthBound
+    n (infNorm T) (infNorm A) hA hbound
 
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
