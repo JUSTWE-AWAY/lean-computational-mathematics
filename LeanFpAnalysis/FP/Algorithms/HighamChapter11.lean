@@ -83512,6 +83512,29 @@ theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mu
     higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
       n ΔA_inf γ15n25 T_hat A hγ hbound hprinted
 
+/-- Relative-route scalar growth cap: if `(1+γ)κ` is within the printed
+Aasen growth factor and `κ` is nonnegative, a computed-middle cap
+`‖T_hat‖∞≤κ‖A‖∞` is strong enough for the source-norm transport. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm_relative_growth_cap
+    (n : ℕ) (ΔA_inf γ15n25 γ κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (1 + γ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) := by
+  have hκ_printed : κ ≤ (4 : ℝ) ^ (n - 2) := by
+    have hone : (1 : ℝ) ≤ 1 + γ := by linarith
+    have hle : κ ≤ (1 + γ) * κ := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hone hκ_nonneg
+    exact hle.trans hκ
+  exact
+    higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm
+      n ΔA_inf γ15n25 κ T_hat A hγ15 hκ_printed hTcap hbound
+
 /-- Exact-middle growth-factor bridge: when `T_hat = T`, the printed Aasen
 growth-bound predicate for the exact middle factor upgrades a `T_hat`-norm
 backward-error result to the source `‖A‖∞` form. -/
@@ -83584,6 +83607,36 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kapp
   exact
     higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
       n A T_hat rhs x_hat bound γ15n25 hγ hprinted hres
+
+/-- Existential source-norm transport for the relative-route scalar growth cap
+`(1+γ)κ≤4^(n-2)`.  The relative middle comparison itself remains a separate
+obligation for callers that need it elsewhere; this wrapper only extracts the
+printed computed-middle norm cap needed by the source-norm result. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kappa_mul_infNorm_relative_growth_cap
+    (n : ℕ) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 γ κ : ℝ)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (1 + γ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  have hκ_printed : κ ≤ (4 : ℝ) ^ (n - 2) := by
+    have hone : (1 : ℝ) ≤ 1 + γ := by linarith
+    have hle : κ ≤ (1 + γ) * κ := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hone hκ_nonneg
+    exact hle.trans hκ
+  exact
+    higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kappa_mul_infNorm
+      n A T_hat rhs x_hat bound γ15n25 κ hγ15 hκ_printed hTcap hres
 
 /-- Exact-middle existential source-norm transport: when `T_hat = T`, the
 printed Aasen growth-bound predicate for `T` upgrades any existing
