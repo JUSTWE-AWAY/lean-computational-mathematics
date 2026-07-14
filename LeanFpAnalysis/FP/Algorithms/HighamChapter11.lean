@@ -6258,6 +6258,55 @@ theorem higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_pu_uni
   higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_uniform_envelope_bound
     fp hval n A hp ((p * u) * Amax) (mul_nonneg hpu hAmax) hbound
 
+/-- **Theorem 11.3 stored all-`1 × 1` source-norm source-scale consumer**:
+the stored-symmetric all-`1 × 1` source-scale route with `Amax` instantiated as
+the actual matrix max-entry norm. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_stored_all_oneByOne_of_pu_uniform_envelope_bound_maxEntryNorm_A
+    (fp : FPModel) (hval : gammaValid fp 3) (n : ℕ) (hn : 0 < n)
+    (A : Fin n → Fin n → ℝ) (hsym : ∀ i j, A i j = A j i)
+    (hp : higham11_3_FlStoredAllOnePivots fp n A)
+    (p u : ℝ) (hpu : 0 ≤ p * u)
+    (hbound : ∀ i j : Fin n,
+      higham11_3_fl_storedAllOneByOneBound fp n A i j ≤
+        (p * u) * maxEntryNorm hn A) :
+    ∃ L_hat D_hat : Fin n → Fin n → ℝ,
+      ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+        (∀ i j : Fin n, |ΔA1 i j| ≤ (p * u) * maxEntryNorm hn A) ∧
+        (∀ i j : Fin n, |ΔA2 i j| ≤ (p * u) * maxEntryNorm hn A) ∧
+        infNorm ΔA1 ≤ (n : ℝ) * ((p * u) * maxEntryNorm hn A) ∧
+        infNorm ΔA2 ≤ (n : ℝ) * ((p * u) * maxEntryNorm hn A) ∧
+        (∀ i j : Fin n,
+          ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+          A i j + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_stored_all_oneByOne_of_pu_uniform_envelope_bound
+    fp hval n A hsym hp p u (maxEntryNorm hn A) hpu (maxEntryNorm_nonneg hn A)
+    hbound
+
+/-- **Theorem 11.3 raw-Schur all-`1 × 1` source-norm source-scale consumer**:
+the raw all-`1 × 1` source-scale route with `Amax` instantiated as the actual
+matrix max-entry norm. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_pu_uniform_envelope_bound_maxEntryNorm_A
+    (fp : FPModel) (hval : gammaValid fp 3) (n : ℕ) (hn : 0 < n)
+    (A : Fin n → Fin n → ℝ)
+    (hp : higham11_3_FlAllOneSymmetricPivots fp n A)
+    (p u : ℝ) (hpu : 0 ≤ p * u)
+    (hbound : ∀ i j : Fin n,
+      higham11_3_fl_allOneByOneBound fp n A i j ≤
+        (p * u) * maxEntryNorm hn A) :
+    ∃ L_hat D_hat : Fin n → Fin n → ℝ,
+      ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+        (∀ i j : Fin n, |ΔA1 i j| ≤ (p * u) * maxEntryNorm hn A) ∧
+        (∀ i j : Fin n, |ΔA2 i j| ≤ (p * u) * maxEntryNorm hn A) ∧
+        infNorm ΔA1 ≤ (n : ℝ) * ((p * u) * maxEntryNorm hn A) ∧
+        infNorm ΔA2 ≤ (n : ℝ) * ((p * u) * maxEntryNorm hn A) ∧
+        (∀ i j : Fin n,
+          ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+          A i j + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_pu_uniform_envelope_bound
+    fp hval n A hp p u (maxEntryNorm hn A) hpu (maxEntryNorm_nonneg hn A) hbound
+
 /-- **Equation (11.6)**, the partial-pivoting example matrix. -/
 noncomputable def higham11_6_partialPivotExampleA
     (ε : ℝ) : Fin 3 → Fin 3 → ℝ :=
