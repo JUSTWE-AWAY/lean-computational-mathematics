@@ -3675,6 +3675,114 @@ theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_source_six_local_caps
     higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) :=
   higham11_4_BunchKaufmanPathLocalLRowSumBound_of_uniform_local_caps k step L 6 hlocal
 
+/-- A row with at most one nonzero entry has absolute row sum bounded by the
+bound for that entry. -/
+theorem higham11_4_abs_row_sum_le_of_single_nonzero
+    (n : ℕ) (L : Fin n → Fin n → ℝ) (r p : Fin n) (B : ℝ)
+    (hentry : |L r p| ≤ B)
+    (hzero : ∀ q : Fin n, q ≠ p → L r q = 0) :
+    (∑ q : Fin n, |L r q|) ≤ B := by
+  rw [Finset.sum_eq_single p]
+  · exact hentry
+  · intro q _ hq
+    simp [hzero q hq]
+  · intro hp
+    simp at hp
+
+/-- A row with at most two nonzero entries has absolute row sum bounded by the
+bound for those two entries. -/
+theorem higham11_4_abs_row_sum_le_of_two_nonzero
+    (n : ℕ) (L : Fin n → Fin n → ℝ) (r p q : Fin n) (B : ℝ)
+    (hpq : p ≠ q)
+    (hentry : |L r p| + |L r q| ≤ B)
+    (hzero : ∀ s : Fin n, s ≠ p → s ≠ q → L r s = 0) :
+    (∑ s : Fin n, |L r s|) ≤ B := by
+  have hqmem : q ∈ Finset.univ.erase p := by
+    simp [hpq.symm]
+  let f : Fin n → ℝ := fun s => |L r s|
+  have hsum_erase :
+      Finset.sum (Finset.univ.erase p) f = f q := by
+    rw [Finset.sum_eq_single q]
+    · intro s hs hsq
+      have hsp : s ≠ p := by
+        exact (Finset.mem_erase.mp hs).1
+      simp [hzero s hsp hsq]
+    · intro hqnot
+      exact (hqnot hqmem).elim
+  calc
+    (∑ s : Fin n, |L r s|) = f p + Finset.sum (Finset.univ.erase p) f := by
+          have hpzero : p ∉ (Finset.univ : Finset (Fin n)) → f p = 0 := by
+            intro hp
+            simp at hp
+          change Finset.sum (Finset.univ : Finset (Fin n)) f =
+            f p + Finset.sum (Finset.univ.erase p) f
+          rw [Finset.sum_eq_add_sum_diff_singleton
+            (s := (Finset.univ : Finset (Fin n))) p f hpzero]
+          simp [Finset.sdiff_singleton_eq_erase]
+    _ = |L r p| + |L r q| := by
+          simp [f, hsum_erase]
+    _ ≤ B := hentry
+
+/-- Source-six path-local `L̂` row-sum caps follow from a single supported
+entry in each active branch-local row. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_single_nonzero_rows
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (p : ∀ t : Fin k,
+      Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (p t i)| ≤
+            6)
+    (hzero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            q ≠ p t i →
+              L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q = 0) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) := by
+  intro t i
+  exact higham11_4_abs_row_sum_le_of_single_nonzero
+    (higham11_4_bunchKaufmanPathPivotSpan k step) L
+    (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+    (p t i) 6 (hentry t i) (hzero t i)
+
+/-- Source-six path-local `L̂` row-sum caps follow from two supported entries
+in each active branch-local row. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_of_two_nonzero_rows
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (p q : ∀ t : Fin k,
+      Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hpq :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          p t i ≠ q t i)
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (p t i)| +
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (q t i)| ≤
+              6)
+    (hzero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ s : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            s ≠ p t i →
+              s ≠ q t i →
+                L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) s = 0) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6) := by
+  intro t i
+  exact higham11_4_abs_row_sum_le_of_two_nonzero
+    (higham11_4_bunchKaufmanPathPivotSpan k step) L
+    (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+    (p t i) (q t i) 6 (hpq t i) (hentry t i) (hzero t i)
+
 /-- Local `D̂` caps over a path can be supplied branchwise: scalar active
 branches only need the leading diagonal cap, while accepted `2 × 2` branches
 need the full local pivot-block cap. -/
