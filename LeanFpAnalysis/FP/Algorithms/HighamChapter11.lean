@@ -21999,6 +21999,27 @@ theorem higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivo
     higham11_7_tridiagonalPathPivotSpan k step + 1 = k + 1 := by
   rw [higham11_7_tridiagonalPathPivotSpan_eq_length_of_no_secondPivot k step hno]
 
+/-- Transport an all-row base solve equation from a canonical ambient
+dimension to the path-dependent `pivotSpan+1` dimension.  This is the
+bookkeeping bridge used when a no-`2×2` or all-`1×1` path has already proved
+that its pivot span is exactly its length. -/
+theorem higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+    (k : ℕ) (step : Fin k → PivotSize) {N : ℕ}
+    (hdim : higham11_7_tridiagonalPathPivotSpan k step + 1 = N)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (hsolve : ∀ i : Fin N,
+      (∑ j : Fin N,
+        A (Fin.cast hdim.symm i) (Fin.cast hdim.symm j) *
+          x_hat (Fin.cast hdim.symm j)) =
+        b (Fin.cast hdim.symm i)) :
+    ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      (∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+        A i j * x_hat j) = b i := by
+  subst N
+  simpa using hsolve
+
 /-- Prefix span consumed before a branch of a mixed tridiagonal pivot path. -/
 def higham11_7_tridiagonalPathPrefixSpan (k : ℕ)
     (step : Fin k → PivotSize) (t : Fin k) : ℕ :=
@@ -44738,6 +44759,70 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
       hrow_last_one_local (hsolve 0)
 
+/-- **Theorem 11.7 no-second-pivot global base-solve endpoint with canonical
+path-length solve equation, uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_no_secondPivot_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u
+      (hno : ∀ t : Fin (k + 1), step t ≠ PivotSize.two)
+      hinit hlast_eq hlast hc_bound hc_rec hc_bound_cap hc_rec_cap hu
+      hbound hrec hC hrow_one_local hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+              (k + 1) step hno).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_no_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hno hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+          (k + 1) step hno) A b x_hat hsolve)
+
+/-- **Theorem 11.7 all-`1×1` global base-solve endpoint with canonical
+path-length solve equation, uniform component-cap form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_all_one_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u
+      (hone : ∀ t : Fin (k + 1), step t = PivotSize.one)
+      hinit hlast_eq hlast hc_bound hc_rec hc_bound_cap hc_rec_cap hu
+      hbound hrec hC hrow_one_local hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+              (k + 1) step hone).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_all_one_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hone hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+          (k + 1) step hone) A b x_hat hsolve)
+
 /-- **Theorem 11.7 local-block lifted-support source endpoint, uniform
 component-cap form**, zero common offset.  This routes local-block accepted
 `2 × 2` second-pivot rows through the named lifted-support handoff before
@@ -51892,6 +51977,66 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
       hrow_last_one_local (hsolve 0)
 
+/-- **Theorem 11.7 no-second-pivot global base-solve endpoint with canonical
+path-length solve equation, coefficient-sum form**, zero common offset.  The
+no-`2×2` span exactness rewrites the all-row base equation from
+`Fin ((k+1)+1)` to the path-dependent ambient dimension. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_no_secondPivot_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hno hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+              (k + 1) step hno).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_no_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hno hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+          (k + 1) step hno) A b x_hat hsolve)
+
+/-- **Theorem 11.7 all-`1×1` global base-solve endpoint with canonical
+path-length solve equation, coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_all_one_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hone hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+              (k + 1) step hone).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_all_one_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hone hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+          (k + 1) step hone) A b x_hat hsolve)
+
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 endpoint, terminal, leading, and second-pivot solve bridges, uniform
 coefficient form**, zero common offset.  This is the constant-coefficient
@@ -55240,6 +55385,64 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hone hinit
       hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
       hrow_last_one_local (hsolve 0)
+
+/-- **Theorem 11.7 no-second-pivot global base-solve endpoint with canonical
+path-length solve equation, uniform-coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_no_secondPivot_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hno hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+              (k + 1) step hno).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_no_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hno hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+          (k + 1) step hno) A b x_hat hsolve)
+
+/-- **Theorem 11.7 all-`1×1` global base-solve endpoint with canonical
+path-length solve equation, uniform-coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_all_one_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hone hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+              (k + 1) step hone).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_all_one_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hone hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+          (k + 1) step hone) A b x_hat hsolve)
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 endpoint, terminal, leading, and second-pivot solve bridges, scalar-budget
@@ -58726,6 +58929,64 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hone
       hinit hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
       hrow_one_local hrow_last_one_local (hsolve 0)
+
+/-- **Theorem 11.7 no-second-pivot global base-solve endpoint with canonical
+path-length solve equation, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_no_secondPivot_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hno
+      hinit hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+                (k + 1) step hno).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+              (k + 1) step hno).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_no_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hno
+      hinit hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_no_secondPivot
+          (k + 1) step hno) A b x_hat hsolve)
+
+/-- **Theorem 11.7 all-`1×1` global base-solve endpoint with canonical
+path-length solve equation, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_all_one_length_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hone
+      hinit hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_last_one_local
+      (hsolve : ∀ i : Fin ((k + 1) + 1),
+        (∑ j : Fin ((k + 1) + 1),
+          A (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm i)
+            (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j) *
+            x_hat (Fin.cast
+              (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+                (k + 1) step hone).symm j)) =
+          b (Fin.cast
+            (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+              (k + 1) step hone).symm i)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_all_one_global_base_solve
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hone
+      hinit hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_last_one_local
+      (higham11_7_tridiagonalPath_global_base_solve_of_pivotSpan_succ_eq
+        (k + 1) step
+        (higham11_7_tridiagonalPathPivotSpan_succ_eq_length_succ_of_all_one
+          (k + 1) step hone) A b x_hat hsolve)
 
 /-- **Theorem 11.7 embedded path solve-delta aggregation from local
 assumptions**.  This composes the finite path-local branch adapter, witness
