@@ -6210,6 +6210,54 @@ theorem higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_unifor
   · exact higham11_3_infNorm_le_card_mul_of_uniform_componentwise_bound
       n ΔA2 β hβ hΔA2β
 
+/-- **Theorem 11.3 stored all-`1 × 1` source-scale scalar-budget consumer**:
+if the recursive stored-symmetric envelope is bounded by `p*u*Amax`, the
+source-facing perturbation witnesses and their infinity norms satisfy the
+same printed-scale componentwise and row-sum budgets. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_stored_all_oneByOne_of_pu_uniform_envelope_bound
+    (fp : FPModel) (hval : gammaValid fp 3) (n : ℕ)
+    (A : Fin n → Fin n → ℝ) (hsym : ∀ i j, A i j = A j i)
+    (hp : higham11_3_FlStoredAllOnePivots fp n A)
+    (p u Amax : ℝ) (hpu : 0 ≤ p * u) (hAmax : 0 ≤ Amax)
+    (hbound : ∀ i j : Fin n,
+      higham11_3_fl_storedAllOneByOneBound fp n A i j ≤ (p * u) * Amax) :
+    ∃ L_hat D_hat : Fin n → Fin n → ℝ,
+      ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+        (∀ i j : Fin n, |ΔA1 i j| ≤ (p * u) * Amax) ∧
+        (∀ i j : Fin n, |ΔA2 i j| ≤ (p * u) * Amax) ∧
+        infNorm ΔA1 ≤ (n : ℝ) * ((p * u) * Amax) ∧
+        infNorm ΔA2 ≤ (n : ℝ) * ((p * u) * Amax) ∧
+        (∀ i j : Fin n,
+          ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+          A i j + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_stored_all_oneByOne_of_uniform_envelope_bound
+    fp hval n A hsym hp ((p * u) * Amax) (mul_nonneg hpu hAmax) hbound
+
+/-- **Theorem 11.3 raw-Schur all-`1 × 1` source-scale scalar-budget consumer**:
+if the recursive all-`1 × 1` envelope is bounded by `p*u*Amax`, the
+source-facing perturbation witnesses and their infinity norms satisfy the
+same printed-scale componentwise and row-sum budgets. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_pu_uniform_envelope_bound
+    (fp : FPModel) (hval : gammaValid fp 3) (n : ℕ)
+    (A : Fin n → Fin n → ℝ)
+    (hp : higham11_3_FlAllOneSymmetricPivots fp n A)
+    (p u Amax : ℝ) (hpu : 0 ≤ p * u) (hAmax : 0 ≤ Amax)
+    (hbound : ∀ i j : Fin n,
+      higham11_3_fl_allOneByOneBound fp n A i j ≤ (p * u) * Amax) :
+    ∃ L_hat D_hat : Fin n → Fin n → ℝ,
+      ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+        (∀ i j : Fin n, |ΔA1 i j| ≤ (p * u) * Amax) ∧
+        (∀ i j : Fin n, |ΔA2 i j| ≤ (p * u) * Amax) ∧
+        infNorm ΔA1 ≤ (n : ℝ) * ((p * u) * Amax) ∧
+        infNorm ΔA2 ≤ (n : ℝ) * ((p * u) * Amax) ∧
+        (∀ i j : Fin n,
+          ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+          A i j + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_all_oneByOne_of_uniform_envelope_bound
+    fp hval n A hp ((p * u) * Amax) (mul_nonneg hpu hAmax) hbound
+
 /-- **Equation (11.6)**, the partial-pivoting example matrix. -/
 noncomputable def higham11_6_partialPivotExampleA
     (ε : ℝ) : Fin 3 → Fin 3 → ℝ :=
