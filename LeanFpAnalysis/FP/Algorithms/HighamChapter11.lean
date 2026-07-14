@@ -3763,6 +3763,66 @@ def higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
         (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
           |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6))
 
+/-- Constructor for the named branchwise source-six/growth cap predicate from
+separate scalar-branch and accepted-`2 × 2` local cap obligations. -/
+theorem higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            Dmax)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              Dmax)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+      k step L D Dmax :=
+  ⟨fun t hcase => ⟨hDscalar t hcase, hLscalar t hcase⟩,
+    fun t hcase => ⟨hDtwo t hcase, hLtwo t hcase⟩⟩
+
+/-- Path-local `D̂` entry bounds and source-six local `L̂` row sums assemble
+the named branchwise source-six/growth cap predicate. -/
+theorem higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_local_D_entry_and_L_row_sum_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (Dmax : ℝ)
+    (hDlocal : higham11_4_BunchKaufmanPathLocalDEntryBound k step D Dmax)
+    (hLlocal : higham11_4_BunchKaufmanPathLocalLRowSumBound k step L (fun _ => 6)) :
+    higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+      k step L D Dmax :=
+  higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+    k step L D Dmax
+    (fun t _ => by
+      simpa [higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+        hDlocal t
+          (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t))
+          (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t)))
+    (fun t _ i j => hDlocal t i j)
+    (fun t _ => by
+      simpa [higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+        hLlocal t (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t)))
+    (fun t _ i => hLlocal t i)
+
 /-- Branchwise source-six/growth caps imply the path-local `D̂` entry cap. -/
 theorem higham11_4_BunchKaufmanPathLocalDEntryBound_of_branchwise_source_six_growth_caps
     (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
