@@ -13937,6 +13937,230 @@ theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_
     (maxEntryNorm_nonneg (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
     hbounds.1 hbounds.2 hsolve
 
+/-- Local source-growth `D̂` caps and single-supported `L̂` rows feed the
+solve consumer whose residual budget is stated against
+`‖|L̂||D̂||L̂ᵀ|‖_M`, once the path `D̂` shape is block diagonal. -/
+theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_local_D_single_nonzero_L_rows_maxEntryNorm_A_product
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (p u ρ_n : ℝ) (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (piv : ∀ t : Fin k,
+      Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (piv t i)| ≤
+            6)
+    (hzero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            q ≠ piv t i →
+              L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q = 0)
+    (hsolve : ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤ p * u *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+            (higham11_4_absLDLTProduct
+              (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat)) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤
+          (p * 36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ)) *
+            ρ_n * u *
+              maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A_product
+    k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hblock hDlocal piv hentry hzero)
+    hsolve
+
+/-- Local source-growth `D̂` caps and two-supported `L̂` rows feed the solve
+consumer whose residual budget is stated against `‖|L̂||D̂||L̂ᵀ|‖_M`, once
+the path `D̂` shape is block diagonal. -/
+theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_local_D_two_nonzero_L_rows_maxEntryNorm_A_product
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (p u ρ_n : ℝ) (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (piv qiv : ∀ t : Fin k,
+      Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hpq :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          piv t i ≠ qiv t i)
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (piv t i)| +
+            |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (qiv t i)| ≤
+              6)
+    (hzero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ s : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            s ≠ piv t i →
+              s ≠ qiv t i →
+                L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) s = 0)
+    (hsolve : ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤ p * u *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+            (higham11_4_absLDLTProduct
+              (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat)) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤
+          (p * 36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ)) *
+            ρ_n * u *
+              maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A_product
+    k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hblock hDlocal piv qiv hpq hentry hzero)
+    hsolve
+
+/-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the solve consumer whose residual budget is
+stated against `‖|L̂||D̂||L̂ᵀ|‖_M`. -/
+theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A_product
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (p u ρ_n : ℝ) (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n)
+    (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (piv : ∀ t : Fin k,
+      Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (piv t i)| ≤
+            6)
+    (hzero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            q ≠ piv t i →
+              L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q = 0)
+    (hsolve : ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤ p * u *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+            (higham11_4_absLDLTProduct
+              (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat)) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤
+          (p * 36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ)) *
+            ρ_n * u *
+              maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A_product
+    k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_D_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hoff hDlocal piv hentry hzero)
+    hsolve
+
+/-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the solve consumer whose residual budget is
+stated against `‖|L̂||D̂||L̂ᵀ|‖_M`. -/
+theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A_product
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (p u ρ_n : ℝ) (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n)
+    (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (piv qiv : ∀ t : Fin k,
+      Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (hpq :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          piv t i ≠ qiv t i)
+    (hentry :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (piv t i)| +
+            |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) (qiv t i)| ≤
+              6)
+    (hzero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+          ∀ s : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            s ≠ piv t i →
+              s ≠ qiv t i →
+                L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) s = 0)
+    (hsolve : ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤ p * u *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+            (higham11_4_absLDLTProduct
+              (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat)) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA i j| ≤
+          (p * 36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ)) *
+            ρ_n * u *
+              maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A_product
+    k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_D_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hoff hDlocal piv qiv hpq hentry hzero)
+    hsolve
+
 /-- Global path source-six/growth bounds feed the Theorem 11.3 structured
 `BlockLDLTBackwardError` product-scale factorization interface directly. -/
 theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_global_source_six_growth_bounds_maxEntryNorm_A
