@@ -3605,6 +3605,19 @@ def higham11_4_BunchKaufmanPathBlockDiagonalD
     ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair k step a b →
       D a b = 0
 
+/-- Named concrete off-branch zero condition for the path `D̂` matrix: entries
+whose row and column slots come from distinct active branches are zero. -/
+def higham11_4_BunchKaufmanPathOffBranchDEntriesZero
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ) : Prop :=
+  ∀ t u : Fin k,
+    t ≠ u →
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+        ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+          D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+              (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0
+
 /-- Local `D̂` entry caps on each accepted Bunch-Kaufman pivot block. -/
 def higham11_4_BunchKaufmanPathLocalDEntryBound
     (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
@@ -4092,6 +4105,18 @@ theorem higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zer
     exact hnot ⟨t, ⟨i, hi⟩, ⟨j, hj⟩⟩
   rw [← hi, ← hj]
   exact hzero t u htu i j
+
+/-- Named off-branch zero data implies the block-diagonal `D̂` shape used by
+the path product and stability consumers. -/
+theorem higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D) :
+    higham11_4_BunchKaufmanPathBlockDiagonalD k step D :=
+  higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+    k step D hzero
 
 /-- Package constructor from concrete off-branch zeros and scalar-branch /
 accepted-`2 × 2` branch-local `D̂` and source-six `L̂` caps. -/
@@ -7630,6 +7655,49 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_source_six
       k step D_hat hzero)
     hcaps
 
+/-- Source-norm path product bound from the named off-branch-zero predicate and
+the named branchwise source-six/growth cap predicate. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+        maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_source_six_growth_caps_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ hzero hcaps
+
+/-- Source-norm scalar product certificate from the named off-branch-zero
+predicate and the named branchwise source-six/growth cap predicate. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ρ_n (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_source_six_growth_caps_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ hzero hcaps
+
 /-- Source-norm path product bound from concrete off-branch zeros and
 scalar/accepted-`2 × 2` local source-six/growth caps. -/
 def higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_source_six_growth_bounds_maxEntryNorm_A :=
@@ -7649,6 +7717,184 @@ def higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_source_six_gro
       (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
         k step D_hat hzero)
       hDscalar hDtwo hLscalar hLtwo
+
+/-- Source-norm path product bound from the named off-branch-zero predicate and
+scalar/accepted-`2 × 2` local source-six/growth caps. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A_aux
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+        maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+      k step D_hat hzero)
+    hDscalar hDtwo hLscalar hLtwo
+
+/-- Source-norm path product bound from the named off-branch-zero predicate and
+scalar/accepted-`2 × 2` local source-six/growth caps. -/
+def higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A :
+    (k : ℕ) →
+    (step : Fin k → higham11_4_BunchKaufmanActiveBranch) →
+    (hk : 0 < k) →
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ) →
+    (ρ_n : ℝ) →
+    (hρ : 0 ≤ ρ_n) →
+    (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat) →
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) →
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) →
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6) →
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) →
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+        maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo =>
+    higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A_aux
+      k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo
+
+/-- Source-norm scalar product certificate from the named off-branch-zero
+predicate and scalar/accepted-`2 × 2` local source-six/growth caps. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A_aux
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanProductMax
+          (higham11_4_bunchKaufmanPathPivotSpan k step)
+          (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ρ_n (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+      k step D_hat hzero)
+    hDscalar hDtwo hLscalar hLtwo
+
+/-- Source-norm scalar product certificate from the named off-branch-zero
+predicate and scalar/accepted-`2 × 2` local source-six/growth caps. -/
+def higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A :
+    (k : ℕ) →
+    (step : Fin k → higham11_4_BunchKaufmanActiveBranch) →
+    (hk : 0 < k) →
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ) →
+    (ρ_n : ℝ) →
+    (hρ : 0 ≤ ρ_n) →
+    (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat) →
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) →
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) →
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6) →
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) →
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ρ_n (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  fun k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo =>
+    higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A_aux
+      k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo
 
 /-- **Theorem 11.3 path source-six/growth-`D̂` product bridge**.  A
 `BlockLDLTBackwardError` certificate plus the packaged Bunch-Kaufman path
@@ -8456,6 +8702,46 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
     higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_branchwise_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
       k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
       (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+        k step D_hat hzero)
+      hcaps
+
+/-- **Theorem 11.3 path source-norm named off-branch factorization bridge**.
+The named off-branch-zero predicate supplies the `D̂` shape required by the
+branchwise cap-package factorization consumer. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcaps =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hcaps
+
+/-- **Theorem 11.3 path source-norm named off-branch factorization bridge with
+norm bounds**.  The named off-branch-zero predicate supplies the `D̂` shape
+required by the branchwise cap-package norm-bound consumer. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcaps =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_branchwise_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hcaps
+
+/-- **Theorem 11.3 path source-norm named off-branch source-scale
+factorization bridge with norm bounds**.  The named off-branch-zero predicate
+supplies the `D̂` shape required by the branchwise cap-package `ε≤p*u`
+consumer. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_D_entries_zero_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcaps =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_branchwise_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
         k step D_hat hzero)
       hcaps
 
@@ -10037,6 +10323,48 @@ def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_source_six_g
         k step D_hat hzero)
       hcaps hsolve
 
+/-- **Theorem 11.4 path source-norm named off-branch cap-package stability
+bridge**.  The named off-branch-zero predicate supplies the block-diagonal
+`D̂` shape before the named branchwise cap predicate feeds the pointwise
+Bunch-Kaufman stability surface. -/
+def higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcaps =>
+    higham11_4_bunch_kaufman_stability_of_path_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hcaps
+
+/-- **Theorem 11.4 path source-norm named off-branch cap-package solve
+bridge**.  The named off-branch-zero predicate supplies the block-diagonal
+`D̂` shape before the named branchwise cap predicate feeds the finite-product
+solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcaps hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hcaps hsolve
+
+/-- **Theorem 11.4 path source-norm named off-branch cap-package solve bridge,
+max-entry norm form**.  The named off-branch-zero predicate supplies the
+block-diagonal `D̂` shape before the named branchwise cap predicate feeds the
+product-norm solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A_product :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcaps hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_branchwise_source_six_growth_caps_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hcaps hsolve
+
 /-- **Theorem 11.4 path source-norm off-branch local-cap stability bridge**.
 Concrete off-branch zeros supply the block-diagonal `D̂` shape before scalar and
 accepted-`2 × 2` local caps feed the pointwise Bunch-Kaufman stability surface. -/
@@ -11393,6 +11721,24 @@ theorem higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_loca
   higham11_4_bunchKaufmanPath_global_LD_bounds_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
     k step hk A L_hat D_hat ρ_n hρ hzero hcaps
 
+/-- Named off-branch zero data plus the branchwise cap predicate produce the
+global source-six/growth-bound predicate. -/
+theorem higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds
+      k step hk A L_hat D_hat ρ_n :=
+  higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ hzero hcaps
+
 /-- Scalar branches and accepted `2 × 2` local caps produce the global
 source-six/growth-bound predicate once the path `D̂` shape is block diagonal. -/
 theorem higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
@@ -11473,6 +11819,44 @@ theorem higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_loca
   higham11_4_bunchKaufmanPath_global_LD_bounds_of_offbranch_local_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
     k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo
 
+/-- Named off-branch zero data plus scalar and accepted `2 × 2` local caps
+produce the global source-six/growth-bound predicate. -/
+theorem higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds
+      k step hk A L_hat D_hat ρ_n :=
+  higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo
+
 /-- Global path source-six/growth bounds feed the loose product-entry estimate
 directly, using the consumed path span as the first-stage/recursive ambient
 dimension. -/
@@ -11499,6 +11883,212 @@ theorem higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEn
     hρ
     (maxEntryNorm_nonneg (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
     hbounds.1 hbounds.2
+
+/-- Branchwise scalar/accepted-`2 × 2` local caps feed the loose pointwise
+product-entry estimate through the named global source-six/growth predicate. -/
+theorem higham11_4_product_entries_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hblock hDscalar hDtwo hLscalar hLtwo)
+
+/-- The named branchwise source-six/growth cap predicate feeds the loose
+pointwise product-entry estimate through the global path predicate. -/
+theorem higham11_4_product_entries_of_path_branchwise_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hblock hcaps)
+
+/-- Concrete off-branch zeros plus scalar/accepted-`2 × 2` local caps feed the
+loose pointwise product-entry estimate through the global path predicate. -/
+theorem higham11_4_product_entries_of_path_offbranch_source_six_growth_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo)
+
+/-- Concrete off-branch zeros plus the named branchwise source-six/growth cap
+predicate feed the loose pointwise product-entry estimate. -/
+theorem higham11_4_product_entries_of_path_offbranch_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      ∀ t u : Fin k,
+        t ≠ u →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u)),
+              D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                  (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hzero hcaps)
+
+/-- Named off-branch-zero data plus scalar/accepted-`2 × 2` local caps feed the
+loose pointwise product-entry estimate through the global path predicate. -/
+theorem higham11_4_product_entries_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hDscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          |D_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)
+              (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t)| ≤
+            ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hDtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+                (higham11_4_bunchKaufmanPathLocalPivotIndex k step t j)| ≤
+              ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+    (hLscalar :
+      ∀ t : Fin k,
+        step t ≠ higham11_4_BunchKaufmanActiveBranch.case4 →
+          (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            |L_hat (higham11_4_bunchKaufmanPathLeadingPivotIndex k step t) q|) ≤ 6)
+    (hLtwo :
+      ∀ t : Fin k,
+        step t = higham11_4_BunchKaufmanActiveBranch.case4 →
+          ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t)),
+            (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+              |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hzero hDscalar hDtwo hLscalar hLtwo)
+
+/-- Named off-branch-zero data plus the named branchwise source-six/growth cap
+predicate feed the loose pointwise product-entry estimate. -/
+theorem higham11_4_product_entries_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hzero hcaps)
 
 /-- Global path source-six/growth bounds feed the max-entry norm product
 target directly. -/
@@ -83298,6 +83888,233 @@ theorem higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_maxEntryNorm_T_h
   exact
     higham11_8_aasenGrowthBound_of_relative_T_hat_error_and_one_plus_maxEntryNorm_T_hat_le_printed_mul_maxEntryNorm
       n hn T T_hat A γ hγ hA hThat hscaled
+
+/-- Source-norm version of the printed Aasen normwise backward-error bound,
+with the growth-factor estimate `‖T_hat‖∞ ≤ 4^(n-2) ‖A‖∞` already folded into
+the right-hand side. -/
+def higham11_8_aasenSourceNormwiseBackwardBound
+    (n : ℕ) (ΔA_inf γ15n25 A_inf : ℝ) : Prop :=
+  ΔA_inf ≤
+    ((n - 1 : ℕ) : ℝ) ^ 2 * (4 : ℝ) ^ (n - 2) * γ15n25 * A_inf
+
+/-- Transport the local `T_hat`-norm Aasen bound to the source `A` norm once a
+computed-middle growth-factor cap is available. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_T_hat_cap
+    (n : ℕ) (ΔA_inf γ15n25 T_hat_inf A_inf : ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25 T_hat_inf)
+    (hTcap : T_hat_inf ≤ (4 : ℝ) ^ (n - 2) * A_inf) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25 A_inf := by
+  change
+    ΔA_inf ≤ ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25 * T_hat_inf at hbound
+  change
+    ΔA_inf ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * (4 : ℝ) ^ (n - 2) * γ15n25 * A_inf
+  have hcoeff_nonneg : 0 ≤ ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25 :=
+    mul_nonneg (sq_nonneg _) hγ
+  have hscaled :
+      (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) * T_hat_inf ≤
+        (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) *
+          ((4 : ℝ) ^ (n - 2) * A_inf) :=
+    mul_le_mul_of_nonneg_left hTcap hcoeff_nonneg
+  calc
+    ΔA_inf ≤ ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25 * T_hat_inf := hbound
+    _ = (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) * T_hat_inf := by ring
+    _ ≤ (((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) *
+        ((4 : ℝ) ^ (n - 2) * A_inf) := hscaled
+    _ = ((n - 1 : ℕ) : ℝ) ^ 2 * (4 : ℝ) ^ (n - 2) *
+        γ15n25 * A_inf := by ring
+
+/-- Matrix-shaped source-norm bridge: a proved Aasen normwise bound against
+`‖T_hat‖∞` becomes the source `‖A‖∞` form under the printed computed-middle
+growth cap. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+    (n : ℕ) (ΔA_inf γ15n25 : ℝ) (T_hat A : Fin n → Fin n → ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat))
+    (hTcap : infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) :=
+  higham11_8_aasenSourceNormwiseBackwardBound_of_T_hat_cap
+    n ΔA_inf γ15n25 (infNorm T_hat) (infNorm A) hγ hbound hTcap
+
+/-- If the computed Aasen middle factor is bounded by `κ‖A‖∞` and `κ` is no
+larger than the printed growth factor, then any existing `T_hat`-norm
+backward-error bound has the printed source-norm form. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm
+    (n : ℕ) (ΔA_inf γ15n25 κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) := by
+  have hprinted :
+      infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+    hTcap.trans (mul_le_mul_of_nonneg_right hκ (infNorm_nonneg A))
+  exact
+    higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+      n ΔA_inf γ15n25 T_hat A hγ hbound hprinted
+
+/-- Relative-route scalar growth cap: if `(1+γ)κ` is within the printed
+Aasen growth factor and `κ` is nonnegative, a computed-middle cap
+`‖T_hat‖∞≤κ‖A‖∞` is strong enough for the source-norm transport. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm_relative_growth_cap
+    (n : ℕ) (ΔA_inf γ15n25 γ κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (1 + γ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) := by
+  have hκ_printed : κ ≤ (4 : ℝ) ^ (n - 2) := by
+    have hone : (1 : ℝ) ≤ 1 + γ := by linarith
+    have hle : κ ≤ (1 + γ) * κ := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hone hκ_nonneg
+    exact hle.trans hκ
+  exact
+    higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm
+      n ΔA_inf γ15n25 κ T_hat A hγ15 hκ_printed hTcap hbound
+
+/-- Exact-middle growth-factor bridge: when `T_hat = T`, the printed Aasen
+growth-bound predicate for the exact middle factor upgrades a `T_hat`-norm
+backward-error result to the source `‖A‖∞` form. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_T_hat_eq_T_and_aasenGrowthBound
+    (n : ℕ) (ΔA_inf γ15n25 : ℝ)
+    (T T_hat A : Fin n → Fin n → ℝ)
+    (hγ : 0 ≤ γ15n25) (hA : 0 < infNorm A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hgrowth :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)))
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) :=
+  higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+    n ΔA_inf γ15n25 T_hat A hγ hbound
+    (higham11_8_infNorm_T_hat_le_printed_mul_infNorm_of_T_hat_eq_T_and_aasenGrowthBound
+      n T T_hat A hA hEq hgrowth)
+
+/-- Existential transport form for Aasen source wrappers: any existing result
+that already returns a perturbation and the `T_hat`-norm backward-error
+predicate also returns the same perturbation with the source `‖A‖∞` predicate
+once the computed middle factor satisfies the printed growth cap. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+    (n : ℕ) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 : ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hTcap : infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  rcases hres with ⟨DeltaA, hDeltaA, hsolve, hbound⟩
+  exact
+    ⟨DeltaA, hDeltaA, hsolve,
+      higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+        n (infNorm DeltaA) γ15n25 T_hat A hγ hbound hTcap⟩
+
+/-- Existential source-norm transport from a computed-middle cap
+`‖T_hat‖∞≤κ‖A‖∞`, when `κ` is within the printed Aasen growth factor. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kappa_mul_infNorm
+    (n : ℕ) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 κ : ℝ)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  have hprinted :
+      infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A :=
+    hTcap.trans (mul_le_mul_of_nonneg_right hκ (infNorm_nonneg A))
+  exact
+    higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+      n A T_hat rhs x_hat bound γ15n25 hγ hprinted hres
+
+/-- Existential source-norm transport for the relative-route scalar growth cap
+`(1+γ)κ≤4^(n-2)`.  The relative middle comparison itself remains a separate
+obligation for callers that need it elsewhere; this wrapper only extracts the
+printed computed-middle norm cap needed by the source-norm result. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kappa_mul_infNorm_relative_growth_cap
+    (n : ℕ) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 γ κ : ℝ)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (1 + γ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : infNorm T_hat ≤ κ * infNorm A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  have hκ_printed : κ ≤ (4 : ℝ) ^ (n - 2) := by
+    have hone : (1 : ℝ) ≤ 1 + γ := by linarith
+    have hle : κ ≤ (1 + γ) * κ := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hone hκ_nonneg
+    exact hle.trans hκ
+  exact
+    higham11_8_aasen_source_normwise_backward_error_of_infNorm_T_hat_le_kappa_mul_infNorm
+      n A T_hat rhs x_hat bound γ15n25 κ hγ15 hκ_printed hTcap hres
+
+/-- Exact-middle existential source-norm transport: when `T_hat = T`, the
+printed Aasen growth-bound predicate for `T` upgrades any existing
+`T_hat`-norm perturbation result to the source `‖A‖∞` result. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_T_hat_eq_T_and_aasenGrowthBound
+    (n : ℕ) (A T T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 : ℝ)
+    (hγ : 0 ≤ γ15n25) (hA : 0 < infNorm A)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j)
+    (hgrowth :
+      higham11_8_aasenGrowthBound n
+        (higham11_8_aasenGrowthFactor (infNorm T) (infNorm A)))
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) :=
+  higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+    n A T_hat rhs x_hat bound γ15n25 hγ
+    (higham11_8_infNorm_T_hat_le_printed_mul_infNorm_of_T_hat_eq_T_and_aasenGrowthBound
+      n T T_hat A hA hEq hgrowth)
+    hres
 
 /-! ## §11.3 Skew-symmetric block LDL^T factorization -/
 
