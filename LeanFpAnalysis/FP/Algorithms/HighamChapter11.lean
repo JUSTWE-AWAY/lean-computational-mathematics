@@ -86317,6 +86317,84 @@ theorem higham11_8_infNorm_le_three_mul_maxEntryNorm_of_rowSupport_card_le_three
             exact mul_le_mul_of_nonneg_right hcard_real (maxEntryNorm_nonneg hn T)
   · exact mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (maxEntryNorm_nonneg hn T)
 
+/-- A tridiagonal row has at most three possible nonzero entries.  This
+packages the local `IsTridiagonal` zero structure into the row-support
+certificate used by the sharp Aasen source-norm transport. -/
+theorem higham11_8_rowSupport_card_le_three_of_isTridiagonal
+    (n : ℕ) (T : Fin n → Fin n → ℝ) (hT : IsTridiagonal n T) :
+    ∀ i : Fin n, ∃ s : Finset (Fin n),
+      s.card ≤ 3 ∧ ∀ j : Fin n, j ∉ s → T i j = 0 := by
+  classical
+  intro i
+  let pred : Fin n :=
+    if hp : 0 < i.val then ⟨i.val - 1, by omega⟩ else i
+  let succ : Fin n :=
+    if hs : i.val + 1 < n then ⟨i.val + 1, hs⟩ else i
+  let s : Finset (Fin n) := insert pred (insert i ({succ} : Finset (Fin n)))
+  refine ⟨s, ?_, ?_⟩
+  · have hcard_isucc : (insert i ({succ} : Finset (Fin n))).card ≤ 2 := by
+      calc
+        (insert i ({succ} : Finset (Fin n))).card ≤
+            ({succ} : Finset (Fin n)).card + 1 :=
+          Finset.card_insert_le i ({succ} : Finset (Fin n))
+        _ = 2 := by simp
+    calc
+      s.card ≤ (insert i ({succ} : Finset (Fin n))).card + 1 :=
+        Finset.card_insert_le pred (insert i ({succ} : Finset (Fin n)))
+      _ ≤ 2 + 1 := Nat.add_le_add_right hcard_isucc 1
+      _ = 3 := by norm_num
+  · intro j hjnot
+    have hnot_pred : j ≠ pred := by
+      intro hji
+      exact hjnot (by simp [s, hji])
+    have hnot_i : j ≠ i := by
+      intro hji
+      exact hjnot (by simp [s, hji])
+    have hnot_succ : j ≠ succ := by
+      intro hji
+      exact hjnot (by simp [s, hji])
+    apply hT i j
+    by_cases hlt : j.val < i.val
+    · by_cases hpred_val : j.val + 1 = i.val
+      · have hp : 0 < i.val := by omega
+        have hpred_eq : pred = ⟨i.val - 1, by omega⟩ := by
+          simp [pred, hp]
+        have hjpred : j = pred := by
+          rw [hpred_eq]
+          apply Fin.ext
+          change j.val = i.val - 1
+          omega
+        exact (hnot_pred hjpred).elim
+      · right
+        omega
+    · have hige : i.val ≤ j.val := Nat.le_of_not_gt hlt
+      by_cases heq : j.val = i.val
+      · have hji : j = i := by
+          ext
+          omega
+        exact (hnot_i hji).elim
+      · by_cases hsucc_val : i.val + 1 = j.val
+        · have hs : i.val + 1 < n := by omega
+          have hsucc_eq : succ = ⟨i.val + 1, hs⟩ := by
+            simp [succ, hs]
+          have hjsucc : j = succ := by
+            rw [hsucc_eq]
+            apply Fin.ext
+            change j.val = i.val + 1
+            simp [hsucc_val]
+          exact (hnot_succ hjsucc).elim
+        · left
+          omega
+
+/-- Tridiagonal structure gives the sharp three-entry conversion from
+max-entry control to the `∞` norm for an Aasen middle factor. -/
+theorem higham11_8_infNorm_le_three_mul_maxEntryNorm_of_isTridiagonal
+    (n : ℕ) (hn : 0 < n) (T : Fin n → Fin n → ℝ)
+    (hT : IsTridiagonal n T) :
+    infNorm T ≤ (3 : ℝ) * maxEntryNorm hn T :=
+  higham11_8_infNorm_le_three_mul_maxEntryNorm_of_rowSupport_card_le_three
+    n hn T (higham11_8_rowSupport_card_le_three_of_isTridiagonal n T hT)
+
 /-- Max-entry computed-middle cap transport with explicit norm-conversion
 loss: if `‖T_hat‖_max ≤ κ‖A‖_max` and `nκ` fits inside the printed growth
 factor, then the existing `‖T_hat‖∞` Aasen bound has the source `‖A‖∞` form. -/
@@ -86382,6 +86460,26 @@ theorem higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T
     higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
       n ΔA_inf γ15n25 T_hat A hγ hbound hprinted
 
+/-- Tridiagonal max-entry computed-middle transport.  This is the same sharp
+three-entry route as the explicit row-support wrapper, with the support
+certificate derived from `IsTridiagonal n T_hat`. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_isTridiagonal_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (ΔA_inf γ15n25 κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hT_tridiag : IsTridiagonal n T_hat)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : (3 : ℝ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) :=
+  higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    n hn ΔA_inf γ15n25 κ T_hat A
+    (higham11_8_rowSupport_card_le_three_of_isTridiagonal n T_hat hT_tridiag)
+    hγ hκ hTcap hbound
+
 /-- Relative-route max-entry transport with explicit norm-conversion loss:
 `n(1+γ)κ≤4^(n-2)` is strong enough to use a max-entry computed-middle cap in
 the source `∞`-norm Aasen transport. -/
@@ -86435,6 +86533,26 @@ theorem higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T
   exact
     higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
       n hn ΔA_inf γ15n25 κ T_hat A hrows hγ15 hκ_printed hTcap hbound
+
+/-- Relative-route tridiagonal max-entry transport.  The tridiagonal support
+structure derives the sharp `3(1+γ)κ≤4^(n-2)` scalar condition from the
+computed-middle max-entry cap. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_isTridiagonal_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm_relative_growth_cap
+    (n : ℕ) (hn : 0 < n) (ΔA_inf γ15n25 γ κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hT_tridiag : IsTridiagonal n T_hat)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (3 : ℝ) * ((1 + γ) * κ) ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) :=
+  higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm_relative_growth_cap
+    n hn ΔA_inf γ15n25 γ κ T_hat A
+    (higham11_8_rowSupport_card_le_three_of_isTridiagonal n T_hat hT_tridiag)
+    hγ15 hγ hκ_nonneg hκ hTcap hbound
 
 /-- Exact-middle growth-factor bridge: when `T_hat = T`, the printed Aasen
 growth-bound predicate for the exact middle factor upgrades a `T_hat`-norm
@@ -86615,6 +86733,32 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNo
     higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
       n A T_hat rhs x_hat bound γ15n25 hγ hprinted hres
 
+/-- Existential source-norm transport from a tridiagonal max-entry
+computed-middle cap.  The `IsTridiagonal` hypothesis supplies the three-entry
+row-support certificate used by the sharper scalar condition. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_isTridiagonal_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 κ : ℝ)
+    (hT_tridiag : IsTridiagonal n T_hat)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : (3 : ℝ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) :=
+  higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    n hn A T_hat rhs x_hat bound γ15n25 κ
+    (higham11_8_rowSupport_card_le_three_of_isTridiagonal n T_hat hT_tridiag)
+    hγ hκ hTcap hres
+
 /-- Existential source-norm transport for the relative-route max-entry cap.
 The scalar condition `n(1+γ)κ≤4^(n-2)` keeps the max-entry to `∞`-norm
 conversion explicit. -/
@@ -86678,6 +86822,32 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNo
   exact
     higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
       n hn A T_hat rhs x_hat bound γ15n25 κ hrows hγ15 hκ_printed hTcap hres
+
+/-- Existential source-norm transport for the relative-route tridiagonal
+max-entry cap.  The tridiagonal support certificate keeps the scalar growth
+condition at `3(1+γ)κ≤4^(n-2)`. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_isTridiagonal_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm_relative_growth_cap
+    (n : ℕ) (hn : 0 < n) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 γ κ : ℝ)
+    (hT_tridiag : IsTridiagonal n T_hat)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (3 : ℝ) * ((1 + γ) * κ) ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) :=
+  higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm_relative_growth_cap
+    n hn A T_hat rhs x_hat bound γ15n25 γ κ
+    (higham11_8_rowSupport_card_le_three_of_isTridiagonal n T_hat hT_tridiag)
+    hγ15 hγ hκ_nonneg hκ hTcap hres
 
 /-- Exact-middle existential source-norm transport: when `T_hat = T`, the
 printed Aasen growth-bound predicate for `T` upgrades any existing
