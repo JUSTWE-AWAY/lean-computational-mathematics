@@ -8779,6 +8779,48 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
         k step D_hat hzero)
       hDscalar hDtwo hLscalar hLtwo
 
+/-- **Theorem 11.3 path source-norm named off-branch factorization bridge from
+scalar/`2 × 2` local caps**.  The named off-branch-zero predicate supplies the
+`D̂` shape before the local caps feed the product-scale factorization
+interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hDscalar hDtwo hLscalar hLtwo
+
+/-- **Theorem 11.3 path source-norm named off-branch factorization bridge with
+norm bounds from scalar/`2 × 2` local caps**.  The named off-branch-zero
+predicate supplies the `D̂` shape before the local caps feed the norm-bound
+interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_branchwise_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hDscalar hDtwo hLscalar hLtwo
+
+/-- **Theorem 11.3 path source-norm named off-branch source-scale
+factorization bridge with norm bounds from scalar/`2 × 2` local caps**.  The
+named off-branch-zero predicate supplies the `D̂` shape before the local caps
+feed the `ε≤p*u` interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_D_entries_zero_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_branchwise_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hDscalar hDtwo hLscalar hLtwo
+
 /-- Exact-coefficient uniform entry caps for `|L̂|` and `|D̂|` package directly
 into the scalar product certificate, deriving `0≤Dmax` from the `D̂` cap. -/
 theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_higham_const_uniform_entry_bounds_entry_nonneg
@@ -10396,6 +10438,48 @@ def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_source_six_g
     higham11_4_bunch_kaufman_solve_backward_error_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A_product
       k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
       (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
+        k step D_hat hzero)
+      hDscalar hDtwo hLscalar hLtwo hsolve
+
+/-- **Theorem 11.4 path source-norm named off-branch local-cap stability
+bridge**.  The named off-branch-zero predicate supplies the block-diagonal
+`D̂` shape before scalar and accepted-`2 × 2` local caps feed the pointwise
+Bunch-Kaufman stability surface. -/
+def higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_4_bunch_kaufman_stability_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hDscalar hDtwo hLscalar hLtwo
+
+/-- **Theorem 11.4 path source-norm named off-branch local-cap solve bridge**.
+The named off-branch-zero predicate supplies the block-diagonal `D̂` shape
+before scalar and accepted-`2 × 2` local caps feed the finite-product solve
+consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+        k step D_hat hzero)
+      hDscalar hDtwo hLscalar hLtwo hsolve
+
+/-- **Theorem 11.4 path source-norm named off-branch local-cap solve bridge,
+max-entry norm form**.  The named off-branch-zero predicate supplies the
+block-diagonal `D̂` shape before scalar and accepted-`2 × 2` local caps feed the
+product-norm solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_bounds_maxEntryNorm_A_product :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_branchwise_source_six_growth_bounds_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
         k step D_hat hzero)
       hDscalar hDtwo hLscalar hLtwo hsolve
 
