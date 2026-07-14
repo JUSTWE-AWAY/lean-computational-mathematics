@@ -86849,6 +86849,195 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_isTridiagonal_maxEntr
     (higham11_8_rowSupport_card_le_three_of_isTridiagonal n T_hat hT_tridiag)
     hγ15 hγ hκ_nonneg hκ hTcap hres
 
+/-- Source-`‖A‖∞` transport of the source-prefix relative
+column-dominant Aasen factor/solve endpoint.  A concrete tridiagonal
+max-entry growth cap for `T_hat` supplies the printed source norm through the
+sharp three-entry support route. -/
+def higham11_8_fl_aasen_factor_solve_source_normwise_backward_error_of_source_prefix_relative_colDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap :=
+  fun (fp : FPModel) (n : ℕ) (hn_pos : 0 < n)
+      (A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor :
+        Fin n → Fin n → ℝ)
+      (b : Fin n → ℝ) (DeltaT_LU : Fin n → Fin n → ℝ)
+      (γ_factor γ15n25 κL κLT κT κBT κA : ℝ)
+      (hγ15 : 0 ≤ γ15n25)
+      (hγ_factor : 0 ≤ γ_factor)
+      (hκL : 0 ≤ κL)
+      (hκT : 0 ≤ κT) (hκBT : 0 ≤ κBT)
+      (hBT_factor : ∀ i j : Fin n, 0 ≤ BT_factor i j)
+      (hrec : higham11_14_aasenNextColumnEquation n A L H)
+      (hHnz : ∀ i next : Fin n, next.val = i.val + 1 → H next i ≠ 0)
+      (hvalSum : ∀ i next : Fin n, next.val = i.val + 1 →
+        gammaValid fp next.val)
+      (hvalUpdate : gammaValid fp 2)
+      (hLhat_update : ∀ i next k : Fin n, next.val = i.val + 1 →
+        i.val + 2 ≤ k.val →
+        L_hat k next =
+          fp.fl_div
+            (fp.fl_sub (A k i)
+              (higham11_14_fl_aasenSourcePrefixDot n fp L H i next k))
+            (H next i))
+      (hLhat_fixed_successor : ∀ i next k : Fin n,
+        next.val = i.val + 1 → ¬ i.val + 2 ≤ k.val → L_hat k next = L k next)
+      (hLhat_fixed_other : ∀ k j : Fin n,
+        (∀ i : Fin n, j.val ≠ i.val + 1) → L_hat k j = L k j)
+      (hbudget_rel : ∀ i next : Fin n, next.val = i.val + 1 →
+        ∀ k : Fin n, i.val + 2 ≤ k.val →
+        let Bsum : ℝ :=
+          gamma fp next.val *
+            ∑ j : Fin next.val,
+              |L k ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+                |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+        Bsum / |H next i| +
+            gamma fp 2 * (|L k next| + Bsum / |H next i|)
+          ≤ γ_factor * |L k next|)
+      (h20 : higham9_20_tridiag_lu_perturbation_model n T_hat L_T_hat U_T_hat
+        DeltaT_LU (gamma fp n))
+      (hLhat_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+      (hLhat_lower : ∀ i j : Fin n, i.val < j.val → L_hat i j = 0)
+      (hT_L_diag : ∀ i : Fin n, L_T_hat i i ≠ 0)
+      (hT_U_diag : ∀ i : Fin n, U_T_hat i i ≠ 0)
+      (hT_L_lower : ∀ i j : Fin n, i.val < j.val → L_T_hat i j = 0)
+      (hT_U_upper : ∀ i j : Fin n, j.val < i.val → U_T_hat i j = 0)
+      (hn : gammaValid fp n)
+      (hprod : ∀ i j : Fin n,
+        (∑ p : Fin n, ∑ q : Fin n, L i p * T p q * L j q) = A i j)
+      (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ BT_factor i j)
+      (hLU : LUFactSpec n T_hat L_T_hat U_T_hat)
+      (hdetT : Matrix.det (Matrix.of T_hat : Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+      (hT_tridiag : IsTridiagonal n T_hat)
+      (hColDom : IsDiagDominant n T_hat)
+      (hL_norm : infNorm L ≤ κL)
+      (hLT_norm : infNorm (fun r c => L c r) ≤ κLT)
+      (hT_norm : infNorm T ≤ κT * infNorm T_hat)
+      (hBT_norm : infNorm BT_factor ≤ κBT * infNorm T_hat)
+      (hκA : (3 : ℝ) * κA ≤ (4 : ℝ) ^ (n - 2))
+      (hTcap : maxEntryNorm hn_pos T_hat ≤ κA * maxEntryNorm hn_pos A)
+      (hcoeff :
+        (2 * γ_factor + γ_factor ^ 2) * (κL * κT * κLT) +
+          (1 + 2 * γ_factor + γ_factor ^ 2) * (κL * κBT * κLT) +
+          (2 * gamma fp n + (gamma fp n) ^ 2) *
+            (((1 + γ_factor) * κL) * ((1 + γ_factor) * κLT)) +
+          (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+            (((1 + γ_factor) * κL) * (higham9_14_f (gamma fp n) * 3) *
+              ((1 + γ_factor) * κLT)) ≤
+          ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) =>
+    let rhs : Fin n → ℝ := fun i => ∑ j : Fin n, Pmat i j * b j
+    let z_hat := fl_forwardSub fp n L_hat rhs
+    let q_hat := fl_forwardSub fp n L_T_hat z_hat
+    let y_hat := fl_backSub fp n U_T_hat q_hat
+    let U_outer : Fin n → Fin n → ℝ := fun i j => L_hat j i
+    let w_hat := fl_backSub fp n U_outer y_hat
+    let BT_solve := higham11_15_aasenMiddleSolveBudget fp n L_T_hat U_T_hat
+    let B_factor :=
+      higham11_15_aasenChainDeltaABound n γ_factor BT_factor L T (fun r c => L c r)
+    let B_solve :=
+      higham11_15_aasenChainDeltaABound n (gamma fp n) BT_solve L_hat T_hat U_outer
+    higham11_8_aasen_source_normwise_backward_error_of_isTridiagonal_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+      n hn_pos A T_hat rhs w_hat (fun i j => B_factor i j + B_solve i j)
+      γ15n25 κA hT_tridiag hγ15 hκA hTcap
+      (higham11_8_fl_aasen_factor_solve_source_normwise_backward_error_of_source_prefix_relative_colDiagDom_middle_coeff
+        fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+        b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT hγ_factor hκL
+        hκT hκBT hBT_factor hrec hHnz hvalSum hvalUpdate
+        hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+        hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+        hn hprod hThat hLU hdetT hT_tridiag hColDom hL_norm hLT_norm
+        hT_norm hBT_norm hcoeff)
+
+/-- Source-`‖A‖∞` transport of the source-prefix relative row-dominant
+Aasen factor/solve endpoint, using the tridiagonal max-entry growth cap for
+`T_hat`. -/
+def higham11_8_fl_aasen_factor_solve_source_normwise_backward_error_of_source_prefix_relative_rowDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap :=
+  fun (fp : FPModel) (n : ℕ) (hn_pos : 0 < n)
+      (A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor :
+        Fin n → Fin n → ℝ)
+      (b : Fin n → ℝ) (DeltaT_LU : Fin n → Fin n → ℝ)
+      (γ_factor γ15n25 κL κLT κT κBT κA : ℝ)
+      (hγ15 : 0 ≤ γ15n25)
+      (hγ_factor : 0 ≤ γ_factor)
+      (hκL : 0 ≤ κL)
+      (hκT : 0 ≤ κT) (hκBT : 0 ≤ κBT)
+      (hBT_factor : ∀ i j : Fin n, 0 ≤ BT_factor i j)
+      (hrec : higham11_14_aasenNextColumnEquation n A L H)
+      (hHnz : ∀ i next : Fin n, next.val = i.val + 1 → H next i ≠ 0)
+      (hvalSum : ∀ i next : Fin n, next.val = i.val + 1 →
+        gammaValid fp next.val)
+      (hvalUpdate : gammaValid fp 2)
+      (hLhat_update : ∀ i next k : Fin n, next.val = i.val + 1 →
+        i.val + 2 ≤ k.val →
+        L_hat k next =
+          fp.fl_div
+            (fp.fl_sub (A k i)
+              (higham11_14_fl_aasenSourcePrefixDot n fp L H i next k))
+            (H next i))
+      (hLhat_fixed_successor : ∀ i next k : Fin n,
+        next.val = i.val + 1 → ¬ i.val + 2 ≤ k.val → L_hat k next = L k next)
+      (hLhat_fixed_other : ∀ k j : Fin n,
+        (∀ i : Fin n, j.val ≠ i.val + 1) → L_hat k j = L k j)
+      (hbudget_rel : ∀ i next : Fin n, next.val = i.val + 1 →
+        ∀ k : Fin n, i.val + 2 ≤ k.val →
+        let Bsum : ℝ :=
+          gamma fp next.val *
+            ∑ j : Fin next.val,
+              |L k ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+                |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+        Bsum / |H next i| +
+            gamma fp 2 * (|L k next| + Bsum / |H next i|)
+          ≤ γ_factor * |L k next|)
+      (h20 : higham9_20_tridiag_lu_perturbation_model n T_hat L_T_hat U_T_hat
+        DeltaT_LU (gamma fp n))
+      (hLhat_diag : ∀ i : Fin n, L_hat i i ≠ 0)
+      (hLhat_lower : ∀ i j : Fin n, i.val < j.val → L_hat i j = 0)
+      (hT_L_diag : ∀ i : Fin n, L_T_hat i i ≠ 0)
+      (hT_U_diag : ∀ i : Fin n, U_T_hat i i ≠ 0)
+      (hT_L_lower : ∀ i j : Fin n, i.val < j.val → L_T_hat i j = 0)
+      (hT_U_upper : ∀ i j : Fin n, j.val < i.val → U_T_hat i j = 0)
+      (hn : gammaValid fp n)
+      (hprod : ∀ i j : Fin n,
+        (∑ p : Fin n, ∑ q : Fin n, L i p * T p q * L j q) = A i j)
+      (hThat : ∀ i j : Fin n, |T_hat i j - T i j| ≤ BT_factor i j)
+      (hLU : LUFactSpec n T_hat L_T_hat U_T_hat)
+      (hdetT : Matrix.det (Matrix.of T_hat : Matrix (Fin n) (Fin n) ℝ) ≠ 0)
+      (hT_tridiag : IsTridiagonal n T_hat)
+      (hRowDom : IsRowDiagDominant n T_hat)
+      (hL_norm : infNorm L ≤ κL)
+      (hLT_norm : infNorm (fun r c => L c r) ≤ κLT)
+      (hT_norm : infNorm T ≤ κT * infNorm T_hat)
+      (hBT_norm : infNorm BT_factor ≤ κBT * infNorm T_hat)
+      (hκA : (3 : ℝ) * κA ≤ (4 : ℝ) ^ (n - 2))
+      (hTcap : maxEntryNorm hn_pos T_hat ≤ κA * maxEntryNorm hn_pos A)
+      (hcoeff :
+        (2 * γ_factor + γ_factor ^ 2) * (κL * κT * κLT) +
+          (1 + 2 * γ_factor + γ_factor ^ 2) * (κL * κBT * κLT) +
+          (2 * gamma fp n + (gamma fp n) ^ 2) *
+            (((1 + γ_factor) * κL) * ((1 + γ_factor) * κLT)) +
+          (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+            (((1 + γ_factor) * κL) * (higham9_14_f (gamma fp n) * 3) *
+              ((1 + γ_factor) * κLT)) ≤
+          ((n - 1 : ℕ) : ℝ) ^ 2 * γ15n25) =>
+    let rhs : Fin n → ℝ := fun i => ∑ j : Fin n, Pmat i j * b j
+    let z_hat := fl_forwardSub fp n L_hat rhs
+    let q_hat := fl_forwardSub fp n L_T_hat z_hat
+    let y_hat := fl_backSub fp n U_T_hat q_hat
+    let U_outer : Fin n → Fin n → ℝ := fun i j => L_hat j i
+    let w_hat := fl_backSub fp n U_outer y_hat
+    let BT_solve := higham11_15_aasenMiddleSolveBudget fp n L_T_hat U_T_hat
+    let B_factor :=
+      higham11_15_aasenChainDeltaABound n γ_factor BT_factor L T (fun r c => L c r)
+    let B_solve :=
+      higham11_15_aasenChainDeltaABound n (gamma fp n) BT_solve L_hat T_hat U_outer
+    higham11_8_aasen_source_normwise_backward_error_of_isTridiagonal_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+      n hn_pos A T_hat rhs w_hat (fun i j => B_factor i j + B_solve i j)
+      γ15n25 κA hT_tridiag hγ15 hκA hTcap
+      (higham11_8_fl_aasen_factor_solve_source_normwise_backward_error_of_source_prefix_relative_rowDiagDom_middle_coeff
+        fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+        b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT hγ_factor hκL
+        hκT hκBT hBT_factor hrec hHnz hvalSum hvalUpdate
+        hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+        hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+        hn hprod hThat hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm
+        hT_norm hBT_norm hcoeff)
+
 /-- Exact-middle existential source-norm transport: when `T_hat = T`, the
 printed Aasen growth-bound predicate for `T` upgrades any existing
 `T_hat`-norm perturbation result to the source `‖A‖∞` result. -/
