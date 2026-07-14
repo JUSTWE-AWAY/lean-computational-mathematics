@@ -51530,6 +51530,23 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
       higham11_7_ConcretePathSecondPivotReducedSolveRows_of_base_rows_of_two_only_at_zero
         (k + 1) step A b x_hat Δloc htwo_zero hrow_second_base)
 
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from a
+global base solve when every accepted `2 × 2` branch is initial,
+coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_initial_secondPivot_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local
+      (htwo_zero : ∀ t : Fin (k + 1), step t = PivotSize.two → t.val = 0)
+      hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_initial_secondPivot_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local
+      (hsolve 0) htwo_zero
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
+
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint for paths
 with no accepted `2 × 2` branch, coefficient-sum form**, zero common offset.
 The `2 × 2` first-trailing, terminal, and second-pivot row obligations are
@@ -54835,6 +54852,23 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
       (fun t => hcoeff t) hC hrow_one_local hrow_two_local
       hrow_last_one_local hrow_last_two_local hrow_zero_base htwo_zero
       hrow_second_base
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from a
+global base solve when every accepted `2 × 2` branch is initial,
+uniform-coefficient form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_initial_secondPivot_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local
+      (htwo_zero : ∀ t : Fin (k + 1), step t = PivotSize.two → t.val = 0)
+      hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_initial_secondPivot_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local
+      (hsolve 0) htwo_zero
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint for paths
 with no accepted `2 × 2` branch, uniform-coefficient form**, zero common
@@ -58264,6 +58298,23 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
     (fun Δloc _hwit =>
       higham11_7_ConcretePathSecondPivotReducedSolveRows_of_base_rows_of_two_only_at_zero
         (k + 1) step A b x_hat Δloc htwo_zero hrow_second_base)
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from a
+global base solve when every accepted `2 × 2` branch is initial, scalar-budget
+form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_initial_secondPivot_global_base_solve :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      (htwo_zero : ∀ t : Fin (k + 1), step t = PivotSize.two → t.val = 0)
+      hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_initial_secondPivot_base_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      (hsolve 0) htwo_zero
+      (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
+        (k + 1) step A b x_hat hsolve)
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint for paths
 with no accepted `2 × 2` branch, scalar-budget form**, zero common offset.
