@@ -89407,6 +89407,120 @@ def higham11_8_AasenSpec_id_source_prefix_gamma_base_square_exact_radius_source_
       hT_L_lower hT_U_upper hThat_component hT_component hTNJ hdetJ
       hleadJ hLU hL_cap hLT_cap hrelL_cap hrelLT_cap
 
+/-- Source-prefix componentwise-`T` checkerboard-middle base-square endpoint
+where the unscaled exact outer-factor caps are derived from the displayed
+relative `(1+γ_n)` caps. -/
+def higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_component hTNJ hdetJ hleadJ hLU hrelL_cap
+      hrelLT_cap =>
+    by
+      have hn : gammaValid fp n :=
+        (higham11_8_gammaValid_n_two_prefix_of_15n25 fp n hcoeff_valid).1
+      have hγn : 0 ≤ gamma fp n := gamma_nonneg fp hn
+      exact
+        higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_source_norm_caps_of_componentwise_T_checkerboard_middle
+          fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+          DeltaT_LU hspec hσ hH_eq hTnz hcoeff_valid hLhat_update
+          hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+          hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+          hT_U_upper hThat_component hT_component hTNJ hdetJ hleadJ hLU
+          (higham11_8_infNorm_cap_of_relative_infNorm_cap
+            n L (gamma fp n) ((n - 1 : ℕ) : ℝ) hγn hrelL_cap)
+          (higham11_8_infNorm_cap_of_relative_infNorm_cap
+            n (fun r c => L c r) (gamma fp n) ((n - 1 : ℕ) : ℝ)
+            hγn hrelLT_cap)
+          hrelL_cap hrelLT_cap
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle`. -/
+def higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_component hTNJ hdetJ hleadJ hLU hrelL_cap
+      hrelLT_cap =>
+    higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_component hTNJ hdetJ hleadJ hLU hrelL_cap
+      hrelLT_cap
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle`. -/
+def higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_component hTNJ hdetJ hleadJ hLU hrelL_cap
+      hrelLT_cap =>
+    higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_component hTNJ hdetJ hleadJ hLU hrelL_cap
+      hrelLT_cap
+
+/-- Source-prefix relative-norm-cap componentwise-`T` checkerboard-middle
+base-square endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b DeltaT_LU
+      hspec hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_component hTNJ hdetJ hleadJ hLU hrelL_cap hrelLT_cap =>
+    higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl) hH_eq
+      hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_component hTNJ hdetJ hleadJ hLU hrelL_cap hrelLT_cap
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle`. -/
+def higham11_8_AasenSpec_id_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b DeltaT_LU
+      hspec hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_component hTNJ hdetJ hleadJ hLU hrelL_cap hrelLT_cap =>
+    higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle_of_unit_roundoff_bound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl) hH_eq
+      hTnz hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hThat_component hT_component hTNJ hdetJ
+      hleadJ hLU hrelL_cap hrelLT_cap
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle`. -/
+def higham11_8_AasenSpec_id_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_component hTNJ hdetJ hleadJ hLU hrelL_cap
+      hrelLT_cap =>
+    higham11_8_AasenSpec_identity_source_prefix_gamma_base_square_exact_radius_relative_norm_caps_of_componentwise_T_checkerboard_middle_of_u_le_cap
+      fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl) hH_eq
+      hTnz hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hThat_component hT_component hTNJ hdetJ
+      hleadJ hLU hrelL_cap hrelLT_cap
+
 /-- Exact-`T_hat` product-majorant endpoint transported to the source
 `‖A‖∞` norm by the exact-middle Aasen growth predicate. -/
 def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound :=
