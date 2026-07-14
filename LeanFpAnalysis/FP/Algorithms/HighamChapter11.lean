@@ -86286,6 +86286,37 @@ theorem higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mu
     higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_kappa_mul_infNorm
       n ΔA_inf γ15n25 κ T_hat A hγ15 hκ_printed hTcap hbound
 
+/-- Three-entry row support converts max-entry control of an Aasen middle
+factor into the corresponding `∞`-norm control with the sharp row-support
+loss.  This isolates the tridiagonal support obligation from the scalar
+growth-factor algebra. -/
+theorem higham11_8_infNorm_le_three_mul_maxEntryNorm_of_rowSupport_card_le_three
+    (n : ℕ) (hn : 0 < n) (T : Fin n → Fin n → ℝ)
+    (hrows : ∀ i : Fin n, ∃ s : Finset (Fin n),
+      s.card ≤ 3 ∧ ∀ j : Fin n, j ∉ s → T i j = 0) :
+    infNorm T ≤ (3 : ℝ) * maxEntryNorm hn T := by
+  apply infNorm_le_of_row_sum_le
+  · intro i
+    rcases hrows i with ⟨s, hcard, hzero⟩
+    have hsum_subset :
+        ∑ j : Fin n, |T i j| = ∑ j ∈ s, |T i j| := by
+      exact
+        (Finset.sum_subset (Finset.subset_univ s) (fun j _ hjnot => by
+          rw [hzero j hjnot, abs_zero])).symm
+    calc
+      ∑ j : Fin n, |T i j| = ∑ j ∈ s, |T i j| := hsum_subset
+      _ ≤ ∑ j ∈ s, maxEntryNorm hn T := by
+            apply Finset.sum_le_sum
+            intro j _
+            exact entry_le_maxEntryNorm hn T i j
+      _ = (s.card : ℝ) * maxEntryNorm hn T := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (3 : ℝ) * maxEntryNorm hn T := by
+            have hcard_real : (s.card : ℝ) ≤ 3 := by
+              exact_mod_cast hcard
+            exact mul_le_mul_of_nonneg_right hcard_real (maxEntryNorm_nonneg hn T)
+  · exact mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) (maxEntryNorm_nonneg hn T)
+
 /-- Max-entry computed-middle cap transport with explicit norm-conversion
 loss: if `‖T_hat‖_max ≤ κ‖A‖_max` and `nκ` fits inside the printed growth
 factor, then the existing `‖T_hat‖∞` Aasen bound has the source `‖A‖∞` form. -/
@@ -86308,6 +86339,40 @@ theorem higham11_8_aasenSourceNormwiseBackwardBound_of_maxEntryNorm_T_hat_le_kap
       _ ≤ (n : ℝ) * (κ * maxEntryNorm hn A) :=
         mul_le_mul_of_nonneg_left hTcap (Nat.cast_nonneg n)
       _ = ((n : ℝ) * κ) * maxEntryNorm hn A := by ring
+      _ ≤ ((4 : ℝ) ^ (n - 2)) * maxEntryNorm hn A :=
+        mul_le_mul_of_nonneg_right hκ (maxEntryNorm_nonneg hn A)
+      _ ≤ ((4 : ℝ) ^ (n - 2)) * infNorm A :=
+        mul_le_mul_of_nonneg_left (maxEntryNorm_le_infNorm hn A)
+          (pow_nonneg (by norm_num : (0 : ℝ) ≤ 4) _)
+  exact
+    higham11_8_aasenSourceNormwiseBackwardBound_of_infNorm_T_hat_le_printed_mul_infNorm
+      n ΔA_inf γ15n25 T_hat A hγ hbound hprinted
+
+/-- Max-entry computed-middle transport for a middle factor whose rows have
+support size at most three.  The scalar condition `3κ≤4^(n-2)` replaces the
+generic dense-matrix loss `nκ≤4^(n-2)`. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (ΔA_inf γ15n25 κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hrows : ∀ i : Fin n, ∃ s : Finset (Fin n),
+      s.card ≤ 3 ∧ ∀ j : Fin n, j ∉ s → T_hat i j = 0)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : (3 : ℝ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) := by
+  have hprinted :
+      infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A := by
+    calc
+      infNorm T_hat ≤ (3 : ℝ) * maxEntryNorm hn T_hat :=
+        higham11_8_infNorm_le_three_mul_maxEntryNorm_of_rowSupport_card_le_three
+          n hn T_hat hrows
+      _ ≤ (3 : ℝ) * (κ * maxEntryNorm hn A) :=
+        mul_le_mul_of_nonneg_left hTcap (by norm_num : (0 : ℝ) ≤ 3)
+      _ = ((3 : ℝ) * κ) * maxEntryNorm hn A := by ring
       _ ≤ ((4 : ℝ) ^ (n - 2)) * maxEntryNorm hn A :=
         mul_le_mul_of_nonneg_right hκ (maxEntryNorm_nonneg hn A)
       _ ≤ ((4 : ℝ) ^ (n - 2)) * infNorm A :=
@@ -86341,6 +86406,35 @@ theorem higham11_8_aasenSourceNormwiseBackwardBound_of_maxEntryNorm_T_hat_le_kap
   exact
     higham11_8_aasenSourceNormwiseBackwardBound_of_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
       n hn ΔA_inf γ15n25 κ T_hat A hγ15 hκ_printed hTcap hbound
+
+/-- Relative-route three-entry-support max-entry transport:
+`3(1+γ)κ≤4^(n-2)` is strong enough to use a max-entry computed-middle cap in
+the source `∞`-norm Aasen transport when the middle factor has at most three
+nonzero entries per row. -/
+theorem higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm_relative_growth_cap
+    (n : ℕ) (hn : 0 < n) (ΔA_inf γ15n25 γ κ : ℝ)
+    (T_hat A : Fin n → Fin n → ℝ)
+    (hrows : ∀ i : Fin n, ∃ s : Finset (Fin n),
+      s.card ≤ 3 ∧ ∀ j : Fin n, j ∉ s → T_hat i j = 0)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (3 : ℝ) * ((1 + γ) * κ) ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hbound :
+      higham11_8_aasenNormwiseBackwardBound n ΔA_inf γ15n25
+        (infNorm T_hat)) :
+    higham11_8_aasenSourceNormwiseBackwardBound n ΔA_inf γ15n25
+      (infNorm A) := by
+  have hκ_printed : (3 : ℝ) * κ ≤ (4 : ℝ) ^ (n - 2) := by
+    have hone : (1 : ℝ) ≤ 1 + γ := by linarith
+    have hleκ : κ ≤ (1 + γ) * κ := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hone hκ_nonneg
+    have hthree_le :
+        (3 : ℝ) * κ ≤ (3 : ℝ) * ((1 + γ) * κ) :=
+      mul_le_mul_of_nonneg_left hleκ (by norm_num : (0 : ℝ) ≤ 3)
+    exact hthree_le.trans hκ
+  exact
+    higham11_8_aasenSourceNormwiseBackwardBound_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+      n hn ΔA_inf γ15n25 κ T_hat A hrows hγ15 hκ_printed hTcap hbound
 
 /-- Exact-middle growth-factor bridge: when `T_hat = T`, the printed Aasen
 growth-bound predicate for the exact middle factor upgrades a `T_hat`-norm
@@ -86482,6 +86576,45 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_maxEntryNorm_T_hat_le
     higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
       n A T_hat rhs x_hat bound γ15n25 hγ hprinted hres
 
+/-- Existential source-norm transport from a max-entry computed-middle cap and
+a three-entry row-support certificate for the middle factor. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+    (n : ℕ) (hn : 0 < n) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 κ : ℝ)
+    (hrows : ∀ i : Fin n, ∃ s : Finset (Fin n),
+      s.card ≤ 3 ∧ ∀ j : Fin n, j ∉ s → T_hat i j = 0)
+    (hγ : 0 ≤ γ15n25)
+    (hκ : (3 : ℝ) * κ ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  have hprinted :
+      infNorm T_hat ≤ (4 : ℝ) ^ (n - 2) * infNorm A := by
+    calc
+      infNorm T_hat ≤ (3 : ℝ) * maxEntryNorm hn T_hat :=
+        higham11_8_infNorm_le_three_mul_maxEntryNorm_of_rowSupport_card_le_three
+          n hn T_hat hrows
+      _ ≤ (3 : ℝ) * (κ * maxEntryNorm hn A) :=
+        mul_le_mul_of_nonneg_left hTcap (by norm_num : (0 : ℝ) ≤ 3)
+      _ = ((3 : ℝ) * κ) * maxEntryNorm hn A := by ring
+      _ ≤ ((4 : ℝ) ^ (n - 2)) * maxEntryNorm hn A :=
+        mul_le_mul_of_nonneg_right hκ (maxEntryNorm_nonneg hn A)
+      _ ≤ ((4 : ℝ) ^ (n - 2)) * infNorm A :=
+        mul_le_mul_of_nonneg_left (maxEntryNorm_le_infNorm hn A)
+          (pow_nonneg (by norm_num : (0 : ℝ) ≤ 4) _)
+  exact
+    higham11_8_aasen_source_normwise_backward_error_of_normwise_backward_error
+      n A T_hat rhs x_hat bound γ15n25 hγ hprinted hres
+
 /-- Existential source-norm transport for the relative-route max-entry cap.
 The scalar condition `n(1+γ)κ≤4^(n-2)` keeps the max-entry to `∞`-norm
 conversion explicit. -/
@@ -86512,6 +86645,39 @@ theorem higham11_8_aasen_source_normwise_backward_error_of_maxEntryNorm_T_hat_le
   exact
     higham11_8_aasen_source_normwise_backward_error_of_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
       n hn A T_hat rhs x_hat bound γ15n25 κ hγ15 hκ_printed hTcap hres
+
+/-- Existential source-norm transport for the relative-route max-entry cap and
+a three-entry row-support certificate for the middle factor. -/
+theorem higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm_relative_growth_cap
+    (n : ℕ) (hn : 0 < n) (A T_hat : Fin n → Fin n → ℝ)
+    (rhs x_hat : Fin n → ℝ) (bound : Fin n → Fin n → ℝ)
+    (γ15n25 γ κ : ℝ)
+    (hrows : ∀ i : Fin n, ∃ s : Finset (Fin n),
+      s.card ≤ 3 ∧ ∀ j : Fin n, j ∉ s → T_hat i j = 0)
+    (hγ15 : 0 ≤ γ15n25) (hγ : 0 ≤ γ) (hκ_nonneg : 0 ≤ κ)
+    (hκ : (3 : ℝ) * ((1 + γ) * κ) ≤ (4 : ℝ) ^ (n - 2))
+    (hTcap : maxEntryNorm hn T_hat ≤ κ * maxEntryNorm hn A)
+    (hres : ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm T_hat)) :
+    ∃ DeltaA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |DeltaA i j| ≤ bound i j) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + DeltaA i j) * x_hat j = rhs i) ∧
+      higham11_8_aasenSourceNormwiseBackwardBound n (infNorm DeltaA) γ15n25
+        (infNorm A) := by
+  have hκ_printed : (3 : ℝ) * κ ≤ (4 : ℝ) ^ (n - 2) := by
+    have hone : (1 : ℝ) ≤ 1 + γ := by linarith
+    have hleκ : κ ≤ (1 + γ) * κ := by
+      simpa [one_mul] using mul_le_mul_of_nonneg_right hone hκ_nonneg
+    have hthree_le :
+        (3 : ℝ) * κ ≤ (3 : ℝ) * ((1 + γ) * κ) :=
+      mul_le_mul_of_nonneg_left hleκ (by norm_num : (0 : ℝ) ≤ 3)
+    exact hthree_le.trans hκ
+  exact
+    higham11_8_aasen_source_normwise_backward_error_of_rowSupport_maxEntryNorm_T_hat_le_kappa_mul_maxEntryNorm
+      n hn A T_hat rhs x_hat bound γ15n25 κ hrows hγ15 hκ_printed hTcap hres
 
 /-- Exact-middle existential source-norm transport: when `T_hat = T`, the
 printed Aasen growth-bound predicate for `T` upgrades any existing
