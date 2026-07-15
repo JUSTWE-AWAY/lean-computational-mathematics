@@ -71843,6 +71843,203 @@ theorem higham11_8_gammaValid_n_two_prefix_of_u_le_cap
   higham11_8_gammaValid_n_two_prefix_of_15n25 fp n
     (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
 
+/-- Source-smallness alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit`:
+the displayed `(15n+25)u<1` cap supplies the printed gamma-validity guard. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_of_unit_roundoff_bound
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κT κBT κmidLU : ℝ)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * fp.u) < 1)
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκunit : (1 + γ_factor) * κ ≤ 1)
+    (hκT : 0 ≤ κT) (hκT_le_one : κT ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hκmidLU : 0 ≤ κmidLU) (hκmidLU_le_one : κmidLU ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κT * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * κmidLU) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit
+    fp n hn A L T σ γ_factor κ κT κBT κmidLU
+    (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+    hγ_factor hκunit hκT hκT_le_one hκBT hκBT_le hκmidLU
+    hκmidLU_le_one hspec hentry
+
+/-- Displayed-cap alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit`:
+if `u≤Ucap` and `(15n+25)Ucap<1`, the printed gamma-validity guard follows. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_of_u_le_cap
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κT κBT κmidLU Ucap : ℝ)
+    (hu : fp.u ≤ Ucap)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * Ucap) < 1)
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκunit : (1 + γ_factor) * κ ≤ 1)
+    (hκT : 0 ≤ κT) (hκT_le_one : κT ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hκmidLU : 0 ≤ κmidLU) (hκmidLU_le_one : κmidLU ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κT * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * κmidLU) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit
+    fp n hn A L T σ γ_factor κ κT κBT κmidLU
+    (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+    hγ_factor hκunit hκT hκT_le_one hκBT hκBT_le hκmidLU
+    hκmidLU_le_one hspec hentry
+
+/-- Source-smallness alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus`:
+the displayed `(15n+25)u<1` cap supplies the printed gamma-validity guard. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_of_unit_roundoff_bound
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κT κBT κmidLU : ℝ)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * fp.u) < 1)
+    (hγ_factor : 0 ≤ γ_factor) (hκ : κ ≤ 1 / (1 + γ_factor))
+    (hκT : 0 ≤ κT) (hκT_le_one : κT ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hκmidLU : 0 ≤ κmidLU) (hκmidLU_le_one : κmidLU ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κT * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * κmidLU) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus
+    fp n hn A L T σ γ_factor κ κT κBT κmidLU
+    (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+    hγ_factor hκ hκT hκT_le_one hκBT hκBT_le hκmidLU
+    hκmidLU_le_one hspec hentry
+
+/-- Displayed-cap alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus`:
+if `u≤Ucap` and `(15n+25)Ucap<1`, the printed gamma-validity guard follows. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_of_u_le_cap
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κT κBT κmidLU Ucap : ℝ)
+    (hu : fp.u ≤ Ucap)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * Ucap) < 1)
+    (hγ_factor : 0 ≤ γ_factor) (hκ : κ ≤ 1 / (1 + γ_factor))
+    (hκT : 0 ≤ κT) (hκT_le_one : κT ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hκmidLU : 0 ≤ κmidLU) (hκmidLU_le_one : κmidLU ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κT * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * κmidLU) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus
+    fp n hn A L T σ γ_factor κ κT κBT κmidLU
+    (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+    hγ_factor hκ hκT hκT_le_one hκBT hκBT_le hκmidLU
+    hκmidLU_le_one hspec hentry
+
+/-- Source-smallness alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound`:
+the displayed `(15n+25)u<1` cap supplies the printed gamma-validity guard. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound_of_unit_roundoff_bound
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κT κBT κmidLU : ℝ)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * fp.u) < 1)
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκT : 0 ≤ κT) (hκT_le_one : κT ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hκmidLU : 0 ≤ κmidLU) (hκmidLU_le_one : κmidLU ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ 1 / (1 + γ_factor)) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κT * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * κmidLU) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound
+    fp n hn A L T σ γ_factor κT κBT κmidLU
+    (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+    hγ_factor hκT hκT_le_one hκBT hκBT_le hκmidLU hκmidLU_le_one
+    hspec hentry
+
+/-- Displayed-cap alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound`:
+if `u≤Ucap` and `(15n+25)Ucap<1`, the printed gamma-validity guard follows. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound_of_u_le_cap
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κT κBT κmidLU Ucap : ℝ)
+    (hu : fp.u ≤ Ucap)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * Ucap) < 1)
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκT : 0 ≤ κT) (hκT_le_one : κT ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hκmidLU : 0 ≤ κmidLU) (hκmidLU_le_one : κmidLU ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ 1 / (1 + γ_factor)) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κT * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * κmidLU) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound
+    fp n hn A L T σ γ_factor κT κBT κmidLU
+    (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+    hγ_factor hκT hκT_le_one hκBT hκBT_le hκmidLU hκmidLU_le_one
+    hspec hentry
+
 /-- Higham, 2nd ed., Chapter 11, Theorem 11.8 scalar budget dependency,
 source inverse-entry form with exact middle constants: the direct
 `|Lᵢⱼ|≤1/(1+γ)` cap discharges the exact-product coefficient comparison through
