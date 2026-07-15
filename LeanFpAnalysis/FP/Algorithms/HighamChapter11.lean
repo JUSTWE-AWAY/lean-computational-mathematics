@@ -9998,6 +9998,133 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_hig
       n s hs_pos hs_le L_hat D_hat ρ_n Amax localB recB hρ hAmax
       hlocal_budget hrec_budget hfirst htrail)
 
+/-- **Theorem 11.3 exact-coefficient first-stage/recursive factorization
+handoff**.  A first-stage/trailing product-entry split with Higham's exact
+coefficient feeds the structured factorization interface. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_higham_const_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε ρ_n Amax localB recB : ℝ)
+    (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hlocal_budget :
+      localB ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (hrec_budget :
+      recB ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      higham11_4_bunchKaufmanProductEntry n L_hat D_hat i j ≤ localB)
+    (htrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      higham11_4_bunchKaufmanProductEntry n L_hat D_hat i j ≤ localB + recB) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound
+    n hn A L_hat D_hat σ ε ρ_n Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_higham_const_bounds
+      n s hn hs_pos hs_le L_hat D_hat ρ_n Amax localB recB
+      hρ hAmax hlocal_budget hrec_budget hfirst htrail)
+
+/-- **Theorem 11.3 exact-coefficient first-stage/recursive factorization
+handoff with norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_higham_const_bounds_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε ρ_n Amax localB recB : ℝ)
+    (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hlocal_budget :
+      localB ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (hrec_budget :
+      recB ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      higham11_4_bunchKaufmanProductEntry n L_hat D_hat i j ≤ localB)
+    (htrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      higham11_4_bunchKaufmanProductEntry n L_hat D_hat i j ≤ localB + recB) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound_with_norm_bounds
+    n hn A L_hat D_hat σ ε ρ_n Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_higham_const_bounds
+      n s hn hs_pos hs_le L_hat D_hat ρ_n Amax localB recB
+      hρ hAmax hlocal_budget hrec_budget hfirst htrail)
+
+/-- **Theorem 11.3 exact-coefficient first-stage/recursive source-scale
+factorization handoff with norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_first_stage_recursive_higham_const_bounds_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε p u ρ_n Amax localB recB : ℝ)
+    (hε : 0 ≤ ε) (hscale : ε ≤ p * u) (hpu : 0 ≤ p * u)
+    (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hlocal_budget :
+      localB ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (hrec_budget :
+      recB ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      higham11_4_bunchKaufmanProductEntry n L_hat D_hat i j ≤ localB)
+    (htrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      higham11_4_bunchKaufmanProductEntry n L_hat D_hat i j ≤ localB + recB) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        (p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        (p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_higham_product_bound_with_norm_bounds
+    n hn A L_hat D_hat σ ε p u ρ_n Amax hε hscale hpu hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_higham_const_bounds
+      n s hn hs_pos hs_le L_hat D_hat ρ_n Amax localB recB
+      hρ hAmax hlocal_budget hrec_budget hfirst htrail)
+
 /-- Row-sum and `D̂` entry caps over the first-stage/trailing split imply the
 printed loose `36nρₙ‖A‖_M` estimate for every source product entry. -/
 theorem higham11_4_product_entries_of_first_stage_recursive_row_sum_bounds
