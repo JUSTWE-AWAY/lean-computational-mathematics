@@ -7972,6 +7972,171 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_LD_caps_row_su
       k step L_hat Lrow hLlocal)
     hbudget
 
+/-- **Theorem 11.3 path local-`L̂`/`D̂` row-sum factorization handoff**.
+The named path-local `L̂` row-sum predicate plus local `D̂` caps feed the
+structured factorization interface through the per-row path product certificate. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_local_LD_caps_row_sum_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (Dmax : ℝ)
+    (Lrow : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ε ρ_n Amax : ℝ)
+    (hε : 0 ≤ ε) (hDmax : 0 ≤ Dmax) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan k step)
+        A L_hat D_hat σ ε)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat Dmax)
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat Lrow)
+    (hbudget :
+      ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        Lrow i * Dmax * Lrow j ≤
+          ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+              (3 + higham11_1_bunchParlettAlpha) /
+              (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+            (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA1 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA2 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_local_D_caps_row_sum_bounds
+    k step hk A L_hat D_hat σ Dmax Lrow ε ρ_n Amax hε hDmax hρ hAmax hbe
+    hblock hDlocal
+    (higham11_4_bunchKaufmanPath_L_row_sum_bound_of_local_caps
+      k step L_hat Lrow hLlocal)
+    hbudget
+
+/-- **Theorem 11.3 path local-`L̂`/`D̂` row-sum factorization handoff with
+norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_local_LD_caps_row_sum_bounds_with_norm_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (Dmax : ℝ)
+    (Lrow : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ε ρ_n Amax : ℝ)
+    (hε : 0 ≤ ε) (hDmax : 0 ≤ Dmax) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan k step)
+        A L_hat D_hat σ ε)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat Dmax)
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat Lrow)
+    (hbudget :
+      ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        Lrow i * Dmax * Lrow j ≤
+          ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+              (3 + higham11_1_bunchParlettAlpha) /
+              (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+            (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA1 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA2 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          (ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          (ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_local_D_caps_row_sum_bounds_with_norm_bounds
+    k step hk A L_hat D_hat σ Dmax Lrow ε ρ_n Amax hε hDmax hρ hAmax hbe
+    hblock hDlocal
+    (higham11_4_bunchKaufmanPath_L_row_sum_bound_of_local_caps
+      k step L_hat Lrow hLlocal)
+    hbudget
+
+/-- **Theorem 11.3 path local-`L̂`/`D̂` row-sum source-scale factorization
+handoff with norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_local_LD_caps_row_sum_bounds_with_norm_bounds
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+    (Dmax : ℝ)
+    (Lrow : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ε p u ρ_n Amax : ℝ)
+    (hε : 0 ≤ ε) (hscale : ε ≤ p * u) (hpu : 0 ≤ p * u)
+    (hDmax : 0 ≤ Dmax) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan k step)
+        A L_hat D_hat σ ε)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat Dmax)
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat Lrow)
+    (hbudget :
+      ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        Lrow i * Dmax * Lrow j ≤
+          ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+              (3 + higham11_1_bunchParlettAlpha) /
+              (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+            (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) * ρ_n * Amax) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA1 i j| ≤
+          (p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |ΔA2 i j| ≤
+          (p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          ((p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          ((p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_local_D_caps_row_sum_bounds_with_norm_bounds
+    k step hk A L_hat D_hat σ Dmax Lrow ε p u ρ_n Amax hε hscale hpu hDmax hρ
+    hAmax hbe hblock hDlocal
+    (higham11_4_bunchKaufmanPath_L_row_sum_bound_of_local_caps
+      k step L_hat Lrow hLlocal)
+    hbudget
+
 /-- Exact-coefficient max-entry product target for a finite active
 Bunch-Kaufman path from uniform branch-local `L̂` row sums and local
 block-diagonal `D̂` caps. -/
