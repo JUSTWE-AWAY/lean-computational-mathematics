@@ -20056,6 +20056,238 @@ theorem
     hpu hAmax h0 le_rfl hstep hρ_first hρ_rec hL_first hL_rec hDfirst hDtrail
     hLfirst hLtrail hsolve
 
+/-- **Theorem 11.4 regional `|L̂|`/`D̂` selected stability handoff**.
+Regional row-sum caps for `|L̂|` and regional `D̂` growth caps feed the
+source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ)
+    (ρ0 ρ_first ρ_rec L_first L_rec maxNorm_A : ℝ) (r : ℕ → ℝ)
+    (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (h0 : r 0 = ρ0) (hρ0 : ρ0 ≤ 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hρ_first : ρ_first ≤ r (n - 1))
+    (hρ_rec : ρ_rec ≤ r (n - 1))
+    (hL_first : L_first ≤ 6) (hL_rec : L_rec ≤ 6)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ ρ_first * maxNorm_A)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ ρ_rec * maxNorm_A)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_first)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_rec) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat
+    ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) maxNorm_A
+    hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound
+      n s hn hs_pos hs_le A L_hat D_hat ρ0 ρ_first ρ_rec L_first L_rec maxNorm_A r
+      hmA hA_norm h0 hρ0 hstep hρ_first hρ_rec hL_first hL_rec hDfirst hDtrail
+      hLfirst hLtrail)
+
+/-- **Theorem 11.4 regional `|L̂|`/`D̂` selected solve handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (ρ0 ρ_first ρ_rec L_first L_rec p u Amax : ℝ) (r : ℕ → ℝ)
+    (hpu : 0 ≤ p * u) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = ρ0) (hρ0 : ρ0 ≤ 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hρ_first : ρ_first ≤ r (n - 1))
+    (hρ_rec : ρ_rec ≤ r (n - 1))
+    (hL_first : L_first ≤ 6) (hL_rec : L_rec ≤ 6)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ ρ_first * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ ρ_rec * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_first)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_rec)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        (p * 36 * (n : ℝ)) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat
+    (p * 36 * (n : ℝ))
+    ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat ρ0 ρ_first ρ_rec L_first L_rec p u
+      Amax r hpu hAmax h0 hρ0 hstep hρ_first hρ_rec hL_first hL_rec hDfirst
+      hDtrail hLfirst hLtrail hsolve)
+
+/-- **Theorem 11.4 regional `|L̂|`/`D̂` selected solve handoff, product-norm
+form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_split_normalized_prefix_regional_LD_maxEntryNorm_bound
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (ρ0 ρ_first ρ_rec L_first L_rec p u Amax : ℝ) (r : ℕ → ℝ)
+    (hpu : 0 ≤ p * u) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = ρ0) (hρ0 : ρ0 ≤ 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hρ_first : ρ_first ≤ r (n - 1))
+    (hρ_rec : ρ_rec ≤ r (n - 1))
+    (hL_first : L_first ≤ 6) (hL_rec : L_rec ≤ 6)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ ρ_first * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ ρ_rec * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_first)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_rec)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        (p * 36 * (n : ℝ)) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat
+    (p * 36 * (n : ℝ))
+    ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_split_normalized_prefix_regional_LD_maxEntryNorm_bound
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat ρ0 ρ_first ρ_rec L_first L_rec p u
+      Amax r hpu hAmax h0 hρ0 hstep hρ_first hρ_rec hL_first hL_rec hDfirst
+      hDtrail hLfirst hLtrail hsolve)
+
+/-- **Theorem 11.4 unit-initial regional `|L̂|`/`D̂` selected stability
+handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound_unit_initial
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ)
+    (ρ_first ρ_rec L_first L_rec maxNorm_A : ℝ) (r : ℕ → ℝ)
+    (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (h0 : r 0 = 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hρ_first : ρ_first ≤ r (n - 1))
+    (hρ_rec : ρ_rec ≤ r (n - 1))
+    (hL_first : L_first ≤ 6) (hL_rec : L_rec ≤ 6)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ ρ_first * maxNorm_A)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ ρ_rec * maxNorm_A)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_first)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_rec) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat
+    ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) maxNorm_A
+    hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound_unit_initial
+      n s hn hs_pos hs_le A L_hat D_hat ρ_first ρ_rec L_first L_rec maxNorm_A r
+      hmA hA_norm h0 hstep hρ_first hρ_rec hL_first hL_rec hDfirst hDtrail
+      hLfirst hLtrail)
+
+/-- **Theorem 11.4 unit-initial regional `|L̂|`/`D̂` selected solve
+handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound_unit_initial
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (ρ_first ρ_rec L_first L_rec p u Amax : ℝ) (r : ℕ → ℝ)
+    (hpu : 0 ≤ p * u) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hρ_first : ρ_first ≤ r (n - 1))
+    (hρ_rec : ρ_rec ≤ r (n - 1))
+    (hL_first : L_first ≤ 6) (hL_rec : L_rec ≤ 6)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ ρ_first * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ ρ_rec * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_first)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_rec)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        (p * 36 * (n : ℝ)) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat
+    (p * 36 * (n : ℝ))
+    ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_split_normalized_prefix_regional_LD_bound_unit_initial
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat ρ_first ρ_rec L_first L_rec p u
+      Amax r hpu hAmax h0 hstep hρ_first hρ_rec hL_first hL_rec hDfirst
+      hDtrail hLfirst hLtrail hsolve)
+
+/-- **Theorem 11.4 unit-initial regional `|L̂|`/`D̂` selected solve handoff,
+product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_split_normalized_prefix_regional_LD_maxEntryNorm_bound_unit_initial
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (ρ_first ρ_rec L_first L_rec p u Amax : ℝ) (r : ℕ → ℝ)
+    (hpu : 0 ≤ p * u) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hρ_first : ρ_first ≤ r (n - 1))
+    (hρ_rec : ρ_rec ≤ r (n - 1))
+    (hL_first : L_first ≤ 6) (hL_rec : L_rec ≤ 6)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ ρ_first * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ ρ_rec * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_first)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ L_rec)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        (p * 36 * (n : ℝ)) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat
+    (p * 36 * (n : ℝ))
+    ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_split_normalized_prefix_regional_LD_maxEntryNorm_bound_unit_initial
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat ρ_first ρ_rec L_first L_rec p u
+      Amax r hpu hAmax h0 hstep hρ_first hρ_rec hL_first hL_rec hDfirst
+      hDtrail hLfirst hLtrail hsolve)
+
 /-- **Theorem 11.4 stage-growth `D` cap product bridge**.  A uniform
 `∑ |L̂ᵢₖ| ≤ 6` row-sum cap plus a `D̂` cap stated with a stage growth factor
 feeds the printed final-`ρₙ` product estimate once `ρ_stage ≤ ρₙ`. -/
