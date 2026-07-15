@@ -67512,6 +67512,57 @@ theorem higham11_8_AasenSpec_product_eq_of_identity_perm
   intro i j
   simpa [hσ i, hσ j] using hspec.product_eq i j
 
+/-- Tridiagonal structure is preserved by pointwise exact equality. -/
+theorem higham11_8_IsTridiagonal_of_eq
+    {n : ℕ} {T T_hat : Fin n → Fin n → ℝ}
+    (hT : IsTridiagonal n T)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j) :
+    IsTridiagonal n T_hat := by
+  intro i j hij
+  rw [hEq i j]
+  exact hT i j hij
+
+/-- Symmetric tridiagonal structure is preserved by pointwise exact equality. -/
+theorem higham11_8_IsSymTridiagonal_of_eq
+    {n : ℕ} {T T_hat : Fin n → Fin n → ℝ}
+    (hT : higham11_8_IsSymTridiagonal n T)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j) :
+    higham11_8_IsSymTridiagonal n T_hat := by
+  constructor
+  · intro i j
+    calc
+      T_hat i j = T i j := hEq i j
+      _ = T j i := hT.1 i j
+      _ = T_hat j i := (hEq j i).symm
+  · exact higham11_8_IsTridiagonal_of_eq hT.2 hEq
+
+/-- An `AasenSpec` exposes the tridiagonal part of its symmetric tridiagonal
+middle factor. -/
+theorem higham11_8_AasenSpec_T_tridiagonal
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ) :
+    IsTridiagonal n T :=
+  hspec.T_tridiag.2
+
+/-- Exact equality `T_hat=T` transports the `AasenSpec` tridiagonal middle
+certificate to the computed middle factor. -/
+theorem higham11_8_AasenSpec_T_hat_tridiagonal_of_eq
+    (n : ℕ) (A L T T_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j) :
+    IsTridiagonal n T_hat :=
+  higham11_8_IsTridiagonal_of_eq
+    (higham11_8_AasenSpec_T_tridiagonal n A L T σ hspec) hEq
+
+/-- Exact equality `T_hat=T` transports the full symmetric-tridiagonal
+`AasenSpec` middle certificate to the computed middle factor. -/
+theorem higham11_8_AasenSpec_T_hat_symTridiagonal_of_eq
+    (n : ℕ) (A L T T_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hEq : ∀ i j : Fin n, T_hat i j = T i j) :
+    higham11_8_IsSymTridiagonal n T_hat :=
+  higham11_8_IsSymTridiagonal_of_eq hspec.T_tridiag hEq
+
 /-- **Equation (11.10)**, `H = T L^T`. -/
 noncomputable def higham11_10_aasenH (n : ℕ)
     (T L : Fin n → Fin n → ℝ) : Fin n → Fin n → ℝ :=
@@ -92958,6 +93009,108 @@ def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_m
       hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
       hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
       hEq hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hcoeff
+
+/-- Exact-`T_hat = T` column-dominant relative-middle endpoint deriving the
+computed-middle tridiagonal certificate from `AasenSpec` and the equality. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm
+      hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT
+      (higham11_8_AasenSpec_T_hat_tridiagonal_of_eq n A L T T_hat σ hspec hEq)
+      hColDom hL_norm hLT_norm hcoeff
+
+/-- Exact-`T_hat = T` row-dominant relative-middle endpoint deriving the
+computed-middle tridiagonal certificate from `AasenSpec` and the equality. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm
+      hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT
+      (higham11_8_AasenSpec_T_hat_tridiagonal_of_eq n A L T T_hat σ hspec hEq)
+      hRowDom hL_norm hLT_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel
+      h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel
+      h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hcoeff
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm
+      hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hcoeff
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm
+      hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hcoeff
 
 /-- Exact-`T_hat = T` column-dominant relative-middle endpoint with the
 syntactic zero middle-factor perturbation share removed from the scalar
