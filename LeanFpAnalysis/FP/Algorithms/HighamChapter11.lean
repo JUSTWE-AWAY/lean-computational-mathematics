@@ -92897,6 +92897,142 @@ def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_par
       hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
       hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA hgrowth
 
+/-- Exact-`T_hat` product-majorant endpoint transported to the source
+`‖A‖∞` norm from the concrete printed cap
+`‖T_hat‖∞ ≤ 4^(n-2)‖A‖∞`.  The exact-middle equality supplies the Aasen
+growth predicate internally. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκL hκmidLU
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hL_norm hLT_norm hmiddle_entry hFT hST
+      hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκL hκmidLU hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκL hκmidLU hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts
+      hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_unit_roundoff_bound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκL hκmidLU hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts
+      hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκL hκmidLU hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts
+      hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_u_le_cap
+      fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκL hκmidLU hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts
+      hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
+/-- Exact-`T_hat` product-majorant direct-cap source-norm endpoint with
+`σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT κmidLU γFT
+      γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hκL hκmidLU hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT κmidLU γFT
+      γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hκL hκmidLU hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT κmidLU γFT
+      γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hκL hκmidLU hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_unit_roundoff_bound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT κmidLU γFT
+      γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hκL hκmidLU hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hL_norm hLT_norm
+      hmiddle_entry hFT hST hSB hparts hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκL hκmidLU hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_u_le_cap
+      fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κL κLT
+      κmidLU γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκL hκmidLU hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
 /-- Exact-`T_hat` checkerboard product-majorant endpoint transported to the
 source `‖A‖∞` norm by the exact-middle Aasen growth predicate. -/
 def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound :=
