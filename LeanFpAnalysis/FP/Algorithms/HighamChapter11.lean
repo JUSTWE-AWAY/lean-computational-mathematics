@@ -103260,6 +103260,20 @@ theorem higham11_16_skewSchurComplement_skew
   rw [hsum, hb]
   ring
 
+/-- **Equation (11.16)** diagonal consequence of the skew Schur-complement
+invariant: the updated trailing block has zero diagonal. -/
+theorem higham11_16_skewSchurComplement_diag_zero
+    (m s : ℕ)
+    (B : Fin m → Fin m → ℝ)
+    (C : Fin m → Fin s → ℝ)
+    (E_inv : Fin s → Fin s → ℝ)
+    (hB : higham11_16_IsSkewSymmetric m B)
+    (hE : higham11_16_IsSkewSymmetric s E_inv) :
+    ∀ i : Fin m, higham11_16_skewSchurComplement m s B C E_inv i i = 0 :=
+  higham11_16_skew_diag_zero m
+    (higham11_16_skewSchurComplement m s B C E_inv)
+    (higham11_16_skewSchurComplement_skew m s B C E_inv hB hE)
+
 /-- **Algorithm 11.9** source pivot predicate for skew-symmetric block
 LDL^T factorization. -/
 abbrev higham11_9_SkewBunchPivotChoice
