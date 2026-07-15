@@ -103221,6 +103221,45 @@ noncomputable def higham11_16_skewSchurComplement (m s : ℕ)
     (E_inv : Fin s → Fin s → ℝ) : Fin m → Fin m → ℝ :=
   fun i j => B i j + ∑ p : Fin s, ∑ q : Fin s, C i p * E_inv p q * C j q
 
+/-- **Equation (11.16)** structural invariant: a skew Schur complement remains
+skew-symmetric when `B` and the pivot inverse are skew-symmetric. -/
+theorem higham11_16_skewSchurComplement_skew
+    (m s : ℕ)
+    (B : Fin m → Fin m → ℝ)
+    (C : Fin m → Fin s → ℝ)
+    (E_inv : Fin s → Fin s → ℝ)
+    (hB : higham11_16_IsSkewSymmetric m B)
+    (hE : higham11_16_IsSkewSymmetric s E_inv) :
+    higham11_16_IsSkewSymmetric m
+      (higham11_16_skewSchurComplement m s B C E_inv) := by
+  intro i j
+  unfold higham11_16_skewSchurComplement
+  have hsum :
+      (∑ p : Fin s, ∑ q : Fin s, C i p * E_inv p q * C j q) =
+        - (∑ p : Fin s, ∑ q : Fin s, C j p * E_inv p q * C i q) := by
+    calc
+      (∑ p : Fin s, ∑ q : Fin s, C i p * E_inv p q * C j q)
+          = ∑ q : Fin s, ∑ p : Fin s, C i p * E_inv p q * C j q := by
+            rw [Finset.sum_comm]
+      _ = ∑ p : Fin s, ∑ q : Fin s, C i q * E_inv q p * C j p := rfl
+      _ = ∑ p : Fin s, ∑ q : Fin s, C i q * (-E_inv p q) * C j p := by
+            apply Finset.sum_congr rfl
+            intro p _
+            apply Finset.sum_congr rfl
+            intro q _
+            rw [hE q p]
+      _ = - (∑ p : Fin s, ∑ q : Fin s, C j p * E_inv p q * C i q) := by
+            rw [← Finset.sum_neg_distrib]
+            apply Finset.sum_congr rfl
+            intro p _
+            rw [← Finset.sum_neg_distrib]
+            apply Finset.sum_congr rfl
+            intro q _
+            ring
+  have hb := hB i j
+  rw [hsum, hb]
+  ring
+
 /-- **Algorithm 11.9** source pivot predicate for skew-symmetric block
 LDL^T factorization. -/
 abbrev higham11_9_SkewBunchPivotChoice
