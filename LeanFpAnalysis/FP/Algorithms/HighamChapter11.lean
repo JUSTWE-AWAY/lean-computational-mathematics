@@ -17224,6 +17224,24 @@ theorem higham11_4_bunch_kaufman_stability_of_path_local_D_two_nonzero_L_rows_ma
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal p q hpq hentry hzero)
 
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the pointwise Bunch-Kaufman stability surface. -/
+def higham11_4_bunch_kaufman_stability_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero =>
+    higham11_4_bunch_kaufman_stability_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the pointwise Bunch-Kaufman stability surface. -/
+def higham11_4_bunch_kaufman_stability_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero =>
+    higham11_4_bunch_kaufman_stability_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero)
+
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the pointwise Bunch-Kaufman stability surface. -/
 theorem higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A
@@ -17500,6 +17518,27 @@ theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_local_D_two_nonzer
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal piv qiv hpq hentry hzero)
     hsolve
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the finite-product solve backward-error
+consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hDzero hDlocal piv hentry hLzero hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv hentry hLzero)
+      hsolve
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the finite-product solve backward-error consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hDzero hDlocal piv qiv hpq hentry hLzero hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv qiv hpq hentry hLzero)
+      hsolve
 
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the finite-product solve backward-error
@@ -18699,6 +18738,28 @@ theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_local_D_two_nonzer
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal piv qiv hpq hentry hzero)
     hsolve
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the solve consumer whose residual budget is
+stated against `‖|L̂||D̂||L̂ᵀ|‖_M`. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A_product :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hDzero hDlocal piv hentry hLzero hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv hentry hLzero)
+      hsolve
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the solve consumer whose residual budget is stated
+against `‖|L̂||D̂||L̂ᵀ|‖_M`. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A_product :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hDzero hDlocal piv qiv hpq hentry hLzero hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_global_source_six_growth_bounds_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv qiv hpq hentry hLzero)
+      hsolve
 
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the solve consumer whose residual budget is
