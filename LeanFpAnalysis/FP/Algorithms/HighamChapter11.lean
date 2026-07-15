@@ -16591,6 +16591,24 @@ theorem higham11_4_product_entries_of_path_local_D_two_nonzero_L_rows_maxEntryNo
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal p q hpq hentry hzero)
 
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the loose pointwise product-entry estimate. -/
+def higham11_4_product_entries_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero =>
+    higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the loose pointwise product-entry estimate. -/
+def higham11_4_product_entries_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero =>
+    higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero)
+
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the loose pointwise product-entry estimate. -/
 theorem higham11_4_product_entries_of_path_offbranch_D_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A
@@ -16796,6 +16814,24 @@ theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_local_D_two_nonzero_L_
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal p q hpq hentry hzero)
 
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the max-entry norm product target. -/
+def higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero =>
+    higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the max-entry norm product target. -/
+def higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero =>
+    higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero)
+
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the max-entry norm product target. -/
 theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_offbranch_D_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A
@@ -16951,6 +16987,26 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_local_D_two_nonzero_
     k step hk A L_hat D_hat ρ_n hρ
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal p q hpq hentry hzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows package into the scalar Bunch-Kaufman max-entry
+product certificate. -/
+def higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero =>
+    higham11_4_bunchKaufmanMaxEntryProductBound_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows package into the scalar Bunch-Kaufman max-entry product
+certificate. -/
+def higham11_4_bunchKaufmanMaxEntryProductBound_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero =>
+    higham11_4_bunchKaufmanMaxEntryProductBound_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal p q hpq hentry hLzero)
 
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows package into the scalar Bunch-Kaufman max-entry
