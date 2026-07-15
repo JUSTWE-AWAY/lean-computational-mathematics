@@ -19918,6 +19918,26 @@ theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError
     (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
       k step hk A L_hat D_hat ρ_n hρ hblock hDlocal piv qiv hpq hentry hzero)
 
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the Theorem 11.3 structured
+`BlockLDLTBackwardError` product-scale factorization interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hDzero hDlocal piv hentry hLzero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the Theorem 11.3 structured
+`BlockLDLTBackwardError` product-scale factorization interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hDzero hDlocal piv qiv hpq hentry hLzero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv qiv hpq hentry hLzero)
+
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the Theorem 11.3 structured
 `BlockLDLTBackwardError` product-scale factorization interface. -/
@@ -20171,6 +20191,26 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
       (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_L_row_sum_bound_maxEntryNorm_A
         k step hk A L_hat D_hat ρ_n hρ hzero hDlocal hLlocal)
 
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the Theorem 11.3 factorization interface with
+infinity-norm bounds. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hDzero hDlocal piv hentry hLzero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_global_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the Theorem 11.3 factorization interface with
+infinity-norm bounds. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hDzero hDlocal piv qiv hpq hentry hLzero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_global_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv qiv hpq hentry hLzero)
+
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the Theorem 11.3 factorization interface with
 infinity-norm bounds. -/
@@ -20238,6 +20278,26 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
       k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
       (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_L_row_sum_bound_maxEntryNorm_A
         k step hk A L_hat D_hat ρ_n hρ hzero hDlocal hLlocal)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+single-supported `L̂` rows feed the Theorem 11.3 `ε≤p*u` source-scale
+factorization interface with norm bounds. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_local_entries_zero_local_D_single_nonzero_L_rows_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe hDzero hDlocal piv hentry hLzero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_global_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_single_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv hentry hLzero)
+
+/-- Concrete off-branch `D̂` zeros, local source-growth `D̂` caps, and
+two-supported `L̂` rows feed the Theorem 11.3 `ε≤p*u` source-scale
+factorization interface with norm bounds. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_local_entries_zero_local_D_two_nonzero_L_rows_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe hDzero hDlocal piv qiv hpq hentry hLzero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_global_source_six_growth_bounds_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_offbranch_local_entries_zero_local_D_entry_and_two_nonzero_L_rows_maxEntryNorm_A
+        k step hk A L_hat D_hat ρ_n hρ hDzero hDlocal piv qiv hpq hentry hLzero)
 
 /-- Named off-branch `D̂` zeros, local source-growth `D̂` caps, and
 single-supported `L̂` rows feed the Theorem 11.3 `ε≤p*u` source-scale
