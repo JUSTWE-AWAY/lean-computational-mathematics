@@ -19179,6 +19179,132 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_spl
     (higham11_4_uniform_six_L_row_sum_bound_of_first_stage_recursive_split
       n s L_hat hLfirst hLtrail)
 
+/-- **Theorem 11.3 split normalized-prefix factorization handoff**.  Regional
+first-stage/trailing `D̂` caps and regional source-six row sums feed the
+structured factorization perturbation interface at the printed prefix factor. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε ρ0 Amax : ℝ) (r : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = ρ0) (hρ0 : ρ0 ≤ 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound
+    n hn A L_hat D_hat σ ε
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
+      n s hn hs_pos hs_le L_hat D_hat ρ0 Amax r hAmax h0 hρ0 hstep
+      hDfirst hDtrail hLfirst hLtrail)
+
+/-- **Theorem 11.3 split normalized-prefix factorization handoff with norm
+bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε ρ0 Amax : ℝ) (r : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = ρ0) (hρ0 : ρ0 ≤ 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound_with_norm_bounds
+    n hn A L_hat D_hat σ ε
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
+      n s hn hs_pos hs_le L_hat D_hat ρ0 Amax r hAmax h0 hρ0 hstep
+      hDfirst hDtrail hLfirst hLtrail)
+
+/-- **Theorem 11.3 split normalized-prefix source-scale factorization handoff
+with norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε p u ρ0 Amax : ℝ) (r : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hscale : ε ≤ p * u) (hpu : 0 ≤ p * u)
+    (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = ρ0) (hρ0 : ρ0 ≤ 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        (p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        (p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_higham_product_bound_with_norm_bounds
+    n hn A L_hat D_hat σ ε p u
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1)) Amax
+      hε hscale hpu hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
+      n s hn hs_pos hs_le L_hat D_hat ρ0 Amax r hAmax h0 hρ0 hstep
+      hDfirst hDtrail hLfirst hLtrail)
+
 /-- **Theorem 11.4 split normalized-prefix stability bridge**. -/
 theorem higham11_4_bunch_kaufman_stability_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
     (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
@@ -19459,6 +19585,124 @@ theorem
   higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
     n s hn hs_pos hs_le L_hat D_hat 1 Amax r hAmax h0 le_rfl hstep
     hDfirst hDtrail hLfirst hLtrail
+
+/-- **Theorem 11.3 unit-initial split normalized-prefix factorization
+handoff**. -/
+theorem
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_unit_initial
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε Amax : ℝ) (r : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound
+    n s hn hs_pos hs_le A L_hat D_hat σ ε 1 Amax r hε hAmax h0 le_rfl hstep hbe
+    hDfirst hDtrail hLfirst hLtrail
+
+/-- **Theorem 11.3 unit-initial split normalized-prefix factorization handoff
+with norm bounds**. -/
+theorem
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_unit_initial_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε Amax : ℝ) (r : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_with_norm_bounds
+    n s hn hs_pos hs_le A L_hat D_hat σ ε 1 Amax r hε hAmax h0 le_rfl hstep hbe
+    hDfirst hDtrail hLfirst hLtrail
+
+/-- **Theorem 11.3 unit-initial split normalized-prefix source-scale
+factorization handoff with norm bounds**. -/
+theorem
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_unit_initial_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (ε p u Amax : ℝ) (r : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hscale : ε ≤ p * u) (hpu : 0 ≤ p * u)
+    (hAmax : 0 ≤ Amax)
+    (h0 : r 0 = 1)
+    (hstep : ∀ k, k < n - 1 →
+      r (k + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r k)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hDfirst : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hDtrail : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      |D_hat i j| ≤ r (n - 1) * Amax)
+    (hLfirst : ∀ row : Fin n, row.val < s →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6)
+    (hLtrail : ∀ row : Fin n, s ≤ row.val →
+      (∑ k : Fin n, |L_hat row k|) ≤ 6) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        (p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        (p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) *
+          (1 + higham11_1_bunchParlettAlpha⁻¹) ^ (n - 1) * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_first_stage_recursive_split_six_row_sum_normalized_prefix_growth_D_bound_with_norm_bounds
+    n s hn hs_pos hs_le A L_hat D_hat σ ε p u 1 Amax r hε hscale hpu hAmax h0
+    le_rfl hstep hbe hDfirst hDtrail hLfirst hLtrail
 
 /-- **Theorem 11.4 split normalized-prefix stability bridge, unit-initial
 form**. -/
