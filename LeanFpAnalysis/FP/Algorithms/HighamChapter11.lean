@@ -26129,6 +26129,140 @@ theorem
       ((n - s : ℕ) : ℝ) * ρ_n * Amax)
     hρ hAmax le_rfl le_rfl hD hL hfirst_budget htrail_budget
 
+/-- **Theorem 11.3 exact-budget uniform-entry first-stage/recursive
+factorization handoff**.  A uniform entry cap for `|L̂|` and a global `D̂`
+cap feed the exact Higham-coefficient scalar certificate and then the
+structured factorization interface. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (Dmax Lmax ε ρ_n Amax : ℝ)
+    (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lmax)
+    (hfirst_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound
+    n hn A L_hat D_hat σ ε ρ_n Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+      n s hn hs_pos hs_le L_hat D_hat Dmax Lmax ρ_n Amax
+      hρ hAmax hD hL hfirst_budget htrail_budget)
+
+/-- **Theorem 11.3 exact-budget uniform-entry first-stage/recursive
+factorization handoff with norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (Dmax Lmax ε ρ_n Amax : ℝ)
+    (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lmax)
+    (hfirst_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * (ε * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound_with_norm_bounds
+    n hn A L_hat D_hat σ ε ρ_n Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+      n s hn hs_pos hs_le L_hat D_hat Dmax Lmax ρ_n Amax
+      hρ hAmax hD hL hfirst_budget htrail_budget)
+
+/-- **Theorem 11.3 exact-budget uniform-entry first-stage/recursive
+source-scale factorization handoff with norm bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_first_stage_recursive_higham_const_uniform_entry_exact_budgets_with_norm_bounds
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (Dmax Lmax ε p u ρ_n Amax : ℝ)
+    (hε : 0 ≤ ε) (hscale : ε ≤ p * u) (hpu : 0 ≤ p * u)
+    (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hbe : BlockLDLTBackwardError n A L_hat D_hat σ ε)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lmax)
+    (hfirst_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax) :
+    ∃ ΔA1 ΔA2 : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA1 i j| ≤
+        (p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n, |ΔA2 i j| ≤
+        (p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (n : ℝ) * ((p * u) * (36 * (n : ℝ) * ρ_n * Amax)) ∧
+      (∀ i j : Fin n,
+        ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+          L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_higham_product_bound_with_norm_bounds
+    n hn A L_hat D_hat σ ε p u ρ_n Amax hε hscale hpu hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+      n s hn hs_pos hs_le L_hat D_hat Dmax Lmax ρ_n Amax
+      hρ hAmax hD hL hfirst_budget htrail_budget)
+
 /-- **Theorem 11.4 exact-budget uniform-entry first-stage/recursive stability
 bridge**. -/
 theorem
