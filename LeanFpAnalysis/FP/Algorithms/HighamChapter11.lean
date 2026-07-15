@@ -70297,6 +70297,46 @@ theorem higham11_8_one_plus_mul_le_one_of_le_inv_one_plus (γ κ : ℝ)
       mul_le_mul_of_nonneg_left hκ (le_of_lt hpos)
     _ = 1 := by field_simp [ne_of_gt hpos]
 
+/-- A positive-gamma inverse-scale cap cannot follow from `AasenSpec` alone:
+the exact Aasen factor has unit diagonal entries, while `1 / (1+γ) < 1` for
+`0 < γ`.  This keeps the source-facing exact-factor entry cap as a genuine
+caller obligation. -/
+theorem higham11_8_AasenSpec_not_uniform_inverse_entry_bound_of_pos_gamma
+    (n : ℕ) (hn : 0 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ : ℝ) (hγ : 0 < γ)
+    (hspec : higham11_8_AasenSpec n A L T σ) :
+    ¬ (∀ i j : Fin n, |L i j| ≤ 1 / (1 + γ)) := by
+  intro hentry
+  let i : Fin n := ⟨0, hn⟩
+  have hdiag_abs : |L i i| = 1 := by
+    rw [hspec.L_diag i, abs_one]
+  have hle : (1 : ℝ) ≤ 1 / (1 + γ) := by
+    simpa [hdiag_abs] using hentry i i
+  have hlt : 1 / (1 + γ) < (1 : ℝ) := by
+    have hpos : 0 < 1 + γ := by linarith
+    rw [div_lt_iff₀ hpos]
+    linarith
+  linarith
+
+/-- Scaled-unit form of
+`higham11_8_AasenSpec_not_uniform_inverse_entry_bound_of_pos_gamma`: for
+`0 < γ`, the unit diagonal in `AasenSpec` contradicts a blanket
+`(1+γ)|Lᵢⱼ|≤1` entry cap. -/
+theorem higham11_8_AasenSpec_not_scaled_unit_entry_bound_of_pos_gamma
+    (n : ℕ) (hn : 0 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ : ℝ) (hγ : 0 < γ)
+    (hspec : higham11_8_AasenSpec n A L T σ) :
+    ¬ (∀ i j : Fin n, (1 + γ) * |L i j| ≤ 1) := by
+  intro hentry
+  let i : Fin n := ⟨0, hn⟩
+  have hdiag_abs : |L i i| = 1 := by
+    rw [hspec.L_diag i, abs_one]
+  have hle : (1 + γ) * (1 : ℝ) ≤ 1 := by
+    simpa [hdiag_abs] using hentry i i
+  nlinarith
+
 /-- Aasen `(n-1)` outer-factor scale cap from the source-style bound
 `κ≤1/(1+γ)`. -/
 theorem higham11_8_aasen_outer_factor_scaled_entry_cap_of_le_inv_one_plus
