@@ -99794,6 +99794,84 @@ def higham11_8_AasenSpec_identity_source_prefix_relative_rowDiagDom_middle_coeff
       hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat hLU hdetT
       hT_tridiag hRowDom hL_norm hLT_norm hT_norm hBT_norm hκA hTcap hcoeff
 
+/-- Source-norm relative column-dominant middle route with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_colDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm
+      hBT_norm hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_colDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm hBT_norm
+      hκA hTcap hcoeff
+
+/-- Source-norm relative row-dominant middle route with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_rowDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm
+      hBT_norm hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_rowDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm hBT_norm
+      hκA hTcap hcoeff
+
+/-- Componentwise-`BT_factor` column-dominant source-norm middle route with
+`σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_colDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_colDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff
+
+/-- Componentwise-`BT_factor` row-dominant source-norm middle route with
+`σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_rowDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_rowDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff
+
 /-- Printed-radius componentwise-`BT_factor` column-dominant
 `AasenSpec` source-norm transport. -/
 def higham11_8_AasenSpec_identity_source_prefix_relative_colDiagDom_middle_coeff_componentwise_BT_printed_gamma_validity_source_norm_of_T_hat_maxEntry_cap :=
