@@ -66937,7 +66937,7 @@ def GQRAQWideAssocCase.of_trailing_lower {k r q : ℕ}
     gqrAQWideBlockAssoc_extract_eq M⟩
 
 /-- Wide associated-shape construction from a QR transform of the column-reversed
-    trailing square block.  This removes the opaque associated-shape assumption
+    trailing square block.  This removes the abstract associated-shape assumption
     for the wide branch of Higham's Chapter 20 GQR construction whenever that
     square QR route is supplied. -/
 theorem GQRAQWideAssocCase.exists_of_trailing_qr_reversed_cols {k r q : ℕ}
