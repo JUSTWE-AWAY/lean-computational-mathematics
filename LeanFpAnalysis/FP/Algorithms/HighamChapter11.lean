@@ -70102,6 +70102,97 @@ theorem higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne
       n A L H T σ hspec hH_eq i next hnext
   exact hTnz i next hnext (hH_eq_T ▸ hzero)
 
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_product_eq`. -/
+theorem higham11_8_AasenSpec_id_aasenH_product_eq
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i)) :
+    ∀ i k : Fin n,
+      (∑ j : Fin n, L i j * higham11_10_aasenH n T L j k) = A i k := by
+  exact higham11_8_AasenSpec_identity_aasenH_product_eq
+    n A L T (fun i : Fin n => i) hspec (by intro i; rfl)
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_band`. -/
+theorem higham11_8_AasenSpec_id_aasenH_band
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i)) :
+    ∀ i j : Fin n, i.val + 1 < j.val →
+      higham11_10_aasenH n T L j i = 0 := by
+  exact higham11_8_AasenSpec_identity_aasenH_band
+    n A L T (fun i : Fin n => i) hspec
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_subdiagonal_eq_T`. -/
+theorem higham11_8_AasenSpec_id_aasenH_subdiagonal_eq_T
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i)) :
+    ∀ i next : Fin n, next.val = i.val + 1 →
+      higham11_10_aasenH n T L next i = T next i := by
+  exact higham11_8_AasenSpec_identity_aasenH_subdiagonal_eq_T
+    n A L T (fun i : Fin n => i) hspec
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_exact_recurrences`. -/
+theorem higham11_8_AasenSpec_id_aasenH_exact_recurrences
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hHnz : ∀ i next : Fin n, next.val = i.val + 1 →
+      higham11_10_aasenH n T L next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_13_aasenSubdiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_14_aasenNextColumnEquation n A L (higham11_10_aasenH n T L) := by
+  exact higham11_8_AasenSpec_identity_aasenH_exact_recurrences
+    n A L T (fun i : Fin n => i) hspec (by intro i; rfl) hHnz
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_exact_recurrences_of_T_subdiagonal_ne_zero`. -/
+theorem higham11_8_AasenSpec_id_aasenH_exact_recurrences_of_T_subdiagonal_ne_zero
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hTnz : ∀ i next : Fin n, next.val = i.val + 1 → T next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_13_aasenSubdiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_14_aasenNextColumnEquation n A L (higham11_10_aasenH n T L) := by
+  exact higham11_8_AasenSpec_identity_aasenH_exact_recurrences_of_T_subdiagonal_ne_zero
+    n A L T (fun i : Fin n => i) hspec (by intro i; rfl) hTnz
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq`. -/
+theorem higham11_8_AasenSpec_id_exact_recurrences_of_H_eq
+    (n : ℕ) (A L H T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hHnz : ∀ i next : Fin n, next.val = i.val + 1 → H next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L H ∧
+      higham11_13_aasenSubdiagonalEquation n A L H ∧
+      higham11_14_aasenNextColumnEquation n A L H := by
+  exact higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq
+    n A L H T (fun i : Fin n => i) hspec (by intro i; rfl) hH_eq hHnz
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_H_subdiagonal_eq_T_of_H_eq`. -/
+theorem higham11_8_AasenSpec_id_H_subdiagonal_eq_T_of_H_eq
+    (n : ℕ) (A L H T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j) :
+    ∀ i next : Fin n, next.val = i.val + 1 → H next i = T next i := by
+  exact higham11_8_AasenSpec_identity_H_subdiagonal_eq_T_of_H_eq
+    n A L H T (fun i : Fin n => i) hspec hH_eq
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero`. -/
+theorem higham11_8_AasenSpec_id_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
+    (n : ℕ) (A L H T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hTnz : ∀ i next : Fin n, next.val = i.val + 1 → T next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L H ∧
+      higham11_13_aasenSubdiagonalEquation n A L H ∧
+      higham11_14_aasenNextColumnEquation n A L H := by
+  exact higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
+    n A L H T (fun i : Fin n => i) hspec (by intro i; rfl) hH_eq hTnz
+
 /-- **Equation (11.14) floating-point scalar update**, relative-error form.
 The computed scalar update `fl(fl(a - s) / h)` equals the exact update
 `(a - s) / h` multiplied by a two-operation relative error bounded by `γ₂`.
