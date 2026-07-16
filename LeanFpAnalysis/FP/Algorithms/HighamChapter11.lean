@@ -75286,6 +75286,29 @@ theorem higham11_8_product_square_bound_of_factor_caps
     mul_le_mul hleft hright hκRight hm
   simpa [pow_two] using hmul
 
+/-- Product-size helper for the honest off-diagonal Aasen route: an
+off-diagonal exact outer-factor cap `κ≤1` implies the unscaled exact product
+majorant `‖L‖∞‖Lᵀ‖∞≤(n-1)^2`. -/
+theorem higham11_8_aasen_product_square_bound_of_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n) (L : Fin n → Fin n → ℝ) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hdiag : ∀ i : Fin n, L i i = 1)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ)
+    (hstrictUpperZero : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hfirstColZero : ∀ i j : Fin n,
+      j.val = 0 → i.val ≠ 0 → L i j = 0) :
+    infNorm L * infNorm (fun r c => L c r) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 := by
+  rcases
+      higham11_8_outer_factor_caps_of_aasen_offdiag_entry_bound_le_one
+        n hn L κ hκ hdiag hoffdiag hstrictUpperZero hfirstColZero with
+    ⟨hLcap, hLTcap⟩
+  exact
+    higham11_8_product_square_bound_of_factor_caps
+      ((n - 1 : ℕ) : ℝ) (infNorm L) (infNorm (fun r c => L c r))
+      (Nat.cast_nonneg (n - 1)) (infNorm_nonneg (fun r c => L c r))
+      hLcap hLTcap
+
 /-- Product-size helper for the exact-product Aasen route.  Individual caps on
 the exact and computed-relative outer factors imply the two base square caps
 consumed by the `T_hat` exact-radius wrappers. -/
@@ -75461,6 +75484,38 @@ theorem higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
     infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
       infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) :=
   higham11_8_outer_factor_caps_of_AasenSpec_offdiag_entry_bound_le_one
+    n hn A L T σ (1 / (1 + γ))
+    (by
+      have h1γ : (1 : ℝ) ≤ 1 + γ := by linarith
+      simpa [one_div] using inv_le_one_of_one_le₀ h1γ)
+    hspec hoffdiag
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency:
+an `AasenSpec` plus an off-diagonal exact outer-factor cap `κ≤1` gives the
+unscaled exact product majorant `‖L‖∞‖Lᵀ‖∞≤(n-1)^2`. -/
+theorem higham11_8_aasen_product_square_bound_of_AasenSpec_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ) :
+    infNorm L * infNorm (fun r c => L c r) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 :=
+  higham11_8_aasen_product_square_bound_of_offdiag_entry_bound_le_one
+    n hn L κ hκ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
+off-diagonal inverse-scale form: a source-style inverse cap away from the unit
+diagonal gives the unscaled exact product majorant. -/
+theorem higham11_8_aasen_product_square_bound_of_AasenSpec_offdiag_inverse_entry_bound
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (γ : ℝ)
+    (hγ : 0 ≤ γ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + γ)) :
+    infNorm L * infNorm (fun r c => L c r) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 :=
+  higham11_8_aasen_product_square_bound_of_AasenSpec_offdiag_entry_bound_le_one
     n hn A L T σ (1 / (1 + γ))
     (by
       have h1γ : (1 : ℝ) ≤ 1 + γ := by linarith
