@@ -52573,6 +52573,65 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_path_terminal_assumpt
     hc_bound hc_rec hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec
     hAnorm hC hsolve
 
+/-- **Theorem 11.7 lifted path solve-delta aggregation from uniform component
+coefficient caps and a path-length scalar cap**, zero common offset.  This
+discharges the endpoint's constant finite-sum coefficient hypothesis from
+`(k : ℝ) * (c_bound_cap + c_rec_cap) ≤ C`. -/
+def higham11_7_tridiagonal_backward_error_interface_of_path_local_residuals_lifted_sum_zero_offset_of_uniform_component_bounds_of_length_cap :=
+  fun n k fp tailDim step Aloc c_bound c_rec u_loc tail_fl tail_exact
+      A b x_hat starts c_bound_cap c_rec_cap C u hpath hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec hAnorm hC hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_path_local_residuals_lifted_sum_zero_offset_of_uniform_component_bounds
+      n k fp tailDim step Aloc c_bound c_rec u_loc tail_fl tail_exact
+      A b x_hat starts c_bound_cap c_rec_cap C u hpath hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec hAnorm
+      (by
+        calc
+          (∑ _t : Fin k, (c_bound_cap + c_rec_cap)) =
+              (k : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  k c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hsolve
+
+/-- **Theorem 11.7 lifted local-assumption endpoint from uniform component
+coefficient caps and a path-length scalar cap**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_path_local_assumptions_lifted_sum_zero_offset_of_uniform_component_bounds_of_length_cap :=
+  fun n k fp tailDim step Aloc c_bound c_rec u_loc tail_fl tail_exact
+      A b x_hat starts c_bound_cap c_rec_cap C u hpath hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec hAnorm hC hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_path_local_assumptions_lifted_sum_zero_offset_of_uniform_component_bounds
+      n k fp tailDim step Aloc c_bound c_rec u_loc tail_fl tail_exact
+      A b x_hat starts c_bound_cap c_rec_cap C u hpath hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec hAnorm
+      (by
+        calc
+          (∑ _t : Fin k, (c_bound_cap + c_rec_cap)) =
+              (k : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  k c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hsolve
+
+/-- **Theorem 11.7 lifted terminal-tail endpoint from uniform component
+coefficient caps and a path-length scalar cap**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_path_terminal_assumptions_lifted_sum_zero_offset_of_uniform_component_bounds_of_length_cap :=
+  fun n k fp tailDim step Aloc c_bound c_rec u_loc tail_exact
+      A b x_hat starts c_bound_cap c_rec_cap C u hpath hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec hAnorm hC hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_path_terminal_assumptions_lifted_sum_zero_offset_of_uniform_component_bounds
+      n k fp tailDim step Aloc c_bound c_rec u_loc tail_exact
+      A b x_hat starts c_bound_cap c_rec_cap C u hpath hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hu_loc hu_le hbound hrec hAnorm
+      (by
+        calc
+          (∑ _t : Fin k, (c_bound_cap + c_rec_cap)) =
+              (k : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  k c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hsolve
+
 /-- **Theorem 11.7 lifted residual-witness path endpoint from scalar budget
 comparisons**, zero common offset.  This is the residual-equation-preserving
 counterpart of
