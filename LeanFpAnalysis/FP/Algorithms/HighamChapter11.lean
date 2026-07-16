@@ -26859,10 +26859,153 @@ theorem
     higham11_4_uniform_six_L_row_sum_bound_of_first_stage_recursive_split_entry_bounds
       n s L_hat L_first L_rec hL_first hL_rec hLfirst hLtrail
   exact
-    higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets_maxEntryNorm
+  higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets_maxEntryNorm
       n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec p u ρ_n Amax
       hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail
       (fun r _ => hrows r) (fun r _ => hrows r) hfirst_budget htrail_budget hsolve
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` selected
+stability handoff**.  Regional entry caps for `|L̂|` and regional `D̂` caps
+feed the source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ)
+    (Dmax D_first D_rec L_first L_rec : ℝ) (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax D_first D_rec L_first L_rec
+      ρ_n maxNorm_A hρ hmA hA_norm hD_first_le hD_rec_le hDfirst hDtrail
+      hL_first hL_rec hLfirst hLtrail hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` selected
+solve handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax D_first D_rec L_first L_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec L_first L_rec
+      p u ρ_n Amax hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail
+      hL_first hL_rec hLfirst hLtrail hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` selected
+solve handoff, product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax D_first D_rec L_first L_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec L_first L_rec
+      p u ρ_n Amax hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail
+      hL_first hL_rec hLfirst hLtrail hfirst_budget htrail_budget hsolve)
 
 /-- **Theorem 11.4 exact-budget split regional `|L̂|` entry product bridge**.
 Regional entry caps whose `n`-scaled values are at most six supply the
