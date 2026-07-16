@@ -32461,6 +32461,21 @@ theorem higham11_7_tridiagonalPathPrefixSpan_branch_end_lt_branch_end_of_lt
   have hpos := higham11_7_tridiagonalBranchSupportOffset_pos (step u)
   omega
 
+/-- The ordinary branch support offset of an earlier branch cannot reach the
+end of any later branch.  The second-pivot deep-support endpoints therefore
+need genuinely deeper local support certificates, not just the residual
+witnesses' default branch-support fact. -/
+theorem higham11_7_tridiagonalPathPrefixSpan_not_later_branch_end_le_earlier_branch_end
+    (k : ℕ) (step : Fin k → PivotSize) {s t : Fin k}
+    (hst : s.val < t.val) :
+    ¬ higham11_7_tridiagonalPathPrefixSpan k step t +
+        higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+      higham11_7_tridiagonalPathPrefixSpan k step s +
+        higham11_7_tridiagonalBranchSupportOffset (step s) := by
+  exact not_le_of_gt
+    (higham11_7_tridiagonalPathPrefixSpan_branch_end_lt_branch_end_of_lt
+      k step hst)
+
 /-- Remaining recursive tail dimension after a branch in an explicit mixed
 tridiagonal pivot path.  The full path span is the current prefix, the current
 branch's consumed pivot block, and this remaining tail. -/
