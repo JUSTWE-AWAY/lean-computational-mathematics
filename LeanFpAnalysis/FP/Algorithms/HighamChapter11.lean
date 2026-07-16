@@ -74691,6 +74691,48 @@ theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bou
           (hstrictUpperZero z j (by dsimp [z]; omega))
           (fun i hi => hoffdiag i j hi)
 
+/-- Aasen's exact outer-factor structure with unit diagonal turns an
+off-diagonal entry cap `κ≤1` into the unscaled exact outer-factor norm caps
+`‖L‖∞, ‖Lᵀ‖∞ ≤ n-1`.  The diagonal is charged separately, so this does not
+use the impossible blanket inverse-entry cap on every entry. -/
+theorem higham11_8_outer_factor_caps_of_aasen_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n) (L : Fin n → Fin n → ℝ) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hdiag : ∀ i : Fin n, L i i = 1)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ)
+    (hstrictUpperZero : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hfirstColZero : ∀ i j : Fin n,
+      j.val = 0 → i.val ≠ 0 → L i j = 0) :
+    infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
+      infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) := by
+  rcases
+      higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
+        n hn L κ hdiag hoffdiag hstrictUpperZero hfirstColZero with
+    ⟨hrows, hcols⟩
+  have hmajor :
+      1 + ((n - 2 : ℕ) : ℝ) * κ ≤ ((n - 1 : ℕ) : ℝ) := by
+    calc
+      1 + ((n - 2 : ℕ) : ℝ) * κ
+          ≤ 1 + ((n - 2 : ℕ) : ℝ) * 1 := by
+            exact add_le_add_right
+              (mul_le_mul_of_nonneg_left hκ (Nat.cast_nonneg (n - 2))) 1
+      _ = ((n - 1 : ℕ) : ℝ) := by
+        have hnat : (n - 2) + 1 = n - 1 := by omega
+        calc
+          1 + ((n - 2 : ℕ) : ℝ) * 1 =
+              ((n - 2 : ℕ) : ℝ) + 1 := by ring
+          _ = (((n - 2) + 1 : ℕ) : ℝ) := by norm_num
+          _ = ((n - 1 : ℕ) : ℝ) := by rw [hnat]
+  constructor
+  · apply infNorm_le_of_row_sum_le
+    · intro i
+      exact (hrows i).trans hmajor
+    · exact Nat.cast_nonneg (n - 1)
+  · apply infNorm_le_of_row_sum_le
+    · intro j
+      simpa using (hcols j).trans hmajor
+    · exact Nat.cast_nonneg (n - 1)
+
 /-- Source-specific Aasen outer-factor structure feeds the exact-radius relative
 factor norm caps with `(n-1)` copies of a uniform exact-factor entry bound,
 rather than the fallback `n` copies. -/
@@ -75390,6 +75432,40 @@ theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_AasenSpec_offdiag
         1 + ((n - 2 : ℕ) : ℝ) * κ) :=
   higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
     n hn L κ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency:
+an `AasenSpec` plus an off-diagonal exact outer-factor entry cap `κ≤1` gives
+the unscaled exact outer-factor norm caps consumed by exact-product wrappers,
+without imposing an invalid inverse-scale cap on the unit diagonal. -/
+theorem higham11_8_outer_factor_caps_of_AasenSpec_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ) :
+    infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
+      infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) :=
+  higham11_8_outer_factor_caps_of_aasen_offdiag_entry_bound_le_one
+    n hn L κ hκ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
+off-diagonal inverse-scale form: if the exact Aasen outer factor satisfies the
+source-style inverse cap away from the unit diagonal, then the unscaled
+outer-factor norm caps follow. -/
+theorem higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (γ : ℝ)
+    (hγ : 0 ≤ γ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + γ)) :
+    infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
+      infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) :=
+  higham11_8_outer_factor_caps_of_AasenSpec_offdiag_entry_bound_le_one
+    n hn A L T σ (1 / (1 + γ))
+    (by
+      have h1γ : (1 : ℝ) ≤ 1 + γ := by linarith
+      simpa [one_div] using inv_le_one_of_one_le₀ h1γ)
+    hspec hoffdiag
 
 /-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
 normalized source-scale form: an `AasenSpec` plus `(1+γ)κ≤1` turns a uniform
