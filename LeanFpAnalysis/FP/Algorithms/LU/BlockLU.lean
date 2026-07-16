@@ -2681,10 +2681,14 @@ theorem maxEntryNormRect_invOf_reindex_equiv_nonsingInv_entry_bound
 -- Chapter 13 first-order error-bound vocabulary
 -- ============================================================
 
-/-- A concrete interpretation of Higham's displayed `leading term + O(u^2)` bounds:
-    the bounded quantity is at most the first-order expression plus a nonnegative
-    multiple of `u^2`.  This keeps the hidden second-order term explicit instead
-    of silently dropping it. -/
+/-- Legacy pointwise second-order envelope at one fixed `u`.
+
+This predicate is useful for algebraically tracking an explicit `K * u^2`
+term inside a fixed-precision proof.  It is **not** by itself an interpretation
+of the source's uniform `O(u^2)`: when `u ≠ 0`, the existential `K` can be
+chosen after seeing `value`.  Source-facing asymptotic conclusions use
+`FamilyFirstOrderLe` from `FP.Analysis.FirstOrder` and the actual-norm family
+contracts in `BlockLUFirstOrderFamilies`. -/
 def FirstOrderLe (u leading value : ℝ) : Prop :=
   ∃ K : ℝ, 0 ≤ K ∧ value ≤ leading + K * u ^ 2
 
