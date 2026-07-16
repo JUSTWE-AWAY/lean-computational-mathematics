@@ -59191,6 +59191,86 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
       hA.2 hend hrow_second_branchMatrix
 
+/-- **Theorem 11.7 branch-matrix combined-row support-reduced source endpoint
+from a path-length coefficient cap, uniform component-cap form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_after_earlier_branch_end_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierPrefixAfter hrow_second_branchMatrix =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_after_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierPrefixAfter hrow_second_branchMatrix
+
+/-- Symmetric-tridiagonal source form of the branch-matrix combined-row
+support-reduced path-length component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_isSymTridiagonal_and_after_earlier_branch_end_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter hrow_second_branchMatrix =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_after_earlier_branch_end_of_length_cap
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierPrefixAfter hrow_second_branchMatrix
+
+/-- **Theorem 11.7 branch-matrix combined-row non-adjacent support-reduced
+source endpoint from a path-length coefficient cap, uniform component-cap
+form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_after_nonadjacent_earlier_branch_end_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierPrefixAfter hrow_second_branchMatrix =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_after_nonadjacent_earlier_branch_end
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierPrefixAfter hrow_second_branchMatrix
+
+/-- Symmetric-tridiagonal source form of the branch-matrix combined-row
+non-adjacent support-reduced path-length component endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_isSymTridiagonal_and_after_nonadjacent_earlier_branch_end_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierPrefixAfter hrow_second_branchMatrix =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_branchMatrix_combined_rows_of_after_nonadjacent_earlier_branch_end_of_length_cap
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierPrefixAfter hrow_second_branchMatrix
+
 /-- **Theorem 11.7 lifted-support local-row source endpoint from a path-length
 coefficient cap, uniform component-cap form**, zero common offset. -/
 def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_liftedSupportAfterBranchEnd_of_length_cap :=
