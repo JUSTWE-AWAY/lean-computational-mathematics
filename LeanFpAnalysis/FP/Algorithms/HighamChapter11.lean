@@ -16151,6 +16151,23 @@ def higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefi
           maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
         hDscalar hDtwo hLscalar hLtwo)
 
+/-- Named off-branch zeros plus scalar and accepted `2 × 2` local caps feed
+the unit-initial prefix global source-six/growth predicate. -/
+def higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (r : ℕ → ℝ) h0 hstep
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hoff
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+
 /-- Scalar branches and accepted `2 × 2` local caps produce the global
 source-six/growth-bound predicate once the path `D̂` shape is block diagonal. -/
 theorem higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_scalar_and_twoByTwo_local_caps_maxEntryNorm_A
@@ -18287,6 +18304,62 @@ def higham11_4_bunch_kaufman_solve_backward_error_interface_of_unit_initial_pref
         hDscalar hDtwo hLscalar hLtwo)
       hsolve
 
+/-- **Theorem 11.4 unit-initial prefix named off-branch scalar/`2 × 2`
+selected stability handoff**. -/
+def higham11_4_bunch_kaufman_stability_interface_of_unit_initial_prefix_path_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (r : ℕ → ℝ) h0 hstep
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_4_bunch_kaufman_stability_interface_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hoff
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+
+/-- **Theorem 11.4 unit-initial prefix named off-branch scalar/`2 × 2`
+selected solve handoff**.  The residual budget is stated against the finite
+product maximum. -/
+def higham11_4_bunch_kaufman_solve_backward_error_interface_of_unit_initial_prefix_path_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (p u : ℝ) (r : ℕ → ℝ) hpu h0 hstep
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u r hpu h0 hstep hoff
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+      hsolve
+
+/-- **Theorem 11.4 unit-initial prefix named off-branch scalar/`2 × 2`
+selected solve handoff, product-norm form**. -/
+def higham11_4_bunch_kaufman_solve_backward_error_interface_of_unit_initial_prefix_path_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A_product :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (p u : ℝ) (r : ℕ → ℝ) hpu h0 hstep
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u r hpu h0 hstep hoff
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+      hsolve
+
 /-- Unit-initial prefix growth data relaxes a local path `L̂`/`D̂` package to
 the printed path prefix factor. -/
 theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_unit_initial_prefix_local_D_entry_and_L_row_sum_bound_maxEntryNorm_A
@@ -18448,6 +18521,23 @@ def higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_unit_initial_prefix_o
                 |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) =>
     higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_unit_initial_prefix_offbranch_local_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
       k step hk A L_hat D_hat r h0 hstep hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+
+/-- Unit-initial prefix growth data relaxes named off-branch scalar and
+accepted `2 × 2` local caps to the printed path prefix package. -/
+def higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_unit_initial_prefix_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (r : ℕ → ℝ) h0 hstep
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_of_unit_initial_prefix_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hoff
       (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
         k step L_hat D_hat
         (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
@@ -19015,6 +19105,63 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
                 |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤ 6) =>
     higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_unit_initial_prefix_path_offbranch_local_entries_zero_branchwise_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
       k step hk A L_hat D_hat σ ε p u r hε hscale hpu h0 hstep hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+
+/-- **Theorem 11.3 unit-initial prefix named off-branch scalar/`2 × 2`
+factorization handoff**. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_unit_initial_prefix_path_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+      (ε : ℝ) (r : ℕ → ℝ) hε h0 hstep hbe
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε r hε h0 hstep hbe hoff
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+
+/-- **Theorem 11.3 unit-initial prefix named off-branch scalar/`2 × 2`
+factorization handoff with norm bounds**. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_unit_initial_prefix_path_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+      (ε : ℝ) (r : ℕ → ℝ) hε h0 hstep hbe
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε r hε h0 hstep hbe hoff
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
+        k step L_hat D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+        hDscalar hDtwo hLscalar hLtwo)
+
+/-- **Theorem 11.3 unit-initial prefix named off-branch scalar/`2 × 2`
+source-scale factorization handoff with norm bounds**. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_unit_initial_prefix_path_offbranch_D_entries_zero_scalar_and_twoByTwo_local_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+      (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+      (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan k step))
+      (ε p u : ℝ) (r : ℕ → ℝ) hε hscale hpu h0 hstep hbe
+      (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hDscalar hDtwo hLscalar hLtwo =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u r hε hscale hpu h0 hstep hbe hoff
       (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_scalar_and_twoByTwo_local_caps
         k step L_hat D_hat
         (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
@@ -69955,6 +70102,97 @@ theorem higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne
       n A L H T σ hspec hH_eq i next hnext
   exact hTnz i next hnext (hH_eq_T ▸ hzero)
 
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_product_eq`. -/
+theorem higham11_8_AasenSpec_id_aasenH_product_eq
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i)) :
+    ∀ i k : Fin n,
+      (∑ j : Fin n, L i j * higham11_10_aasenH n T L j k) = A i k := by
+  exact higham11_8_AasenSpec_identity_aasenH_product_eq
+    n A L T (fun i : Fin n => i) hspec (by intro i; rfl)
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_band`. -/
+theorem higham11_8_AasenSpec_id_aasenH_band
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i)) :
+    ∀ i j : Fin n, i.val + 1 < j.val →
+      higham11_10_aasenH n T L j i = 0 := by
+  exact higham11_8_AasenSpec_identity_aasenH_band
+    n A L T (fun i : Fin n => i) hspec
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_subdiagonal_eq_T`. -/
+theorem higham11_8_AasenSpec_id_aasenH_subdiagonal_eq_T
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i)) :
+    ∀ i next : Fin n, next.val = i.val + 1 →
+      higham11_10_aasenH n T L next i = T next i := by
+  exact higham11_8_AasenSpec_identity_aasenH_subdiagonal_eq_T
+    n A L T (fun i : Fin n => i) hspec
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_exact_recurrences`. -/
+theorem higham11_8_AasenSpec_id_aasenH_exact_recurrences
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hHnz : ∀ i next : Fin n, next.val = i.val + 1 →
+      higham11_10_aasenH n T L next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_13_aasenSubdiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_14_aasenNextColumnEquation n A L (higham11_10_aasenH n T L) := by
+  exact higham11_8_AasenSpec_identity_aasenH_exact_recurrences
+    n A L T (fun i : Fin n => i) hspec (by intro i; rfl) hHnz
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_aasenH_exact_recurrences_of_T_subdiagonal_ne_zero`. -/
+theorem higham11_8_AasenSpec_id_aasenH_exact_recurrences_of_T_subdiagonal_ne_zero
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hTnz : ∀ i next : Fin n, next.val = i.val + 1 → T next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_13_aasenSubdiagonalEquation n A L (higham11_10_aasenH n T L) ∧
+      higham11_14_aasenNextColumnEquation n A L (higham11_10_aasenH n T L) := by
+  exact higham11_8_AasenSpec_identity_aasenH_exact_recurrences_of_T_subdiagonal_ne_zero
+    n A L T (fun i : Fin n => i) hspec (by intro i; rfl) hTnz
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq`. -/
+theorem higham11_8_AasenSpec_id_exact_recurrences_of_H_eq
+    (n : ℕ) (A L H T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hHnz : ∀ i next : Fin n, next.val = i.val + 1 → H next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L H ∧
+      higham11_13_aasenSubdiagonalEquation n A L H ∧
+      higham11_14_aasenNextColumnEquation n A L H := by
+  exact higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq
+    n A L H T (fun i : Fin n => i) hspec (by intro i; rfl) hH_eq hHnz
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_H_subdiagonal_eq_T_of_H_eq`. -/
+theorem higham11_8_AasenSpec_id_H_subdiagonal_eq_T_of_H_eq
+    (n : ℕ) (A L H T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j) :
+    ∀ i next : Fin n, next.val = i.val + 1 → H next i = T next i := by
+  exact higham11_8_AasenSpec_identity_H_subdiagonal_eq_T_of_H_eq
+    n A L H T (fun i : Fin n => i) hspec hH_eq
+
+/-- `σ := id` specialization of
+`higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero`. -/
+theorem higham11_8_AasenSpec_id_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
+    (n : ℕ) (A L H T : Fin n → Fin n → ℝ)
+    (hspec : higham11_8_AasenSpec n A L T (fun i => i))
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hTnz : ∀ i next : Fin n, next.val = i.val + 1 → T next i ≠ 0) :
+    higham11_12_aasenDiagonalEquation n A L H ∧
+      higham11_13_aasenSubdiagonalEquation n A L H ∧
+      higham11_14_aasenNextColumnEquation n A L H := by
+  exact higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
+    n A L H T (fun i : Fin n => i) hspec (by intro i; rfl) hH_eq hTnz
+
 /-- **Equation (11.14) floating-point scalar update**, relative-error form.
 The computed scalar update `fl(fl(a - s) / h)` equals the exact update
 `(a - s) / h` multiplied by a two-operation relative error bounded by `γ₂`.
@@ -99646,6 +99884,84 @@ def higham11_8_AasenSpec_identity_source_prefix_relative_rowDiagDom_middle_coeff
       hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
       hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat hLU hdetT
       hT_tridiag hRowDom hL_norm hLT_norm hT_norm hBT_norm hκA hTcap hcoeff
+
+/-- Source-norm relative column-dominant middle route with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_colDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm
+      hBT_norm hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_colDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm hBT_norm
+      hκA hTcap hcoeff
+
+/-- Source-norm relative row-dominant middle route with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_rowDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm
+      hBT_norm hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_rowDiagDom_middle_coeff_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm hBT_norm
+      hκA hTcap hcoeff
+
+/-- Componentwise-`BT_factor` column-dominant source-norm middle route with
+`σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_colDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_colDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hColDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff
+
+/-- Componentwise-`BT_factor` row-dominant source-norm middle route with
+`σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_relative_rowDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      b DeltaT_LU γ_factor γ15n25 κL κLT κT κBT κA hspec hH_eq hTnz
+      hγ15 hγ_factor hκL hκT hκBT hBT_factor hvalSum hvalUpdate
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hn hThat hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_relative_rowDiagDom_middle_coeff_componentwise_BT_source_norm_of_T_hat_maxEntry_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat BT_factor
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ15n25 κL κLT κT
+      κBT κA hspec (by intro i; rfl) hH_eq hTnz hγ15 hγ_factor hκL
+      hκT hκBT hBT_factor hvalSum hvalUpdate hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hn hThat
+      hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hT_norm
+      hBT_component hκA hTcap hcoeff
 
 /-- Printed-radius componentwise-`BT_factor` column-dominant
 `AasenSpec` source-norm transport. -/
