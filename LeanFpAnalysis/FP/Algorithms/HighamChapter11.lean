@@ -25845,6 +25845,131 @@ theorem
       hfirst_budget htrail_budget)
     hsolve
 
+/-- **Theorem 11.4 exact-budget split source-six row-sum selected stability
+handoff**.  Regional source-six row-sum caps and a global `D̂` cap feed the
+source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_split_six_row_sum_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (Dmax : ℝ)
+    (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hLfirst : ∀ r : Fin n, r.val < s →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hLtrail : ∀ r : Fin n, s ≤ r.val →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_split_six_row_sum_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax ρ_n maxNorm_A hρ hmA hA_norm
+      hD hLfirst hLtrail hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget split source-six row-sum selected solve
+handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_six_row_sum_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hLfirst : ∀ r : Fin n, r.val < s →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hLtrail : ∀ r : Fin n, s ≤ r.val →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_six_row_sum_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax p u ρ_n Amax
+      hpu hρ hAmax hD hLfirst hLtrail hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget split source-six row-sum selected solve
+handoff, product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_six_row_sum_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hLfirst : ∀ r : Fin n, r.val < s →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hLtrail : ∀ r : Fin n, s ≤ r.val →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_six_row_sum_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax p u ρ_n Amax hpu
+      hρ hAmax hD hLfirst hLtrail hfirst_budget htrail_budget hsolve)
+
 /-- **Theorem 11.4 exact-budget split regional `D̂` product bridge**.
 Regional first-stage and trailing `D̂` caps are aggregated into the global
 `Dmax` cap before feeding the exact Higham coefficient route. -/
@@ -26267,6 +26392,149 @@ theorem
     (higham11_4_D_bound_of_first_stage_recursive_split
       n s D_hat Dmax D_first D_rec hD_first_le hD_rec_le hDfirst hDtrail)
     hLfirst hLtrail hfirst_budget htrail_budget hsolve
+
+/-- **Theorem 11.4 exact-budget split regional `D̂` selected stability
+handoff**.  The regional `D̂` split and source-six `|L̂|` row sums feed the
+source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (Dmax D_first D_rec : ℝ)
+    (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hLfirst : ∀ r : Fin n, r.val < s →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hLtrail : ∀ r : Fin n, s ≤ r.val →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax D_first D_rec ρ_n maxNorm_A
+      hρ hmA hA_norm hD_first_le hD_rec_le hDfirst hDtrail hLfirst hLtrail
+      hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget split regional `D̂` selected solve
+handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax D_first D_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hLfirst : ∀ r : Fin n, r.val < s →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hLtrail : ∀ r : Fin n, s ≤ r.val →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec p u ρ_n Amax
+      hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail hLfirst hLtrail
+      hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget split regional `D̂` selected solve handoff,
+product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax D_first D_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hLfirst : ∀ r : Fin n, r.val < s →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hLtrail : ∀ r : Fin n, s ≤ r.val →
+      (∑ k : Fin n, |L_hat r k|) ≤ 6)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec p u ρ_n Amax
+      hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail hLfirst hLtrail
+      hfirst_budget htrail_budget hsolve)
 
 /-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` product
 bridge**.  Regional `|L̂|` entry caps and regional `D̂` caps feed the exact
@@ -26716,10 +26984,153 @@ theorem
     higham11_4_uniform_six_L_row_sum_bound_of_first_stage_recursive_split_entry_bounds
       n s L_hat L_first L_rec hL_first hL_rec hLfirst hLtrail
   exact
-    higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets_maxEntryNorm
+  higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_regional_D_exact_budgets_maxEntryNorm
       n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec p u ρ_n Amax
       hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail
       (fun r _ => hrows r) (fun r _ => hrows r) hfirst_budget htrail_budget hsolve
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` selected
+stability handoff**.  Regional entry caps for `|L̂|` and regional `D̂` caps
+feed the source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ)
+    (Dmax D_first D_rec L_first L_rec : ℝ) (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax D_first D_rec L_first L_rec
+      ρ_n maxNorm_A hρ hmA hA_norm hD_first_le hD_rec_le hDfirst hDtrail
+      hL_first hL_rec hLfirst hLtrail hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` selected
+solve handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax D_first D_rec L_first L_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec L_first L_rec
+      p u ρ_n Amax hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail
+      hL_first hL_rec hLfirst hLtrail hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry / `D̂` selected
+solve handoff, product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax D_first D_rec L_first L_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD_first_le : D_first ≤ Dmax)
+    (hD_rec_le : D_rec ≤ Dmax)
+    (hDfirst : ∀ k₁ k₂ : Fin n, k₁.val < s ∨ k₂.val < s →
+      |D_hat k₁ k₂| ≤ D_first)
+    (hDtrail : ∀ k₁ k₂ : Fin n, s ≤ k₁.val → s ≤ k₂.val →
+      |D_hat k₁ k₂| ≤ D_rec)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_L_entry_regional_D_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax D_first D_rec L_first L_rec
+      p u ρ_n Amax hpu hρ hAmax hD_first_le hD_rec_le hDfirst hDtrail
+      hL_first hL_rec hLfirst hLtrail hfirst_budget htrail_budget hsolve)
 
 /-- **Theorem 11.4 exact-budget split regional `|L̂|` entry product bridge**.
 Regional entry caps whose `n`-scaled values are at most six supply the
@@ -27123,6 +27534,134 @@ theorem
       n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax p u ρ_n Amax hpu
       hρ hAmax hD (fun r _ => hrows r) (fun r _ => hrows r)
       hfirst_budget htrail_budget hsolve
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry selected
+stability handoff**.  Regional entry caps for `|L̂|` plus a global `D̂` cap
+feed the source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_split_L_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (Dmax L_first L_rec : ℝ)
+    (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_split_L_entry_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax L_first L_rec ρ_n maxNorm_A
+      hρ hmA hA_norm hD hL_first hL_rec hLfirst hLtrail hfirst_budget
+      htrail_budget)
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry selected solve
+handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_L_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax L_first L_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_L_entry_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax L_first L_rec p u ρ_n Amax
+      hpu hρ hAmax hD hL_first hL_rec hLfirst hLtrail hfirst_budget
+      htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget split regional `|L̂|` entry selected solve
+handoff, product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_split_L_entry_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax L_first L_rec p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL_first : (n : ℝ) * L_first ≤ 6)
+    (hL_rec : (n : ℝ) * L_rec ≤ 6)
+    (hLfirst : ∀ r k : Fin n, r.val < s → |L_hat r k| ≤ L_first)
+    (hLtrail : ∀ r k : Fin n, s ≤ r.val → |L_hat r k| ≤ L_rec)
+    (hfirst_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      (6 : ℝ) * Dmax * 6 ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_split_L_entry_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax L_first L_rec p u ρ_n Amax
+      hpu hρ hAmax hD hL_first hL_rec hLfirst hLtrail hfirst_budget
+      htrail_budget hsolve)
 
 /-- **Theorem 11.4 exact-coefficient uniform row-sum first-stage/recursive
 solve bridge, max-entry norm form**. -/
@@ -27551,6 +28090,121 @@ theorem
         (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
       ((n - s : ℕ) : ℝ) * ρ_n * Amax)
     hpu hρ hAmax le_rfl le_rfl hD hrows hfirst_budget htrail_budget hsolve
+
+/-- **Theorem 11.4 exact-budget uniform row-sum selected stability handoff**.
+A uniform `|L̂|` row-sum cap and global `D̂` cap feed the source-facing
+Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_uniform_row_sum_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (Dmax Lrow : ℝ)
+    (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hrows : ∀ r : Fin n, (∑ k : Fin n, |L_hat r k|) ≤ Lrow)
+    (hfirst_budget :
+      Lrow * Dmax * Lrow ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      Lrow * Dmax * Lrow ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_uniform_row_sum_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax Lrow ρ_n maxNorm_A
+      hρ hmA hA_norm hD hrows hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget uniform row-sum selected solve handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_uniform_row_sum_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax Lrow p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hrows : ∀ r : Fin n, (∑ k : Fin n, |L_hat r k|) ≤ Lrow)
+    (hfirst_budget :
+      Lrow * Dmax * Lrow ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      Lrow * Dmax * Lrow ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_uniform_row_sum_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax Lrow p u ρ_n Amax
+      hpu hρ hAmax hD hrows hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget uniform row-sum selected solve handoff,
+product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_uniform_row_sum_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax Lrow p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hrows : ∀ r : Fin n, (∑ k : Fin n, |L_hat r k|) ≤ Lrow)
+    (hfirst_budget :
+      Lrow * Dmax * Lrow ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      Lrow * Dmax * Lrow ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_uniform_row_sum_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax Lrow p u ρ_n Amax
+      hpu hρ hAmax hD hrows hfirst_budget htrail_budget hsolve)
 
 /-- **Theorem 11.4 row-entry first-stage/recursive product bridge**.
 Row-dependent entry caps for `|L̂|` supply row-sum caps
@@ -28462,6 +29116,122 @@ theorem
     (fun i j hi hj => htrail_budget i j hi hj)
     hsolve
 
+/-- **Theorem 11.4 exact-budget row-entry first-stage/recursive selected
+stability handoff**.  Row-dependent entry caps for `|L̂|` and a global `D̂`
+cap feed the source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_row_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (Dmax : ℝ) (Lcap : Fin n → ℝ)
+    (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lcap r)
+    (hfirst_budget : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      ((n : ℝ) * Lcap i) * Dmax * ((n : ℝ) * Lcap j) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      ((n : ℝ) * Lcap i) * Dmax * ((n : ℝ) * Lcap j) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_row_entry_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax Lcap ρ_n maxNorm_A
+      hρ hmA hA_norm hD hL hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget row-entry first-stage/recursive selected solve
+handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_row_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax : ℝ) (Lcap : Fin n → ℝ) (p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lcap r)
+    (hfirst_budget : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      ((n : ℝ) * Lcap i) * Dmax * ((n : ℝ) * Lcap j) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      ((n : ℝ) * Lcap i) * Dmax * ((n : ℝ) * Lcap j) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_row_entry_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax Lcap p u ρ_n Amax
+      hpu hρ hAmax hD hL hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget row-entry first-stage/recursive selected solve
+handoff, product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_row_entry_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax : ℝ) (Lcap : Fin n → ℝ) (p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lcap r)
+    (hfirst_budget : ∀ i j : Fin n, i.val < s ∨ j.val < s →
+      ((n : ℝ) * Lcap i) * Dmax * ((n : ℝ) * Lcap j) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget : ∀ i j : Fin n, s ≤ i.val → s ≤ j.val →
+      ((n : ℝ) * Lcap i) * Dmax * ((n : ℝ) * Lcap j) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_row_entry_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax Lcap p u ρ_n Amax
+      hpu hρ hAmax hD hL hfirst_budget htrail_budget hsolve)
+
 /-- **Theorem 11.4 uniform-entry first-stage/recursive product bridge**.
 A uniform entry cap for `|L̂|` supplies the row-sum cap `n * Lmax` consumed by
 the first-stage/trailing split. -/
@@ -29297,6 +30067,122 @@ theorem
         (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
       ((n - s : ℕ) : ℝ) * ρ_n * Amax)
     hpu hρ hAmax le_rfl le_rfl hD hL hfirst_budget htrail_budget hsolve
+
+/-- **Theorem 11.4 exact-budget uniform-entry first-stage/recursive selected
+stability handoff**.  A uniform entry cap for `|L̂|` and a global `D̂` cap feed
+the source-facing Bunch-Kaufman stability interface directly. -/
+theorem
+    higham11_4_bunch_kaufman_stability_interface_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (Dmax Lmax : ℝ)
+    (ρ_n maxNorm_A : ℝ)
+    (hρ : 0 ≤ ρ_n) (hmA : 0 ≤ maxNorm_A)
+    (hA_norm : ∀ i j : Fin n, |A i j| ≤ maxNorm_A)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lmax)
+    (hfirst_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A)
+    (htrail_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * maxNorm_A +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * maxNorm_A) :
+    ∀ i j : Fin n,
+      ∑ k₁ : Fin n, ∑ k₂ : Fin n,
+        |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * ↑n * ρ_n * maxNorm_A :=
+  higham11_4_bunch_kaufman_stability
+    n A L_hat D_hat ρ_n maxNorm_A hmA hA_norm
+    (higham11_4_bunch_kaufman_stability_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat Dmax Lmax ρ_n maxNorm_A
+      hρ hmA hA_norm hD hL hfirst_budget htrail_budget)
+
+/-- **Theorem 11.4 exact-budget uniform-entry first-stage/recursive selected
+solve handoff**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax Lmax p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lmax)
+    (hfirst_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * higham11_4_bunchKaufmanProductMax n hn L_hat D_hat) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax Lmax p u ρ_n Amax
+      hpu hρ hAmax hD hL hfirst_budget htrail_budget hsolve)
+
+/-- **Theorem 11.4 exact-budget uniform-entry first-stage/recursive selected
+solve handoff, product-norm form**. -/
+theorem
+    higham11_4_bunch_kaufman_solve_backward_error_interface_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets_maxEntryNorm
+    (n s : ℕ) (hn : 0 < n) (hs_pos : 0 < s) (hs_le : s ≤ n)
+    (A L_hat D_hat : Fin n → Fin n → ℝ) (b x_hat : Fin n → ℝ)
+    (Dmax Lmax p u ρ_n Amax : ℝ)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hD : ∀ k₁ k₂ : Fin n, |D_hat k₁ k₂| ≤ Dmax)
+    (hL : ∀ r k : Fin n, |L_hat r k| ≤ Lmax)
+    (hfirst_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax)
+    (htrail_budget :
+      ((n : ℝ) * Lmax) * Dmax * ((n : ℝ) * Lmax) ≤
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ρ_n * Amax +
+        ((3 + higham11_1_bunchParlettAlpha ^ 2) *
+            (3 + higham11_1_bunchParlettAlpha) /
+            (1 - higham11_1_bunchParlettAlpha ^ 2) ^ 2) *
+          ((n - s : ℕ) : ℝ) * ρ_n * Amax)
+    (hsolve : ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤
+        p * u * maxEntryNorm hn (higham11_4_absLDLTProduct n L_hat D_hat)) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin n → Fin n → ℝ,
+      (∀ i j : Fin n, |ΔA i j| ≤ (p * 36 * (n : ℝ)) * ρ_n * u * Amax) ∧
+      (∀ i : Fin n, ∑ j : Fin n, (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_interface
+    n A b x_hat (p * 36 * (n : ℝ)) ρ_n u Amax
+    (higham11_4_bunch_kaufman_solve_backward_error_of_first_stage_recursive_higham_const_uniform_entry_exact_budgets_maxEntryNorm
+      n s hn hs_pos hs_le A L_hat D_hat b x_hat Dmax Lmax p u ρ_n Amax
+      hpu hρ hAmax hD hL hfirst_budget htrail_budget hsolve)
 
 /-! ## §11.1.3 Rook pivoting -/
 
@@ -48021,6 +48907,82 @@ theorem higham11_7_ConcretePathSecondPivotReducedSolveRows_iff_local_rows_of_lea
     higham11_7_ConcretePathSecondPivotReducedSolveRows_of_local_rows_of_leadingBlockSupport
       k step A b x_hat ΔA hEsupp⟩
 
+/-- Full local second-pivot row equations imply the combined base-plus-earlier
+row handoff under the standard zero-prefix support condition on each branch
+perturbation. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hEsupp : ∀ u : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u))
+        (higham11_7_tridiagonalBranchSupportOffset (step u)) (ΔA u))
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_reduced_rows
+    k step A b x_hat ΔA
+    (higham11_7_ConcretePathSecondPivotReducedSolveRows_of_local_rows_of_leadingBlockSupport
+      k step A b x_hat ΔA hEsupp hrow_second)
+
+/-- Combined base-plus-earlier second-pivot rows imply the full local row
+handoff under the standard zero-prefix support condition on each branch
+perturbation. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_combined_rows_of_leadingBlockSupport
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hEsupp : ∀ u : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u))
+        (higham11_7_tridiagonalBranchSupportOffset (step u)) (ΔA u))
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_reduced_rows_of_leadingBlockSupport
+    k step A b x_hat ΔA hEsupp
+    (higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
+      k step A b x_hat ΔA hrow_second)
+
+/-- Under branch zero-prefix support, the combined and full local second-pivot
+row handoffs are equivalent. -/
+theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_iff_local_rows_of_leadingBlockSupport
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hEsupp : ∀ u : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u))
+        (higham11_7_tridiagonalBranchSupportOffset (step u)) (ΔA u)) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA ↔
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  ⟨higham11_7_ConcretePathSecondPivotLocalSolveRows_of_combined_rows_of_leadingBlockSupport
+      k step A b x_hat ΔA hEsupp,
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+      k step A b x_hat ΔA hEsupp⟩
+
 /-- In a residual-witness path, the current local perturbation has zero dot
 product on a `2 × 2` branch's second-pivot row. -/
 theorem higham11_7_tridiagonalConcretePathResidualWitnesses_pathSecondPivot_two_current_local_dot_zero
@@ -49226,6 +50188,107 @@ theorem higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_local_r
     k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hwit
     (higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
       k step A b x_hat ΔA hrow_second)
+
+/-- Full local second-pivot row equations imply the combined row handoff for a
+residual-witness path.  The standard branch support needed for the generic
+local/combined bridge is read from the residual witnesses. -/
+theorem higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combined_rows_of_local_rows
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA)
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+    k step A b x_hat ΔA
+    (higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+      k fp step A c_bound c_rec u_loc tail_fl tail_exact ΔA hwit)
+    hrow_second
+
+/-- Full local second-pivot row equations imply the combined row handoff for a
+supported-witness path. -/
+theorem higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combined_rows_of_local_rows
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA)
+    (hrow_second :
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+    k step A b x_hat ΔA
+    (higham11_7_tridiagonalConcretePathSupportedWitnesses_leadingBlockSupport_family
+      k fp step A c_bound c_rec u_loc tail_fl tail_exact ΔA hwit)
+    hrow_second
+
+/-- For residual-witness paths, the combined base-plus-earlier handoff and the
+full local second-pivot row handoff are equivalent. -/
+theorem higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combined_rows_iff_local_rows
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA ↔
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  ⟨higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_local_rows_of_combined_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hwit,
+    higham11_7_tridiagonalConcretePathResidualWitnesses_secondPivot_combined_rows_of_local_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hwit⟩
+
+/-- For supported-witness paths, the combined base-plus-earlier handoff and the
+full local second-pivot row handoff are equivalent. -/
+theorem higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combined_rows_iff_local_rows
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun u => higham11_7_tridiagonalPathTailDim k step u) step
+      (fun u => higham11_7_tridiagonalPathBranchMatrix k step A u)
+      c_bound c_rec u_loc tail_fl tail_exact ΔA) :
+    higham11_7_ConcretePathSecondPivotCombinedSolveRows k step A b x_hat ΔA ↔
+      higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  ⟨higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_local_rows_of_combined_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hwit,
+    higham11_7_tridiagonalConcretePathSupportedWitnesses_secondPivot_combined_rows_of_local_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact ΔA hwit⟩
 
 /-- Concrete second-pivot local row equations discharge the older arbitrary
 non-leading/non-endpoint complement-row solve obligation for a residual-witness
@@ -55918,6 +56981,73 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
         higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
           (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
 
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus branch leading support, uniform component-cap form**,
+zero common offset.  This wrapper converts the local row equations to the
+combined-row handoff using the standard branch support certificate. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hEsupp :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ u : Fin (k + 1),
+            higham11_7_TridiagonalLeadingBlockSupport
+              (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step u) (step u))
+              (higham11_7_tridiagonalBranchSupportOffset (step u)) (Δloc u))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_combined_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+          (k + 1) step A b x_hat Δloc (hEsupp Δloc hwit)
+          (hrow_second_local Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows, uniform component-cap form**, zero common offset.  The
+ordinary branch support used by the local-row/combined-row bridge is read
+directly from the residual witnesses. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit)
+      hrow_second_local
+
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint for paths
 with no accepted `2 × 2` branch, uniform component-cap form**, zero common
 offset.  The `2 × 2` first-trailing, terminal, and second-pivot row obligations
@@ -60258,9 +61388,71 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
     k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
     hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
     hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
-    (fun Δloc hwit =>
-      higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
-        (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
+          (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus branch leading support, coefficient-sum form**, zero
+common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hEsupp :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ u : Fin (k + 1),
+            higham11_7_TridiagonalLeadingBlockSupport
+              (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step u) (step u))
+              (higham11_7_tridiagonalBranchSupportOffset (step u)) (Δloc u))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_combined_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+          (k + 1) step A b x_hat Δloc (hEsupp Δloc hwit)
+          (hrow_second_local Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows, coefficient-sum form**, zero common offset.  The ordinary
+branch support used by the local-row/combined-row bridge is read directly from
+the residual witnesses. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit)
+      hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local-block combined second-pivot rows plus lifted support, coefficient-sum
@@ -63962,9 +65154,70 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
     k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit
     hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
     hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
-    (fun Δloc hwit =>
-      higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
-        (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
+          (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus branch leading support, uniform coefficient form**, zero
+common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hEsupp :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          ∀ u : Fin (k + 1),
+            higham11_7_TridiagonalLeadingBlockSupport
+              (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step u) (step u))
+              (higham11_7_tridiagonalBranchSupportOffset (step u)) (Δloc u))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec (fun _ : Fin (k + 1) => u) tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_combined_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+          (k + 1) step A b x_hat Δloc (hEsupp Δloc hwit)
+          (hrow_second_local Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows, uniform coefficient form**, zero common offset.  The
+ordinary branch support used by the local-row/combined-row bridge is read
+directly from the residual witnesses. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+          (k + 1) fp step A c_bound c_rec (fun _ : Fin (k + 1) => u)
+          tail_fl tail_exact Δloc hwit)
+      hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local-block combined second-pivot rows plus lifted support, uniform coefficient
@@ -67383,9 +68636,73 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
     hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
     hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
     hrow_zero_base
-    (fun Δloc hwit =>
-      higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
-        (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotReducedSolveRows_of_combined_rows
+          (k + 1) step A b x_hat Δloc (hrow_second_combined Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows plus branch leading support, scalar-budget form**, zero
+common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hEsupp :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec u_loc tail_fl tail_exact Δloc →
+          ∀ u : Fin (k + 1),
+            higham11_7_TridiagonalLeadingBlockSupport
+              (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step u) (step u))
+              (higham11_7_tridiagonalBranchSupportOffset (step u)) (Δloc u))
+      (hrow_second_local :
+        ∀ Δloc : ∀ t : Fin (k + 1),
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim (k + 1) step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses (k + 1) fp
+            (fun t => higham11_7_tridiagonalPathTailDim (k + 1) step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix (k + 1) step A t)
+            c_bound c_rec u_loc tail_fl tail_exact Δloc →
+          higham11_7_ConcretePathSecondPivotLocalSolveRows
+            (k + 1) step A b x_hat Δloc) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_combined_solve_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
+          (k + 1) step A b x_hat Δloc (hEsupp Δloc hwit)
+          (hrow_second_local Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot rows, scalar-budget form**, zero common offset.  The ordinary
+branch support used by the local-row/combined-row bridge is read directly from
+the residual witnesses. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_local_rows_of_leadingBlockSupport
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (fun Δloc hwit =>
+        higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+          (k + 1) fp step A c_bound c_rec u_loc tail_fl tail_exact Δloc hwit)
+      hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 local-block combined second-pivot rows plus lifted support, scalar-budget
@@ -69599,6 +70916,98 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
       hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
       hrow_zero_base hA.2 htwo_zero hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the decomposed branch-matrix
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefix hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the global base-solve coefficient
+endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefix hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefix hsolve
+
+/-- Symmetric-tridiagonal source form of the decomposed branch-matrix uniform
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefix hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the global base-solve uniform
+coefficient endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit hlast_eq
+      hlast hc_bound hc_rec hc hu hcoeff hrow_one_local hrow_two_local
+      hrow_last_one_local hrow_last_two_local hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefix hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA.2 hearlierLocal hearlierPrefix hsolve
+
+/-- Symmetric-tridiagonal source form of the decomposed branch-matrix
+scalar-budget endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_isSymTridiagonal :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hearlierLocal hearlierPrefix hrow_second_base
+
+/-- Symmetric-tridiagonal source form of the global base-solve scalar-budget
+endpoint. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_isSymTridiagonal :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base
+      (hA : IsSymTridiagonal
+        (higham11_7_tridiagonalPathPivotSpan (k + 1) step + 1) A)
+      hearlierLocal hearlierPrefix hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA.2 hearlierLocal hearlierPrefix hsolve
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint when every
 accepted `2 × 2` branch is initial, scalar-budget form**, zero common offset.
@@ -73128,6 +74537,52 @@ theorem higham11_8_sum_abs_le_card_pred_mul_of_one_zero {n : ℕ}
       rw [Finset.card_erase_of_mem (Finset.mem_univ z), Finset.card_univ,
         Fintype.card_fin]
 
+/-- If a `Fin n` family has one unit diagonal entry, one separate forced zero,
+and all other entries are bounded by `κ`, its absolute sum is bounded by the
+unit entry plus `(n-2)` copies of `κ`. -/
+theorem higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+    {n : ℕ} (hn : 1 < n) (v : Fin n → ℝ) (κ : ℝ)
+    (d z : Fin n) (hdz : z ≠ d)
+    (hdiag : v d = 1) (hzero : v z = 0)
+    (hoffdiag : ∀ k : Fin n, k ≠ d → |v k| ≤ κ) :
+    (∑ k : Fin n, |v k|) ≤ 1 + ((n - 2 : ℕ) : ℝ) * κ := by
+  have hzmem : z ∈ (Finset.univ.erase d : Finset (Fin n)) := by
+    simp [hdz]
+  have hcard :
+      ((Finset.univ.erase d : Finset (Fin n)).erase z).card = n - 2 := by
+    calc
+      ((Finset.univ.erase d : Finset (Fin n)).erase z).card
+          = (Finset.univ.erase d : Finset (Fin n)).card - 1 :=
+            Finset.card_erase_of_mem hzmem
+      _ = (n - 1) - 1 := by
+        rw [Finset.card_erase_of_mem (Finset.mem_univ d), Finset.card_univ,
+          Fintype.card_fin]
+      _ = n - 2 := by omega
+  calc
+    (∑ k : Fin n, |v k|)
+        = 1 + Finset.sum (Finset.univ.erase d) (fun k => |v k|) := by
+      rw [← Finset.sum_erase_add (s := (Finset.univ : Finset (Fin n)))
+        (a := d) (f := fun k => |v k|) (Finset.mem_univ d)]
+      simp [hdiag, add_comm]
+    _ = 1 + Finset.sum ((Finset.univ.erase d : Finset (Fin n)).erase z)
+        (fun k => |v k|) := by
+      rw [← Finset.sum_erase_add
+        (s := (Finset.univ.erase d : Finset (Fin n)))
+        (a := z) (f := fun k => |v k|) hzmem]
+      simp [hzero, add_comm]
+    _ ≤ 1 + Finset.sum ((Finset.univ.erase d : Finset (Fin n)).erase z)
+        (fun _k : Fin n => κ) := by
+      apply add_le_add_right
+      apply Finset.sum_le_sum
+      intro k hk
+      have hk_erase : k ∈ (Finset.univ.erase d : Finset (Fin n)) :=
+        Finset.mem_of_mem_erase hk
+      exact hoffdiag k (Finset.mem_erase.mp hk_erase).1
+    _ = 1 + (((Finset.univ.erase d : Finset (Fin n)).erase z).card : ℝ) * κ := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+    _ = 1 + ((n - 2 : ℕ) : ℝ) * κ := by
+      rw [hcard]
+
 /-- Aasen's exact outer factor structure upgrades a uniform entry majorant to
 `(n-1)` row and column sum majorants: every row and every column has at least
 one forced zero entry. -/
@@ -73166,6 +74621,117 @@ theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_entry_bound
         higham11_8_sum_abs_le_card_pred_mul_of_one_zero
           (v := fun i => L i j) κ (fun i => hentry i j) z
           (hstrictUpperZero z j (by dsimp [z]; omega))
+
+/-- Aasen's exact outer-factor structure with unit diagonal gives row and
+column sum majorants from an off-diagonal entry bound.  This is the honest
+variant of the inverse-entry route: the diagonal is charged as `1`, while the
+separate structural zero leaves only `(n-2)` off-diagonal slots. -/
+theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
+    (n : ℕ) (hn : 1 < n) (L : Fin n → Fin n → ℝ) (κ : ℝ)
+    (hdiag : ∀ i : Fin n, L i i = 1)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ)
+    (hstrictUpperZero : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hfirstColZero : ∀ i j : Fin n,
+      j.val = 0 → i.val ≠ 0 → L i j = 0) :
+    (∀ i : Fin n, (∑ j : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) ∧
+      (∀ j : Fin n, (∑ i : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) := by
+  constructor
+  · intro i
+    by_cases hi0 : i.val = 0
+    · let z : Fin n := ⟨1, hn⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun j => L i j) κ i z
+          (by
+            intro hzi
+            have hval := congrArg Fin.val hzi
+            dsimp [z] at hval
+            omega)
+          (hdiag i)
+          (hstrictUpperZero i z (by dsimp [z]; omega))
+          (fun j hj => hoffdiag i j (Ne.symm hj))
+    · let z : Fin n := ⟨0, by omega⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun j => L i j) κ i z
+          (by
+            intro hzi
+            have hval := congrArg Fin.val hzi
+            dsimp [z] at hval
+            omega)
+          (hdiag i)
+          (hfirstColZero i z (by dsimp [z]) hi0)
+          (fun j hj => hoffdiag i j (Ne.symm hj))
+  · intro j
+    by_cases hj0 : j.val = 0
+    · let z : Fin n := ⟨1, hn⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun i => L i j) κ j z
+          (by
+            intro hzj
+            have hval := congrArg Fin.val hzj
+            dsimp [z] at hval
+            omega)
+          (hdiag j)
+          (hfirstColZero z j hj0 (by dsimp [z]; omega))
+          (fun i hi => hoffdiag i j hi)
+    · let z : Fin n := ⟨0, by omega⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun i => L i j) κ j z
+          (by
+            intro hzj
+            have hval := congrArg Fin.val hzj
+            dsimp [z] at hval
+            omega)
+          (hdiag j)
+          (hstrictUpperZero z j (by dsimp [z]; omega))
+          (fun i hi => hoffdiag i j hi)
+
+/-- Aasen's exact outer-factor structure with unit diagonal turns an
+off-diagonal entry cap `κ≤1` into the unscaled exact outer-factor norm caps
+`‖L‖∞, ‖Lᵀ‖∞ ≤ n-1`.  The diagonal is charged separately, so this does not
+use the impossible blanket inverse-entry cap on every entry. -/
+theorem higham11_8_outer_factor_caps_of_aasen_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n) (L : Fin n → Fin n → ℝ) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hdiag : ∀ i : Fin n, L i i = 1)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ)
+    (hstrictUpperZero : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hfirstColZero : ∀ i j : Fin n,
+      j.val = 0 → i.val ≠ 0 → L i j = 0) :
+    infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
+      infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) := by
+  rcases
+      higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
+        n hn L κ hdiag hoffdiag hstrictUpperZero hfirstColZero with
+    ⟨hrows, hcols⟩
+  have hmajor :
+      1 + ((n - 2 : ℕ) : ℝ) * κ ≤ ((n - 1 : ℕ) : ℝ) := by
+    calc
+      1 + ((n - 2 : ℕ) : ℝ) * κ
+          ≤ 1 + ((n - 2 : ℕ) : ℝ) * 1 := by
+            exact add_le_add_right
+              (mul_le_mul_of_nonneg_left hκ (Nat.cast_nonneg (n - 2))) 1
+      _ = ((n - 1 : ℕ) : ℝ) := by
+        have hnat : (n - 2) + 1 = n - 1 := by omega
+        calc
+          1 + ((n - 2 : ℕ) : ℝ) * 1 =
+              ((n - 2 : ℕ) : ℝ) + 1 := by ring
+          _ = (((n - 2) + 1 : ℕ) : ℝ) := by norm_num
+          _ = ((n - 1 : ℕ) : ℝ) := by rw [hnat]
+  constructor
+  · apply infNorm_le_of_row_sum_le
+    · intro i
+      exact (hrows i).trans hmajor
+    · exact Nat.cast_nonneg (n - 1)
+  · apply infNorm_le_of_row_sum_le
+    · intro j
+      simpa using (hcols j).trans hmajor
+    · exact Nat.cast_nonneg (n - 1)
 
 /-- Source-specific Aasen outer-factor structure feeds the exact-radius relative
 factor norm caps with `(n-1)` copies of a uniform exact-factor entry bound,
@@ -73720,6 +75286,29 @@ theorem higham11_8_product_square_bound_of_factor_caps
     mul_le_mul hleft hright hκRight hm
   simpa [pow_two] using hmul
 
+/-- Product-size helper for the honest off-diagonal Aasen route: an
+off-diagonal exact outer-factor cap `κ≤1` implies the unscaled exact product
+majorant `‖L‖∞‖Lᵀ‖∞≤(n-1)^2`. -/
+theorem higham11_8_aasen_product_square_bound_of_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n) (L : Fin n → Fin n → ℝ) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hdiag : ∀ i : Fin n, L i i = 1)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ)
+    (hstrictUpperZero : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hfirstColZero : ∀ i j : Fin n,
+      j.val = 0 → i.val ≠ 0 → L i j = 0) :
+    infNorm L * infNorm (fun r c => L c r) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 := by
+  rcases
+      higham11_8_outer_factor_caps_of_aasen_offdiag_entry_bound_le_one
+        n hn L κ hκ hdiag hoffdiag hstrictUpperZero hfirstColZero with
+    ⟨hLcap, hLTcap⟩
+  exact
+    higham11_8_product_square_bound_of_factor_caps
+      ((n - 1 : ℕ) : ℝ) (infNorm L) (infNorm (fun r c => L c r))
+      (Nat.cast_nonneg (n - 1)) (infNorm_nonneg (fun r c => L c r))
+      hLcap hLTcap
+
 /-- Product-size helper for the exact-product Aasen route.  Individual caps on
 the exact and computed-relative outer factors imply the two base square caps
 consumed by the `T_hat` exact-radius wrappers. -/
@@ -73849,6 +75438,89 @@ theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_AasenSpec_entry_b
         ((n - 1 : ℕ) : ℝ) * κ) :=
   higham11_8_aasen_outer_factor_row_col_sum_majorants_of_entry_bound
     n hn L κ hentry hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency:
+an `AasenSpec` supplies the unit diagonal and structural zeros needed to turn an
+off-diagonal exact outer-factor entry cap into row and column sum majorants.
+The diagonal contributes `1`, and the separate forced zero leaves `(n-2)`
+off-diagonal slots. -/
+theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_AasenSpec_offdiag_entry_bound
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (κ : ℝ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ) :
+    (∀ i : Fin n, (∑ j : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) ∧
+      (∀ j : Fin n, (∑ i : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) :=
+  higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
+    n hn L κ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency:
+an `AasenSpec` plus an off-diagonal exact outer-factor entry cap `κ≤1` gives
+the unscaled exact outer-factor norm caps consumed by exact-product wrappers,
+without imposing an invalid inverse-scale cap on the unit diagonal. -/
+theorem higham11_8_outer_factor_caps_of_AasenSpec_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ) :
+    infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
+      infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) :=
+  higham11_8_outer_factor_caps_of_aasen_offdiag_entry_bound_le_one
+    n hn L κ hκ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
+off-diagonal inverse-scale form: if the exact Aasen outer factor satisfies the
+source-style inverse cap away from the unit diagonal, then the unscaled
+outer-factor norm caps follow. -/
+theorem higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (γ : ℝ)
+    (hγ : 0 ≤ γ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + γ)) :
+    infNorm L ≤ ((n - 1 : ℕ) : ℝ) ∧
+      infNorm (fun r c => L c r) ≤ ((n - 1 : ℕ) : ℝ) :=
+  higham11_8_outer_factor_caps_of_AasenSpec_offdiag_entry_bound_le_one
+    n hn A L T σ (1 / (1 + γ))
+    (by
+      have h1γ : (1 : ℝ) ≤ 1 + γ := by linarith
+      simpa [one_div] using inv_le_one_of_one_le₀ h1γ)
+    hspec hoffdiag
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency:
+an `AasenSpec` plus an off-diagonal exact outer-factor cap `κ≤1` gives the
+unscaled exact product majorant `‖L‖∞‖Lᵀ‖∞≤(n-1)^2`. -/
+theorem higham11_8_aasen_product_square_bound_of_AasenSpec_offdiag_entry_bound_le_one
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (κ : ℝ)
+    (hκ : κ ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ) :
+    infNorm L * infNorm (fun r c => L c r) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 :=
+  higham11_8_aasen_product_square_bound_of_offdiag_entry_bound_le_one
+    n hn L κ hκ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
+off-diagonal inverse-scale form: a source-style inverse cap away from the unit
+diagonal gives the unscaled exact product majorant. -/
+theorem higham11_8_aasen_product_square_bound_of_AasenSpec_offdiag_inverse_entry_bound
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (γ : ℝ)
+    (hγ : 0 ≤ γ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + γ)) :
+    infNorm L * infNorm (fun r c => L c r) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 :=
+  higham11_8_aasen_product_square_bound_of_AasenSpec_offdiag_entry_bound_le_one
+    n hn A L T σ (1 / (1 + γ))
+    (by
+      have h1γ : (1 : ℝ) ≤ 1 + γ := by linarith
+      simpa [one_div] using inv_le_one_of_one_le₀ h1γ)
+    hspec hoffdiag
 
 /-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
 normalized source-scale form: an `AasenSpec` plus `(1+γ)κ≤1` turns a uniform
@@ -74246,6 +75918,54 @@ theorem higham11_8_aasen_product_square_bounds_of_AasenSpec_inverse_entry_bound_
         ((n - 1 : ℕ) : ℝ) ^ 2) :=
   higham11_8_aasen_product_square_bounds_of_AasenSpec_inverse_entry_bound
     n hn A L T σ γ 1 1 hγ
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hspec hentry
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
+normalized entry-bound form with exact middle constants: the exact Aasen entry
+cap supplies the four square product caps used by exact-`T_hat` routes when
+the middle `T` and middle LU factors are charged with coefficient `1`. -/
+theorem higham11_8_aasen_product_square_bounds_of_AasenSpec_entry_bound_scaled_unit_unit_middle
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (γ κ : ℝ)
+    (hγ : 0 ≤ γ) (hκunit : (1 + γ) * κ ≤ 1)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (infNorm L * 1 * infNorm (fun r c => L c r) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) ∧
+      (infNorm L * infNorm (fun r c => L c r) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) ∧
+      (((1 + γ) * infNorm L) *
+          ((1 + γ) * infNorm (fun r c => L c r)) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) ∧
+      (((1 + γ) * infNorm L) * 1 *
+          ((1 + γ) * infNorm (fun r c => L c r)) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) :=
+  higham11_8_aasen_product_square_bounds_of_AasenSpec_entry_bound_scaled_unit
+    n hn A L T σ γ κ 1 1 hγ hκunit
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hspec hentry
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
+inverse-scale entry-bound form with exact middle constants: the exact Aasen
+entry cap supplies the four square product caps used by exact-`T_hat` routes
+when the middle `T` and middle LU factors are charged with coefficient `1`. -/
+theorem higham11_8_aasen_product_square_bounds_of_AasenSpec_entry_bound_inv_one_plus_unit_middle
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (γ κ : ℝ)
+    (hγ : 0 ≤ γ) (hκ : κ ≤ 1 / (1 + γ))
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (infNorm L * 1 * infNorm (fun r c => L c r) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) ∧
+      (infNorm L * infNorm (fun r c => L c r) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) ∧
+      (((1 + γ) * infNorm L) *
+          ((1 + γ) * infNorm (fun r c => L c r)) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) ∧
+      (((1 + γ) * infNorm L) * 1 *
+          ((1 + γ) * infNorm (fun r c => L c r)) ≤
+        ((n - 1 : ℕ) : ℝ) ^ 2) :=
+  higham11_8_aasen_product_square_bounds_of_AasenSpec_entry_bound_inv_one_plus
+    n hn A L T σ γ κ 1 1 hγ hκ
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hspec hentry
 
 /-- Monotonicity helper for coefficient terms with multiplier `2γ+γ^2`. -/
@@ -75142,6 +76862,189 @@ theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_inverse_entry_bound_unit
     fp n hn A L T σ γ_factor κBT
     (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
     hγ_factor hκBT hκBT_le hspec hentry
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 scalar budget dependency,
+normalized entry-bound form with exact middle constants: the exact outer-factor
+entry cap discharges the exact-product coefficient comparison through
+`AasenSpec` when the middle `T` and middle LU factors are charged with
+coefficient `1`. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κBT : ℝ)
+    (hval : gammaValid fp (15 * n + 25))
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκunit : (1 + γ_factor) * κ ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * 1 * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * 1) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit
+    fp n hn A L T σ γ_factor κ 1 κBT 1 hval hγ_factor hκunit
+    (by norm_num) (by norm_num) hκBT hκBT_le
+    (by norm_num) (by norm_num) hspec hentry
+
+/-- Source-smallness alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle`:
+the displayed `(15n+25)u<1` cap supplies the printed gamma-validity guard. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle_of_unit_roundoff_bound
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κBT : ℝ)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * fp.u) < 1)
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκunit : (1 + γ_factor) * κ ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * 1 * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * 1) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle
+    fp n hn A L T σ γ_factor κ κBT
+    (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+    hγ_factor hκunit hκBT hκBT_le hspec hentry
+
+/-- Displayed-cap alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle`:
+if `u≤Ucap` and `(15n+25)Ucap<1`, the printed gamma-validity guard follows. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle_of_u_le_cap
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κBT Ucap : ℝ)
+    (hu : fp.u ≤ Ucap)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * Ucap) < 1)
+    (hγ_factor : 0 ≤ γ_factor)
+    (hκunit : (1 + γ_factor) * κ ≤ 1)
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * 1 * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * 1) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_scaled_unit_unit_middle
+    fp n hn A L T σ γ_factor κ κBT
+    (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+    hγ_factor hκunit hκBT hκBT_le hspec hentry
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 scalar budget dependency,
+inverse-scale entry-bound form with exact middle constants: the exact
+outer-factor entry cap discharges the exact-product coefficient comparison
+through `AasenSpec` when the middle `T` and middle LU factors are charged with
+coefficient `1`. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κBT : ℝ)
+    (hval : gammaValid fp (15 * n + 25))
+    (hγ_factor : 0 ≤ γ_factor) (hκ : κ ≤ 1 / (1 + γ_factor))
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * 1 * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * 1) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus
+    fp n hn A L T σ γ_factor κ 1 κBT 1 hval hγ_factor hκ
+    (by norm_num) (by norm_num) hκBT hκBT_le
+    (by norm_num) (by norm_num) hspec hentry
+
+/-- Source-smallness alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle`:
+the displayed `(15n+25)u<1` cap supplies the printed gamma-validity guard. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle_of_unit_roundoff_bound
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κBT : ℝ)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * fp.u) < 1)
+    (hγ_factor : 0 ≤ γ_factor) (hκ : κ ≤ 1 / (1 + γ_factor))
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * 1 * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * 1) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle
+    fp n hn A L T σ γ_factor κ κBT
+    (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+    hγ_factor hκ hκBT hκBT_le hspec hentry
+
+/-- Displayed-cap alias for
+`higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle`:
+if `u≤Ucap` and `(15n+25)Ucap<1`, the printed gamma-validity guard follows. -/
+theorem higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle_of_u_le_cap
+    (fp : FPModel) (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (γ_factor κ κBT Ucap : ℝ)
+    (hu : fp.u ≤ Ucap)
+    (hcap : (((15 * n + 25 : ℕ) : ℝ) * Ucap) < 1)
+    (hγ_factor : 0 ≤ γ_factor) (hκ : κ ≤ 1 / (1 + γ_factor))
+    (hκBT : 0 ≤ κBT) (hκBT_le : κBT ≤ gamma fp n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hentry : ∀ i j : Fin n, |L i j| ≤ κ) :
+    (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * 1 * infNorm (fun r c => L c r)) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (infNorm L * κBT * infNorm (fun r c => L c r)) +
+      (2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) +
+      (1 + 2 * gamma fp n + (gamma fp n) ^ 2) *
+        (((1 + γ_factor) * infNorm L) *
+          (higham9_14_f (gamma fp n) * 1) *
+          ((1 + γ_factor) * infNorm (fun r c => L c r))) ≤
+      ((n - 1 : ℕ) : ℝ) ^ 2 * gamma fp (15 * n + 25) :=
+  higham11_8_aasen_relative_coeff_le_of_AasenSpec_entry_bound_inv_one_plus_unit_middle
+    fp n hn A L T σ γ_factor κ κBT
+    (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+    hγ_factor hκ hκBT hκBT_le hspec hentry
 
 /-- Product-cap version of
 `higham11_8_aasen_factor_solve_coeff_le_of_gamma_parts`.  Each of the four
@@ -102429,6 +104332,80 @@ def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_m
             hspec hL_entry_inv).2)
       hA hgrowth hcoeff
 
+/-- Exact-`T_hat = T` column-dominant source-norm growth endpoint with the
+honest off-diagonal inverse outer-factor cap: the unit diagonal is supplied by
+`AasenSpec`, while only off-diagonal entries are bounded by the source inverse
+scale. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_simplified_coeff
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU (gamma fp n) ((n - 1 : ℕ) : ℝ)
+      ((n - 1 : ℕ) : ℝ) hspec hσ hH_eq hTnz
+      (by
+        exact gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+      (by exact Nat.cast_nonneg (n - 1)) hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hA hgrowth hcoeff
+
+/-- Exact-`T_hat = T` row-dominant source-norm growth endpoint with the honest
+off-diagonal inverse outer-factor cap. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_simplified_coeff
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU (gamma fp n) ((n - 1 : ℕ) : ℝ)
+      ((n - 1 : ℕ) : ℝ) hspec hσ hH_eq hTnz
+      (by
+        exact gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+      (by exact Nat.cast_nonneg (n - 1)) hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hA hgrowth hcoeff
+
 /-- Unit-roundoff-smallness source form of the exact-`T_hat`
 column-dominant source-norm inverse-entry endpoint. -/
 def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
@@ -102492,6 +104469,174 @@ def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_m
       hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
       hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
       hEq hLU hdetT hT_tridiag hRowDom hL_entry_inv hA hgrowth hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat`
+column-dominant source-norm off-diagonal inverse-entry endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hColDom hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` column-dominant source-norm
+off-diagonal inverse-entry endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hColDom hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat` row-dominant
+source-norm off-diagonal inverse-entry endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hRowDom hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` row-dominant source-norm
+off-diagonal inverse-entry endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hRowDom hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Off-diagonal inverse-entry exact-`T_hat` column-dominant source-norm
+growth endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat
+      T_hat L_T_hat U_T_hat b DeltaT_LU hspec hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hColDom
+      hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Off-diagonal inverse-entry exact-`T_hat` row-dominant source-norm growth
+endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat
+      T_hat L_T_hat U_T_hat b DeltaT_LU hspec hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
+      hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hColDom
+      hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
+      hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hColDom
+      hL_offdiag_inv hA hgrowth hcoeff
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hgrowth hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
+      hL_offdiag_inv hA hgrowth hcoeff
 
 /-- Inverse-entry exact-`T_hat` column-dominant source-norm growth endpoint
 with `σ := id`. -/
@@ -103217,6 +105362,426 @@ def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_
       hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
       hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
       hL_entry_inv hA hT_hat_norm hcoeff
+
+/-- Exact-`T_hat = T` column-dominant off-diagonal inverse-entry source-norm
+endpoint with a direct concrete printed cap `‖T_hat‖∞ ≤ 4^(n-2)‖A‖∞`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat
+      T_hat L_T_hat U_T_hat σ b DeltaT_LU hspec hσ hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+      hcoeff
+
+/-- Exact-`T_hat = T` row-dominant off-diagonal inverse-entry source-norm
+endpoint with a direct concrete printed cap `‖T_hat‖∞ ≤ 4^(n-2)‖A‖∞`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat
+      T_hat L_T_hat U_T_hat σ b DeltaT_LU hspec hσ hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+      hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat`
+column-dominant off-diagonal inverse-entry direct-cap source-norm endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hColDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat` row-dominant
+off-diagonal inverse-entry direct-cap source-norm endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` column-dominant
+off-diagonal inverse-entry direct-cap source-norm endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hColDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` row-dominant off-diagonal
+inverse-entry direct-cap source-norm endpoint. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hT_tridiag hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Off-diagonal inverse-entry exact-`T_hat` column-dominant direct-cap
+source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat
+      T_hat L_T_hat U_T_hat b DeltaT_LU hspec hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hColDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Off-diagonal inverse-entry exact-`T_hat` row-dominant direct-cap
+source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T L_hat
+      T_hat L_T_hat U_T_hat b DeltaT_LU hspec hH_eq hTnz
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hColDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hColDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hT_tridiag hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hT_tridiag hRowDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Exact-`T_hat = T` column-dominant off-diagonal inverse-entry direct-cap
+source-norm endpoint deriving the computed-middle tridiagonal certificate from
+`AasenSpec`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T
+      L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU hspec hσ hH_eq hTnz
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_offdiag_inv
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT
+      (higham11_8_AasenSpec_T_hat_tridiagonal_of_eq n A L T T_hat σ hspec hEq)
+      hColDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Exact-`T_hat = T` row-dominant off-diagonal inverse-entry direct-cap
+source-norm endpoint deriving the computed-middle tridiagonal certificate from
+`AasenSpec`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T
+      L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU hspec hσ hH_eq hTnz
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_offdiag_inv
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT
+      (higham11_8_AasenSpec_T_hat_tridiagonal_of_eq n A L T T_hat σ hspec hEq)
+      hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat`
+column-dominant off-diagonal inverse-entry direct-cap source-norm endpoint with
+`AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat` row-dominant
+off-diagonal inverse-entry direct-cap source-norm endpoint with `AasenSpec`
+tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` column-dominant
+off-diagonal inverse-entry direct-cap source-norm endpoint with `AasenSpec`
+tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      σ b DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` row-dominant off-diagonal
+inverse-entry direct-cap source-norm endpoint with `AasenSpec` tridiagonal
+transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      σ b DeltaT_LU hspec hσ hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU hspec hσ hH_eq hTnz
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Off-diagonal inverse-entry exact-`T_hat` column-dominant direct-cap
+source-norm endpoint with `σ := id` and `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T
+      L_hat T_hat L_T_hat U_T_hat b DeltaT_LU hspec hH_eq hTnz
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_offdiag_inv
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hColDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Off-diagonal inverse-entry exact-`T_hat` row-dominant direct-cap
+source-norm endpoint with `σ := id` and `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n) A Pmat L H T
+      L_hat T_hat L_T_hat U_T_hat b DeltaT_LU hspec hH_eq hTnz
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_offdiag_inv
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hRowDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the off-diagonal inverse-entry
+exact-`T_hat` column-dominant direct-cap source-norm endpoint with `σ := id`
+and `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hColDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the off-diagonal inverse-entry
+exact-`T_hat` row-dominant direct-cap source-norm endpoint with `σ := id` and
+`AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hRowDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the off-diagonal inverse-entry exact-`T_hat`
+column-dominant direct-cap source-norm endpoint with `σ := id` and
+`AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hColDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hColDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the off-diagonal inverse-entry exact-`T_hat`
+row-dominant direct-cap source-norm endpoint with `σ := id` and `AasenSpec`
+tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU hspec hH_eq hTnz hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hLU
+      hdetT hRowDom hL_offdiag_inv hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_offdiag_inverse_entry_bound_simplified_coeff_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU hspec (by intro i; rfl)
+      hH_eq hTnz hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag
+      hT_U_diag hT_L_lower hT_U_upper hEq hLU hdetT hRowDom
+      hL_offdiag_inv hA hT_hat_norm hcoeff
 
 /-- Non-exact direct-middle `T`-norm inverse-entry endpoint transported to the
 source `infNorm A` scale by a computed-middle cap
@@ -104685,6 +107250,158 @@ def higham11_8_AasenSpec_id_source_prefix_product_majorants_checkerboard_princip
       hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
       hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
       hThat_component hT_norm hTNJ hdetJ hineqJ hLU hL_norm hLT_norm
+      hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Non-exact checkerboard product-majorant direct-cap source-norm endpoint
+with the honest off-diagonal inverse outer-factor cap.  The wrapper derives
+the exact outer factor caps `κL = κLᵀ = n-1` from `AasenSpec`; the relative
+`T_hat` comparison, computed-middle cap, and solve-chain product/share
+obligations remain explicit. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n)
+      A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT κA γFT γFB
+      γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hTNJ hdetJ hineqJ hLU
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      ((n - 1 : ℕ) : ℝ) ((n - 1 : ℕ) : ℝ) κT κBT κA γFT γFB
+      γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le (Nat.cast_nonneg (n - 1)) hκT hκBT
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hThat_component hT_norm hTNJ hdetJ hineqJ
+      hLU
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hTNJ hdetJ hineqJ hLU
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap κT κBT κA γFT γFB γST γSB hspec hσ hH_eq hTnz
+      hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hTNJ hdetJ hineqJ hLU
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Non-exact checkerboard product-majorant direct-cap off-diagonal
+inverse-entry source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hTNJ hdetJ hineqJ hLU
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κA γFT γFB γST γSB hspec
+      (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hTNJ hdetJ hineqJ hLU
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κA γFT γFB γST γSB hspec
+      (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κT κBT κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hTNJ hdetJ hineqJ hLU
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κA γFT γFB γST γSB hspec
+      (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hTNJ hdetJ hineqJ hLU hL_offdiag_inv
       hFT hFB hST hSB hparts hκA hT_hat_norm
 
 /-- Non-exact checkerboard product-majorant source-norm endpoint with
@@ -106264,6 +108981,273 @@ def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_par
       hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
       hL_norm hLT_norm hmiddle_entry hFT hST hSB hparts hA hgrowth
 
+/-- Exact-`T_hat` product-majorant source-norm endpoint with the honest
+off-diagonal inverse outer-factor cap.  The wrapper derives the unscaled
+exact-factor norm caps `κL = κLᵀ = n-1` from `AasenSpec`; the relative
+solve/product share inequalities remain explicit. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n)
+      A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hκmidLU
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      ((n - 1 : ℕ) : ℝ) ((n - 1 : ℕ) : ℝ) κmidLU γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le (Nat.cast_nonneg (n - 1)) hκmidLU hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hmiddle_entry hFT hST hSB hparts hA hgrowth
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hgrowth
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκmidLU hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts
+      hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hgrowth
+
+/-- Exact-`T_hat` product-majorant source-norm off-diagonal inverse-entry
+endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κmidLU γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hκmidLU hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hmiddle_entry
+      hL_offdiag_inv hFT hST hSB hparts hA hgrowth
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κmidLU γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hκmidLU hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hmiddle_entry
+      hL_offdiag_inv hFT hST hSB hparts hA hgrowth
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κmidLU γFT γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκmidLU hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts
+      hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κmidLU γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hκmidLU hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hmiddle_entry
+      hL_offdiag_inv hFT hST hSB hparts hA hgrowth
+
+/-- Exact-`T_hat` product-majorant off-diagonal inverse-entry source-norm
+endpoint transported from the concrete printed cap
+`‖T_hat‖∞ ≤ 4^(n-2)‖A‖∞`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκmidLU hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts
+      hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA
+      (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
+        n T T_hat A hA hEq hT_hat_norm)
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκmidLU hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap κmidLU γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκmidLU hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts
+      hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm
+
+/-- Exact-`T_hat` product-majorant direct-cap off-diagonal inverse-entry
+source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κmidLU γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hκmidLU hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hmiddle_entry
+      hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κmidLU
+      γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκmidLU hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hmiddle_entry hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κmidLU γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hκmidLU hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hmiddle_entry
+      hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κmidLU γFT γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκmidLU hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hmiddle_entry hL_offdiag_inv hFT hST hSB hparts
+      hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κmidLU γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hκmidLU hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hmiddle_entry
+      hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm
+
 /-- Exact-`T_hat` product-majorant endpoint transported to the source
 `‖A‖∞` norm from the concrete printed cap
 `‖T_hat‖∞ ≤ 4^(n-2)‖A‖∞`.  The exact-middle equality supplies the Aasen
@@ -106662,6 +109646,295 @@ def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerbo
       hdetJ hineqJ hLU hL_norm hLT_norm hFT hST hSB hparts hA
       (higham11_8_aasenGrowthBound_of_T_hat_eq_T_and_infNorm_T_hat_le_printed_mul_infNorm
         n T T_hat A hA hEq hT_hat_norm)
+
+/-- Exact-`T_hat` checkerboard product-majorant source-norm endpoint with the
+honest off-diagonal inverse outer-factor cap.  The wrapper derives the exact
+outer factor caps `κL = κLᵀ = n-1` from `AasenSpec` while keeping the
+exact-middle Aasen growth predicate explicit. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n)
+      A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hTNJ hdetJ hineqJ hLU
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      ((n - 1 : ℕ) : ℝ) ((n - 1 : ℕ) : ℝ) γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le (Nat.cast_nonneg (n - 1)) hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hTNJ hdetJ hineqJ hLU
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hFT hST hSB hparts hA hgrowth
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hTNJ hdetJ
+      hineqJ hLU hL_offdiag_inv hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts
+      hA hgrowth
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts hA
+      hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts
+      hA hgrowth
+
+/-- Exact-`T_hat` checkerboard product-majorant source-norm off-diagonal
+inverse-entry endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ
+      hLU hL_offdiag_inv hFT hST hSB hparts hA hgrowth
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hST hSB hparts hA hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel
+      h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST
+      hSB hparts hA hgrowth
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts hA
+      hgrowth =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_aasenGrowthBound_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hST hSB hparts hA hgrowth
+
+/-- Exact-`T_hat` checkerboard product-majorant direct-cap source-norm endpoint
+with the honest off-diagonal inverse outer-factor cap.  The checkerboard
+certificate supplies the middle product majorant, and the wrapper derives the
+exact outer factor caps `κL = κLᵀ = n-1` from `AasenSpec` without bounding the
+unit diagonal by the inverse scale. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n)
+      A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hTNJ hdetJ hineqJ hLU
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      ((n - 1 : ℕ) : ℝ) ((n - 1 : ℕ) : ℝ) γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le (Nat.cast_nonneg (n - 1)) hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hTNJ hdetJ hineqJ hLU
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hFT hST hSB hparts hA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hTNJ hdetJ
+      hineqJ hLU hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts
+      hA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap γFT γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts hA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hσ hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le
+      hγ_mid_le
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts
+      hA hT_hat_norm
+
+/-- Exact-`T_hat` checkerboard product-majorant direct-cap off-diagonal
+inverse-entry source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ
+      hLU hL_offdiag_inv hFT hST hSB hparts hA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap γFT γST γSB
+      hspec hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hST hSB hparts hA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel
+      h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST
+      hSB hparts hA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      γFT γST γSB hspec hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper hEq
+      hTNJ hdetJ hineqJ hLU hL_offdiag_inv hFT hST hSB hparts hA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_product_majorants_checkerboard_principalBlock_endpoint_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap γFT γST γSB hspec (by intro i; rfl)
+      hH_eq hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le
+      hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hTNJ hdetJ hineqJ hLU hL_offdiag_inv
+      hFT hST hSB hparts hA hT_hat_norm
 
 /-- Exact-`T_hat` product-majorant normalized entry-bound endpoint transported
 to the source `‖A‖∞` norm by the exact-middle Aasen growth predicate. -/
