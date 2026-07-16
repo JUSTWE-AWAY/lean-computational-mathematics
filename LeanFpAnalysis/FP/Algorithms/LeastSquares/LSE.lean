@@ -47279,6 +47279,21 @@ def IsLSEMinimizer {m n p : ℕ} (A : Fin m → Fin n → ℝ)
   LSEFeasible B d x ∧
   ∀ y : Fin n → ℝ, LSEFeasible B d y → lsObjective A b x ≤ lsObjective A b y
 
+/-- With no constraint rows, equality-constrained least squares is ordinary
+    least squares.  This bridge is useful for the `p = 0` boundary of the
+    Chapter 20 LSE results. -/
+theorem isLSEMinimizer_empty_constraints_iff {m n : ℕ}
+    (A : Fin m → Fin n → ℝ) (b : Fin m → ℝ)
+    (B : Fin 0 → Fin n → ℝ) (d : Fin 0 → ℝ) (x : Fin n → ℝ) :
+    IsLSEMinimizer A b B d x ↔ IsLeastSquaresMinimizer A b x := by
+  constructor
+  · intro hx y
+    exact hx.2 y (fun i => Fin.elim0 i)
+  · intro hx
+    refine ⟨(fun i => Fin.elim0 i), ?_⟩
+    intro y _hy
+    exact hx y
+
 /-- Feasibility `Bx=d` gives the elementary Frobenius bound
     `||d||₂ <= ||B||_F ||x||₂`. -/
 theorem LSEFeasible.vecNorm2_rhs_le_frobNormRect_mul {p n : ℕ}
@@ -61484,6 +61499,95 @@ def LSEStackedFullColumnRank {m n p : ℕ}
     (A : Fin m → Fin n → ℝ) (B : Fin p → Fin n → ℝ) : Prop :=
   Function.Injective (rectMatMulVec (lseStackedMatrix A B))
 
+/-- With no constraint rows, full column rank of the stacked LSE matrix
+    `[A; B]` is exactly injectivity of the ordinary least-squares matrix
+    action of `A`. -/
+theorem lseStackedFullColumnRank_empty_constraints_iff {m n : ℕ}
+    (A : Fin m → Fin n → ℝ) (B : Fin 0 → Fin n → ℝ) :
+    LSEStackedFullColumnRank A B ↔
+      Function.Injective (rectMatMulVec A) := by
+  constructor
+  · intro hStack x y hxy
+    apply hStack
+    ext i
+    rw [congrFun (lseStackedMatrix_mulVec A B x) i,
+      congrFun (lseStackedMatrix_mulVec A B y) i]
+    refine Fin.addCases
+      (motive := fun i : Fin (m + 0) =>
+        Fin.append (rectMatMulVec A x) (rectMatMulVec B x) i =
+          Fin.append (rectMatMulVec A y) (rectMatMulVec B y) i)
+      ?_ ?_ i
+    · intro j
+      simpa only [Fin.append_left] using congrFun hxy j
+    · intro j
+      exact Fin.elim0 j
+  · intro hA x y hxy
+    apply hA
+    ext i
+    have hi := congrFun hxy (Fin.castAdd 0 i)
+    rw [congrFun (lseStackedMatrix_mulVec A B x) (Fin.castAdd 0 i),
+      congrFun (lseStackedMatrix_mulVec A B y) (Fin.castAdd 0 i)] at hi
+    simpa only [Fin.append_left] using hi
+
+/-- For a square constraint matrix, full row rank also makes the constraint
+    action injective.  This is the finite square specialization used by the
+    `q = 0` boundary of Theorem 20.10. -/
+theorem LSEFullRowRank.square_rectMatMulVec_injective {p : ℕ}
+    {B : Fin p → Fin p → ℝ} (hB : LSEFullRowRank B) :
+    Function.Injective (rectMatMulVec B) := by
+  let Binv : Fin p → Fin p → ℝ := hB.rightInverse
+  have hright : IsRightInverse p B Binv := by
+    intro i j
+    have hij := congrFun (congrFun hB.rightInverse_spec i) j
+    simpa [Binv, rectMatMul, matMul, idMatrix] using hij
+  have hleft : IsLeftInverse p B Binv :=
+    isLeftInverse_of_isRightInverse B Binv hright
+  have hBinvB : rectMatMul Binv B = idMatrix p := by
+    ext i j
+    simpa [rectMatMul, matMul, idMatrix] using hleft i j
+  intro x y hxy
+  have hxy' := congrArg (rectMatMulVec Binv) hxy
+  calc
+    x = rectMatMulVec (idMatrix p) x :=
+      (rectMatMulVec_idMatrix x).symm
+    _ = rectMatMulVec (rectMatMul Binv B) x := by rw [hBinvB]
+    _ = rectMatMulVec Binv (rectMatMulVec B x) :=
+      rectMatMulVec_rectMatMul Binv B x
+    _ = rectMatMulVec Binv (rectMatMulVec B y) := hxy'
+    _ = rectMatMulVec (rectMatMul Binv B) y :=
+      (rectMatMulVec_rectMatMul Binv B y).symm
+    _ = rectMatMulVec (idMatrix p) y := by rw [hBinvB]
+    _ = y := rectMatMulVec_idMatrix y
+
+/-- A square full-row-rank constraint block alone guarantees the stacked
+    full-column-rank condition, independently of the least-squares block. -/
+theorem LSEFullRowRank.square_lseStackedFullColumnRank {m p : ℕ}
+    (A : Fin m → Fin p → ℝ) {B : Fin p → Fin p → ℝ}
+    (hB : LSEFullRowRank B) :
+    LSEStackedFullColumnRank A B := by
+  have hBinj := hB.square_rectMatMulVec_injective
+  intro x y hxy
+  apply hBinj
+  ext i
+  have hi := congrFun hxy (Fin.natAdd m i)
+  rw [congrFun (lseStackedMatrix_mulVec A B x) (Fin.natAdd m i),
+    congrFun (lseStackedMatrix_mulVec A B y) (Fin.natAdd m i)] at hi
+  simpa only [Fin.append_right] using hi
+
+/-- For square full-row-rank constraints, every feasible point is the unique
+    feasible point and hence minimizes any least-squares objective. -/
+theorem LSEFullRowRank.isLSEMinimizer_of_square_feasible {m p : ℕ}
+    (A : Fin m → Fin p → ℝ) (b : Fin m → ℝ)
+    {B : Fin p → Fin p → ℝ} (d : Fin p → ℝ) (x : Fin p → ℝ)
+    (hB : LSEFullRowRank B) (hx : LSEFeasible B d x) :
+    IsLSEMinimizer A b B d x := by
+  refine ⟨hx, ?_⟩
+  intro y hy
+  have hxy : x = y := hB.square_rectMatMulVec_injective (by
+    ext i
+    rw [hx i, hy i])
+  rw [hxy]
+
 /-- Source stacked full-column rank supplies a positive Euclidean lower-bound
     margin for the stacked action `[A;B]`. -/
 theorem LSEStackedFullColumnRank.exists_vecNorm2_lower_bound {m n p : ℕ}
@@ -70098,6 +70202,71 @@ theorem frobNormRect_gqrBQBlock {p q : ℕ}
   simpa [gqrBQBlock] using
     (frobNormRect_zeroRightCols_append (m := p) (p := p) (q := q) S)
 
+/-- With no trailing columns, the displayed GQR constraint block is exactly
+    its square triangular block. -/
+theorem gqrBQBlock_zero_eq {p : ℕ} (S : Fin p → Fin p → ℝ) :
+    gqrBQBlock (q := 0) S = S := by
+  ext i j
+  refine Fin.addCases
+    (motive := fun j : Fin (p + 0) => gqrBQBlock (q := 0) S i j = S i j)
+    ?_ ?_ j
+  · intro k
+    simpa only [gqrBQBlock, Fin.castAdd_zero, Fin.cast_eq_self] using
+      (Fin.append_left (S i) (fun _ : Fin 0 => (0 : ℝ)) k)
+  · intro k
+    exact Fin.elim0 k
+
+/-- Transporting a displayed constraint block back through an orthogonal
+    factor and then forward through the same factor recovers the block. -/
+theorem gqrSourceBFromBlocks_mul_Q {p q : ℕ}
+    (Q : Fin (p + q) → Fin (p + q) → ℝ)
+    (S : Fin p → Fin p → ℝ) (hQ : IsOrthogonal (p + q) Q) :
+    matMulRectRight (gqrSourceBFromBlocks Q S) Q = gqrBQBlock S := by
+  have hQtQ : rectMatMul (matTranspose Q) Q = idMatrix (p + q) := by
+    ext i j
+    simpa [rectMatMul, idMatrix] using hQ.left_inv i j
+  calc
+    matMulRectRight (gqrSourceBFromBlocks Q S) Q =
+        rectMatMul (rectMatMul (gqrBQBlock S) (matTranspose Q)) Q := rfl
+    _ = rectMatMul (gqrBQBlock S) (rectMatMul (matTranspose Q) Q) :=
+          rectMatMul_assoc (gqrBQBlock S) (matTranspose Q) Q
+    _ = rectMatMul (gqrBQBlock S) (idMatrix (p + q)) := by rw [hQtQ]
+    _ = gqrBQBlock S := rectMatMul_id_right _
+
+/-- An exact constraint identity `BQ=[S,0]` determines `B` as the transported
+    source block.  This is the constraint-only form of GQR reconstruction and
+    does not require packaging an unrelated least-squares block. -/
+theorem gqrSourceBFromBlocks_eq_of_bq_eq {p q : ℕ}
+    (B : Fin p → Fin (p + q) → ℝ)
+    (Q : Fin (p + q) → Fin (p + q) → ℝ)
+    (S : Fin p → Fin p → ℝ) (hQ : IsOrthogonal (p + q) Q)
+    (hBQ : matMulRectRight B Q = gqrBQBlock S) :
+    gqrSourceBFromBlocks Q S = B := by
+  have hQQt : rectMatMul Q (matTranspose Q) = idMatrix (p + q) := by
+    ext i j
+    simpa [rectMatMul, idMatrix] using hQ.right_inv i j
+  calc
+    gqrSourceBFromBlocks Q S =
+        matMulRectRight (gqrBQBlock S) (matTranspose Q) := rfl
+    _ = matMulRectRight (matMulRectRight B Q) (matTranspose Q) := by rw [hBQ]
+    _ = rectMatMul (rectMatMul B Q) (matTranspose Q) := rfl
+    _ = rectMatMul B (rectMatMul Q (matTranspose Q)) :=
+          rectMatMul_assoc B Q (matTranspose Q)
+    _ = rectMatMul B (idMatrix (p + q)) := by rw [hQQt]
+    _ = B := rectMatMul_id_right B
+
+/-- Orthogonal transport preserves the Frobenius norm of the displayed
+    constraint block. -/
+theorem frobNormRect_gqrSourceBFromBlocks {p q : ℕ}
+    (Q : Fin (p + q) → Fin (p + q) → ℝ)
+    (S : Fin p → Fin p → ℝ) (hQ : IsOrthogonal (p + q) Q) :
+    frobNormRect (gqrSourceBFromBlocks Q S) = frobNormRect S := by
+  calc
+    frobNormRect (gqrSourceBFromBlocks Q S) =
+        frobNormRect (gqrBQBlock (q := q) S) := by
+          exact frobNormRect_orthogonal_right _ _ hQ.transpose
+    _ = frobNormRect S := frobNormRect_gqrBQBlock S
+
 /-- The GQR constraint block is additive in its triangular factor. -/
 theorem gqrBQBlock_add {p q : ℕ}
     (S DeltaS : Fin p → Fin p → ℝ) :
@@ -71066,6 +71235,73 @@ theorem GeneralizedQRFactorization.exists_of_constraint_and_A_Q2_tall_case
     lowerS := hS
   }, rfl, rfl, rfl, rfl⟩
   simpa [M] using hAQ
+
+/-- Higham, 2nd ed., Chapter 20, Theorem 20.9, exact GQR existence.
+
+    For arbitrary real matrices `A ∈ ℝ^((r+q)×(p+q))` and
+    `B ∈ ℝ^(p×(p+q))`, there are orthogonal factors `U`, `Q` and
+    lower-triangular blocks giving the generalized QR display (20.27).  No
+    full-row-rank assumption on `B` and no stacked-rank assumption on
+    `[A; B]` is needed for this existence statement.
+
+    The construction uses the exact zero-aware rectangular Householder QR of
+    `Bᵀ`, so rank-deficient and zero-column cases are included.  A second
+    exact Householder construction puts the trailing block `A Q₂` into the
+    required lower-triangular form.  The rank hypotheses in the remainder of
+    Theorem 20.9 concern nonsingularity of `S` and `L22`, not existence of the
+    GQR factorization itself. -/
+theorem GeneralizedQRFactorization.exists_theorem20_9_exact_householder
+    {r p q : ℕ}
+    (A : Fin (r + q) → Fin (p + q) → ℝ)
+    (B : Fin p → Fin (p + q) → ℝ) :
+    Nonempty (GeneralizedQRFactorization r p q A B) := by
+  let Bt : Fin (p + q) → Fin p → ℝ := fun j i => B i j
+  let Q : Fin (p + q) → Fin (p + q) → ℝ :=
+    exactHouseholderQRPanel_Q (p + q) p Bt
+  let Rhat : Fin (p + q) → Fin p → ℝ :=
+    exactHouseholderQRPanel_R (p + q) p Bt
+  let R : Fin p → Fin p → ℝ :=
+    fun i j => Rhat (Fin.castAdd q i) j
+  have hQ : IsOrthogonal (p + q) Q := by
+    simpa [Q] using exactHouseholderQRPanel_Q_orthogonal (p + q) p Bt
+  have hRhatUpper : IsUpperTrapezoidal (p + q) p Rhat := by
+    simpa [Rhat] using
+      exactHouseholderQRPanel_R_upper_trapezoidal (p + q) p Bt
+  have hRhatBlock : Rhat = lsQRTallBlock (k := q) R :=
+    lsQRTallBlock_of_upper_trapezoidal (n := p) (k := q) Rhat hRhatUpper
+  have hRupper : IsUpperTriangular p R := by
+    intro i j hij
+    exact lsQRTallBlock_top_upper_of_upper_trapezoidal
+      (n := p) (k := q) Rhat hRhatUpper i j hij
+  have hRhatEq :
+      Rhat = matMulRectLeft (matTranspose Q) Bt := by
+    simpa [Q, Rhat] using
+      exactHouseholderQRPanel_R_eq_matMulRectLeft_transpose_Q
+        (p + q) p Bt
+  have hqrB :
+      matMulRectLeft (matTranspose Q)
+          (fun j : Fin (p + q) => fun i : Fin p => B i j) =
+        lsQRTallBlock (k := q) R := by
+    calc
+      matMulRectLeft (matTranspose Q)
+          (fun j : Fin (p + q) => fun i : Fin p => B i j) =
+          matMulRectLeft (matTranspose Q) Bt := by rfl
+      _ = Rhat := hRhatEq.symm
+      _ = lsQRTallBlock (k := q) R := hRhatBlock
+  let S : Fin p → Fin p → ℝ := matTranspose R
+  have hS : IsLowerTriangular S := by
+    exact isLowerTriangular_matTranspose_of_isUpperTriangular hRupper
+  have hBQ :
+      matMulRect p (p + q) (p + q) B Q = gqrBQBlock S := by
+    simpa [S] using gqrBQBlock_eq_of_transpose_tall_qr B Q R hqrB
+  rcases GQRAQTallCase.exists_of_exact_householder_reversed_cols
+      (gqrAQ2Block A Q) with
+    ⟨U, hU, hCaseNonempty⟩
+  rcases hCaseNonempty with ⟨hCase⟩
+  rcases GeneralizedQRFactorization.exists_of_constraint_and_A_Q2_tall_case
+      (A := A) (B := B) Q S U hQ hS hBQ hU hCase with
+    ⟨h, _hQeq, _hUeq, _hSeq, _hL22eq⟩
+  exact ⟨h⟩
 
 /-- Higham, 2nd ed., Chapter 20, Theorem 20.9 construction theorem for the
     block form (20.27): source full row rank of `B` and full column rank of the
