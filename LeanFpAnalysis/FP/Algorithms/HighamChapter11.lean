@@ -74537,6 +74537,52 @@ theorem higham11_8_sum_abs_le_card_pred_mul_of_one_zero {n : ℕ}
       rw [Finset.card_erase_of_mem (Finset.mem_univ z), Finset.card_univ,
         Fintype.card_fin]
 
+/-- If a `Fin n` family has one unit diagonal entry, one separate forced zero,
+and all other entries are bounded by `κ`, its absolute sum is bounded by the
+unit entry plus `(n-2)` copies of `κ`. -/
+theorem higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+    {n : ℕ} (hn : 1 < n) (v : Fin n → ℝ) (κ : ℝ)
+    (d z : Fin n) (hdz : z ≠ d)
+    (hdiag : v d = 1) (hzero : v z = 0)
+    (hoffdiag : ∀ k : Fin n, k ≠ d → |v k| ≤ κ) :
+    (∑ k : Fin n, |v k|) ≤ 1 + ((n - 2 : ℕ) : ℝ) * κ := by
+  have hzmem : z ∈ (Finset.univ.erase d : Finset (Fin n)) := by
+    simp [hdz]
+  have hcard :
+      ((Finset.univ.erase d : Finset (Fin n)).erase z).card = n - 2 := by
+    calc
+      ((Finset.univ.erase d : Finset (Fin n)).erase z).card
+          = (Finset.univ.erase d : Finset (Fin n)).card - 1 :=
+            Finset.card_erase_of_mem hzmem
+      _ = (n - 1) - 1 := by
+        rw [Finset.card_erase_of_mem (Finset.mem_univ d), Finset.card_univ,
+          Fintype.card_fin]
+      _ = n - 2 := by omega
+  calc
+    (∑ k : Fin n, |v k|)
+        = 1 + Finset.sum (Finset.univ.erase d) (fun k => |v k|) := by
+      rw [← Finset.sum_erase_add (s := (Finset.univ : Finset (Fin n)))
+        (a := d) (f := fun k => |v k|) (Finset.mem_univ d)]
+      simp [hdiag, add_comm]
+    _ = 1 + Finset.sum ((Finset.univ.erase d : Finset (Fin n)).erase z)
+        (fun k => |v k|) := by
+      rw [← Finset.sum_erase_add
+        (s := (Finset.univ.erase d : Finset (Fin n)))
+        (a := z) (f := fun k => |v k|) hzmem]
+      simp [hzero, add_comm]
+    _ ≤ 1 + Finset.sum ((Finset.univ.erase d : Finset (Fin n)).erase z)
+        (fun _k : Fin n => κ) := by
+      apply add_le_add_right
+      apply Finset.sum_le_sum
+      intro k hk
+      have hk_erase : k ∈ (Finset.univ.erase d : Finset (Fin n)) :=
+        Finset.mem_of_mem_erase hk
+      exact hoffdiag k (Finset.mem_erase.mp hk_erase).1
+    _ = 1 + (((Finset.univ.erase d : Finset (Fin n)).erase z).card : ℝ) * κ := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+    _ = 1 + ((n - 2 : ℕ) : ℝ) * κ := by
+      rw [hcard]
+
 /-- Aasen's exact outer factor structure upgrades a uniform entry majorant to
 `(n-1)` row and column sum majorants: every row and every column has at least
 one forced zero entry. -/
@@ -74575,6 +74621,75 @@ theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_entry_bound
         higham11_8_sum_abs_le_card_pred_mul_of_one_zero
           (v := fun i => L i j) κ (fun i => hentry i j) z
           (hstrictUpperZero z j (by dsimp [z]; omega))
+
+/-- Aasen's exact outer-factor structure with unit diagonal gives row and
+column sum majorants from an off-diagonal entry bound.  This is the honest
+variant of the inverse-entry route: the diagonal is charged as `1`, while the
+separate structural zero leaves only `(n-2)` off-diagonal slots. -/
+theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
+    (n : ℕ) (hn : 1 < n) (L : Fin n → Fin n → ℝ) (κ : ℝ)
+    (hdiag : ∀ i : Fin n, L i i = 1)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ)
+    (hstrictUpperZero : ∀ i j : Fin n, i.val < j.val → L i j = 0)
+    (hfirstColZero : ∀ i j : Fin n,
+      j.val = 0 → i.val ≠ 0 → L i j = 0) :
+    (∀ i : Fin n, (∑ j : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) ∧
+      (∀ j : Fin n, (∑ i : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) := by
+  constructor
+  · intro i
+    by_cases hi0 : i.val = 0
+    · let z : Fin n := ⟨1, hn⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun j => L i j) κ i z
+          (by
+            intro hzi
+            have hval := congrArg Fin.val hzi
+            dsimp [z] at hval
+            omega)
+          (hdiag i)
+          (hstrictUpperZero i z (by dsimp [z]; omega))
+          (fun j hj => hoffdiag i j (Ne.symm hj))
+    · let z : Fin n := ⟨0, by omega⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun j => L i j) κ i z
+          (by
+            intro hzi
+            have hval := congrArg Fin.val hzi
+            dsimp [z] at hval
+            omega)
+          (hdiag i)
+          (hfirstColZero i z (by dsimp [z]) hi0)
+          (fun j hj => hoffdiag i j (Ne.symm hj))
+  · intro j
+    by_cases hj0 : j.val = 0
+    · let z : Fin n := ⟨1, hn⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun i => L i j) κ j z
+          (by
+            intro hzj
+            have hval := congrArg Fin.val hzj
+            dsimp [z] at hval
+            omega)
+          (hdiag j)
+          (hfirstColZero z j hj0 (by dsimp [z]; omega))
+          (fun i hi => hoffdiag i j hi)
+    · let z : Fin n := ⟨0, by omega⟩
+      exact
+        higham11_8_sum_abs_le_one_add_card_sub_two_mul_of_diag_one_offdiag_bound
+          hn (fun i => L i j) κ j z
+          (by
+            intro hzj
+            have hval := congrArg Fin.val hzj
+            dsimp [z] at hval
+            omega)
+          (hdiag j)
+          (hstrictUpperZero z j (by dsimp [z]; omega))
+          (fun i hi => hoffdiag i j hi)
 
 /-- Source-specific Aasen outer-factor structure feeds the exact-radius relative
 factor norm caps with `(n-1)` copies of a uniform exact-factor entry bound,
@@ -75258,6 +75373,23 @@ theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_AasenSpec_entry_b
         ((n - 1 : ℕ) : ℝ) * κ) :=
   higham11_8_aasen_outer_factor_row_col_sum_majorants_of_entry_bound
     n hn L κ hentry hspec.L_upper_zero hspec.L_first_col
+
+/-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency:
+an `AasenSpec` supplies the unit diagonal and structural zeros needed to turn an
+off-diagonal exact outer-factor entry cap into row and column sum majorants.
+The diagonal contributes `1`, and the separate forced zero leaves `(n-2)`
+off-diagonal slots. -/
+theorem higham11_8_aasen_outer_factor_row_col_sum_majorants_of_AasenSpec_offdiag_entry_bound
+    (n : ℕ) (hn : 1 < n)
+    (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n) (κ : ℝ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hoffdiag : ∀ i j : Fin n, i ≠ j → |L i j| ≤ κ) :
+    (∀ i : Fin n, (∑ j : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) ∧
+      (∀ j : Fin n, (∑ i : Fin n, |L i j|) ≤
+        1 + ((n - 2 : ℕ) : ℝ) * κ) :=
+  higham11_8_aasen_outer_factor_row_col_sum_majorants_of_offdiag_entry_bound
+    n hn L κ hspec.L_diag hoffdiag hspec.L_upper_zero hspec.L_first_col
 
 /-- Higham, 2nd ed., Chapter 11, Theorem 11.8 product-size dependency,
 normalized source-scale form: an `AasenSpec` plus `(1+γ)κ≤1` turns a uniform
