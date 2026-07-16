@@ -561,7 +561,7 @@
     residual-and-bound endpoint
   - higham13_theorem13_5_schur_norm_linear_majorant,
     higham13_theorem13_5_recursive_error_global_majorant:
-    explicit first-/second-order norm transport used by that induction
+    explicit first-order and second-order norm transport used by that induction
   - block_lu_solve_backward_error, block_lu_solve_backward_error_firstOrder,
     higham13_theorem13_6_eq13_16_from_factor_solve_estimates,
     higham13_theorem13_6_eq13_16_firstOrder_from_factor_solve_estimates,
