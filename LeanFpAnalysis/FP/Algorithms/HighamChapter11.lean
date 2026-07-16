@@ -56983,6 +56983,91 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
         tail_fl tail_exact Δloc hwit b x_hat hrow_zero_base)
     hrow_comp
 
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from initial
+local branches, a terminal last branch, and a path-length coefficient cap**,
+uniform component-cap form. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hsolve
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from split
+solve rows and a path-length coefficient cap**, uniform component-cap form,
+zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_split_solve_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one hrow_two
+      hrow_last hrow_zero hrow_comp =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_split_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hrow_one hrow_two hrow_last hrow_zero hrow_comp
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
+endpoint-local split solve rows and a path-length coefficient cap**, uniform
+component-cap form, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_local_solve_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last hrow_zero hrow_comp =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_local_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last hrow_zero hrow_comp
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
+endpoint, terminal, and leading-row solve bridges plus a path-length
+coefficient cap**, uniform component-cap form, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_solve_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hrow_comp =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hrow_comp
+
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 endpoint, terminal, leading, and second-pivot solve bridges, uniform
 component-cap form**, zero common offset.  This is the component-cap analogue
@@ -57014,6 +57099,29 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
         higham11_7_tridiagonalConcretePathResidualWitnesses_complement_full_solve_rows_of_pathSecondPivot_local_rows
           (k + 1) fp step A b x_hat c_bound c_rec (fun _ : Fin (k + 1) => u)
           tail_fl tail_exact Δloc hwit (hrow_second_local Δloc hwit))
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from local
+second-pivot solve rows and a path-length coefficient cap**, uniform
+component-cap form, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_solve_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec hC hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hrow_second_local =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_component_bounds_of_endpoint_terminal_base_secondPivot_solve_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      c_bound_cap c_rec_cap C u hinit hlast_eq hlast hc_bound hc_rec
+      hc_bound_cap hc_rec_cap hu hbound hrec
+      (by
+        calc
+          (∑ _t : Fin (k + 1), (c_bound_cap + c_rec_cap)) =
+              ((k + 1 : ℕ) : ℝ) * (c_bound_cap + c_rec_cap) :=
+                higham11_7_tridiagonalBranchPath_uniform_component_coeff_sum_eq
+                  (k + 1) c_bound_cap c_rec_cap
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hrow_second_local
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from
 endpoint, terminal, leading, and reduced second-pivot solve bridges, uniform
