@@ -107039,6 +107039,318 @@ def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_va
       hL_norm hLT_norm hT_norm hmiddle_entry hFT hFB hST hSB hparts
       hκA_growth hT_hat_norm
 
+/-- Non-exact product-majorant direct-cap source-norm endpoint with the
+honest off-diagonal inverse outer-factor cap.  The wrapper derives the exact
+outer factor caps `κL = κLᵀ = n-1` from `AasenSpec`; the middle product
+majorant, relative `T_hat` comparison, computed-middle cap, and solve-chain
+product/share obligations remain explicit. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n)
+      A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT κmidLU κA
+      γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      ((n - 1 : ℕ) : ℝ) ((n - 1 : ℕ) : ℝ) κT κBT κmidLU κA
+      γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le (Nat.cast_nonneg (n - 1))
+      hκT hκBT hκmidLU hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hT_norm hmiddle_entry hFT hFB hST hSB hparts hκA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hmiddle_entry hL_offdiag_inv
+      hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB hspec hσ hH_eq
+      hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT
+      hκmidLU hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts hκA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA hT_hat_norm
+
+/-- Non-exact product-majorant direct-cap off-diagonal inverse-entry
+source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hThat_component hT_norm hmiddle_entry
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB
+      hspec (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hThat_component hT_norm hmiddle_entry hL_offdiag_inv
+      hFT hFB hST hSB hparts hκA hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB
+      hspec (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κT κBT κmidLU κA γFT γFB γST γSB hspec hH_eq hTnz
+      hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT
+      hκmidLU hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts hκA
+      hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_of_T_hat_norm_cap_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB
+      hspec (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hu hcap hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA hT_hat_norm
+
+/-- Relative-growth source-norm form of the non-exact product-majorant
+endpoint with the honest off-diagonal inverse outer-factor cap.  The wrapper
+derives `κL = κLᵀ = n-1` from `AasenSpec`; the middle product majorant and
+computed-middle relative growth cap remain explicit. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n (hn_pos : 0 < n) (hn_dim : 1 < n)
+      A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b DeltaT_LU
+      γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT κmidLU κA
+      γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hκA_nonneg
+      (hcoeff_valid : gammaValid fp (15 * n + 25)) hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry
+      (hL_offdiag_inv :
+        ∀ i j : Fin n, i ≠ j → |L i j| ≤ 1 / (1 + gamma fp n))
+      hFT hFB hST hSB hparts hκA_growth hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      ((n - 1 : ℕ) : ℝ) ((n - 1 : ℕ) : ℝ) κT κBT κmidLU κA
+      γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le (Nat.cast_nonneg (n - 1))
+      hκT hκBT hκmidLU hκA_nonneg hcoeff_valid hLhat_update
+      hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20 hLhat_diag
+      hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).1)
+      (by
+        exact
+          (higham11_8_outer_factor_caps_of_AasenSpec_offdiag_inverse_entry_bound
+            n hn_dim A L T σ (gamma fp n)
+            (gamma_nonneg fp (gammaValid_mono fp (by omega) hcoeff_valid))
+            hspec hL_offdiag_inv).2)
+      hT_norm hmiddle_entry hFT hFB hST hSB hparts hκA_growth hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      hκA_nonneg hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts
+      hκA_growth hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      hκA_nonneg
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA_growth hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat σ b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap
+      γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB hspec hσ hH_eq
+      hTnz hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT
+      hκmidLU hκA_nonneg hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts
+      hκA_growth hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hσ hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      hκA_nonneg
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA_growth hT_hat_norm
+
+/-- Relative-growth non-exact product-majorant off-diagonal inverse-entry
+source-norm endpoint with `σ := id`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      hκA_nonneg hcoeff_valid hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts
+      hκA_growth hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB
+      hspec (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hκA_nonneg
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hThat_component hT_norm hmiddle_entry
+      hL_offdiag_inv hFT hFB hST hSB hparts hκA_growth hT_hat_norm
+
+/-- Unit-roundoff-smallness source form of
+`higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound :=
+  fun fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap κT κBT
+      κmidLU κA γFT γFB γST γSB hspec hH_eq hTnz hγ_factor
+      hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT hκmidLU
+      hκA_nonneg hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts
+      hκA_growth hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound_of_unit_roundoff_bound
+      fp n hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB
+      hspec (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hκA_nonneg hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA_growth hT_hat_norm
+
+/-- Displayed-cap source form of
+`higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound`. -/
+def higham11_8_AasenSpec_id_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound_of_u_le_cap :=
+  fun fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat b DeltaT_LU γ_factor γ_factor_cap γ_solve_cap γ_mid_cap
+      κT κBT κmidLU κA γFT γFB γST γSB hspec hH_eq hTnz
+      hγ_factor hγ_factor_le hγ_solve_le hγ_mid_le hκT hκBT
+      hκmidLU hκA_nonneg hu hcap hLhat_update hLhat_fixed_successor
+      hLhat_fixed_other hbudget_rel h20 hLhat_diag hLhat_lower
+      hT_L_diag hT_U_diag hT_L_lower hT_U_upper hThat_component
+      hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST hSB hparts
+      hκA_growth hT_hat_norm =>
+    higham11_8_AasenSpec_identity_source_prefix_product_majorants_gamma_parts_gamma_validity_source_norm_relative_growth_cap_of_offdiag_inverse_entry_bound_of_u_le_cap
+      fp n Ucap hn_pos hn_dim A Pmat L H T L_hat T_hat L_T_hat
+      U_T_hat (fun i : Fin n => i) b DeltaT_LU γ_factor γ_factor_cap
+      γ_solve_cap γ_mid_cap κT κBT κmidLU κA γFT γFB γST γSB
+      hspec (by intro i; rfl) hH_eq hTnz hγ_factor hγ_factor_le
+      hγ_solve_le hγ_mid_le hκT hκBT hκmidLU hκA_nonneg hu hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hThat_component hT_norm hmiddle_entry hL_offdiag_inv hFT hFB hST
+      hSB hparts hκA_growth hT_hat_norm
+
 /-- Non-exact checkerboard principal-block product-majorant endpoint
 transported to the source `‖A‖∞` norm by a direct computed-middle cap.  The
 checkerboard total-nonnegative determinant/LU certificate supplies
