@@ -64224,6 +64224,62 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_lo
       c_bound c_rec u_loc tail_fl tail_exact hinit hlast_eq hlast)
     hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC hzero hend hsecond
 
+/-- **Theorem 11.7 row-classified scalar-budget endpoint from a path-length
+coefficient cap**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu hu_loc hu_le (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hzero hend hsecond
+
+/-- **Theorem 11.7 row-classified common-roundoff coefficient-sum endpoint**,
+zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hC hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+      k fp step A b x_hat c_bound c_rec (fun _ : Fin (k + 1) => u)
+      tail_fl tail_exact c C u hinit hlast_eq hlast hc_bound hc_rec hc hu
+      (fun _ => hu) (fun _ => le_rfl) hcoeff hC hzero hend hsecond
+
+/-- **Theorem 11.7 row-classified common-roundoff endpoint from a path-length
+coefficient cap**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hzero hend hsecond
+
+/-- **Theorem 11.7 row-classified uniform-coefficient endpoint**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hcoeff hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows_of_length_cap
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact c
+      (((k + 1 : ℕ) : ℝ) * c) u hinit hlast_eq hlast hc_bound hc_rec
+      hc hu hcoeff le_rfl hzero hend hsecond
+
 /-- **Theorem 11.7 concrete prefix-span residual-witness endpoint from split
 solve rows, scalar-budget form**, zero common offset.  This is the
 per-branch-coefficient and per-branch-roundoff counterpart of
