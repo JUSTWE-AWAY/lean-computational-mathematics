@@ -67135,6 +67135,71 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
         (k + 1) step A b x_hat hsolve)
 
+/-- **Theorem 11.7 decomposed branch-matrix second-pivot endpoint from a
+path-length scalar coefficient cap, coefficient-sum form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierLocal hearlierPrefix hrow_second_base
+
+/-- **Theorem 11.7 full ambient second-pivot base-row endpoint from a
+path-length scalar coefficient cap, coefficient-sum form**, zero common
+offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierLocal hearlierPrefix hrow_second_base
+
+/-- **Theorem 11.7 global base-solve second-pivot endpoint from a path-length
+scalar coefficient cap, coefficient-sum form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefix hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierLocal hearlierPrefix hsolve
+
 /-- **Theorem 11.7 global base-solve/pointwise-prefix second-pivot endpoint,
 coefficient-sum form**, zero common offset.  This wrapper combines a single
 global base solve with pointwise zero facts for each strictly earlier lifted
@@ -75981,6 +76046,69 @@ def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localA
       hrow_zero_base hA hearlierLocal hearlierPrefix
       (higham11_7_ConcretePathSecondPivotFullBaseRows_of_global_base_solve
         (k + 1) step A b x_hat hsolve)
+
+/-- **Theorem 11.7 decomposed branch-matrix second-pivot endpoint from a
+path-length scalar coefficient cap, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_branchMatrix_base_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu hu_loc hu_le (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierLocal hearlierPrefix hrow_second_base
+
+/-- **Theorem 11.7 full ambient second-pivot base-row endpoint from a
+path-length scalar coefficient cap, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefix hrow_second_base =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_full_base_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu hu_loc hu_le (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierLocal hearlierPrefix hrow_second_base
+
+/-- **Theorem 11.7 global base-solve second-pivot endpoint from a path-length
+scalar coefficient cap, scalar-budget form**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u hinit
+      hlast_eq hlast hc_bound hc_rec hc hu hu_loc hu_le
+      (hcoeff : ∀ t : Fin (k + 1), c_bound t + c_rec t ≤ c)
+      (hC : ((k + 1 : ℕ) : ℝ) * c ≤ C) hrow_one_local
+      hrow_two_local hrow_last_one_local hrow_last_two_local hrow_zero_base
+      hA hearlierLocal hearlierPrefix hsolve =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_init_localAssumptions_last_terminal_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_endpoint_terminal_base_secondPivot_global_base_solve
+      k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact
+      (fun _ : Fin (k + 1) => c) C u hinit hlast_eq hlast
+      hc_bound hc_rec (fun _ => hc) hu hu_loc hu_le (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin (k + 1), c) = ((k + 1 : ℕ) : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hrow_one_local hrow_two_local hrow_last_one_local hrow_last_two_local
+      hrow_zero_base hA hearlierLocal hearlierPrefix hsolve
 
 /-- **Theorem 11.7 global base-solve/pointwise-prefix second-pivot endpoint,
 scalar-budget form**, zero common offset. -/
