@@ -52179,6 +52179,47 @@ theorem higham11_7_tridiagonalBranchPathSupportedWitnesses_lift_to_ambient
         (higham11_7_tridiagonalBranchAmbientDim (tailDim t) (step t))
         (Δloc t) i j hi hj
 
+/-- **Theorem 11.7 residual-witness path ambient lift**.  Equation-bearing
+path residual witnesses can use the supported-witness ambient lift without
+requiring callers to project the support/bound fields by hand. -/
+theorem higham11_7_tridiagonalBranchPathResidualWitnesses_lift_to_ambient
+    (n k : ℕ) (fp : FPModel) (tailDim : Fin k → ℕ)
+    (step : Fin k → PivotSize)
+    (Aloc : ∀ t : Fin k,
+      higham11_7_TridiagonalBranchMatrix (tailDim t) (step t))
+    (c_bound c_rec u_loc tail_fl tail_exact : Fin k → ℝ)
+    (A : Fin n → Fin n → ℝ) (starts : Fin k → ℕ)
+    (c : Fin k → ℝ) (u : ℝ)
+    (hc : ∀ t : Fin k, 0 ≤ c t) (hu : 0 ≤ u)
+    (hbudget : ∀ t : Fin k,
+      (c_bound t + c_rec t) * u_loc t * infNorm (Aloc t) ≤
+        c t * u * infNorm A)
+    (Δloc : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim (tailDim t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim (tailDim t) (step t)) → ℝ)
+    (hΔloc : higham11_7_TridiagonalBranchPathResidualWitnesses k fp tailDim
+      step Aloc c_bound c_rec u_loc tail_fl tail_exact Δloc) :
+    ∃ E : Fin k → Fin n → Fin n → ℝ,
+      (∀ t : Fin k, ∀ i j : Fin n, |E t i j| ≤ c t * u * infNorm A) ∧
+      (∀ t : Fin k,
+        higham11_7_TridiagonalLeadingBlockSupport n
+          (starts t + higham11_7_tridiagonalBranchSupportOffset (step t)) (E t)) ∧
+      (∀ t : Fin k,
+        ∀ i j : Fin (higham11_7_tridiagonalBranchAmbientDim (tailDim t) (step t)),
+        ∀ hi : starts t + i.val < n, ∀ hj : starts t + j.val < n,
+          E t
+            (higham11_7_tridiagonalLocalBlockIndex n (starts t)
+              (higham11_7_tridiagonalBranchAmbientDim (tailDim t) (step t)) i hi)
+            (higham11_7_tridiagonalLocalBlockIndex n (starts t)
+              (higham11_7_tridiagonalBranchAmbientDim (tailDim t) (step t)) j hj) =
+            Δloc t i j) :=
+  higham11_7_tridiagonalBranchPathSupportedWitnesses_lift_to_ambient
+    n k fp tailDim step Aloc c_bound c_rec u_loc tail_fl tail_exact A starts
+    c u hc hu hbudget Δloc
+    (higham11_7_tridiagonalBranchPathResidualWitnesses_supported
+      k fp tailDim step Aloc c_bound c_rec u_loc tail_fl tail_exact Δloc
+      hΔloc)
+
 /-- **Theorem 11.7 scalar local-to-global budget comparison**.  A local
 branch budget `(c_bound+c_rec) u_loc ‖A_loc‖∞` is dominated by the global
 budget `c u ‖A‖∞` when the coefficient, roundoff, and matrix-norm factors are
