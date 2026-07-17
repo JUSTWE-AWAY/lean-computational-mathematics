@@ -4157,6 +4157,64 @@ theorem higham11_4_bunchKaufmanPath_tail_column_abs_sum_le_full
       (by intro x hx; simp)
       (by intro x _ _; exact abs_nonneg (L row x))
 
+/-- If the head-block columns are zero in a full-path row, then the absolute row
+sum over the whole nonempty active path is exactly the row sum over the embedded
+tail columns. -/
+theorem higham11_4_bunchKaufmanPath_full_column_abs_sum_eq_tail_of_head_columns_zero
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (row : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (hhead_zero :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        L row (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) = 0) :
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step), |L row q|) =
+      ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L row (higham11_4_bunchKaufmanPathTailIndex k step q)| := by
+  let f : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) :=
+    higham11_4_bunchKaufmanPathTailIndex k step
+  have hinj : Function.Injective f :=
+    higham11_4_bunchKaufmanPathTailIndex_injective k step
+  have hsum_image :
+      (∑ x ∈ (Finset.univ.image f), |L row x|) =
+        ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+          |L row (f q)| := by
+    rw [Finset.sum_image]
+    intro a _ b _ hab
+    exact hinj hab
+  have hsum_subset :
+      (∑ x ∈ (Finset.univ.image f), |L row x|) =
+        ∑ x : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step), |L row x| := by
+    apply Finset.sum_subset
+    · intro x hx
+      simp
+    · intro x _ hxnot
+      rw [abs_eq_zero]
+      rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+          (k + 1) step x with
+        ⟨t, i, hi⟩
+      cases t using Fin.cases with
+      | zero =>
+          rw [← hi]
+          exact hhead_zero i
+      | succ t =>
+          have hxmem : x ∈ Finset.univ.image f := by
+            rw [← hi]
+            refine Finset.mem_image.mpr ?_
+            refine ⟨higham11_4_bunchKaufmanPathLocalPivotIndex k
+                (fun u : Fin k => step u.succ) t i, ?_, ?_⟩
+            · simp
+            · exact higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t i
+          exact (hxnot hxmem).elim
+  calc
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step), |L row q|)
+        = (∑ x ∈ (Finset.univ.image f), |L row x|) := hsum_subset.symm
+    _ = ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L row (f q)| := hsum_image
+    _ = ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L row (higham11_4_bunchKaufmanPathTailIndex k step q)| := rfl
+
 /-- Branch-local row-sum caps for the global `L̂` matrix along an active
 Bunch-Kaufman path.  The row itself is indexed by a branch-local pivot slot,
 while the sum ranges over the full consumed path. -/
@@ -4206,6 +4264,51 @@ theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_tail
         |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q| :=
       htail_le
     _ ≤ 6 := hfull
+
+/-- A tail-restricted source-six `L̂` row-sum cap gives the full-path tail row
+caps when all tail rows are zero on the head pivot columns. -/
+theorem higham11_4_BunchKaufmanPathFullTailLRowSumBound_of_tail_L_row_sum_bound_and_head_columns_zero
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hLtail :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L) (fun _ => 6))
+    (hhead_zero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)),
+          ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+            L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j) = 0) :
+    ∀ t : Fin k,
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q|)
+            ≤ 6 := by
+  intro t i
+  have htail_sum := hLtail t i
+  have hfull_eq :=
+    higham11_4_bunchKaufmanPath_full_column_abs_sum_eq_tail_of_head_columns_zero
+      k step L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+      (hhead_zero t i)
+  calc
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q|)
+        = ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+            (fun u : Fin k => step u.succ)),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathTailIndex k step q)| := hfull_eq
+    _ = ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+            (fun u : Fin k => step u.succ)),
+            |higham11_4_bunchKaufmanPathTailMatrix k step L
+              (higham11_4_bunchKaufmanPathLocalPivotIndex k
+                (fun u : Fin k => step u.succ) t i) q| := by
+          apply Finset.sum_congr rfl
+          intro q _
+          simp [higham11_4_bunchKaufmanPathTailMatrix,
+            higham11_4_bunchKaufmanPathTailIndex_localPivotIndex]
+    _ ≤ 6 := htail_sum
 
 /-- Full-path source-six local `L̂` row-sum caps for a nonempty active path can
 be assembled from the head pivot rows and the scheduled tail pivot rows.  The
@@ -5252,6 +5355,128 @@ theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_
         (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
         A)
     hhead_tail htail_head htail_block hDhead hDtail hLhead hLtail
+
+/-- Head/tail source-six/growth package constructor using a tail-restricted
+source-six `L̂` row-sum certificate.  The missing full-row contribution is
+supplied by zero entries in the head columns of every scheduled tail row. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_of_head_tail_D_cross_zero_and_tail_L_row_sum_bound
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hhead_tail :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+          D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathTailIndex k step a) = 0)
+    (htail_head :
+      ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+          D_hat (higham11_4_bunchKaufmanPathTailIndex k step a)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) = 0)
+    (htail_block :
+      higham11_4_BunchKaufmanPathBlockDiagonalD k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat))
+    (hDhead :
+      ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤
+          ρ_n * Amax)
+    (hDtail :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat) (ρ_n * Amax))
+    (hLhead :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) q|)
+            ≤ 6)
+    (hLtail :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L_hat) (fun _ => 6))
+    (hLtail_head_zero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)),
+          ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+            L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j) = 0) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      (k + 1) step L_hat D_hat ρ_n Amax :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_of_head_tail_D_cross_zero_and_full_tail_rows
+    k step L_hat D_hat ρ_n Amax hhead_tail htail_head htail_block hDhead hDtail
+    hLhead
+    (higham11_4_BunchKaufmanPathFullTailLRowSumBound_of_tail_L_row_sum_bound_and_head_columns_zero
+      k step L_hat hLtail hLtail_head_zero)
+
+/-- Source-norm head/tail constructor using a tail-restricted source-six `L̂`
+row-sum certificate and explicit head-column zeros for scheduled tail rows. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_head_tail_D_cross_zero_and_tail_L_row_sum_bound
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n : ℝ)
+    (hhead_tail :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+          D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathTailIndex k step a) = 0)
+    (htail_head :
+      ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+          D_hat (higham11_4_bunchKaufmanPathTailIndex k step a)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) = 0)
+    (htail_block :
+      higham11_4_BunchKaufmanPathBlockDiagonalD k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat))
+    (hDhead :
+      ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤
+          ρ_n *
+            maxEntryNorm
+              (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+              A)
+    (hDtail :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+        (ρ_n *
+          maxEntryNorm
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            A))
+    (hLhead :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) q|)
+            ≤ 6)
+    (hLtail :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L_hat) (fun _ => 6))
+    (hLtail_head_zero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)),
+          ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+            L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j) = 0) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+      (k + 1) step L_hat D_hat ρ_n
+        (maxEntryNorm
+          (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+          A) :=
+  higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_of_head_tail_D_cross_zero_and_tail_L_row_sum_bound
+    k step L_hat D_hat ρ_n
+      (maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+    hhead_tail htail_head htail_block hDhead hDtail hLhead hLtail hLtail_head_zero
 
 /-- Package constructor from concrete off-branch zeros and scalar-branch /
 accepted-`2 × 2` branch-local `D̂` and source-six `L̂` caps. -/
