@@ -49416,6 +49416,27 @@ abbrev higham11_7_TridiagonalBranchPathResidualDeepLeadingBlockSupport
               higham11_7_tridiagonalBranchSupportOffset (step t) ≤
             higham11_7_tridiagonalPathPrefixSpan k step s + localOffset
 
+/-- A supported-witness deep-support family also supplies the residual-witness
+family, since residual witnesses project to supported witnesses without
+changing the extracted perturbation family. -/
+theorem higham11_7_TridiagonalBranchPathResidualDeepLeadingBlockSupport_of_supportedDeepLeadingBlockSupport
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (hdeep :
+      higham11_7_TridiagonalBranchPathSupportedDeepLeadingBlockSupport
+        k fp step A c_bound c_rec u tail_fl tail_exact) :
+    higham11_7_TridiagonalBranchPathResidualDeepLeadingBlockSupport
+      k fp step A c_bound c_rec u tail_fl tail_exact := by
+  intro ΔA hwit
+  exact
+    hdeep ΔA
+      (higham11_7_tridiagonalBranchPathResidualWitnesses_supported
+        k fp (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+        (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+        c_bound c_rec u tail_fl tail_exact ΔA hwit)
+
 /-- Supported-witness family form of the bare branch-matrix base-row
 deep-support handoff. -/
 theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_supportedWitnesses_deepLeadingBlockSupport
