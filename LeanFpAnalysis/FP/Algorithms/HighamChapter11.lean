@@ -10686,6 +10686,49 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
         k step D_hat hzero)
       hcaps
 
+/-- **Theorem 11.3 case-labelled factorization bridge**.  Named off-branch
+zeros plus case-labelled active-branch local caps feed the product-scale
+factorization interface by constructing the branchwise source-six/growth cap
+package. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
+/-- **Theorem 11.3 case-labelled factorization bridge with norm bounds**.
+Named off-branch zeros plus case-labelled active-branch local caps feed the
+factorization interface with infinity-norm perturbation bounds. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_active_branch_case_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
+/-- **Theorem 11.3 case-labelled source-scale factorization bridge with norm
+bounds**.  Named off-branch zeros plus case-labelled active-branch local caps
+feed the `ε≤p*u` source-scale factorization interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_D_entries_zero_active_branch_case_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_D_entries_zero_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
 /-- **Theorem 11.3 path source-norm off-branch factorization bridge from
 scalar/`2 × 2` local caps**.  Concrete off-branch zeros supply the `D̂` shape
 before the scalar and accepted-`2 × 2` local cap hypotheses feed the
