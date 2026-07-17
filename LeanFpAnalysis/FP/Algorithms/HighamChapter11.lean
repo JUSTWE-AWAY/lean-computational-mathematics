@@ -13255,6 +13255,111 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD
         k step hk A L_hat D_hat ρ_n hρ hpkg)
       hpkg
 
+/-- Source-norm full-block/tail-local max-entry product norm estimate with the
+recursive budget supplied by the actual scheduled-tail product maximum. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_blockDiagonalD_and_tail_L_row_sum_bound_tail_recursive_maxEntryNorm_A
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hblock :
+      higham11_4_BunchKaufmanPathBlockDiagonalD (k + 1) step D_hat)
+    (hDhead :
+      ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤
+          ρ_n *
+            maxEntryNorm
+              (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+              A)
+    (hDtail :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+        (ρ_n *
+          maxEntryNorm
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            A))
+    (hLhead :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) q|) ≤ 6)
+    (hLtail :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L_hat) (fun _ => 6))
+    (hLtail_head_zero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)),
+          ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+            L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j) = 0) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) * ρ_n *
+        maxEntryNorm
+          (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+          A :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_tail_recursive_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+      k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail hLtail_head_zero)
+
+/-- Source-norm full-block/tail-local scalar product certificate with the
+recursive budget supplied by the actual scheduled-tail product maximum. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_blockDiagonalD_and_tail_L_row_sum_bound_tail_recursive_maxEntryNorm_A
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n : ℝ) (hρ : 0 ≤ ρ_n)
+    (hblock :
+      higham11_4_BunchKaufmanPathBlockDiagonalD (k + 1) step D_hat)
+    (hDhead :
+      ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        |D_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤
+          ρ_n *
+            maxEntryNorm
+              (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+              A)
+    (hDtail :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+        (ρ_n *
+          maxEntryNorm
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            A))
+    (hLhead :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          |L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) q|) ≤ 6)
+    (hLtail :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L_hat) (fun _ => 6))
+    (hLtail_head_zero :
+      ∀ t : Fin k,
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)),
+          ∀ j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+            L_hat (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j) = 0) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        L_hat D_hat)
+      ρ_n
+      (maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A) :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_tail_recursive_maxEntryNorm_A
+    k step hk A L_hat D_hat ρ_n hρ
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+      k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail hLtail_head_zero)
+
 /-- Source-norm head/tail max-entry product norm estimate with the recursive
 budget supplied by the actual trailing product maximum. -/
 theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_head_tail_source_package_tail_recursive_maxEntryNorm_A
