@@ -9504,6 +9504,63 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD
     (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
       k step hk L_hat D_hat ρ_n Amax hρ hAmax hpkg)
 
+/-- A source-six/growth path package bounds each product entry by the local
+`36ρₙAmax` share.  This is the entry-level form used for the first-stage side
+of the Bunch-Kaufman recursive split. -/
+theorem higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        k step L_hat D_hat ρ_n Amax)
+    (i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) :
+    higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+      36 * ρ_n * Amax := by
+  have hDmax : 0 ≤ ρ_n * Amax := mul_nonneg hρ hAmax
+  have hD :
+      ∀ k₁ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |D_hat k₁ k₂| ≤ ρ_n * Amax :=
+    higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+      k step D_hat (ρ_n * Amax) hDmax hpkg.1 hpkg.2.1
+  have hrows :
+      ∀ r : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          |L_hat r q|) ≤ 6 :=
+    higham11_4_bunchKaufmanPath_L_row_sum_bound_of_uniform_local_caps
+      k step L_hat 6 hpkg.2.2
+  calc
+    higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j
+        ≤ (6 : ℝ) * (ρ_n * Amax) * 6 :=
+      higham11_4_bunchKaufmanProductEntry_le_uniform_row_sum_bound
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        L_hat D_hat i j (ρ_n * Amax) 6 hDmax hD hrows
+    _ = 36 * ρ_n * Amax := by ring
+
+/-- Entries touching the head pivot block of a nonempty path satisfy the local
+`36ρₙAmax` first-stage product share.  The head-touching hypothesis is retained
+so callers can use this directly in a first-stage/trailing split. -/
+theorem higham11_4_bunchKaufmanProductEntry_le_head_share_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax)
+    (i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (_hhead :
+      i.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0) ∨
+      j.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0)) :
+    higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+      36 * ρ_n * Amax :=
+  higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
+    (k + 1) step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j
+
 /-- A full nonempty source-six/growth path package gives the max-entry product
 bound for the trailing active subpath after restricting `L̂` and `D̂`. -/
 theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_tail
