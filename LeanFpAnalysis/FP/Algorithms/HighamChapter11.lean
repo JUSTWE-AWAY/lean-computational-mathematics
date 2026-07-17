@@ -51343,6 +51343,209 @@ theorem higham11_7_ConcretePathSecondPivotCombinedSolveRows_iff_local_rows_of_le
     higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_local_rows_of_leadingBlockSupport
       k step A b x_hat ΔA hEsupp⟩
 
+/-- Branch-matrix base rows give full local second-pivot rows when tridiagonal
+base support, branch-local leading support, and branch-end reach are available. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_combined_rows_of_leadingBlockSupport
+    k step A b x_hat ΔA hEsupp
+    (higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+      k step A b x_hat ΔA hA hEsupp hend hrows)
+
+/-- Symmetric-tridiagonal form of the branch-matrix base-row to full local
+second-pivot row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isSymTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ u : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step u) (step u)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step u) (step u)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hEsupp : ∀ s : Fin k,
+      higham11_7_TridiagonalLeadingBlockSupport
+        (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step s) (step s))
+        (higham11_7_tridiagonalBranchSupportOffset (step s)) (ΔA s))
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_leadingBlockSupport_and_branch_support_reaches_branch_end
+    k step A b x_hat ΔA hA.2 hEsupp hend hrows
+
+/-- Residual-witness branch-end-reach form of the branch-matrix base-row to
+full local second-pivot row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_combined_rows_of_leadingBlockSupport
+    k step A b x_hat ΔA
+    (higham11_7_tridiagonalConcretePathResidualWitnesses_leadingBlockSupport_family
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit)
+    (higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA
+      hA hwit hend hrows)
+
+/-- Symmetric-tridiagonal residual-witness branch-end-reach form of the
+branch-matrix base-row to full local second-pivot row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isSymTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_residualWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA
+    hA.2 hwit hend hrows
+
+/-- Supported-witness branch-end-reach form of the branch-matrix base-row to
+full local second-pivot row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsTridiagonal (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_combined_rows_of_leadingBlockSupport
+    k step A b x_hat ΔA
+    (higham11_7_tridiagonalConcretePathSupportedWitnesses_leadingBlockSupport_family
+      k fp step A c_bound c_rec u tail_fl tail_exact ΔA hwit)
+    (higham11_7_ConcretePathSecondPivotCombinedSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+      k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA
+      hA hwit hend hrows)
+
+/-- Symmetric-tridiagonal supported-witness branch-end-reach form of the
+branch-matrix base-row to full local second-pivot row handoff. -/
+theorem higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isSymTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (hA : IsSymTridiagonal
+      (higham11_7_tridiagonalPathPivotSpan k step + 1) A)
+    (hwit : higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u tail_fl tail_exact ΔA)
+    (hend : ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+      ∀ s : Fin k, s.val < t.val →
+        higham11_7_tridiagonalPathPrefixSpan k step t +
+            higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+          higham11_7_tridiagonalPathPrefixSpan k step s +
+            higham11_7_tridiagonalBranchSupportOffset (step s))
+    (hrows :
+      higham11_7_ConcretePathSecondPivotBranchMatrixBaseLocalBlockSolveRows
+        k step A b x_hat) :
+    higham11_7_ConcretePathSecondPivotLocalSolveRows k step A b x_hat ΔA :=
+  higham11_7_ConcretePathSecondPivotLocalSolveRows_of_branchMatrix_base_rows_of_isTridiagonal_and_supportedWitnesses_branch_support_reaches_branch_end
+    k fp step A b x_hat c_bound c_rec u tail_fl tail_exact ΔA
+    hA.2 hwit hend hrows
+
 /-- In a residual-witness path, the current local perturbation has zero dot
 product on a `2 × 2` branch's second-pivot row. -/
 theorem higham11_7_tridiagonalConcretePathResidualWitnesses_pathSecondPivot_two_current_local_dot_zero
