@@ -3976,6 +3976,75 @@ theorem higham11_4_BunchKaufmanPathLocalDEntryBound_mono
   intro t i j
   exact (hD t i j).trans hle
 
+/-- The tail-restricted matrix evaluated on two tail branch-local pivot indices
+agrees with the original matrix evaluated on the corresponding full-path
+indices. -/
+theorem higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (t u : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u.succ))) :
+    higham11_4_bunchKaufmanPathTailMatrix k step D
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k
+          (fun v : Fin k => step v.succ) t i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k
+          (fun v : Fin k => step v.succ) u j) =
+      D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step u.succ j) := by
+  simp [higham11_4_bunchKaufmanPathTailMatrix,
+    higham11_4_bunchKaufmanPathTailIndex_localPivotIndex]
+
+/-- Concrete off-branch `D̂` zero data restricts from a nonempty active path to
+its trailing active path. -/
+theorem higham11_4_BunchKaufmanPathOffBranchDEntriesZero_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero (k + 1) step D) :
+    higham11_4_BunchKaufmanPathOffBranchDEntriesZero k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D) := by
+  intro t u htu i j
+  have hsucc_ne : t.succ ≠ u.succ := by
+    intro hsucc
+    apply htu
+    apply Fin.ext
+    have hval := congrArg Fin.val hsucc
+    simpa using hval
+  simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
+    hzero t.succ u.succ hsucc_ne i j
+
+/-- A full-path local `D̂` cap restricts to the trailing active path. -/
+theorem higham11_4_BunchKaufmanPathLocalDEntryBound_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (Dmax : ℝ)
+    (hD :
+      higham11_4_BunchKaufmanPathLocalDEntryBound (k + 1) step D Dmax) :
+    higham11_4_BunchKaufmanPathLocalDEntryBound k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D) Dmax := by
+  intro t i j
+  simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
+    hD t.succ i j
+
+/-- A full-path local `D̂` cap gives the head pivot block's local `D̂` cap. -/
+theorem higham11_4_BunchKaufmanPathLocalDEntryBound_head
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (Dmax : ℝ)
+    (hD :
+      higham11_4_BunchKaufmanPathLocalDEntryBound (k + 1) step D Dmax)
+    (i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    |D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤ Dmax :=
+  hD 0 i j
+
 /-- Branch-local row-sum caps for the global `L̂` matrix along an active
 Bunch-Kaufman path.  The row itself is indexed by a branch-local pivot slot,
 while the sum ranges over the full consumed path. -/
