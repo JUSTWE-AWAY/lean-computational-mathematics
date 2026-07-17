@@ -36336,6 +36336,89 @@ theorem higham11_7_tridiagonalPath_forall_of_zero_firstTrailingIndex_secondPivot
     · rcases hsecond_i with ⟨t, hstep, rfl⟩
       exact hsecond t hstep
 
+/-- Concrete solve-row splitter for a mixed tridiagonal path.  It turns the
+leading row, every canonical first-trailing endpoint row, and every accepted
+`2 × 2` second-pivot row into the full lifted solve equation. -/
+theorem higham11_7_tridiagonalPath_solve_rows_of_zero_firstTrailingIndex_secondPivot
+    (k : ℕ) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (ΔA : ∀ t : Fin k,
+      Fin (higham11_7_tridiagonalBranchAmbientDim
+        (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (hzero :
+      ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+          (A 0 j +
+            (∑ u : Fin k,
+              higham11_7_tridiagonalLiftLocalBlockPerturbation
+                (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                (higham11_7_tridiagonalPathPrefixSpan k step u)
+                (higham11_7_tridiagonalBranchAmbientDim
+                  (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                (ΔA u) 0 j)) *
+            x_hat j =
+        b 0)
+    (hend :
+      ∀ t : Fin k,
+        ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+            (A (higham11_7_tridiagonalPathFirstTrailingIndex k step t) j +
+              (∑ u : Fin k,
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan k step u)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                  (ΔA u)
+                  (higham11_7_tridiagonalPathFirstTrailingIndex k step t) j)) *
+              x_hat j =
+          b (higham11_7_tridiagonalPathFirstTrailingIndex k step t))
+    (hsecond :
+      ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+        ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+            (A (higham11_7_tridiagonalPathSecondPivotIndex_two
+                  k step t hstep) j +
+              (∑ u : Fin k,
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan k step u)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                  (ΔA u)
+                  (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    k step t hstep) j)) *
+              x_hat j =
+          b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    ∀ i : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+      ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+          (A i j +
+            (∑ u : Fin k,
+              higham11_7_tridiagonalLiftLocalBlockPerturbation
+                (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                (higham11_7_tridiagonalPathPrefixSpan k step u)
+                (higham11_7_tridiagonalBranchAmbientDim
+                  (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                (ΔA u) i j)) *
+            x_hat j =
+        b i :=
+  higham11_7_tridiagonalPath_forall_of_zero_firstTrailingIndex_secondPivot
+    k step
+    (fun i =>
+      ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+          (A i j +
+            (∑ u : Fin k,
+              higham11_7_tridiagonalLiftLocalBlockPerturbation
+                (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                (higham11_7_tridiagonalPathPrefixSpan k step u)
+                (higham11_7_tridiagonalBranchAmbientDim
+                  (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                (ΔA u) i j)) *
+            x_hat j =
+        b i)
+    hzero hend hsecond
+
 /-- A predicate over concrete path rows is proved everywhere once it is proved
 on every canonical first-trailing endpoint and on every row outside that
 endpoint set. -/
@@ -56768,6 +56851,119 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_local_a
     exact higham11_7_tridiagonalPathStartOffsets_eq_prefixSpan k step starts
       hstarts t
   simpa [hstarts_eq] using hsolve Δloc hΔloc
+
+/-- **Theorem 11.7 concrete prefix-span residual-witness mixed path endpoint
+from row-classified solve equations**, zero common offset.  This replaces the
+single all-row lifted solve equation with the leading row, every canonical
+first-trailing endpoint row, and every accepted `2 × 2` second-pivot row. -/
+theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_local_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (b x_hat : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u_loc tail_fl tail_exact c : Fin k → ℝ) (C u : ℝ)
+    (hpath : higham11_7_TridiagonalBranchPathLocalAssumptions k fp
+      (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+      (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+      c_bound c_rec u_loc tail_fl tail_exact)
+    (hc_bound : ∀ t : Fin k, 0 ≤ c_bound t)
+    (hc_rec : ∀ t : Fin k, 0 ≤ c_rec t)
+    (hc : ∀ t : Fin k, 0 ≤ c t) (hu : 0 ≤ u)
+    (hu_loc : ∀ t : Fin k, 0 ≤ u_loc t)
+    (hu_le : ∀ t : Fin k, u_loc t ≤ u)
+    (hcoeff : ∀ t : Fin k, c_bound t + c_rec t ≤ c t)
+    (hC : (∑ t : Fin k, c t) ≤ C)
+    (hzero :
+      ∀ Δloc : ∀ t : Fin k,
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+        higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+          (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+          (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+          c_bound c_rec u_loc tail_fl tail_exact Δloc →
+        ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+            (A 0 j +
+              (∑ t : Fin k,
+                higham11_7_tridiagonalLiftLocalBlockPerturbation
+                  (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                  (higham11_7_tridiagonalPathPrefixSpan k step t)
+                  (higham11_7_tridiagonalBranchAmbientDim
+                    (higham11_7_tridiagonalPathTailDim k step t) (step t))
+                  (Δloc t) 0 j)) *
+              x_hat j =
+          b 0)
+    (hend :
+      ∀ Δloc : ∀ t : Fin k,
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+        higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+          (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+          (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+          c_bound c_rec u_loc tail_fl tail_exact Δloc →
+        ∀ t : Fin k,
+          ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+              (A (higham11_7_tridiagonalPathFirstTrailingIndex k step t) j +
+                (∑ u : Fin k,
+                  higham11_7_tridiagonalLiftLocalBlockPerturbation
+                    (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                    (higham11_7_tridiagonalPathPrefixSpan k step u)
+                    (higham11_7_tridiagonalBranchAmbientDim
+                      (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                    (Δloc u)
+                    (higham11_7_tridiagonalPathFirstTrailingIndex k step t) j)) *
+                x_hat j =
+            b (higham11_7_tridiagonalPathFirstTrailingIndex k step t))
+    (hsecond :
+      ∀ Δloc : ∀ t : Fin k,
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+        higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+          (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+          (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+          c_bound c_rec u_loc tail_fl tail_exact Δloc →
+        ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+          ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+              (A (higham11_7_tridiagonalPathSecondPivotIndex_two
+                    k step t hstep) j +
+                (∑ u : Fin k,
+                  higham11_7_tridiagonalLiftLocalBlockPerturbation
+                    (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                    (higham11_7_tridiagonalPathPrefixSpan k step u)
+                    (higham11_7_tridiagonalBranchAmbientDim
+                      (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                    (Δloc u)
+                    (higham11_7_tridiagonalPathSecondPivotIndex_two
+                      k step t hstep) j)) *
+                x_hat j =
+            b (higham11_7_tridiagonalPathSecondPivotIndex_two k step t hstep)) :
+    ∃ ΔA1 ΔA2 :
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+        Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ,
+      (∀ i j, |ΔA1 i j| ≤ C * u * infNorm A) ∧
+      (∀ i j, |ΔA2 i j| ≤ C * u * infNorm A) ∧
+      infNorm ΔA1 ≤
+        ((higham11_7_tridiagonalPathPivotSpan k step + 1 : ℕ) : ℝ) *
+          C * u * infNorm A ∧
+      infNorm ΔA2 ≤
+        ((higham11_7_tridiagonalPathPivotSpan k step + 1 : ℕ) : ℝ) *
+          C * u * infNorm A ∧
+      (∀ i,
+        ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+          (A i j + ΔA2 i j) * x_hat j = b i) :=
+  higham11_7_tridiagonal_backward_error_interface_of_concrete_path_local_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm
+    k fp step A b x_hat c_bound c_rec u_loc tail_fl tail_exact c C u
+    hpath hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC (by
+      intro Δloc hΔloc
+      exact
+        higham11_7_tridiagonalPath_solve_rows_of_zero_firstTrailingIndex_secondPivot
+          k step A Δloc b x_hat (hzero Δloc hΔloc) (hend Δloc hΔloc)
+          (hsecond Δloc hΔloc))
 
 /-- **Theorem 11.7 concrete prefix-span residual-witness mixed path endpoint
 from terminal-tail assumptions**, zero common offset. -/
