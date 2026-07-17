@@ -14069,6 +14069,77 @@ theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError
         k step hk A L_hat D_hat ρ_n hρ hpkg)
       hbe hpkg
 
+/-- **Theorem 11.3 full-block/tail-local recursive source-norm factorization
+bridge**.  Full block diagonality for `D̂`, tail-local source-six row sums for
+`L̂`, and explicit tail-row head-column zeros assemble the source-six/growth
+package before applying the recursive factorization consumer. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_blockDiagonalD_and_tail_L_row_sum_bound_first_stage_recursive_maxEntryNorm_A :=
+  fun k step A L_hat D_hat σ ε ρ_n recB hε hρ hrecB hrec_budget hbe
+      hblock hDhead hDtail hLhead hLtail hLtail_head_zero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive_maxEntryNorm_A
+      k step A L_hat D_hat σ ε ρ_n recB hε hρ hrecB hrec_budget hbe
+      (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+        k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail
+        hLtail_head_zero)
+
+/-- **Theorem 11.3 full-block/tail-local recursive source-norm factorization
+bridge with norm bounds**. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_blockDiagonalD_and_tail_L_row_sum_bound_first_stage_recursive_with_norm_bounds_maxEntryNorm_A :=
+  fun k step A L_hat D_hat σ ε ρ_n recB hε hρ hrecB hrec_budget hbe
+      hblock hDhead hDtail hLhead hLtail hLtail_head_zero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds_maxEntryNorm_A
+      k step A L_hat D_hat σ ε ρ_n recB hε hρ hrecB hrec_budget hbe
+      (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+        k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail
+        hLtail_head_zero)
+
+/-- **Theorem 11.3 full-block/tail-local recursive source-scale factorization
+bridge with norm bounds**.  The `ε≤p*u` source-scale consumer uses the same
+full block-diagonal/tail-local path data. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_blockDiagonalD_and_tail_L_row_sum_bound_first_stage_recursive_with_norm_bounds_maxEntryNorm_A :=
+  fun k step A L_hat D_hat σ ε p u ρ_n recB hε hscale hpu hρ hrecB hrec_budget hbe
+      hblock hDhead hDtail hLhead hLtail hLtail_head_zero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds_maxEntryNorm_A
+      k step A L_hat D_hat σ ε p u ρ_n recB hε hscale hpu hρ hrecB
+      hrec_budget hbe
+      (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+        k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail
+        hLtail_head_zero)
+
+/-- **Theorem 11.3 full-block/tail-local factorization bridge with concrete
+tail budget**.  The recursive contribution is the actual scheduled-tail
+product maximum. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_blockDiagonalD_and_tail_L_row_sum_bound_tail_recursive_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      hblock hDhead hDtail hLhead hLtail hLtail_head_zero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_tail_recursive_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+        k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail
+        hLtail_head_zero)
+
+/-- **Theorem 11.3 full-block/tail-local factorization bridge with norm bounds
+and concrete tail budget**. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_blockDiagonalD_and_tail_L_row_sum_bound_tail_recursive_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      hblock hDhead hDtail hLhead hLtail hLtail_head_zero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_tail_recursive_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+        k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail
+        hLtail_head_zero)
+
+/-- **Theorem 11.3 full-block/tail-local source-scale factorization bridge with
+norm bounds and concrete tail budget**. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_blockDiagonalD_and_tail_L_row_sum_bound_tail_recursive_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      hblock hDhead hDtail hLhead hLtail hLtail_head_zero =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_source_six_growth_LD_package_tail_recursive_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_cons_maxEntryNorm_A_of_blockDiagonalD_and_tail_L_row_sum_bound
+        k step A L_hat D_hat ρ_n hblock hDhead hDtail hLhead hLtail
+        hLtail_head_zero)
+
 /-- First-stage plus recursive Schur-complement product-entry bounds package
 directly into the source-shaped max-entry norm target for `|L̂||D̂||L̂ᵀ|`. -/
 theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_first_stage_recursive_bounds
