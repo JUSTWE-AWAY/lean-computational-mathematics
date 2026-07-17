@@ -57032,6 +57032,148 @@ theorem higham11_7_tridiagonal_backward_error_interface_of_concrete_path_termina
       hstarts t
   simpa [hstarts_eq] using hsolve Δloc hΔloc
 
+/-- **Theorem 11.7 terminal-tail residual-witness mixed path endpoint from
+row-classified solve equations**, zero common offset.  This is the
+terminal-assumptions counterpart of the local-assumptions row-classified
+endpoint: callers provide the leading row, every canonical first-trailing
+endpoint row, and every accepted `2 × 2` second-pivot row. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_exact c C u hpath
+      hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      (hzero :
+        ∀ Δloc : ∀ t : Fin k,
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+            (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+            c_bound c_rec u_loc tail_exact tail_exact Δloc →
+          ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+              (A 0 j +
+                (∑ t : Fin k,
+                  higham11_7_tridiagonalLiftLocalBlockPerturbation
+                    (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                    (higham11_7_tridiagonalPathPrefixSpan k step t)
+                    (higham11_7_tridiagonalBranchAmbientDim
+                      (higham11_7_tridiagonalPathTailDim k step t) (step t))
+                    (Δloc t) 0 j)) *
+                x_hat j =
+            b 0)
+      (hend :
+        ∀ Δloc : ∀ t : Fin k,
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+            (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+            c_bound c_rec u_loc tail_exact tail_exact Δloc →
+          ∀ t : Fin k,
+            ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+                (A (higham11_7_tridiagonalPathFirstTrailingIndex k step t) j +
+                  (∑ u : Fin k,
+                    higham11_7_tridiagonalLiftLocalBlockPerturbation
+                      (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                      (higham11_7_tridiagonalPathPrefixSpan k step u)
+                      (higham11_7_tridiagonalBranchAmbientDim
+                        (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                      (Δloc u)
+                      (higham11_7_tridiagonalPathFirstTrailingIndex k step t)
+                      j)) *
+                  x_hat j =
+              b (higham11_7_tridiagonalPathFirstTrailingIndex k step t))
+      (hsecond :
+        ∀ Δloc : ∀ t : Fin k,
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+              Fin (higham11_7_tridiagonalBranchAmbientDim
+                (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+          higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+            (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+            (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+            c_bound c_rec u_loc tail_exact tail_exact Δloc →
+          ∀ t : Fin k, ∀ hstep : step t = PivotSize.two,
+            ∑ j : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1),
+                (A (higham11_7_tridiagonalPathSecondPivotIndex_two
+                      k step t hstep) j +
+                  (∑ u : Fin k,
+                    higham11_7_tridiagonalLiftLocalBlockPerturbation
+                      (higham11_7_tridiagonalPathPivotSpan k step + 1)
+                      (higham11_7_tridiagonalPathPrefixSpan k step u)
+                      (higham11_7_tridiagonalBranchAmbientDim
+                        (higham11_7_tridiagonalPathTailDim k step u) (step u))
+                      (Δloc u)
+                      (higham11_7_tridiagonalPathSecondPivotIndex_two
+                        k step t hstep) j)) *
+                  x_hat j =
+              b (higham11_7_tridiagonalPathSecondPivotIndex_two
+                k step t hstep)) =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm
+      k fp step A b x_hat c_bound c_rec u_loc tail_exact c C u hpath
+      hc_bound hc_rec hc hu hu_loc hu_le hcoeff hC
+      (fun Δloc hΔloc =>
+        higham11_7_tridiagonalPath_solve_rows_of_zero_firstTrailingIndex_secondPivot
+          k step A Δloc b x_hat (hzero Δloc hΔloc) (hend Δloc hΔloc)
+          (hsecond Δloc hΔloc))
+
+/-- **Theorem 11.7 terminal row-classified scalar-budget endpoint from a
+path-length coefficient cap**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec u_loc tail_exact c C u hpath
+      hc_bound hc_rec hc hu hu_loc hu_le
+      (hcoeff : ∀ t : Fin k, c_bound t + c_rec t ≤ c)
+      (hC : (k : ℝ) * c ≤ C) hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+      k fp step A b x_hat c_bound c_rec u_loc tail_exact
+      (fun _ : Fin k => c) C u hpath hc_bound hc_rec (fun _ => hc) hu
+      hu_loc hu_le (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin k, c) = (k : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hzero hend hsecond
+
+/-- **Theorem 11.7 terminal row-classified common-roundoff coefficient-sum
+endpoint**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_exact c C u hpath
+      hc_bound hc_rec hc hu hcoeff hC hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_roundoff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+      k fp step A b x_hat c_bound c_rec (fun _ : Fin k => u)
+      tail_exact c C u hpath hc_bound hc_rec hc hu (fun _ => hu)
+      (fun _ => le_rfl) hcoeff hC hzero hend hsecond
+
+/-- **Theorem 11.7 terminal row-classified common-roundoff endpoint from a
+path-length coefficient cap**, zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows_of_length_cap :=
+  fun k fp step A b x_hat c_bound c_rec tail_exact c C u hpath
+      hc_bound hc_rec hc hu
+      (hcoeff : ∀ t : Fin k, c_bound t + c_rec t ≤ c)
+      (hC : (k : ℝ) * c ≤ C) hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows
+      k fp step A b x_hat c_bound c_rec tail_exact
+      (fun _ : Fin k => c) C u hpath hc_bound hc_rec (fun _ => hc) hu
+      (fun t => hcoeff t)
+      (by
+        calc
+          (∑ _t : Fin k, c) = (k : ℝ) * c := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ C := hC)
+      hzero hend hsecond
+
+/-- **Theorem 11.7 terminal row-classified uniform-coefficient endpoint**,
+zero common offset. -/
+def higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_uniform_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows :=
+  fun k fp step A b x_hat c_bound c_rec tail_exact c u hpath
+      hc_bound hc_rec hc hu hcoeff hzero hend hsecond =>
+    higham11_7_tridiagonal_backward_error_interface_of_concrete_path_terminal_assumptions_prefix_lifted_sum_zero_offset_of_residual_witnesses_coeff_norm_of_zero_firstTrailingIndex_secondPivot_rows_of_length_cap
+      k fp step A b x_hat c_bound c_rec tail_exact c ((k : ℝ) * c) u
+      hpath hc_bound hc_rec hc hu hcoeff le_rfl hzero hend hsecond
+
 /-- **Theorem 11.7 concrete prefix-span mixed path endpoint with uniform
 roundoff from local assumptions**, zero common offset.  This specializes the
 path-local roundoff budget to the global unit roundoff `u`, eliminating the
