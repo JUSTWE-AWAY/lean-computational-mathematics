@@ -20695,6 +20695,203 @@ theorem higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg
     inv_nonneg.mpr (le_of_lt hα)
   exact pow_nonneg (by linarith) _
 
+/-- Unit-initial prefix local `D̂`/`L̂` data feed the loose pointwise product
+entry estimate at the printed prefix factor. -/
+theorem higham11_4_product_entries_of_unit_initial_prefix_path_local_D_L_row_sum_bound_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (r : ℕ → ℝ)
+    (h0 : r 0 = 1)
+    (hstep :
+      ∀ j, j < higham11_4_bunchKaufmanPathPivotSpan k step - 1 →
+        r (j + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r j)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+            (higham11_4_bunchKaufmanPathPivotSpan k step - 1)) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+    (higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg k step)
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_local_D_entry_and_L_row_sum_bound_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hblock hDlocal hLlocal)
+
+/-- Unit-initial prefix local `D̂`/`L̂` data feed the max-entry norm product
+target at the printed prefix factor. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_unit_initial_prefix_path_local_D_L_row_sum_bound_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (r : ℕ → ℝ)
+    (h0 : r 0 = 1)
+    (hstep :
+      ∀ j, j < higham11_4_bunchKaufmanPathPivotSpan k step - 1 →
+        r (j + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r j)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+        ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+          (higham11_4_bunchKaufmanPathPivotSpan k step - 1)) *
+        maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+    (higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg k step)
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_local_D_entry_and_L_row_sum_bound_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hblock hDlocal hLlocal)
+
+/-- Unit-initial prefix local `D̂`/`L̂` data package into the scalar
+Bunch-Kaufman max-entry product certificate at the printed prefix factor. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_unit_initial_prefix_path_local_D_L_row_sum_bound_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (r : ℕ → ℝ)
+    (h0 : r 0 = 1)
+    (hstep :
+      ∀ j, j < higham11_4_bunchKaufmanPathPivotSpan k step - 1 →
+        r (j + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r j)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD k step D_hat)
+    (hDlocal :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k step D_hat
+        (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A))
+    (hLlocal :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound k step L_hat (fun _ => 6)) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+      (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+    (higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg k step)
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_local_D_entry_and_L_row_sum_bound_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hblock hDlocal hLlocal)
+
+/-- Unit-initial prefix off-branch cap-package data feed the loose pointwise
+product-entry estimate at the printed prefix factor. -/
+theorem higham11_4_product_entries_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (r : ℕ → ℝ)
+    (h0 : r 0 = 1)
+    (hstep :
+      ∀ j, j < higham11_4_bunchKaufmanPathPivotSpan k step - 1 →
+        r (j + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r j)
+    (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+            maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+      higham11_4_bunchKaufmanProductEntry
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+          ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+            (higham11_4_bunchKaufmanPathPivotSpan k step - 1)) *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_product_entries_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+    (higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg k step)
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hoff hcaps)
+
+/-- Unit-initial prefix off-branch cap-package data feed the max-entry norm
+product target at the printed prefix factor. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (r : ℕ → ℝ)
+    (h0 : r 0 = 1)
+    (hstep :
+      ∀ j, j < higham11_4_bunchKaufmanPathPivotSpan k step - 1 →
+        r (j + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r j)
+    (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+            maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k step : ℝ) *
+        ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+          (higham11_4_bunchKaufmanPathPivotSpan k step - 1)) *
+        maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+    (higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg k step)
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hoff hcaps)
+
+/-- Unit-initial prefix off-branch cap-package data package into the scalar
+Bunch-Kaufman max-entry product certificate at the printed prefix factor. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_unit_initial_prefix_path_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (r : ℕ → ℝ)
+    (h0 : r 0 = 1)
+    (hstep :
+      ∀ j, j < higham11_4_bunchKaufmanPathPivotSpan k step - 1 →
+        r (j + 1) ≤ (1 + higham11_1_bunchParlettAlpha⁻¹) * r j)
+    (hoff : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+    (hcaps :
+      higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps
+        k step L_hat D_hat
+          (r (higham11_4_bunchKaufmanPathPivotSpan k step - 1) *
+            maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) L_hat D_hat)
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+      (maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A) :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_global_source_six_growth_bounds_maxEntryNorm_A
+    k step hk A L_hat D_hat
+      ((1 + higham11_1_bunchParlettAlpha⁻¹) ^
+        (higham11_4_bunchKaufmanPathPivotSpan k step - 1))
+    (higham11_4_bunchKaufmanPath_unit_initial_prefix_factor_nonneg k step)
+    (higham11_4_BunchKaufmanPathGlobalSourceSixGrowthBounds_of_unit_initial_prefix_offbranch_D_entries_zero_branchwise_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat r h0 hstep hoff hcaps)
+
 /-- **Theorem 11.4 unit-initial prefix path local-cap selected stability
 handoff**.  A unit-initial prefix growth sequence, local `D̂` caps at the final
 stage maximum, and named source-six local `L̂` row sums feed the source-facing
