@@ -4006,6 +4006,55 @@ theorem higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex
   simp [higham11_4_bunchKaufmanPathTailMatrix,
     higham11_4_bunchKaufmanPathTailIndex_localPivotIndex]
 
+/-- Off-branch `D̂` zero data for a nonempty active path can be assembled from
+the head/tail cross zeros and the scheduled tail's off-branch zero data. -/
+theorem higham11_4_BunchKaufmanPathOffBranchDEntriesZero_cons
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hhead_tail :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+          D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathTailIndex k step a) = 0)
+    (htail_head :
+      ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+          D (higham11_4_bunchKaufmanPathTailIndex k step a)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) = 0)
+    (htail :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D)) :
+    higham11_4_BunchKaufmanPathOffBranchDEntriesZero (k + 1) step D := by
+  intro t u htu i j
+  cases t using Fin.cases with
+  | zero =>
+      cases u using Fin.cases with
+      | zero =>
+          exact (htu rfl).elim
+      | succ u =>
+          rw [← higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step u j]
+          exact hhead_tail i
+            (higham11_4_bunchKaufmanPathLocalPivotIndex k
+              (fun v : Fin k => step v.succ) u j)
+  | succ t =>
+      cases u using Fin.cases with
+      | zero =>
+          rw [← higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t i]
+          exact htail_head
+            (higham11_4_bunchKaufmanPathLocalPivotIndex k
+              (fun v : Fin k => step v.succ) t i) j
+      | succ u =>
+          have htu_tail : t ≠ u := by
+            intro htu'
+            apply htu
+            exact congrArg Fin.succ htu'
+          simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
+            htail t u htu_tail i j
+
 /-- Concrete off-branch `D̂` zero data restricts from a nonempty active path to
 its trailing active path. -/
 theorem higham11_4_BunchKaufmanPathOffBranchDEntriesZero_tail
@@ -4041,6 +4090,31 @@ theorem higham11_4_BunchKaufmanPathLocalDEntryBound_tail
   intro t i j
   simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
     hD t.succ i j
+
+/-- Local `D̂` caps for a nonempty active path can be assembled from the head
+pivot-block cap and the scheduled tail's local `D̂` caps. -/
+theorem higham11_4_BunchKaufmanPathLocalDEntryBound_cons
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (Dmax : ℝ)
+    (hhead :
+      ∀ i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        |D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤
+          Dmax)
+    (htail :
+      higham11_4_BunchKaufmanPathLocalDEntryBound k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D) Dmax) :
+    higham11_4_BunchKaufmanPathLocalDEntryBound (k + 1) step D Dmax := by
+  intro t i j
+  cases t using Fin.cases with
+  | zero =>
+      exact hhead i j
+  | succ t =>
+      simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
+        htail t i j
 
 /-- A full-path local `D̂` cap gives the head pivot block's local `D̂` cap. -/
 theorem higham11_4_BunchKaufmanPathLocalDEntryBound_head
@@ -4959,6 +5033,49 @@ theorem higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
     higham11_4_BunchKaufmanPathBlockDiagonalD k step D :=
   higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_local_entries_zero
     k step D hzero
+
+/-- A nonempty path `D̂` matrix is block diagonal when the scheduled tail is
+block diagonal and the head/tail cross entries are zero. -/
+theorem higham11_4_BunchKaufmanPathBlockDiagonalD_cons
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hhead_tail :
+      ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+        ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+          D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+            (higham11_4_bunchKaufmanPathTailIndex k step a) = 0)
+    (htail_head :
+      ∀ a : Fin (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ)),
+        ∀ i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)),
+          D (higham11_4_bunchKaufmanPathTailIndex k step a)
+            (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) = 0)
+    (htail :
+      higham11_4_BunchKaufmanPathBlockDiagonalD k
+        (fun u : Fin k => step u.succ)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D)) :
+    higham11_4_BunchKaufmanPathBlockDiagonalD (k + 1) step D :=
+  higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
+    (k + 1) step D
+    (higham11_4_BunchKaufmanPathOffBranchDEntriesZero_cons
+      k step D hhead_tail htail_head
+      (fun t u htu i j =>
+        htail
+          (higham11_4_bunchKaufmanPathLocalPivotIndex k
+            (fun v : Fin k => step v.succ) t i)
+          (higham11_4_bunchKaufmanPathLocalPivotIndex k
+            (fun v : Fin k => step v.succ) u j)
+          (fun hsame => by
+            rcases hsame with ⟨w, ⟨iw, hw_t⟩, ⟨jw, hw_u⟩⟩
+            have hwt : w = t :=
+              higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+                k (fun v : Fin k => step v.succ) iw i hw_t
+            have hwu : w = u :=
+              higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+                k (fun v : Fin k => step v.succ) jw j hw_u
+            exact htu (hwt.symm.trans hwu))))
 
 /-- Package constructor from concrete off-branch zeros and scalar-branch /
 accepted-`2 × 2` branch-local `D̂` and source-six `L̂` caps. -/
