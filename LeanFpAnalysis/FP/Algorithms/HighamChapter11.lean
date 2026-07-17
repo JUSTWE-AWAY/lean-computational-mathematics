@@ -3570,6 +3570,16 @@ def higham11_4_bunchKaufmanPathTailIndex
       higham11_4_bunchKaufmanBranchSupportOffset (step 0) + a.val :=
   rfl
 
+/-- Tail-index embedding is injective. -/
+theorem higham11_4_bunchKaufmanPathTailIndex_injective
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    Function.Injective (higham11_4_bunchKaufmanPathTailIndex k step) := by
+  intro a b hab
+  apply Fin.ext
+  have hval := congrArg Fin.val hab
+  dsimp [higham11_4_bunchKaufmanPathTailIndex] at hval
+  omega
+
 /-- Tail-index embedding agrees with branch-local embedding for every trailing
 branch. -/
 theorem higham11_4_bunchKaufmanPathTailIndex_localPivotIndex
@@ -4045,6 +4055,34 @@ theorem higham11_4_BunchKaufmanPathLocalDEntryBound_head
         (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤ Dmax :=
   hD 0 i j
 
+/-- The absolute row sum over embedded tail columns is bounded by the absolute
+row sum over the full nonempty active path. -/
+theorem higham11_4_bunchKaufmanPath_tail_column_abs_sum_le_full
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (row : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)) :
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L row (higham11_4_bunchKaufmanPathTailIndex k step q)|) ≤
+      ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step), |L row q| := by
+  let f : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) :=
+    higham11_4_bunchKaufmanPathTailIndex k step
+  have hinj : Function.Injective f :=
+    higham11_4_bunchKaufmanPathTailIndex_injective k step
+  have hsum_image :
+      (∑ x ∈ (Finset.univ.image f), |L row x|) =
+        ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+          |L row (f q)| := by
+    rw [Finset.sum_image]
+    intro a _ b _ hab
+    exact hinj hab
+  rw [← hsum_image]
+  exact
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (by intro x hx; simp)
+      (by intro x _ _; exact abs_nonneg (L row x))
+
 /-- Branch-local row-sum caps for the global `L̂` matrix along an active
 Bunch-Kaufman path.  The row itself is indexed by a branch-local pivot slot,
 while the sum ranges over the full consumed path. -/
@@ -4058,6 +4096,42 @@ def higham11_4_BunchKaufmanPathLocalLRowSumBound
       (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
         |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
           Lrow (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+
+/-- A full-path source-six local `L̂` row-sum cap restricts to the trailing
+active path.  The tail row sum only ranges over embedded tail columns, so it is
+bounded by the corresponding full-path row sum. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hL :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound (k + 1) step L (fun _ => 6)) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step L) (fun _ => 6) := by
+  intro t i
+  have htail_le :
+      (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+          (higham11_4_bunchKaufmanPathTailIndex k step q)|) ≤
+      ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q| :=
+    higham11_4_bunchKaufmanPath_tail_column_abs_sum_le_full k step L
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+  have hfull := hL t.succ i
+  calc
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+      |higham11_4_bunchKaufmanPathTailMatrix k step L
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k (fun u : Fin k => step u.succ) t i) q|)
+        = (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathTailIndex k step q)|) := by
+            simp [higham11_4_bunchKaufmanPathTailMatrix,
+              higham11_4_bunchKaufmanPathTailIndex_localPivotIndex]
+    _ ≤ ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q| :=
+      htail_le
+    _ ≤ 6 := hfull
 
 /-- A uniform branch-local `|L̂|` row cap can be recorded as the row-dependent
 path-local row-sum predicate used by the Theorem 11.4 path aggregation route. -/
