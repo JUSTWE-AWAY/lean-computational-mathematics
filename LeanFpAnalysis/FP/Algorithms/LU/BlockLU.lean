@@ -554,6 +554,14 @@
     the scalar first-order recurrence
   - higham13_theorem13_5_partitioned_step_spec_from_specs:
     spec-shaped induction step for Theorem 13.5
+  - PartitionedLUComputationFirstOrder,
+    PartitionedLUComputationFirstOrder.to_spec,
+    higham13_theorem13_5_eq13_7_from_computation:
+    complete computed-factor induction and final Theorem 13.5 / Eq. (13.7)
+    residual-and-bound endpoint
+  - higham13_theorem13_5_schur_norm_linear_majorant,
+    higham13_theorem13_5_recursive_error_global_majorant:
+    explicit first-order and second-order norm transport used by that induction
   - block_lu_solve_backward_error, block_lu_solve_backward_error_firstOrder,
     higham13_theorem13_6_eq13_16_from_factor_solve_estimates,
     higham13_theorem13_6_eq13_16_firstOrder_from_factor_solve_estimates,
@@ -2673,10 +2681,14 @@ theorem maxEntryNormRect_invOf_reindex_equiv_nonsingInv_entry_bound
 -- Chapter 13 first-order error-bound vocabulary
 -- ============================================================
 
-/-- A concrete interpretation of Higham's displayed `leading term + O(u^2)` bounds:
-    the bounded quantity is at most the first-order expression plus a nonnegative
-    multiple of `u^2`.  This keeps the hidden second-order term explicit instead
-    of silently dropping it. -/
+/-- Legacy pointwise second-order envelope at one fixed `u`.
+
+This predicate is useful for algebraically tracking an explicit `K * u^2`
+term inside a fixed-precision proof.  It is **not** by itself an interpretation
+of the source's uniform `O(u^2)`: when `u ≠ 0`, the existential `K` can be
+chosen after seeing `value`.  Source-facing asymptotic conclusions use
+`FamilyFirstOrderLe` from `FP.Analysis.FirstOrder` and the actual-norm family
+contracts in `BlockLUFirstOrderFamilies`. -/
 def FirstOrderLe (u leading value : ℝ) : Prop :=
   ∃ K : ℝ, 0 ≤ K ∧ value ≤ leading + K * u ^ 2
 
@@ -7986,6 +7998,229 @@ theorem dhs_block_lu_factorization_twoBudget_firstOrder
       Uhat12 A12 DeltaA12 Lhat21 A21 DeltaA21 Lhat22 Uhat22
       A22 ((F - DeltaC) + DeltaShat) hu hc₁ hc₂ hc₃ hA hL hU
       h11 h12 h21 hTrailingResidual hTrailingBound
+
+/-!
+### Complete computed-factor induction for Theorem 13.5
+
+The one-step theorem above is the algebraic induction step.  The following
+certificate records an actual recursive execution of Algorithm 13.1: the base
+case is the block-level factorization model (13.6), while a successor stores
+the two triangular solves, the rounded matrix product and subtraction, and a
+certificate for the computed trailing factorization.  The scalar norm fields
+are source-style norm majorants.  In particular, `c₁`, `c₂`, and `c₃` may be
+chosen as common upper envelopes for the dimension-dependent constants in
+(13.4)--(13.6) over the recursive stages.
+-/
+
+/-- A recursive computed execution of the partitioned outer-product LU
+    factorization used in Higham's Theorem 13.5.
+
+    The result indices are the actual input matrix, assembled perturbation,
+    and computed factors.  The successor constructor mirrors equations
+    (13.8)--(13.13).  Its last three inequalities are ordinary norm laws:
+    the computed product is bounded by product plus residual, the rounded
+    Schur complement is bounded by its summands, and the two trailing factor
+    norms are bounded by the full-factor norm majorants. -/
+inductive PartitionedLUComputationFirstOrder
+    (u c₁ c₂ c₃ : ℝ) :
+    {ι : Type} → [Fintype ι] → ℕ →
+      ℝ → ℝ → ℝ → ℝ →
+      Matrix ι ι ℝ → Matrix ι ι ℝ → Matrix ι ι ℝ → Matrix ι ι ℝ → Prop
+  | base {ι : Type} [Fintype ι]
+      (normA normL normU normDeltaA : ℝ)
+      (A DeltaA Lhat Uhat : Matrix ι ι ℝ)
+      (hA : 0 ≤ normA) (hL : 0 ≤ normL) (hU : 0 ≤ normU)
+      (hlocal : LocalLUFirstOrderSpec u c₃ normL normU normDeltaA
+        A DeltaA Lhat Uhat) :
+      PartitionedLUComputationFirstOrder u c₁ c₂ c₃ 1
+        normA normL normU normDeltaA A DeltaA Lhat Uhat
+  | step {r s : Type} [Fintype r] [Fintype s]
+      (m : ℕ)
+      (normA normL normU normChat normF normDeltaA11 normDeltaA12
+        normDeltaA21 normDeltaC normDeltaS normDeltaShat normDeltaA22
+        normShat normLhat22 normUhat22 : ℝ)
+      (Lhat11 Uhat11 A11 DeltaA11 : Matrix r r ℝ)
+      (Uhat12 A12 DeltaA12 : Matrix r s ℝ)
+      (Lhat21 A21 DeltaA21 : Matrix s r ℝ)
+      (Lhat22 Uhat22 A22 Chat DeltaC F Shat DeltaShat : Matrix s s ℝ)
+      (hA : 0 ≤ normA) (hL : 0 ≤ normL) (hU : 0 ≤ normU)
+      (hChat_nonneg : 0 ≤ normChat)
+      (hShat : 0 ≤ normShat) (hLhat22 : 0 ≤ normLhat22)
+      (hUhat22 : 0 ≤ normUhat22)
+      (h11 : LocalLUFirstOrderSpec u c₃ normL normU normDeltaA11
+        A11 DeltaA11 Lhat11 Uhat11)
+      (h12 : TriangularSolveFirstOrderSpec u c₂ normL normU normDeltaA12
+        Lhat11 A12 DeltaA12 Uhat12)
+      (h21 : RightTriangularSolveFirstOrderSpec u c₂ normU normL normDeltaA21
+        Uhat11 A21 DeltaA21 Lhat21)
+      (hmul : MatMulFirstOrderSpec u c₁ normL normU normDeltaC
+        Lhat21 Uhat12 Chat DeltaC)
+      (hsub : SubtractionFirstOrderSpec u normA normChat normF
+        A22 Chat F Shat)
+      (htail : PartitionedLUComputationFirstOrder u c₁ c₂ c₃ (m + 1)
+        normShat normLhat22 normUhat22 normDeltaShat
+        Shat DeltaShat Lhat22 Uhat22)
+      (hDeltaS : normDeltaS ≤ normDeltaC + normF)
+      (hChat : normChat ≤ normL * normU + normDeltaC)
+      (hShatTriangle : normShat ≤ normA + normChat + normF)
+      (hDeltaA22 : normDeltaA22 ≤ normDeltaS + normDeltaShat)
+      (hLhat22_le : normLhat22 ≤ normL)
+      (hUhat22_le : normUhat22 ≤ normU) :
+      PartitionedLUComputationFirstOrder u c₁ c₂ c₃ (m + 2)
+        normA normL normU
+        (max (max normDeltaA11 normDeltaA12) (max normDeltaA21 normDeltaA22))
+        (Matrix.fromBlocks A11 A12 A21 A22)
+        (Matrix.fromBlocks DeltaA11 DeltaA12 DeltaA21 ((F - DeltaC) + DeltaShat))
+        (Matrix.fromBlocks Lhat11 0 Lhat21 Lhat22)
+        (Matrix.fromBlocks Uhat11 Uhat12 0 Uhat22)
+
+/-- In the rounded Schur update, the excess over the zeroth-order source
+    majorant `‖A‖ + ‖L̂‖‖Û‖` is a nonnegative multiple of `u`.
+
+    This is the norm estimate that Higham invokes after (13.10).  Keeping its
+    coefficient existential makes the later multiplication by `u δ` visibly
+    second order rather than silently discarding it. -/
+theorem higham13_theorem13_5_schur_norm_linear_majorant
+    (u c₁ normA normL normU normChat normF normDeltaC normShat : ℝ)
+    (hu : 0 ≤ u) (hc₁ : 0 ≤ c₁)
+    (hA : 0 ≤ normA) (hL : 0 ≤ normL) (hU : 0 ≤ normU)
+    (hChat_nonneg : 0 ≤ normChat)
+    (hDeltaC : FirstOrderLe u (c₁ * u * normL * normU) normDeltaC)
+    (hF : normF ≤ u * (normA + normChat))
+    (hChat : normChat ≤ normL * normU + normDeltaC)
+    (hShat : normShat ≤ normA + normChat + normF) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      normShat ≤ normA + normL * normU + C * u := by
+  rcases hDeltaC with ⟨K, hK, hDeltaC⟩
+  let C := c₁ * normL * normU + K * u + normA + normChat
+  have hC : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  refine ⟨C, hC, ?_⟩
+  calc
+    normShat ≤ normA + normChat + normF := hShat
+    _ ≤ normA + (normL * normU + normDeltaC) +
+        u * (normA + normChat) := by linarith
+    _ ≤ normA + (normL * normU +
+        (c₁ * u * normL * normU + K * u ^ 2)) +
+        u * (normA + normChat) := by linarith
+    _ = normA + normL * normU + C * u := by
+      dsimp [C]
+      ring
+
+/-- The recursive (13.12b) perturbation bound expressed with the full-matrix
+    norm majorants.  The `C*u` excess in the Schur norm becomes part of the
+    explicit `O(u^2)` witness after multiplication by `u*δ`. -/
+theorem higham13_theorem13_5_recursive_error_global_majorant
+    (u δ θ normA normL normU normShat normLhat22 normUhat22
+      normDeltaShat : ℝ)
+    (hu : 0 ≤ u) (hδ : 0 ≤ δ) (hθ : 0 ≤ θ)
+    (hL : 0 ≤ normL) (hUhat22 : 0 ≤ normUhat22)
+    (hind : FirstOrderLe u
+      (u * (δ * normShat + θ * normLhat22 * normUhat22))
+      normDeltaShat)
+    (hSchur : ∃ C : ℝ, 0 ≤ C ∧
+      normShat ≤ normA + normL * normU + C * u)
+    (hLhat22_le : normLhat22 ≤ normL)
+    (hUhat22_le : normUhat22 ≤ normU) :
+    FirstOrderLe u
+      (u * (δ * normA + δ * (normL * normU) +
+        θ * (normL * normU))) normDeltaShat := by
+  rcases hind with ⟨K, hK, hind⟩
+  rcases hSchur with ⟨C, hC, hSchur⟩
+  have hTailProduct : normLhat22 * normUhat22 ≤ normL * normU :=
+    mul_le_mul hLhat22_le hUhat22_le hUhat22 hL
+  have hThetaTail : θ * normLhat22 * normUhat22 ≤ θ * (normL * normU) := by
+    calc
+      θ * normLhat22 * normUhat22 = θ * (normLhat22 * normUhat22) := by ring
+      _ ≤ θ * (normL * normU) := mul_le_mul_of_nonneg_left hTailProduct hθ
+  refine ⟨K + δ * C, add_nonneg hK (mul_nonneg hδ hC), ?_⟩
+  calc
+    normDeltaShat ≤
+        u * (δ * normShat + θ * normLhat22 * normUhat22) + K * u ^ 2 := hind
+    _ ≤ u * (δ * (normA + normL * normU + C * u) +
+        θ * (normL * normU)) + K * u ^ 2 := by
+      exact add_le_add
+        (mul_le_mul_of_nonneg_left
+          (add_le_add
+            (mul_le_mul_of_nonneg_left hSchur hδ)
+            hThetaTail) hu)
+        le_rfl
+    _ = u * (δ * normA + δ * (normL * normU) +
+        θ * (normL * normU)) + (K + δ * C) * u ^ 2 := by ring
+
+/-- Complete matrix/computed-factor induction for Higham's Theorem 13.5.
+
+    Unlike the preceding one-step lemmas, this theorem consumes a recursive
+    computation certificate and proves the final specification for the actual
+    assembled `A`, `ΔA`, `L̂`, and `Û`. -/
+theorem PartitionedLUComputationFirstOrder.to_spec
+    {ι : Type} [Fintype ι] {m : ℕ}
+    {u c₁ c₂ c₃ normA normL normU normDeltaA : ℝ}
+    {A DeltaA Lhat Uhat : Matrix ι ι ℝ}
+    (hcomp : PartitionedLUComputationFirstOrder u c₁ c₂ c₃ m
+      normA normL normU normDeltaA A DeltaA Lhat Uhat)
+    (hu : 0 ≤ u) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (hc₃ : 0 ≤ c₃) :
+    PartitionedLUFirstOrderSpec u (blockErrorDelta m)
+      (blockErrorTheta c₁ c₂ c₃ m) normA normL normU normDeltaA
+      A DeltaA Lhat Uhat := by
+  induction hcomp with
+  | base normA normL normU normDeltaA A DeltaA Lhat Uhat hA hL hU hlocal =>
+      refine ⟨hlocal.equation, ?_⟩
+      simp only [blockErrorDelta, blockErrorTheta]
+      have hb : FirstOrderLe u (c₃ * u * normL * normU) normDeltaA := by
+        simpa [LocalLUFirstOrderBound] using hlocal.norm_bound
+      convert hb using 1
+      ring
+  | step m normA normL normU normChat normF normDeltaA11 normDeltaA12
+      normDeltaA21 normDeltaC normDeltaS normDeltaShat normDeltaA22
+      normShat normLhat22 normUhat22 Lhat11 Uhat11 A11 DeltaA11
+      Uhat12 A12 DeltaA12 Lhat21 A21 DeltaA21 Lhat22 Uhat22 A22
+      Chat DeltaC F Shat DeltaShat hA hL hU hChat_nonneg hShat
+      hLhat22 hUhat22 h11 h12 h21 hmul hsub htail hDeltaS hChat
+      hShatTriangle hDeltaA22 hLhat22_le hUhat22_le ih =>
+      have hSchurMajorant : ∃ C : ℝ, 0 ≤ C ∧
+          normShat ≤ normA + normL * normU + C * u :=
+        higham13_theorem13_5_schur_norm_linear_majorant
+          u c₁ normA normL normU normChat normF normDeltaC normShat
+          hu hc₁ hA hL hU hChat_nonneg hmul.norm_bound hsub.norm_bound
+          hChat hShatTriangle
+      have hDeltaShatGlobal : FirstOrderLe u
+          (u * (blockErrorDelta (m + 1) * normA +
+            blockErrorDelta (m + 1) * (normL * normU) +
+            blockErrorTheta c₁ c₂ c₃ (m + 1) * (normL * normU)))
+          normDeltaShat :=
+        higham13_theorem13_5_recursive_error_global_majorant
+          u (blockErrorDelta (m + 1))
+          (blockErrorTheta c₁ c₂ c₃ (m + 1))
+          normA normL normU normShat normLhat22 normUhat22 normDeltaShat
+          hu (blockErrorDelta_nonneg (m + 1))
+          (blockErrorTheta_nonneg_of_c3_nonneg c₁ c₂ c₃ hc₃ (m + 1))
+          hL hUhat22 ih.norm_bound hSchurMajorant hLhat22_le hUhat22_le
+      exact dhs_block_lu_factorization_twoBudget_firstOrder
+        m u c₁ c₂ c₃ normA normL normU normChat normF normDeltaA11
+        normDeltaA12 normDeltaA21 normDeltaC normDeltaS normDeltaShat
+        normDeltaA22 normShat normLhat22 normUhat22 Lhat11 Uhat11 A11
+        DeltaA11 Uhat12 A12 DeltaA12 Lhat21 A21 DeltaA21 Lhat22 Uhat22
+        A22 Chat DeltaC F Shat DeltaShat hu hc₁ hc₂ hc₃ hA hL hU h11
+        h12 h21 hmul hsub ih hDeltaS hChat hDeltaA22 hDeltaShatGlobal
+
+/-- **Theorem 13.5 / equation (13.7)** for an actual recursively computed
+    partitioned LU execution.  The conclusion exposes both the assembled
+    matrix residual and the advertised first-order backward-error bound. -/
+theorem higham13_theorem13_5_eq13_7_from_computation
+    {ι : Type} [Fintype ι] {m : ℕ}
+    {u c₁ c₂ c₃ normA normL normU normDeltaA : ℝ}
+    {A DeltaA Lhat Uhat : Matrix ι ι ℝ}
+    (hcomp : PartitionedLUComputationFirstOrder u c₁ c₂ c₃ m
+      normA normL normU normDeltaA A DeltaA Lhat Uhat)
+    (hu : 0 ≤ u) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (hc₃ : 0 ≤ c₃) :
+    (Lhat * Uhat = A + DeltaA) ∧
+      FirstOrderLe u
+        (u * (blockErrorDelta m * normA +
+          blockErrorTheta c₁ c₂ c₃ m * normL * normU)) normDeltaA := by
+  have hspec := hcomp.to_spec hu hc₁ hc₂ hc₃
+  exact ⟨hspec.equation, hspec.norm_bound⟩
 
 -- ============================================================
 -- §13.3  Theorem 13.6 scalar aggregation
