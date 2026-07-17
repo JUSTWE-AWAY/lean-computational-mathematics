@@ -3487,6 +3487,136 @@ theorem higham11_4_bunchKaufmanPathLastPivotIndex_succ_val_eq_branch_end
     higham11_4_bunchKaufmanBranchLastLocalIndex]
   omega
 
+/-- In a nonempty active Bunch-Kaufman pivot path, a head branch-local slot
+embeds at the same numeric index in the full path. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_zero_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i).val = i.val := by
+  simp [higham11_4_bunchKaufmanPathLocalPivotIndex,
+    higham11_4_bunchKaufmanPathPrefixSpan_zero]
+
+/-- The leading pivot of the head branch is the first consumed path index. -/
+theorem higham11_4_bunchKaufmanPathLeadingPivotIndex_zero_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    (higham11_4_bunchKaufmanPathLeadingPivotIndex (k + 1) step 0).val = 0 := by
+  simpa [higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_zero_val k step
+      (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step 0))
+
+/-- The final pivot of the head branch is one less than the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_zero_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    (higham11_4_bunchKaufmanPathLastPivotIndex (k + 1) step 0).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) - 1 := by
+  simpa [higham11_4_bunchKaufmanPathLastPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_zero_val k step
+      (higham11_4_bunchKaufmanBranchLastLocalIndex (step 0))
+
+/-- Tail branch-local embedding agrees with the original path embedding after
+adding the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ))) :
+    let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch := fun u => step u.succ
+    (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k tailStep t i).val := by
+  dsimp
+  simp [higham11_4_bunchKaufmanPathPrefixSpan_succ]
+  omega
+
+/-- Tail leading-pivot embedding agrees with the original path embedding after
+adding the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLeadingPivotIndex_succ_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch := fun u => step u.succ
+    (higham11_4_bunchKaufmanPathLeadingPivotIndex (k + 1) step t.succ).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        (higham11_4_bunchKaufmanPathLeadingPivotIndex k tailStep t).val := by
+  simpa [higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val k step t
+      (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t.succ))
+
+/-- Tail final-pivot embedding agrees with the original path embedding after
+adding the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_succ_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch := fun u => step u.succ
+    (higham11_4_bunchKaufmanPathLastPivotIndex (k + 1) step t.succ).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        (higham11_4_bunchKaufmanPathLastPivotIndex k tailStep t).val := by
+  simpa [higham11_4_bunchKaufmanPathLastPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val k step t
+      (higham11_4_bunchKaufmanBranchLastLocalIndex (step t.succ))
+
+/-- Embed an index of the trailing active Bunch-Kaufman path into the original
+nonempty path by shifting past the head branch. -/
+def higham11_4_bunchKaufmanPathTailIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (a : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))) :
+    Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) :=
+  ⟨higham11_4_bunchKaufmanBranchSupportOffset (step 0) + a.val, by
+    rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+    exact Nat.add_lt_add_left a.isLt _⟩
+
+@[simp] theorem higham11_4_bunchKaufmanPathTailIndex_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (a : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))) :
+    (higham11_4_bunchKaufmanPathTailIndex k step a).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) + a.val :=
+  rfl
+
+/-- Tail-index embedding is injective. -/
+theorem higham11_4_bunchKaufmanPathTailIndex_injective
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    Function.Injective (higham11_4_bunchKaufmanPathTailIndex k step) := by
+  intro a b hab
+  apply Fin.ext
+  have hval := congrArg Fin.val hab
+  dsimp [higham11_4_bunchKaufmanPathTailIndex] at hval
+  omega
+
+/-- Tail-index embedding agrees with branch-local embedding for every trailing
+branch. -/
+theorem higham11_4_bunchKaufmanPathTailIndex_localPivotIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ))) :
+    higham11_4_bunchKaufmanPathTailIndex k step
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k (fun u : Fin k => step u.succ) t i) =
+      higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i := by
+  apply Fin.ext
+  simpa [higham11_4_bunchKaufmanPathTailIndex] using
+    (higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val k step t i).symm
+
+/-- Tail-index embedding agrees with leading-pivot embedding for every trailing
+branch. -/
+theorem higham11_4_bunchKaufmanPathTailIndex_leadingPivotIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    higham11_4_bunchKaufmanPathTailIndex k step
+        (higham11_4_bunchKaufmanPathLeadingPivotIndex k (fun u : Fin k => step u.succ) t) =
+      higham11_4_bunchKaufmanPathLeadingPivotIndex (k + 1) step t.succ := by
+  apply Fin.ext
+  simpa [higham11_4_bunchKaufmanPathTailIndex] using
+    (higham11_4_bunchKaufmanPathLeadingPivotIndex_succ_val k step t).symm
+
+/-- Tail-index embedding agrees with final-pivot embedding for every trailing
+branch. -/
+theorem higham11_4_bunchKaufmanPathTailIndex_lastPivotIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    higham11_4_bunchKaufmanPathTailIndex k step
+        (higham11_4_bunchKaufmanPathLastPivotIndex k (fun u : Fin k => step u.succ) t) =
+      higham11_4_bunchKaufmanPathLastPivotIndex (k + 1) step t.succ := by
+  apply Fin.ext
+  simpa [higham11_4_bunchKaufmanPathTailIndex] using
+    (higham11_4_bunchKaufmanPathLastPivotIndex_succ_val k step t).symm
+
 /-- Every local pivot slot in an earlier active branch is strictly before every
 local pivot slot in a later active branch. -/
 theorem higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
@@ -3618,6 +3748,221 @@ def higham11_4_BunchKaufmanPathOffBranchDEntriesZero
           D (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
               (higham11_4_bunchKaufmanPathLocalPivotIndex k step u j) = 0
 
+/-- Same-branch pairs in the trailing active path remain same-branch pairs
+after embedding into the original nonempty path. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_of_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)))
+    (hsame : higham11_4_BunchKaufmanPathSameBranchPivotPair k
+      (fun u : Fin k => step u.succ) a b) :
+    higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+      (higham11_4_bunchKaufmanPathTailIndex k step a)
+      (higham11_4_bunchKaufmanPathTailIndex k step b) := by
+  rcases hsame with ⟨t, ⟨i, hi⟩, ⟨j, hj⟩⟩
+  refine ⟨t.succ, ⟨i, ?_⟩, ⟨j, ?_⟩⟩
+  · rw [← hi]
+    exact (higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t i).symm
+  · rw [← hj]
+    exact (higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t j).symm
+
+/-- A same-branch pair between two embedded tail indices descends to a
+same-branch pair in the trailing active path. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_tail_of_tailIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (a b : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)))
+    (hsame : higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+      (higham11_4_bunchKaufmanPathTailIndex k step a)
+      (higham11_4_bunchKaufmanPathTailIndex k step b)) :
+    higham11_4_BunchKaufmanPathSameBranchPivotPair k
+      (fun u : Fin k => step u.succ) a b := by
+  rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+      k (fun u : Fin k => step u.succ) a with
+    ⟨t, i, hi⟩
+  rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+      k (fun u : Fin k => step u.succ) b with
+    ⟨u, j, hj⟩
+  have ha_eq :
+      higham11_4_bunchKaufmanPathTailIndex k step a =
+        higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i := by
+    rw [← hi]
+    exact higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t i
+  have hb_eq :
+      higham11_4_bunchKaufmanPathTailIndex k step b =
+        higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step u.succ j := by
+    rw [← hj]
+    exact higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step u j
+  have hsame_local :
+      higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+        (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step u.succ j) := by
+    simpa [ha_eq, hb_eq] using hsame
+  rcases hsame_local with ⟨w, ⟨iw, hw_t⟩, ⟨jw, hw_u⟩⟩
+  have hwt : w = t.succ :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+      (k + 1) step iw i hw_t
+  have hwu : w = u.succ :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+      (k + 1) step jw j hw_u
+  have htu : t = u := by
+    apply Fin.ext
+    have hsucc : t.succ = u.succ := by
+      simpa [hwt] using hwu
+    have hval := congrArg Fin.val hsucc
+    simpa using hval
+  subst u
+  rw [← hi, ← hj]
+  exact ⟨t, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
+
+/-- A head branch local pivot and a trailing branch local pivot are never in
+the same active Bunch-Kaufman pivot block. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_not_head_tail_local
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)))
+    (t : Fin k)
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ))) :
+    ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ j) := by
+  intro hsame
+  rcases hsame with ⟨u, ⟨iu, hu_head⟩, ⟨ju, hu_tail⟩⟩
+  have hu0 : u = 0 :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+      (k + 1) step iu i hu_head
+  have husucc : u = t.succ :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+      (k + 1) step ju j hu_tail
+  have hu0_val : u.val = 0 := by
+    simpa using congrArg Fin.val hu0
+  have husucc_val : u.val = t.val + 1 := by
+    simpa using congrArg Fin.val husucc
+  omega
+
+/-- A trailing branch local pivot and a head branch local pivot are never in
+the same active Bunch-Kaufman pivot block. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_not_tail_head_local
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j) := by
+  intro hsame
+  rcases hsame with ⟨u, ⟨iu, hu_tail⟩, ⟨ju, hu_head⟩⟩
+  have husucc : u = t.succ :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+      (k + 1) step iu i hu_tail
+  have hu0 : u = 0 :=
+    higham11_4_bunchKaufmanPathLocalPivotIndex_branch_eq_of_eq
+      (k + 1) step ju j hu_head
+  have hu0_val : u.val = 0 := by
+    simpa using congrArg Fin.val hu0
+  have husucc_val : u.val = t.val + 1 := by
+    simpa using congrArg Fin.val husucc
+  omega
+
+/-- A head branch local pivot and an arbitrary embedded tail index are never in
+the same active Bunch-Kaufman pivot block. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_not_head_tailIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)))
+    (a : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))) :
+    ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+      (higham11_4_bunchKaufmanPathTailIndex k step a) := by
+  intro hsame
+  rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+      k (fun u : Fin k => step u.succ) a with
+    ⟨t, j, hj⟩
+  have htail_eq :
+      higham11_4_bunchKaufmanPathTailIndex k step a =
+        higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ j := by
+    rw [← hj]
+    exact higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t j
+  exact
+    higham11_4_BunchKaufmanPathSameBranchPivotPair_not_head_tail_local
+      k step i t j (by simpa [htail_eq] using hsame)
+
+/-- An arbitrary embedded tail index and a head branch local pivot are never in
+the same active Bunch-Kaufman pivot block. -/
+theorem higham11_4_BunchKaufmanPathSameBranchPivotPair_not_tailIndex_head
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (a : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)))
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    ¬ higham11_4_BunchKaufmanPathSameBranchPivotPair (k + 1) step
+      (higham11_4_bunchKaufmanPathTailIndex k step a)
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) := by
+  intro hsame
+  rcases higham11_4_bunchKaufmanPathLocalPivotIndex_exists_of_global_index
+      k (fun u : Fin k => step u.succ) a with
+    ⟨t, j, hj⟩
+  have htail_eq :
+      higham11_4_bunchKaufmanPathTailIndex k step a =
+        higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ j := by
+    rw [← hj]
+    exact higham11_4_bunchKaufmanPathTailIndex_localPivotIndex k step t j
+  exact
+    higham11_4_BunchKaufmanPathSameBranchPivotPair_not_tail_head_local
+      k step t j i (by simpa [htail_eq] using hsame)
+
+/-- Restrict a full-path matrix to the trailing active Bunch-Kaufman subpath. -/
+def higham11_4_bunchKaufmanPathTailMatrix
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ) :
+    Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)) → ℝ :=
+  fun a b => D
+    (higham11_4_bunchKaufmanPathTailIndex k step a)
+    (higham11_4_bunchKaufmanPathTailIndex k step b)
+
+/-- A block-diagonal full-path `D̂` restricts to a block-diagonal trailing-path
+matrix. -/
+theorem higham11_4_BunchKaufmanPathBlockDiagonalD_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD (k + 1) step D) :
+    higham11_4_BunchKaufmanPathBlockDiagonalD k (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D) := by
+  intro a b hnot
+  exact hblock
+    (higham11_4_bunchKaufmanPathTailIndex k step a)
+    (higham11_4_bunchKaufmanPathTailIndex k step b)
+    (fun hsame =>
+      hnot (higham11_4_BunchKaufmanPathSameBranchPivotPair_tail_of_tailIndex
+        k step a b hsame))
+
+/-- A block-diagonal full-path `D̂` has zero entries from the head pivot block
+to the embedded trailing path. -/
+theorem higham11_4_BunchKaufmanPathBlockDiagonalD_head_tail_zero
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD (k + 1) step D)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0)))
+    (a : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))) :
+    D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+      (higham11_4_bunchKaufmanPathTailIndex k step a) = 0 :=
+  hblock _ _
+    (higham11_4_BunchKaufmanPathSameBranchPivotPair_not_head_tailIndex
+      k step i a)
+
+/-- A block-diagonal full-path `D̂` has zero entries from the embedded trailing
+path to the head pivot block. -/
+theorem higham11_4_BunchKaufmanPathBlockDiagonalD_tail_head_zero
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hblock : higham11_4_BunchKaufmanPathBlockDiagonalD (k + 1) step D)
+    (a : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)))
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    D (higham11_4_bunchKaufmanPathTailIndex k step a)
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i) = 0 :=
+  hblock _ _
+    (higham11_4_BunchKaufmanPathSameBranchPivotPair_not_tailIndex_head
+      k step a i)
+
 /-- Local `D̂` entry caps on each accepted Bunch-Kaufman pivot block. -/
 def higham11_4_BunchKaufmanPathLocalDEntryBound
     (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
@@ -3641,6 +3986,103 @@ theorem higham11_4_BunchKaufmanPathLocalDEntryBound_mono
   intro t i j
   exact (hD t i j).trans hle
 
+/-- The tail-restricted matrix evaluated on two tail branch-local pivot indices
+agrees with the original matrix evaluated on the corresponding full-path
+indices. -/
+theorem higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (t u : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ)))
+    (j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step u.succ))) :
+    higham11_4_bunchKaufmanPathTailMatrix k step D
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k
+          (fun v : Fin k => step v.succ) t i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k
+          (fun v : Fin k => step v.succ) u j) =
+      D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step u.succ j) := by
+  simp [higham11_4_bunchKaufmanPathTailMatrix,
+    higham11_4_bunchKaufmanPathTailIndex_localPivotIndex]
+
+/-- Concrete off-branch `D̂` zero data restricts from a nonempty active path to
+its trailing active path. -/
+theorem higham11_4_BunchKaufmanPathOffBranchDEntriesZero_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hzero :
+      higham11_4_BunchKaufmanPathOffBranchDEntriesZero (k + 1) step D) :
+    higham11_4_BunchKaufmanPathOffBranchDEntriesZero k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D) := by
+  intro t u htu i j
+  have hsucc_ne : t.succ ≠ u.succ := by
+    intro hsucc
+    apply htu
+    apply Fin.ext
+    have hval := congrArg Fin.val hsucc
+    simpa using hval
+  simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
+    hzero t.succ u.succ hsucc_ne i j
+
+/-- A full-path local `D̂` cap restricts to the trailing active path. -/
+theorem higham11_4_BunchKaufmanPathLocalDEntryBound_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (Dmax : ℝ)
+    (hD :
+      higham11_4_BunchKaufmanPathLocalDEntryBound (k + 1) step D Dmax) :
+    higham11_4_BunchKaufmanPathLocalDEntryBound k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D) Dmax := by
+  intro t i j
+  simpa [higham11_4_bunchKaufmanPathTailMatrix_localPivotIndex] using
+    hD t.succ i j
+
+/-- A full-path local `D̂` cap gives the head pivot block's local `D̂` cap. -/
+theorem higham11_4_BunchKaufmanPathLocalDEntryBound_head
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (D : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (Dmax : ℝ)
+    (hD :
+      higham11_4_BunchKaufmanPathLocalDEntryBound (k + 1) step D Dmax)
+    (i j : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    |D (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i)
+        (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 j)| ≤ Dmax :=
+  hD 0 i j
+
+/-- The absolute row sum over embedded tail columns is bounded by the absolute
+row sum over the full nonempty active path. -/
+theorem higham11_4_bunchKaufmanPath_tail_column_abs_sum_le_full
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (row : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)) :
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L row (higham11_4_bunchKaufmanPathTailIndex k step q)|) ≤
+      ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step), |L row q| := by
+  let f : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) :=
+    higham11_4_bunchKaufmanPathTailIndex k step
+  have hinj : Function.Injective f :=
+    higham11_4_bunchKaufmanPathTailIndex_injective k step
+  have hsum_image :
+      (∑ x ∈ (Finset.univ.image f), |L row x|) =
+        ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+          |L row (f q)| := by
+    rw [Finset.sum_image]
+    intro a _ b _ hab
+    exact hinj hab
+  rw [← hsum_image]
+  exact
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (by intro x hx; simp)
+      (by intro x _ _; exact abs_nonneg (L row x))
+
 /-- Branch-local row-sum caps for the global `L̂` matrix along an active
 Bunch-Kaufman path.  The row itself is indexed by a branch-local pivot slot,
 while the sum ranges over the full consumed path. -/
@@ -3654,6 +4096,42 @@ def higham11_4_BunchKaufmanPathLocalLRowSumBound
       (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
         |L (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i) q|) ≤
           Lrow (higham11_4_bunchKaufmanPathLocalPivotIndex k step t i)
+
+/-- A full-path source-six local `L̂` row-sum cap restricts to the trailing
+active path.  The tail row sum only ranges over embedded tail columns, so it is
+bounded by the corresponding full-path row sum. -/
+theorem higham11_4_BunchKaufmanPathLocalLRowSumBound_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (hL :
+      higham11_4_BunchKaufmanPathLocalLRowSumBound (k + 1) step L (fun _ => 6)) :
+    higham11_4_BunchKaufmanPathLocalLRowSumBound k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step L) (fun _ => 6) := by
+  intro t i
+  have htail_le :
+      (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+          (higham11_4_bunchKaufmanPathTailIndex k step q)|) ≤
+      ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q| :=
+    higham11_4_bunchKaufmanPath_tail_column_abs_sum_le_full k step L
+      (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+  have hfull := hL t.succ i
+  calc
+    (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+      |higham11_4_bunchKaufmanPathTailMatrix k step L
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k (fun u : Fin k => step u.succ) t i) q|)
+        = (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ)),
+            |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i)
+              (higham11_4_bunchKaufmanPathTailIndex k step q)|) := by
+            simp [higham11_4_bunchKaufmanPathTailMatrix,
+              higham11_4_bunchKaufmanPathTailIndex_localPivotIndex]
+    _ ≤ ∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |L (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i) q| :=
+      htail_le
+    _ ≤ 6 := hfull
 
 /-- A uniform branch-local `|L̂|` row cap can be recorded as the row-dependent
 path-local row-sum predicate used by the Theorem 11.4 path aggregation route. -/
@@ -4223,6 +4701,29 @@ theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_mono_Dscale
   exact
     higham11_4_BunchKaufmanPathLocalDEntryBound_mono
       k step D_hat (ρlo * Amax) (ρhi * Amax) hscale hpkg.2.1
+
+/-- The source-six/growth path package restricts from a nonempty active
+Bunch-Kaufman path to its trailing active subpath. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D_hat) ρ_n Amax := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact
+      higham11_4_BunchKaufmanPathBlockDiagonalD_tail k step D_hat hpkg.1
+  · exact
+      higham11_4_BunchKaufmanPathLocalDEntryBound_tail
+        k step D_hat (ρ_n * Amax) hpkg.2.1
+  · exact
+      higham11_4_BunchKaufmanPathLocalLRowSumBound_tail k step L_hat hpkg.2.2
 
 /-- Package constructor from the named path-local source-six `L̂` row-sum
 predicate.  This is the predicate-level counterpart of the raw local-bound
@@ -9003,6 +9504,150 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD
     (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
       k step hk L_hat D_hat ρ_n Amax hρ hAmax hpkg)
 
+/-- A source-six/growth path package bounds each product entry by the local
+`36ρₙAmax` share.  This is the entry-level form used for the first-stage side
+of the Bunch-Kaufman recursive split. -/
+theorem higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin k → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan k step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan k step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        k step L_hat D_hat ρ_n Amax)
+    (i j : Fin (higham11_4_bunchKaufmanPathPivotSpan k step)) :
+    higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j ≤
+      36 * ρ_n * Amax := by
+  have hDmax : 0 ≤ ρ_n * Amax := mul_nonneg hρ hAmax
+  have hD :
+      ∀ k₁ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        |D_hat k₁ k₂| ≤ ρ_n * Amax :=
+    higham11_4_bunchKaufmanPath_D_entry_bound_of_local_caps
+      k step D_hat (ρ_n * Amax) hDmax hpkg.1 hpkg.2.1
+  have hrows :
+      ∀ r : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+        (∑ q : Fin (higham11_4_bunchKaufmanPathPivotSpan k step),
+          |L_hat r q|) ≤ 6 :=
+    higham11_4_bunchKaufmanPath_L_row_sum_bound_of_uniform_local_caps
+      k step L_hat 6 hpkg.2.2
+  calc
+    higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan k step) L_hat D_hat i j
+        ≤ (6 : ℝ) * (ρ_n * Amax) * 6 :=
+      higham11_4_bunchKaufmanProductEntry_le_uniform_row_sum_bound
+        (higham11_4_bunchKaufmanPathPivotSpan k step)
+        L_hat D_hat i j (ρ_n * Amax) 6 hDmax hD hrows
+    _ = 36 * ρ_n * Amax := by ring
+
+/-- Entries touching the head pivot block of a nonempty path satisfy the local
+`36ρₙAmax` first-stage product share.  The head-touching hypothesis is retained
+so callers can use this directly in a first-stage/trailing split. -/
+theorem higham11_4_bunchKaufmanProductEntry_le_head_share_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax)
+    (i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (_hhead :
+      i.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0) ∨
+      j.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0)) :
+    higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+      36 * ρ_n * Amax :=
+  higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
+    (k + 1) step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j
+
+/-- A packaged nonempty path supplies the first-stage/trailing split hypotheses
+with the local head share `36ρₙAmax` and any nonnegative recursive budget. -/
+theorem higham11_4_first_stage_recursive_product_split_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax recB : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      i.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0) ∨
+        j.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0) →
+      higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+        36 * ρ_n * Amax) ∧
+    (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) ≤ i.val →
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) ≤ j.val →
+      higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+        36 * ρ_n * Amax + recB) := by
+  refine ⟨?_, ?_⟩
+  · intro i j hhead
+    exact
+      higham11_4_bunchKaufmanProductEntry_le_head_share_of_path_source_six_growth_LD_package
+        k step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j hhead
+  · intro i j _hi _hj
+    exact
+      (higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
+        (k + 1) step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j).trans
+        (le_add_of_nonneg_right hrecB)
+
+/-- A full nonempty source-six/growth path package gives the max-entry product
+bound for the trailing active subpath after restricting `L̂` and `D̂`. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k (fun u : Fin k => step u.succ) hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))
+          (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+          (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k
+        (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
+    k (fun u : Fin k => step u.succ) hk
+    (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+    (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+    ρ_n Amax hρ hAmax
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_tail
+      k step L_hat D_hat ρ_n Amax hpkg)
+
+/-- A full nonempty source-six/growth path package gives the scalar product
+certificate for the trailing active subpath after restricting `L̂` and `D̂`. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k
+          (fun u : Fin k => step u.succ) hk)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat))
+      ρ_n Amax :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package
+    k (fun u : Fin k => step u.succ) hk
+    (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+    (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+    ρ_n Amax hρ hAmax
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_tail
+      k step L_hat D_hat ρ_n Amax hpkg)
+
 /-- Source-norm specialization of the packaged path product bound.  The
 growth-scaled local `D̂` cap is measured against the actual max-entry norm of
 the source matrix. -/
@@ -10686,6 +11331,49 @@ def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_
         k step D_hat hzero)
       hcaps
 
+/-- **Theorem 11.3 case-labelled factorization bridge**.  Named off-branch
+zeros plus case-labelled active-branch local caps feed the product-scale
+factorization interface by constructing the branchwise source-six/growth cap
+package. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
+/-- **Theorem 11.3 case-labelled factorization bridge with norm bounds**.
+Named off-branch zeros plus case-labelled active-branch local caps feed the
+factorization interface with infinity-norm perturbation bounds. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_active_branch_case_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_offbranch_D_entries_zero_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε ρ_n hε hρ hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
+/-- **Theorem 11.3 case-labelled source-scale factorization bridge with norm
+bounds**.  Named off-branch zeros plus case-labelled active-branch local caps
+feed the `ε≤p*u` source-scale factorization interface. -/
+def higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_D_entries_zero_active_branch_case_caps_with_norm_bounds_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_offbranch_D_entries_zero_source_six_growth_caps_with_norm_bounds_maxEntryNorm_A
+      k step hk A L_hat D_hat σ ε p u ρ_n hε hscale hpu hρ hbe hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
 /-- **Theorem 11.3 path source-norm off-branch factorization bridge from
 scalar/`2 × 2` local caps**.  Concrete off-branch zeros supply the `D̂` shape
 before the scalar and accepted-`2 × 2` local cap hypotheses feed the
@@ -10873,6 +11561,478 @@ theorem higham11_4_product_entries_of_first_stage_recursive_bounds
     · have hi_ge : s ≤ i.val := by omega
       have hj_ge : s ≤ j.val := by omega
       exact (htrail i j hi_ge hj_ge).trans htrail_final
+
+/-- A packaged nonempty path plus a recursive trailing budget feeds the existing
+first-stage/trailing aggregation and yields the full `36nρₙAmax` product-entry
+estimate. -/
+theorem higham11_4_product_entries_of_path_source_six_growth_LD_package_first_stage_recursive
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax recB : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) * ρ_n * Amax := by
+  let s := higham11_4_bunchKaufmanBranchSupportOffset (step 0)
+  let n := higham11_4_bunchKaufmanPathPivotSpan (k + 1) step
+  have hs_pos : 0 < s := by
+    dsimp [s]
+    exact higham11_4_bunchKaufmanBranchSupportOffset_pos (step 0)
+  have hs_le : s ≤ n := by
+    dsimp [s, n]
+    rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+    exact Nat.le_add_right _ _
+  have hsub :
+      n - s = higham11_4_bunchKaufmanPathPivotSpan k
+        (fun u : Fin k => step u.succ) := by
+    dsimp [n, s]
+    rw [higham11_4_bunchKaufmanPathPivotSpan_cons]
+    omega
+  have hrec_budget' :
+      recB ≤ 36 * ((n - s : ℕ) : ℝ) * ρ_n * Amax := by
+    have hsub_cast :
+        ((n - s : ℕ) : ℝ) =
+          (higham11_4_bunchKaufmanPathPivotSpan k
+            (fun u : Fin k => step u.succ) : ℝ) := by
+      exact_mod_cast hsub
+    simpa [hsub_cast] using hrec_budget
+  rcases
+      higham11_4_first_stage_recursive_product_split_of_path_source_six_growth_LD_package
+        k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hpkg with
+    ⟨hfirst, htrail⟩
+  exact
+    higham11_4_product_entries_of_first_stage_recursive_bounds
+      n s hs_pos hs_le L_hat D_hat ρ_n Amax (36 * ρ_n * Amax) recB
+      hρ hAmax le_rfl hrec_budget' hfirst htrail
+
+/-- Max-entry norm product bound from a packaged nonempty path and recursive
+trailing budget. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_first_stage_recursive
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax recB : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) * ρ_n * Amax :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_product_entries
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    L_hat D_hat
+    (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) * ρ_n * Amax)
+    (higham11_4_product_entries_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+
+/-- Scalar max-entry product certificate from a packaged nonempty path and
+recursive trailing budget. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_first_stage_recursive
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax recB : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        L_hat D_hat)
+      ρ_n Amax :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_product_entries
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    L_hat D_hat ρ_n Amax
+    (higham11_4_product_entries_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+
+/-- **Theorem 11.3 recursive path source-six/growth-`D̂` product bridge**.
+The recursive path product certificate supplies the product-scale
+factorization perturbation witnesses from a `BlockLDLTBackwardError`
+certificate. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (ε ρ_n Amax recB : ℝ) (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n)
+    (hAmax : 0 ≤ Amax) (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        A L_hat D_hat σ ε)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA1 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA2 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    A L_hat D_hat σ ε ρ_n Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+
+/-- **Theorem 11.3 recursive path source-six/growth-`D̂` product bridge with
+norm bounds**.  The same recursive path product certificate controls the
+infinity norms of both factorization perturbation witnesses. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (ε ρ_n Amax recB : ℝ) (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n)
+    (hAmax : 0 ≤ Amax) (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        A L_hat D_hat σ ε)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA1 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA2 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          (ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          (ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_higham_product_bound_with_norm_bounds
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    A L_hat D_hat σ ε ρ_n Amax hε hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+
+/-- **Theorem 11.3 recursive path source-six/growth-`D̂` source-scale bridge
+with norm bounds**.  With `ε≤p*u`, the recursive path product certificate
+supplies the source-scale factorization perturbation budget. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (ε p u ρ_n Amax recB : ℝ) (hε : 0 ≤ ε) (hscale : ε ≤ p * u)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun t : Fin k => step t.succ) : ℝ) * ρ_n * Amax)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        A L_hat D_hat σ ε)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA1 i j| ≤
+          (p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA2 i j| ≤
+          (p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA1 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          ((p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      infNorm ΔA2 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          ((p * u) * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n * Amax)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_higham_product_bound_with_norm_bounds
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    A L_hat D_hat σ ε p u ρ_n Amax hε hscale hpu hbe
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+
+/-- **Theorem 11.3 recursive path source-norm factorization bridge**.  This
+specializes the recursive path source-six/growth handoff to the actual source
+matrix max-entry norm. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive_maxEntryNorm_A
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (ε ρ_n recB : ℝ) (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n *
+            maxEntryNorm
+              (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+              A)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        A L_hat D_hat σ ε)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n
+          (maxEntryNorm
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            A)) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA1 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n *
+              maxEntryNorm
+                (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                  (Nat.succ_pos k))
+                A)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA2 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n *
+              maxEntryNorm
+                (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                  (Nat.succ_pos k))
+                A)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive
+    k step A L_hat D_hat σ ε ρ_n
+      (maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+      recB hε hρ
+      (maxEntryNorm_nonneg
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+      hrecB hrec_budget hbe hpkg
+
+/-- **Theorem 11.3 recursive path source-norm factorization bridge with norm
+bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (ε ρ_n recB : ℝ) (hε : 0 ≤ ε) (hρ : 0 ≤ ρ_n)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n *
+            maxEntryNorm
+              (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+              A)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        A L_hat D_hat σ ε)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n
+          (maxEntryNorm
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            A)) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA1 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n *
+              maxEntryNorm
+                (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                  (Nat.succ_pos k))
+                A)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA2 i j| ≤
+          ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n *
+              maxEntryNorm
+                (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                  (Nat.succ_pos k))
+                A)) ∧
+      infNorm ΔA1 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          (ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n *
+              maxEntryNorm
+                (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                  (Nat.succ_pos k))
+                A)) ∧
+      infNorm ΔA2 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          (ε * (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+            ρ_n *
+              maxEntryNorm
+                (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                  (Nat.succ_pos k))
+                A)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds
+    k step A L_hat D_hat σ ε ρ_n
+      (maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+      recB hε hρ
+      (maxEntryNorm_nonneg
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+      hrecB hrec_budget hbe hpkg
+
+/-- **Theorem 11.3 recursive path source-norm source-scale bridge with norm
+bounds**. -/
+theorem higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds_maxEntryNorm_A
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (σ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step))
+    (ε p u ρ_n recB : ℝ) (hε : 0 ≤ ε) (hscale : ε ≤ p * u)
+    (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n) (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun t : Fin k => step t.succ) : ℝ) * ρ_n *
+            maxEntryNorm
+              (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+              A)
+    (hbe :
+      BlockLDLTBackwardError (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+        A L_hat D_hat σ ε)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n
+          (maxEntryNorm
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            A)) :
+    ∃ ΔA1 ΔA2 : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA1 i j| ≤
+          (p * u) *
+            (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+              ρ_n *
+                maxEntryNorm
+                  (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                    (Nat.succ_pos k))
+                  A)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA2 i j| ≤
+          (p * u) *
+            (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+              ρ_n *
+                maxEntryNorm
+                  (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                    (Nat.succ_pos k))
+                  A)) ∧
+      infNorm ΔA1 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          ((p * u) *
+            (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+              ρ_n *
+                maxEntryNorm
+                  (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                    (Nat.succ_pos k))
+                  A)) ∧
+      infNorm ΔA2 ≤
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+          ((p * u) *
+            (36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+              ρ_n *
+                maxEntryNorm
+                  (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+                    (Nat.succ_pos k))
+                  A)) ∧
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+            L_hat i k₁ * D_hat k₁ k₂ * L_hat j k₂ =
+        A (σ i) (σ j) + ΔA1 i j) :=
+  higham11_3_block_ldlt_backward_error_interface_of_BlockLDLTBackwardError_of_pu_path_source_six_growth_LD_package_first_stage_recursive_with_norm_bounds
+    k step A L_hat D_hat σ ε p u ρ_n
+      (maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+      recB hε hscale hpu hρ
+      (maxEntryNorm_nonneg
+        (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+        A)
+      hrecB hrec_budget hbe hpkg
 
 /-- First-stage plus recursive Schur-complement product-entry bounds package
 directly into the source-shaped max-entry norm target for `|L̂||D̂||L̂ᵀ|`. -/
@@ -12066,6 +13226,38 @@ theorem higham11_4_bunch_kaufman_stability_of_path_source_six_growth_LD_package_
         entry_le_maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A i j)
       hpkg
 
+/-- **Theorem 11.4 recursive path source-six/growth-`D̂` stability bridge**.
+For a nonempty active path, the packaged first-stage local contribution plus a
+recursive tail budget feeds the pointwise Bunch-Kaufman stability surface. -/
+theorem higham11_4_bunch_kaufman_stability_of_path_source_six_growth_LD_package_first_stage_recursive
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax recB : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hA_norm :
+      ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |A i j| ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    ∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      ∑ k₁ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ k₂ : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          |L_hat i k₁| * |D_hat k₁ k₂| * |L_hat j k₂| ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ) *
+        ρ_n * Amax :=
+  higham11_4_bunch_kaufman_stability_of_productMax_le
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    A L_hat D_hat ρ_n Amax hAmax hA_norm
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+
 /-- **Theorem 11.4 path source-norm local-bound stability bridge**.  Concrete
 path block-diagonal, local `D̂`, and local `L̂` row-sum obligations feed the
 pointwise Bunch-Kaufman stability surface directly. -/
@@ -12262,6 +13454,102 @@ theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_source_six_growth_
     A L_hat D_hat b x_hat p u ρ_n Amax hpu
     (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
       k step hk L_hat D_hat ρ_n Amax hρ hAmax hpkg)
+    hsolve
+
+/-- **Theorem 11.4 recursive path source-six/growth-`D̂` solve bridge**.  A
+triangular-solve perturbation budget proportional to the finite product maximum
+inherits the source `36nρₙ` budget from the packaged first-stage recursive
+product certificate. -/
+theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_source_six_growth_LD_package_first_stage_recursive
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (p u ρ_n Amax recB : ℝ) (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n)
+    (hAmax : 0 ≤ Amax) (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun t : Fin k => step t.succ) : ℝ) * ρ_n * Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax)
+    (hsolve : ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA i j| ≤ p * u *
+          higham11_4_bunchKaufmanProductMax
+            (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+            (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+            L_hat D_hat) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA i j| ≤
+          (p * 36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ)) *
+            ρ_n * u * Amax) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_of_max_entry_product_bound
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    A b x_hat p u
+    (higham11_4_bunchKaufmanProductMax
+      (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+      (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+      L_hat D_hat)
+    ρ_n Amax hpu
+    (higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
+    hsolve
+
+/-- **Theorem 11.4 recursive path source-six/growth-`D̂` solve bridge,
+max-entry norm form**.  This variant consumes a solve budget stated against
+`‖|L̂||D̂||L̂ᵀ|‖_M` and discharges the source product bound from the packaged
+first-stage recursive certificate. -/
+theorem higham11_4_bunch_kaufman_solve_backward_error_of_path_source_six_growth_LD_package_first_stage_recursive_maxEntryNorm
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (A L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (b x_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (p u ρ_n Amax recB : ℝ) (hpu : 0 ≤ p * u) (hρ : 0 ≤ ρ_n)
+    (hAmax : 0 ≤ Amax) (hrecB : 0 ≤ recB)
+    (hrec_budget :
+      recB ≤
+        36 * (higham11_4_bunchKaufmanPathPivotSpan k
+          (fun t : Fin k => step t.succ) : ℝ) * ρ_n * Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax)
+    (hsolve : ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA i j| ≤ p * u *
+          maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step
+              (Nat.succ_pos k))
+            (higham11_4_absLDLTProduct
+              (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat)) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          (A i j + ΔA i j) * x_hat j = b i)) :
+    ∃ ΔA : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+        Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ,
+      (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        |ΔA i j| ≤
+          (p * 36 * (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step : ℝ)) *
+            ρ_n * u * Amax) ∧
+      (∀ i : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+        ∑ j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+          (A i j + ΔA i j) * x_hat j = b i) :=
+  higham11_4_bunch_kaufman_solve_backward_error_of_maxEntryNorm_absLDLTProduct_le
+    (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step)
+    (higham11_4_bunchKaufmanPathPivotSpan_pos (k + 1) step (Nat.succ_pos k))
+    A L_hat D_hat b x_hat p u ρ_n Amax hpu
+    (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_first_stage_recursive
+      k step L_hat D_hat ρ_n Amax recB hρ hAmax hrecB hrec_budget hpkg)
     hsolve
 
 /-- **Theorem 11.4 path source-norm source-six/growth-`D̂` solve bridge**.
@@ -14343,6 +15631,50 @@ def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_ze
       (higham11_4_BunchKaufmanPathBlockDiagonalD_of_offbranch_D_entries_zero
         k step D_hat hzero)
       hcaps hsolve
+
+/-- **Theorem 11.4 path source-norm case-labelled stability bridge**.
+Named off-branch-zero data plus case-labelled active-branch local caps feed the
+pointwise Bunch-Kaufman stability surface. -/
+def higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
+/-- **Theorem 11.4 path source-norm case-labelled solve bridge**.  Named
+off-branch-zero data plus case-labelled active-branch local caps feed the
+finite-product solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+      hsolve
+
+/-- **Theorem 11.4 path source-norm case-labelled solve bridge, product-norm
+form**.  Named off-branch-zero data plus case-labelled active-branch local caps
+feed the product-norm solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A_product :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+      hsolve
 
 /-- **Theorem 11.4 path source-norm off-branch local-cap stability bridge**.
 Concrete off-branch zeros supply the block-diagonal `D̂` shape before scalar and
