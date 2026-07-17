@@ -52354,6 +52354,58 @@ theorem higham11_7_TridiagonalBranchPathResidualDeepLeadingBlockSupport_of_suppo
         (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
         c_bound c_rec u tail_fl tail_exact ΔA hwit)
 
+/-- Supported-witness family form of the local deep-support bridge to the
+ambient lifted-support-after-branch-end certificate. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_family_of_supportedWitnesses_deepLeadingBlockSupport
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (hdeep :
+      higham11_7_TridiagonalBranchPathSupportedDeepLeadingBlockSupport
+        k fp step A c_bound c_rec u tail_fl tail_exact) :
+    ∀ ΔA : ∀ t : Fin k,
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+      higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+        (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+        (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+        c_bound c_rec u tail_fl tail_exact ΔA →
+      higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd
+        k step ΔA := by
+  intro ΔA hwit
+  exact
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
+      k step ΔA (hdeep ΔA hwit)
+
+/-- Residual-witness family form of the local deep-support bridge to the
+ambient lifted-support-after-branch-end certificate. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_family_of_residualWitnesses_deepLeadingBlockSupport
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (hdeep :
+      higham11_7_TridiagonalBranchPathResidualDeepLeadingBlockSupport
+        k fp step A c_bound c_rec u tail_fl tail_exact) :
+    ∀ ΔA : ∀ t : Fin k,
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+      higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+        (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+        (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+        c_bound c_rec u tail_fl tail_exact ΔA →
+      higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd
+        k step ΔA := by
+  intro ΔA hwit
+  exact
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
+      k step ΔA (hdeep ΔA hwit)
+
 /-- Concrete branch-support reach supplies the supported-witness deep-support
 family, using the branch-local support offset carried by each witness. -/
 theorem higham11_7_TridiagonalBranchPathSupportedDeepLeadingBlockSupport_of_branch_support_reaches_branch_end
