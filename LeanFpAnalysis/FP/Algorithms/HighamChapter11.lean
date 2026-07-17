@@ -9504,6 +9504,59 @@ theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD
     (higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
       k step hk L_hat D_hat ρ_n Amax hρ hAmax hpkg)
 
+/-- A full nonempty source-six/growth path package gives the max-entry product
+bound for the trailing active subpath after restricting `L̂` and `D̂`. -/
+theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    maxEntryNorm
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k (fun u : Fin k => step u.succ) hk)
+        (higham11_4_absLDLTProduct
+          (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))
+          (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+          (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)) ≤
+      36 * (higham11_4_bunchKaufmanPathPivotSpan k
+        (fun u : Fin k => step u.succ) : ℝ) * ρ_n * Amax :=
+  higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package
+    k (fun u : Fin k => step u.succ) hk
+    (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+    (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+    ρ_n Amax hρ hAmax
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_tail
+      k step L_hat D_hat ρ_n Amax hpkg)
+
+/-- A full nonempty source-six/growth path package gives the scalar product
+certificate for the trailing active subpath after restricting `L̂` and `D̂`. -/
+theorem higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) (hk : 0 < k)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    higham11_4_bunchKaufmanMaxEntryProductBound
+      (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))
+      (higham11_4_bunchKaufmanProductMax
+        (higham11_4_bunchKaufmanPathPivotSpan k (fun u : Fin k => step u.succ))
+        (higham11_4_bunchKaufmanPathPivotSpan_pos k
+          (fun u : Fin k => step u.succ) hk)
+        (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+        (higham11_4_bunchKaufmanPathTailMatrix k step D_hat))
+      ρ_n Amax :=
+  higham11_4_bunchKaufmanMaxEntryProductBound_of_path_source_six_growth_LD_package
+    k (fun u : Fin k => step u.succ) hk
+    (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+    (higham11_4_bunchKaufmanPathTailMatrix k step D_hat)
+    ρ_n Amax hρ hAmax
+    (higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_tail
+      k step L_hat D_hat ρ_n Amax hpkg)
+
 /-- Source-norm specialization of the packaged path product bound.  The
 growth-scaled local `D̂` cap is measured against the actual max-entry norm of
 the source matrix. -/
