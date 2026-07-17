@@ -43256,6 +43256,96 @@ theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnCurrentLocalBlock
     higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroOnCurrentLocalBlock_of_deepLeadingBlockSupport
       k step ΔA (hdeep ΔA hwit)
 
+/-- Supported-witness family form of the local deep-support bridge to
+pointwise prefix-zero earlier-lift rows. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroBeforePrefix_family_of_supportedWitnesses_deepLeadingBlockSupport
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (hdeep :
+      ∀ ΔA : ∀ t : Fin k,
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+        higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+          (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+          (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+          c_bound c_rec u tail_fl tail_exact ΔA →
+        ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+          ∀ s : Fin k, s.val < t.val →
+            ∃ localOffset : ℕ,
+              higham11_7_TridiagonalLeadingBlockSupport
+                (higham11_7_tridiagonalBranchAmbientDim
+                  (higham11_7_tridiagonalPathTailDim k step s) (step s))
+                localOffset (ΔA s) ∧
+              higham11_7_tridiagonalPathPrefixSpan k step t +
+                  higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+                higham11_7_tridiagonalPathPrefixSpan k step s + localOffset) :
+    ∀ ΔA : ∀ t : Fin k,
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+      higham11_7_TridiagonalBranchPathSupportedWitnesses k fp
+        (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+        (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+        c_bound c_rec u tail_fl tail_exact ΔA →
+      higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroBeforePrefix
+        k step ΔA := by
+  intro ΔA hwit
+  exact
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroBeforePrefix_of_liftedSupportAfterBranchEnd
+      k step ΔA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
+        k step ΔA (hdeep ΔA hwit))
+
+/-- Residual-witness family form of the local deep-support bridge to
+pointwise prefix-zero earlier-lift rows. -/
+theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroBeforePrefix_family_of_residualWitnesses_deepLeadingBlockSupport
+    (k : ℕ) (fp : FPModel) (step : Fin k → PivotSize)
+    (A : Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) →
+      Fin (higham11_7_tridiagonalPathPivotSpan k step + 1) → ℝ)
+    (c_bound c_rec u tail_fl tail_exact : Fin k → ℝ)
+    (hdeep :
+      ∀ ΔA : ∀ t : Fin k,
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+            Fin (higham11_7_tridiagonalBranchAmbientDim
+              (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+        higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+          (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+          (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+          c_bound c_rec u tail_fl tail_exact ΔA →
+        ∀ t : Fin k, ∀ _hstep : step t = PivotSize.two,
+          ∀ s : Fin k, s.val < t.val →
+            ∃ localOffset : ℕ,
+              higham11_7_TridiagonalLeadingBlockSupport
+                (higham11_7_tridiagonalBranchAmbientDim
+                  (higham11_7_tridiagonalPathTailDim k step s) (step s))
+                localOffset (ΔA s) ∧
+              higham11_7_tridiagonalPathPrefixSpan k step t +
+                  higham11_7_tridiagonalBranchSupportOffset (step t) ≤
+                higham11_7_tridiagonalPathPrefixSpan k step s + localOffset) :
+    ∀ ΔA : ∀ t : Fin k,
+        Fin (higham11_7_tridiagonalBranchAmbientDim
+          (higham11_7_tridiagonalPathTailDim k step t) (step t)) →
+          Fin (higham11_7_tridiagonalBranchAmbientDim
+            (higham11_7_tridiagonalPathTailDim k step t) (step t)) → ℝ,
+      higham11_7_TridiagonalBranchPathResidualWitnesses k fp
+        (fun t => higham11_7_tridiagonalPathTailDim k step t) step
+        (fun t => higham11_7_tridiagonalPathBranchMatrix k step A t)
+        c_bound c_rec u tail_fl tail_exact ΔA →
+      higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroBeforePrefix
+        k step ΔA := by
+  intro ΔA hwit
+  exact
+    higham11_7_ConcretePathSecondPivotEarlierLiftRowsZeroBeforePrefix_of_liftedSupportAfterBranchEnd
+      k step ΔA
+      (higham11_7_ConcretePathSecondPivotEarlierLiftRowsLiftedSupportAfterBranchEnd_of_deepLeadingBlockSupport
+        k step ΔA (hdeep ΔA hwit))
+
 /-- Supported-witness family form of the local deep-support bridge to summed
 prefix-zero earlier-lift rows. -/
 theorem higham11_7_ConcretePathSecondPivotEarlierLiftRowsSumZeroBeforePrefix_family_of_supportedWitnesses_deepLeadingBlockSupport
