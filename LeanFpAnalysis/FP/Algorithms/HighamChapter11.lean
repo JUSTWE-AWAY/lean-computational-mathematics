@@ -9561,6 +9561,40 @@ theorem higham11_4_bunchKaufmanProductEntry_le_head_share_of_path_source_six_gro
   higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
     (k + 1) step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j
 
+/-- A packaged nonempty path supplies the first-stage/trailing split hypotheses
+with the local head share `36ρₙAmax` and any nonnegative recursive budget. -/
+theorem higham11_4_first_stage_recursive_product_split_of_path_source_six_growth_LD_package
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax recB : ℝ) (hρ : 0 ≤ ρ_n) (hAmax : 0 ≤ Amax)
+    (hrecB : 0 ≤ recB)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      i.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0) ∨
+        j.val < higham11_4_bunchKaufmanBranchSupportOffset (step 0) →
+      higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+        36 * ρ_n * Amax) ∧
+    (∀ i j : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step),
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) ≤ i.val →
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) ≤ j.val →
+      higham11_4_bunchKaufmanProductEntry
+        (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) L_hat D_hat i j ≤
+        36 * ρ_n * Amax + recB) := by
+  refine ⟨?_, ?_⟩
+  · intro i j hhead
+    exact
+      higham11_4_bunchKaufmanProductEntry_le_head_share_of_path_source_six_growth_LD_package
+        k step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j hhead
+  · intro i j _hi _hj
+    exact
+      (higham11_4_bunchKaufmanProductEntry_le_local_share_of_path_source_six_growth_LD_package
+        (k + 1) step L_hat D_hat ρ_n Amax hρ hAmax hpkg i j).trans
+        (le_add_of_nonneg_right hrecB)
+
 /-- A full nonempty source-six/growth path package gives the max-entry product
 bound for the trailing active subpath after restricting `L̂` and `D̂`. -/
 theorem higham11_4_maxEntryNorm_absLDLTProduct_le_of_path_source_six_growth_LD_package_tail
