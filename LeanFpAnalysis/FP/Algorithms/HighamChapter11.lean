@@ -3487,6 +3487,72 @@ theorem higham11_4_bunchKaufmanPathLastPivotIndex_succ_val_eq_branch_end
     higham11_4_bunchKaufmanBranchLastLocalIndex]
   omega
 
+/-- In a nonempty active Bunch-Kaufman pivot path, a head branch-local slot
+embeds at the same numeric index in the full path. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_zero_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step 0))) :
+    (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step 0 i).val = i.val := by
+  simp [higham11_4_bunchKaufmanPathLocalPivotIndex,
+    higham11_4_bunchKaufmanPathPrefixSpan_zero]
+
+/-- The leading pivot of the head branch is the first consumed path index. -/
+theorem higham11_4_bunchKaufmanPathLeadingPivotIndex_zero_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    (higham11_4_bunchKaufmanPathLeadingPivotIndex (k + 1) step 0).val = 0 := by
+  simpa [higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_zero_val k step
+      (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step 0))
+
+/-- The final pivot of the head branch is one less than the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_zero_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch) :
+    (higham11_4_bunchKaufmanPathLastPivotIndex (k + 1) step 0).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) - 1 := by
+  simpa [higham11_4_bunchKaufmanPathLastPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_zero_val k step
+      (higham11_4_bunchKaufmanBranchLastLocalIndex (step 0))
+
+/-- Tail branch-local embedding agrees with the original path embedding after
+adding the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k)
+    (i : Fin (higham11_4_bunchKaufmanBranchSupportOffset (step t.succ))) :
+    let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch := fun u => step u.succ
+    (higham11_4_bunchKaufmanPathLocalPivotIndex (k + 1) step t.succ i).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        (higham11_4_bunchKaufmanPathLocalPivotIndex k tailStep t i).val := by
+  dsimp
+  simp [higham11_4_bunchKaufmanPathPrefixSpan_succ]
+  omega
+
+/-- Tail leading-pivot embedding agrees with the original path embedding after
+adding the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLeadingPivotIndex_succ_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch := fun u => step u.succ
+    (higham11_4_bunchKaufmanPathLeadingPivotIndex (k + 1) step t.succ).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        (higham11_4_bunchKaufmanPathLeadingPivotIndex k tailStep t).val := by
+  simpa [higham11_4_bunchKaufmanPathLeadingPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val k step t
+      (higham11_4_bunchKaufmanBranchLeadingLocalIndex (step t.succ))
+
+/-- Tail final-pivot embedding agrees with the original path embedding after
+adding the head branch span. -/
+theorem higham11_4_bunchKaufmanPathLastPivotIndex_succ_val
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (t : Fin k) :
+    let tailStep : Fin k → higham11_4_BunchKaufmanActiveBranch := fun u => step u.succ
+    (higham11_4_bunchKaufmanPathLastPivotIndex (k + 1) step t.succ).val =
+      higham11_4_bunchKaufmanBranchSupportOffset (step 0) +
+        (higham11_4_bunchKaufmanPathLastPivotIndex k tailStep t).val := by
+  simpa [higham11_4_bunchKaufmanPathLastPivotIndex] using
+    higham11_4_bunchKaufmanPathLocalPivotIndex_succ_val k step t
+      (higham11_4_bunchKaufmanBranchLastLocalIndex (step t.succ))
+
 /-- Every local pivot slot in an earlier active branch is strictly before every
 local pivot slot in a later active branch. -/
 theorem higham11_4_bunchKaufmanPathLocalPivotIndex_lt_of_branch_lt
