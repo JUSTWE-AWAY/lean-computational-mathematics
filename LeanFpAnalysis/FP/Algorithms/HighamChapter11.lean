@@ -14387,6 +14387,50 @@ def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_ze
         k step D_hat hzero)
       hcaps hsolve
 
+/-- **Theorem 11.4 path source-norm case-labelled stability bridge**.
+Named off-branch-zero data plus case-labelled active-branch local caps feed the
+pointwise Bunch-Kaufman stability surface. -/
+def higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat ρ_n hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 =>
+    higham11_4_bunch_kaufman_stability_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat ρ_n hρ hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+
+/-- **Theorem 11.4 path source-norm case-labelled solve bridge**.  Named
+off-branch-zero data plus case-labelled active-branch local caps feed the
+finite-product solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+      hsolve
+
+/-- **Theorem 11.4 path source-norm case-labelled solve bridge, product-norm
+form**.  Named off-branch-zero data plus case-labelled active-branch local caps
+feed the product-norm solve consumer. -/
+def higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_active_branch_case_caps_maxEntryNorm_A_product :=
+  fun k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ
+      (hzero : higham11_4_BunchKaufmanPathOffBranchDEntriesZero k step D_hat)
+      hcase1 hcase2 hcase3 hcase4 hsolve =>
+    higham11_4_bunch_kaufman_solve_backward_error_of_path_offbranch_D_entries_zero_source_six_growth_caps_maxEntryNorm_A_product
+      k step hk A L_hat D_hat b x_hat p u ρ_n hpu hρ hzero
+      (higham11_4_BunchKaufmanPathBranchwiseSourceSixGrowthCaps_of_active_branch_case_caps
+        k step L_hat D_hat
+          (ρ_n * maxEntryNorm (higham11_4_bunchKaufmanPathPivotSpan_pos k step hk) A)
+          hcase1 hcase2 hcase3 hcase4)
+      hsolve
+
 /-- **Theorem 11.4 path source-norm off-branch local-cap stability bridge**.
 Concrete off-branch zeros supply the block-diagonal `D̂` shape before scalar and
 accepted-`2 × 2` local caps feed the pointwise Bunch-Kaufman stability surface. -/
