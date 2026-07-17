@@ -4702,6 +4702,29 @@ theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_mono_Dscale
     higham11_4_BunchKaufmanPathLocalDEntryBound_mono
       k step D_hat (ρlo * Amax) (ρhi * Amax) hscale hpkg.2.1
 
+/-- The source-six/growth path package restricts from a nonempty active
+Bunch-Kaufman path to its trailing active subpath. -/
+theorem higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage_tail
+    (k : ℕ) (step : Fin (k + 1) → higham11_4_BunchKaufmanActiveBranch)
+    (L_hat D_hat : Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) →
+      Fin (higham11_4_bunchKaufmanPathPivotSpan (k + 1) step) → ℝ)
+    (ρ_n Amax : ℝ)
+    (hpkg :
+      higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage
+        (k + 1) step L_hat D_hat ρ_n Amax) :
+    higham11_4_BunchKaufmanPathSourceSixGrowthLDPackage k
+      (fun u : Fin k => step u.succ)
+      (higham11_4_bunchKaufmanPathTailMatrix k step L_hat)
+      (higham11_4_bunchKaufmanPathTailMatrix k step D_hat) ρ_n Amax := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact
+      higham11_4_BunchKaufmanPathBlockDiagonalD_tail k step D_hat hpkg.1
+  · exact
+      higham11_4_BunchKaufmanPathLocalDEntryBound_tail
+        k step D_hat (ρ_n * Amax) hpkg.2.1
+  · exact
+      higham11_4_BunchKaufmanPathLocalLRowSumBound_tail k step L_hat hpkg.2.2
+
 /-- Package constructor from the named path-local source-six `L̂` row-sum
 predicate.  This is the predicate-level counterpart of the raw local-bound
 constructor below. -/
