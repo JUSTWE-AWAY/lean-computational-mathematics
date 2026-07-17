@@ -126849,6 +126849,211 @@ def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_
       hEq hLU hdetT hT_tridiag hRowDom hL_norm hLT_norm hA
       hT_hat_norm hcoeff
 
+/-- Exact-`T_hat = T` column-dominant direct-cap source-norm endpoint deriving
+the computed-middle tridiagonal certificate from `AasenSpec`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT
+      (higham11_8_AasenSpec_T_hat_tridiagonal_of_eq n A L T T_hat σ hspec hEq)
+      hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Exact-`T_hat = T` row-dominant direct-cap source-norm endpoint deriving the
+computed-middle tridiagonal certificate from `AasenSpec`. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT
+      (higham11_8_AasenSpec_T_hat_tridiagonal_of_eq n A L T T_hat σ hspec hEq)
+      hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat` direct-cap
+source-norm endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel
+      h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm hA
+      hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the exact-`T_hat` row-dominant
+direct-cap source-norm endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel
+      h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower
+      hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm hA
+      hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` direct-cap source-norm
+endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the exact-`T_hat` row-dominant direct-cap
+source-norm endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      hu hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat σ b
+      DeltaT_LU γ_factor κL κLT hspec hσ hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Exact-`T_hat` column-dominant direct-cap source-norm endpoint with
+`σ := id` and `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor κL κLT hspec
+      (by intro i; rfl) hH_eq hTnz hγ_factor hκL hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Exact-`T_hat` row-dominant direct-cap source-norm endpoint with `σ := id`
+and `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL
+      hcoeff_valid hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat
+      (fun i : Fin n => i) b DeltaT_LU γ_factor κL κLT hspec
+      (by intro i; rfl) hH_eq hTnz hγ_factor hκL hcoeff_valid
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the `σ := id` exact-`T_hat`
+direct-cap source-norm endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Unit-roundoff-smallness source form of the `σ := id` exact-`T_hat`
+row-dominant direct-cap source-norm endpoint with `AasenSpec` tridiagonal
+transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_unit_roundoff_bound :=
+  fun fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL hcap
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_unit_roundoff_bound fp n hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the `σ := id` exact-`T_hat` direct-cap
+source-norm endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL hu
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hColDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hColDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
+/-- Displayed-cap source form of the `σ := id` exact-`T_hat` row-dominant
+direct-cap source-norm endpoint with `AasenSpec` tridiagonal transport. -/
+def higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag_of_u_le_cap :=
+  fun fp n Ucap hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL hu
+      hcap hLhat_update hLhat_fixed_successor hLhat_fixed_other
+      hbudget_rel h20 hLhat_diag hLhat_lower hT_L_diag hT_U_diag
+      hT_L_lower hT_U_upper hEq hLU hdetT hRowDom hL_norm hLT_norm
+      hA hT_hat_norm hcoeff =>
+    higham11_8_AasenSpec_id_source_prefix_T_hat_eq_T_relative_rowDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_AasenSpec_T_tridiag
+      fp n hn_pos A Pmat L H T L_hat T_hat L_T_hat U_T_hat b
+      DeltaT_LU γ_factor κL κLT hspec hH_eq hTnz hγ_factor hκL
+      (higham11_8_gammaValid_15n25_of_u_le_cap fp n Ucap hu hcap)
+      hLhat_update hLhat_fixed_successor hLhat_fixed_other hbudget_rel h20
+      hLhat_diag hLhat_lower hT_L_diag hT_U_diag hT_L_lower hT_U_upper
+      hEq hLU hdetT hRowDom hL_norm hLT_norm hA hT_hat_norm hcoeff
+
 /-- Simplified-coefficient exact-`T_hat` column-dominant source-norm endpoint
 with a direct concrete printed cap `‖T_hat‖∞ ≤ 4^(n-2)‖A‖∞`. -/
 def higham11_8_AasenSpec_identity_source_prefix_T_hat_eq_T_relative_colDiagDom_middle_coeff_printed_gamma_validity_source_norm_of_T_hat_norm_cap_of_simplified_coeff :=
