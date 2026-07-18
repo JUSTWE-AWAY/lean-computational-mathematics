@@ -94624,6 +94624,390 @@ theorem higham11_8_AasenSpec_id_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
   exact higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
     n A L H T (fun i : Fin n => i) hspec (by intro i; rfl) hH_eq hTnz
 
+/-- Source-length floating-point dot product for the prefix sum in Aasen's
+diagonal recurrence (11.12).  The vector has length `i.val`, matching the
+source prefix `j = 0, ..., i-1`. -/
+noncomputable def higham11_12_fl_aasenDiagonalSourcePrefixDot (n : ℕ)
+    (fp : FPModel) (L H : Fin n → Fin n → ℝ) (i : Fin n) : ℝ :=
+  fl_dotProduct fp i.val
+    (fun j : Fin i.val => L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩)
+    (fun j : Fin i.val => H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i)
+
+/-- **Equation (11.12) source-prefix formation error**.  The rounded dot
+product over the source-length prefix `j = 0, ..., i-1` has a `gamma_i`-style
+additive residual and reindexes to the masked `j < i` Aasen sum. -/
+theorem higham11_12_fl_aasen_diagonal_source_prefix_dot_abs_error (n : ℕ)
+    (fp : FPModel) (L H : Fin n → Fin n → ℝ) (i : Fin n)
+    (hval : gammaValid fp i.val) :
+    ∃ Δ : ℝ,
+      |Δ| ≤ gamma fp i.val *
+        ∑ j : Fin i.val,
+          |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i| ∧
+      higham11_12_fl_aasenDiagonalSourcePrefixDot n fp L H i =
+        (∑ j : Fin n, if j.val < i.val then L i j * H j i else 0) + Δ := by
+  let x : Fin i.val → ℝ :=
+    fun j => L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩
+  let y : Fin i.val → ℝ :=
+    fun j => H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i
+  have hbound := dotProduct_error_bound fp i.val x y hval
+  have hprefix :
+      (∑ j : Fin i.val, x j * y j) =
+        ∑ j : Fin i.val,
+          L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ *
+            H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i := by
+    apply Finset.sum_congr rfl
+    intro j _
+    simp [x, y]
+  have hmasked :=
+    finMaskedPrefixSum_eq_finSum i (fun j : Fin n => L i j * H j i)
+  have hsum :
+      (∑ j : Fin i.val, x j * y j) =
+        ∑ j : Fin n, if j.val < i.val then L i j * H j i else 0 := by
+    calc
+      (∑ j : Fin i.val, x j * y j)
+          = ∑ j : Fin i.val,
+              L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ *
+                H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i := hprefix
+      _ = (∑ j : Fin n, if j.val < i.val then L i j * H j i else 0) :=
+        hmasked.symm
+  refine
+    ⟨higham11_12_fl_aasenDiagonalSourcePrefixDot n fp L H i -
+        (∑ j : Fin n, if j.val < i.val then L i j * H j i else 0), ?_, ?_⟩
+  · simpa [higham11_12_fl_aasenDiagonalSourcePrefixDot, x, y, hsum] using hbound
+  · ring
+
+/-- Rounded scalar value for the computed diagonal middle entry in Aasen's
+recurrence (11.12), after forming the source-prefix dot product. -/
+noncomputable def higham11_12_fl_aasenDiagonalH (n : ℕ)
+    (fp : FPModel) (A L H : Fin n → Fin n → ℝ) (i : Fin n) : ℝ :=
+  fp.fl_sub (A i i) (higham11_12_fl_aasenDiagonalSourcePrefixDot n fp L H i)
+
+/-- **Equation (11.12) formed-prefix diagonal update**, relative-error form.
+Under the exact Aasen diagonal recurrence, the rounded diagonal update equals
+`(H i i - Δs) * (1 + δ)`, where `Δs` is the source-prefix dot residual and
+`δ` is the final rounded subtraction residual. -/
+theorem higham11_12_fl_aasen_diagonal_formed_sum_rel_error_of_exact_recurrence
+    (n : ℕ) (fp : FPModel) (A L H : Fin n → Fin n → ℝ)
+    (hrec : higham11_12_aasenDiagonalEquation n A L H)
+    (i : Fin n) (hvalSum : gammaValid fp i.val) :
+    let Bsum : ℝ :=
+      gamma fp i.val *
+        ∑ j : Fin i.val,
+          |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+    ∃ Δs δ : ℝ,
+      |Δs| ≤ Bsum ∧
+      |δ| ≤ fp.u ∧
+      higham11_12_fl_aasenDiagonalH n fp A L H i =
+        (H i i - Δs) * (1 + δ) := by
+  let Bsum : ℝ :=
+    gamma fp i.val *
+      ∑ j : Fin i.val,
+        |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+          |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+  obtain ⟨Δs, hΔs, hsumfl⟩ :=
+    higham11_12_fl_aasen_diagonal_source_prefix_dot_abs_error n fp L H i hvalSum
+  obtain ⟨δ, hδ, hfl⟩ :=
+    fp.model_sub (A i i) (higham11_12_fl_aasenDiagonalSourcePrefixDot n fp L H i)
+  refine ⟨Δs, δ, ?_, hδ, ?_⟩
+  · simpa [Bsum] using hΔs
+  · have harg :
+        A i i - higham11_12_fl_aasenDiagonalSourcePrefixDot n fp L H i =
+          H i i - Δs := by
+      rw [hsumfl, hrec i]
+      ring
+    rw [higham11_12_fl_aasenDiagonalH, hfl, harg]
+
+/-- **Equation (11.12) formed-prefix diagonal update**, additive-error form.
+This keeps the prefix-dot residual and the final subtraction residual separate,
+which is the local computed-middle ingredient needed before a global `T_hat`
+perturbation theorem can be proved. -/
+theorem higham11_12_fl_aasen_diagonal_formed_sum_abs_error_of_exact_recurrence
+    (n : ℕ) (fp : FPModel) (A L H : Fin n → Fin n → ℝ)
+    (hrec : higham11_12_aasenDiagonalEquation n A L H)
+    (i : Fin n) (hvalSum : gammaValid fp i.val) :
+    let Bsum : ℝ :=
+      gamma fp i.val *
+        ∑ j : Fin i.val,
+          |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+    ∃ Δs Δu : ℝ,
+      |Δs| ≤ Bsum ∧
+      |Δu| ≤ fp.u * |H i i - Δs| ∧
+      higham11_12_fl_aasenDiagonalH n fp A L H i = H i i - Δs + Δu := by
+  obtain ⟨Δs, δ, hΔs, hδ, hfl⟩ :=
+    higham11_12_fl_aasen_diagonal_formed_sum_rel_error_of_exact_recurrence
+      n fp A L H hrec i hvalSum
+  refine ⟨Δs, (H i i - Δs) * δ, hΔs, ?_, ?_⟩
+  · calc
+      |(H i i - Δs) * δ|
+          = |H i i - Δs| * |δ| := abs_mul _ _
+      _ ≤ |H i i - Δs| * fp.u :=
+          mul_le_mul_of_nonneg_left hδ (abs_nonneg _)
+      _ = fp.u * |H i i - Δs| := by ring
+  · rw [hfl]
+    ring
+
+/-- Source-length floating-point dot product for the prefix sum in Aasen's
+subdiagonal recurrence (11.13).  When `next = i+1`, the vector has length
+`next.val`, matching the source prefix `j = 0, ..., i`. -/
+noncomputable def higham11_13_fl_aasenSubdiagonalSourcePrefixDot (n : ℕ)
+    (fp : FPModel) (L H : Fin n → Fin n → ℝ)
+    (i next : Fin n) : ℝ :=
+  fl_dotProduct fp next.val
+    (fun j : Fin next.val => L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩)
+    (fun j : Fin next.val => H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i)
+
+/-- **Equation (11.13) source-prefix formation error**.  The rounded dot
+product over the source-length prefix `j = 0, ..., i` has a
+`gamma_{i+1}`-style additive residual and reindexes to the masked `j <= i`
+Aasen sum. -/
+theorem higham11_13_fl_aasen_subdiagonal_source_prefix_dot_abs_error (n : ℕ)
+    (fp : FPModel) (L H : Fin n → Fin n → ℝ) (i next : Fin n)
+    (hnext : next.val = i.val + 1) (hval : gammaValid fp next.val) :
+    ∃ Δ : ℝ,
+      |Δ| ≤ gamma fp next.val *
+        ∑ j : Fin next.val,
+          |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i| ∧
+      higham11_13_fl_aasenSubdiagonalSourcePrefixDot n fp L H i next =
+        (∑ j : Fin n, if j.val ≤ i.val then L next j * H j i else 0) + Δ := by
+  let x : Fin next.val → ℝ :=
+    fun j => L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩
+  let y : Fin next.val → ℝ :=
+    fun j => H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i
+  have hbound := dotProduct_error_bound fp next.val x y hval
+  have hprefix :
+      (∑ j : Fin next.val, x j * y j) =
+        ∑ j : Fin next.val,
+          L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ *
+            H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i := by
+    apply Finset.sum_congr rfl
+    intro j _
+    simp [x, y]
+  have hle_lt :
+      (∑ j : Fin n, if j.val ≤ i.val then L next j * H j i else 0) =
+        ∑ j : Fin n, if j.val < next.val then L next j * H j i else 0 := by
+    apply Finset.sum_congr rfl
+    intro j _
+    have hiff : j.val ≤ i.val ↔ j.val < next.val := by omega
+    by_cases hj : j.val ≤ i.val
+    · have hjlt : j.val < next.val := hiff.mp hj
+      simp [hj, hjlt]
+    · have hjnlt : ¬j.val < next.val := by
+        intro hjlt
+        exact hj (hiff.mpr hjlt)
+      simp [hj, hjnlt]
+  have hmasked :=
+    finMaskedPrefixSum_eq_finSum next (fun j : Fin n => L next j * H j i)
+  have hsum :
+      (∑ j : Fin next.val, x j * y j) =
+        ∑ j : Fin n, if j.val ≤ i.val then L next j * H j i else 0 := by
+    calc
+      (∑ j : Fin next.val, x j * y j)
+          = ∑ j : Fin next.val,
+              L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ *
+                H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i := hprefix
+      _ = (∑ j : Fin n, if j.val < next.val then L next j * H j i else 0) :=
+        hmasked.symm
+      _ = (∑ j : Fin n, if j.val ≤ i.val then L next j * H j i else 0) :=
+        hle_lt.symm
+  refine
+    ⟨higham11_13_fl_aasenSubdiagonalSourcePrefixDot n fp L H i next -
+        (∑ j : Fin n, if j.val ≤ i.val then L next j * H j i else 0), ?_, ?_⟩
+  · simpa [higham11_13_fl_aasenSubdiagonalSourcePrefixDot, x, y, hsum] using hbound
+  · ring
+
+/-- Rounded scalar value for the computed subdiagonal middle entry in Aasen's
+recurrence (11.13), after forming the source-prefix dot product. -/
+noncomputable def higham11_13_fl_aasenSubdiagonalH (n : ℕ)
+    (fp : FPModel) (A L H : Fin n → Fin n → ℝ)
+    (i next : Fin n) : ℝ :=
+  fp.fl_sub (A next i)
+    (higham11_13_fl_aasenSubdiagonalSourcePrefixDot n fp L H i next)
+
+/-- **Equation (11.13) formed-prefix subdiagonal update**, relative-error form.
+Under the exact Aasen subdiagonal recurrence, the rounded subdiagonal update
+equals `(H next i - Δs) * (1 + δ)`. -/
+theorem higham11_13_fl_aasen_subdiagonal_formed_sum_rel_error_of_exact_recurrence
+    (n : ℕ) (fp : FPModel) (A L H : Fin n → Fin n → ℝ)
+    (hrec : higham11_13_aasenSubdiagonalEquation n A L H)
+    (i next : Fin n) (hnext : next.val = i.val + 1)
+    (hvalSum : gammaValid fp next.val) :
+    let Bsum : ℝ :=
+      gamma fp next.val *
+        ∑ j : Fin next.val,
+          |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+    ∃ Δs δ : ℝ,
+      |Δs| ≤ Bsum ∧
+      |δ| ≤ fp.u ∧
+      higham11_13_fl_aasenSubdiagonalH n fp A L H i next =
+        (H next i - Δs) * (1 + δ) := by
+  let Bsum : ℝ :=
+    gamma fp next.val *
+      ∑ j : Fin next.val,
+        |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+          |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+  obtain ⟨Δs, hΔs, hsumfl⟩ :=
+    higham11_13_fl_aasen_subdiagonal_source_prefix_dot_abs_error
+      n fp L H i next hnext hvalSum
+  obtain ⟨δ, hδ, hfl⟩ :=
+    fp.model_sub (A next i)
+      (higham11_13_fl_aasenSubdiagonalSourcePrefixDot n fp L H i next)
+  refine ⟨Δs, δ, ?_, hδ, ?_⟩
+  · simpa [Bsum] using hΔs
+  · have harg :
+        A next i - higham11_13_fl_aasenSubdiagonalSourcePrefixDot n fp L H i next =
+          H next i - Δs := by
+      rw [hsumfl, hrec i next hnext]
+      ring
+    rw [higham11_13_fl_aasenSubdiagonalH, hfl, harg]
+
+/-- **Equation (11.13) formed-prefix subdiagonal update**, additive-error form.
+This is the subdiagonal analogue of the diagonal computed-middle local model. -/
+theorem higham11_13_fl_aasen_subdiagonal_formed_sum_abs_error_of_exact_recurrence
+    (n : ℕ) (fp : FPModel) (A L H : Fin n → Fin n → ℝ)
+    (hrec : higham11_13_aasenSubdiagonalEquation n A L H)
+    (i next : Fin n) (hnext : next.val = i.val + 1)
+    (hvalSum : gammaValid fp next.val) :
+    let Bsum : ℝ :=
+      gamma fp next.val *
+        ∑ j : Fin next.val,
+          |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+    ∃ Δs Δu : ℝ,
+      |Δs| ≤ Bsum ∧
+      |Δu| ≤ fp.u * |H next i - Δs| ∧
+      higham11_13_fl_aasenSubdiagonalH n fp A L H i next =
+        H next i - Δs + Δu := by
+  obtain ⟨Δs, δ, hΔs, hδ, hfl⟩ :=
+    higham11_13_fl_aasen_subdiagonal_formed_sum_rel_error_of_exact_recurrence
+      n fp A L H hrec i next hnext hvalSum
+  refine ⟨Δs, (H next i - Δs) * δ, hΔs, ?_, ?_⟩
+  · calc
+      |(H next i - Δs) * δ|
+          = |H next i - Δs| * |δ| := abs_mul _ _
+      _ ≤ |H next i - Δs| * fp.u :=
+          mul_le_mul_of_nonneg_left hδ (abs_nonneg _)
+      _ = fp.u * |H next i - Δs| := by ring
+  · rw [hfl]
+    ring
+
+/-- Concrete source-prefix model for the computed tridiagonal middle matrix in
+Aasen's method.  Diagonal and first off-diagonal entries are formed by rounded
+source-prefix recurrences (11.12)--(11.13); entries outside the tridiagonal band
+are zero; the upper off-diagonal mirrors the same computed subdiagonal value.
+
+This is only a local computation model for `T_hat`.  It does not by itself
+prove the global perturbation bound `|T_hat - T| <= B_T`. -/
+def higham11_8_fl_aasenComputedMiddleRecurrences (n : ℕ)
+    (fp : FPModel) (A L H T_hat : Fin n → Fin n → ℝ) : Prop :=
+  (∀ i : Fin n,
+    T_hat i i = higham11_12_fl_aasenDiagonalH n fp A L H i) ∧
+  (∀ i next : Fin n, next.val = i.val + 1 →
+    T_hat next i = higham11_13_fl_aasenSubdiagonalH n fp A L H i next) ∧
+  (∀ i next : Fin n, next.val = i.val + 1 →
+    T_hat i next = higham11_13_fl_aasenSubdiagonalH n fp A L H i next) ∧
+  (∀ i j : Fin n, i.val + 1 < j.val ∨ j.val + 1 < i.val → T_hat i j = 0)
+
+/-- The rounded source-prefix computed-middle recurrence model is tridiagonal
+by construction. -/
+theorem higham11_8_fl_aasenComputedMiddleRecurrences_tridiagonal
+    (n : ℕ) (fp : FPModel) (A L H T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedMiddleRecurrences n fp A L H T_hat) :
+    IsTridiagonal n T_hat :=
+  hcomp.2.2.2
+
+/-- The rounded source-prefix computed-middle recurrence model is symmetric by
+construction, since the same computed subdiagonal scalar is stored on both
+first off-diagonal positions. -/
+theorem higham11_8_fl_aasenComputedMiddleRecurrences_symmetric
+    (n : ℕ) (fp : FPModel) (A L H T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedMiddleRecurrences n fp A L H T_hat) :
+    ∀ i j : Fin n, T_hat i j = T_hat j i := by
+  rcases hcomp with ⟨hdiag, hsub, hsuper, hoff⟩
+  intro i j
+  by_cases hij : i = j
+  · subst j
+    rfl
+  · have hval_ne : i.val ≠ j.val := by
+      intro hval
+      exact hij (Fin.ext hval)
+    by_cases hlt : i.val < j.val
+    · by_cases hsucc : j.val = i.val + 1
+      · calc
+          T_hat i j = higham11_13_fl_aasenSubdiagonalH n fp A L H i j :=
+            hsuper i j hsucc
+          _ = T_hat j i := (hsub i j hsucc).symm
+      · have hfar : i.val + 1 < j.val := by omega
+        rw [hoff i j (Or.inl hfar), hoff j i (Or.inr hfar)]
+    · have hgt : j.val < i.val := by omega
+      by_cases hsucc : i.val = j.val + 1
+      · calc
+          T_hat i j = higham11_13_fl_aasenSubdiagonalH n fp A L H j i :=
+            hsub j i hsucc
+          _ = T_hat j i := (hsuper j i hsucc).symm
+      · have hfar : j.val + 1 < i.val := by omega
+        rw [hoff i j (Or.inr hfar), hoff j i (Or.inl hfar)]
+
+/-- The rounded source-prefix computed-middle recurrence model supplies the
+existing symmetric-tridiagonal predicate used by the Aasen backward-error
+wrappers. -/
+theorem higham11_8_fl_aasenComputedMiddleRecurrences_symTridiagonal
+    (n : ℕ) (fp : FPModel) (A L H T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedMiddleRecurrences n fp A L H T_hat) :
+    higham11_8_IsSymTridiagonal n T_hat := by
+  constructor
+  · exact higham11_8_fl_aasenComputedMiddleRecurrences_symmetric
+      n fp A L H T_hat hcomp
+  · exact higham11_8_fl_aasenComputedMiddleRecurrences_tridiagonal
+      n fp A L H T_hat hcomp
+
+/-- Diagonal local error law for a `T_hat` satisfying the rounded source-prefix
+computed-middle recurrence model. -/
+theorem higham11_8_fl_aasenComputedMiddleRecurrences_diagonal_abs_error
+    (n : ℕ) (fp : FPModel) (A L H T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedMiddleRecurrences n fp A L H T_hat)
+    (hrec : higham11_12_aasenDiagonalEquation n A L H)
+    (i : Fin n) (hvalSum : gammaValid fp i.val) :
+    let Bsum : ℝ :=
+      gamma fp i.val *
+        ∑ j : Fin i.val,
+          |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+    ∃ Δs Δu : ℝ,
+      |Δs| ≤ Bsum ∧
+      |Δu| ≤ fp.u * |H i i - Δs| ∧
+      T_hat i i = H i i - Δs + Δu := by
+  rw [hcomp.1 i]
+  exact
+    higham11_12_fl_aasen_diagonal_formed_sum_abs_error_of_exact_recurrence
+      n fp A L H hrec i hvalSum
+
+/-- Subdiagonal local error law for a `T_hat` satisfying the rounded
+source-prefix computed-middle recurrence model. -/
+theorem higham11_8_fl_aasenComputedMiddleRecurrences_subdiagonal_abs_error
+    (n : ℕ) (fp : FPModel) (A L H T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedMiddleRecurrences n fp A L H T_hat)
+    (hrec : higham11_13_aasenSubdiagonalEquation n A L H)
+    (i next : Fin n) (hnext : next.val = i.val + 1)
+    (hvalSum : gammaValid fp next.val) :
+    let Bsum : ℝ :=
+      gamma fp next.val *
+        ∑ j : Fin next.val,
+          |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+    ∃ Δs Δu : ℝ,
+      |Δs| ≤ Bsum ∧
+      |Δu| ≤ fp.u * |H next i - Δs| ∧
+      T_hat next i = H next i - Δs + Δu := by
+  rw [hcomp.2.1 i next hnext]
+  exact
+    higham11_13_fl_aasen_subdiagonal_formed_sum_abs_error_of_exact_recurrence
+      n fp A L H hrec i next hnext hvalSum
+
 /-- **Equation (11.14) floating-point scalar update**, relative-error form.
 The computed scalar update `fl(fl(a - s) / h)` equals the exact update
 `(a - s) / h` multiplied by a two-operation relative error bounded by `γ₂`.
