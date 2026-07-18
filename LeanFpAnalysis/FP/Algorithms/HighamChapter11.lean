@@ -94709,6 +94709,75 @@ theorem higham11_11_fl_aasenDiagonalTRecover_rel_error
   refine ⟨δm, δs, hδm, hδs, ?_⟩
   rw [higham11_11_fl_aasenDiagonalTRecover, hsub, hmul]
 
+/-- **Equation (11.11), computed tridiagonal recovery structure**.  This
+predicate records the storage rules that recover the computed tridiagonal
+middle factor from the computed intermediate Hessenberg entries: the first
+diagonal is copied, later diagonals use the rounded scalar recovery
+`fl(h - fl(βℓ))`, subdiagonal `T_hat` entries are copied from `H_hat`, the
+superdiagonal is mirrored, and all farther entries are zero. -/
+def higham11_11_fl_aasenComputedTRecoveries (n : ℕ)
+    (fp : FPModel) (H_hat L_hat T_hat : Fin n → Fin n → ℝ) : Prop :=
+  (∀ i : Fin n, i.val = 0 → T_hat i i = H_hat i i) ∧
+  (∀ prev i : Fin n, i.val = prev.val + 1 →
+    T_hat i i =
+      higham11_11_fl_aasenDiagonalTRecover fp
+        (H_hat i i) (T_hat i prev) (L_hat i prev)) ∧
+  (∀ i next : Fin n, next.val = i.val + 1 →
+    T_hat next i = H_hat next i) ∧
+  (∀ i next : Fin n, next.val = i.val + 1 →
+    T_hat i next = H_hat next i) ∧
+  (∀ i j : Fin n, i.val + 1 < j.val ∨ j.val + 1 < i.val → T_hat i j = 0)
+
+/-- The computed-`T` recovery storage rules force tridiagonal sparsity. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_tridiagonal
+    (n : ℕ) (fp : FPModel) (H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat) :
+    IsTridiagonal n T_hat := by
+  rcases hcomp with ⟨_, _, _, _, hoff⟩
+  exact hoff
+
+/-- The copied subdiagonal/superdiagonal storage rules make the recovered
+computed middle factor symmetric. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_symmetric
+    (n : ℕ) (fp : FPModel) (H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat) :
+    ∀ i j : Fin n, T_hat i j = T_hat j i := by
+  rcases hcomp with ⟨_, _, hsub, hsuper, hoff⟩
+  intro i j
+  by_cases hij : i = j
+  · subst j
+    rfl
+  · by_cases hlt : i.val < j.val
+    · by_cases hsucc : j.val = i.val + 1
+      · calc
+          T_hat i j = H_hat j i := hsuper i j hsucc
+          _ = T_hat j i := (hsub i j hsucc).symm
+      · have hfar : i.val + 1 < j.val := by omega
+        rw [hoff i j (Or.inl hfar), hoff j i (Or.inr hfar)]
+    · have hval_ne : i.val ≠ j.val := by
+        intro hval
+        exact hij (Fin.ext hval)
+      have hgt : j.val < i.val := by omega
+      by_cases hsucc : i.val = j.val + 1
+      · calc
+          T_hat i j = H_hat i j := hsub j i hsucc
+          _ = T_hat j i := (hsuper j i hsucc).symm
+      · have hfar : j.val + 1 < i.val := by omega
+        rw [hoff i j (Or.inr hfar), hoff j i (Or.inl hfar)]
+
+/-- The computed-`T` recovery storage rules produce a symmetric tridiagonal
+middle factor.  This is a structural result only; the relative perturbation
+bound for `T_hat` is a separate obligation. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_symTridiagonal
+    (n : ℕ) (fp : FPModel) (H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat) :
+    higham11_8_IsSymTridiagonal n T_hat := by
+  constructor
+  · exact higham11_11_fl_aasenComputedTRecoveries_symmetric
+      n fp H_hat L_hat T_hat hcomp
+  · exact higham11_11_fl_aasenComputedTRecoveries_tridiagonal
+      n fp H_hat L_hat T_hat hcomp
+
 /-- Source-length floating-point dot product for the prefix sum in Aasen's
 diagonal recurrence (11.12).  The vector has length `i.val`, matching the
 source prefix `j = 0, ..., i-1`. -/
