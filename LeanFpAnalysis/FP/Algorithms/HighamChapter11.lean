@@ -95184,6 +95184,114 @@ theorem higham11_8_fl_aasenComputedHRecurrences_subdiagonal_abs_error
     higham11_13_fl_aasen_subdiagonal_formed_sum_abs_error_of_exact_recurrence
       n fp A L H hrec i next hnext hvalSum
 
+/-- Direct absolute difference form of the computed-`H` diagonal error law.
+The existential prefix residual is retained so later scalar budget lemmas can
+choose how sharply to bound the final subtraction term. -/
+theorem higham11_8_fl_aasenComputedHRecurrences_diagonal_abs_sub_bound
+    (n : ℕ) (fp : FPModel) (A L H H_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedHRecurrences n fp A L H H_hat)
+    (hrec : higham11_12_aasenDiagonalEquation n A L H)
+    (i : Fin n) (hvalSum : gammaValid fp i.val) :
+    let Bsum : ℝ :=
+      gamma fp i.val *
+        ∑ j : Fin i.val,
+          |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+    ∃ Δs : ℝ,
+      |Δs| ≤ Bsum ∧
+      |H_hat i i - H i i| ≤ Bsum + fp.u * |H i i - Δs| := by
+  obtain ⟨Δs, Δu, hΔs, hΔu, hHhat⟩ :=
+    higham11_8_fl_aasenComputedHRecurrences_diagonal_abs_error
+      n fp A L H H_hat hcomp hrec i hvalSum
+  refine ⟨Δs, hΔs, ?_⟩
+  rw [hHhat]
+  have hmain :
+      |H i i - Δs + Δu - H i i| ≤ |Δs| + |Δu| := by
+    have hdiff : H i i - Δs + Δu - H i i = -Δs + Δu := by ring
+    rw [hdiff]
+    calc
+      |-Δs + Δu| ≤ |-Δs| + |Δu| := abs_add_le _ _
+      _ = |Δs| + |Δu| := by rw [abs_neg]
+  exact hmain.trans (add_le_add hΔs hΔu)
+
+/-- Direct absolute difference form of the computed-`H` subdiagonal error law.
+This is the local bound used before copying `H_hat next i` into the recovered
+tridiagonal `T_hat` entries. -/
+theorem higham11_8_fl_aasenComputedHRecurrences_subdiagonal_abs_sub_bound
+    (n : ℕ) (fp : FPModel) (A L H H_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedHRecurrences n fp A L H H_hat)
+    (hrec : higham11_13_aasenSubdiagonalEquation n A L H)
+    (i next : Fin n) (hnext : next.val = i.val + 1)
+    (hvalSum : gammaValid fp next.val) :
+    let Bsum : ℝ :=
+      gamma fp next.val *
+        ∑ j : Fin next.val,
+          |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+            |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+    ∃ Δs : ℝ,
+      |Δs| ≤ Bsum ∧
+      |H_hat next i - H next i| ≤ Bsum + fp.u * |H next i - Δs| := by
+  obtain ⟨Δs, Δu, hΔs, hΔu, hHhat⟩ :=
+    higham11_8_fl_aasenComputedHRecurrences_subdiagonal_abs_error
+      n fp A L H H_hat hcomp hrec i next hnext hvalSum
+  refine ⟨Δs, hΔs, ?_⟩
+  rw [hHhat]
+  have hmain :
+      |H next i - Δs + Δu - H next i| ≤ |Δs| + |Δu| := by
+    have hdiff : H next i - Δs + Δu - H next i = -Δs + Δu := by ring
+    rw [hdiff]
+    calc
+      |-Δs + Δu| ≤ |-Δs| + |Δu| := abs_add_le _ _
+      _ = |Δs| + |Δu| := by rw [abs_neg]
+  exact hmain.trans (add_le_add hΔs hΔu)
+
+/-- If a caller's scalar budget dominates the diagonal computed-`H` residual
+bound for every admissible prefix residual, then the diagonal `H_hat` entry
+satisfies that budget. -/
+theorem higham11_8_fl_aasenComputedHRecurrences_diagonal_relative_error_of_budget
+    (n : ℕ) (fp : FPModel) (A L H H_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedHRecurrences n fp A L H H_hat)
+    (hrec : higham11_12_aasenDiagonalEquation n A L H)
+    (i : Fin n) (hvalSum : gammaValid fp i.val)
+    (γ : ℝ)
+    (hbudget :
+      let Bsum : ℝ :=
+        gamma fp i.val *
+          ∑ j : Fin i.val,
+            |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+              |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+      ∀ Δs : ℝ, |Δs| ≤ Bsum →
+        Bsum + fp.u * |H i i - Δs| ≤ γ * |H_hat i i|) :
+    |H_hat i i - H i i| ≤ γ * |H_hat i i| := by
+  obtain ⟨Δs, hΔs, hbound⟩ :=
+    higham11_8_fl_aasenComputedHRecurrences_diagonal_abs_sub_bound
+      n fp A L H H_hat hcomp hrec i hvalSum
+  exact hbound.trans (hbudget Δs hΔs)
+
+/-- If a caller's scalar budget dominates the subdiagonal computed-`H`
+residual bound for every admissible prefix residual, then the copied
+`H_hat next i` entry satisfies that budget. -/
+theorem higham11_8_fl_aasenComputedHRecurrences_subdiagonal_relative_error_of_budget
+    (n : ℕ) (fp : FPModel) (A L H H_hat : Fin n → Fin n → ℝ)
+    (hcomp : higham11_8_fl_aasenComputedHRecurrences n fp A L H H_hat)
+    (hrec : higham11_13_aasenSubdiagonalEquation n A L H)
+    (i next : Fin n) (hnext : next.val = i.val + 1)
+    (hvalSum : gammaValid fp next.val)
+    (γ : ℝ)
+    (hbudget :
+      let Bsum : ℝ :=
+        gamma fp next.val *
+          ∑ j : Fin next.val,
+            |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+              |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+      ∀ Δs : ℝ, |Δs| ≤ Bsum →
+        Bsum + fp.u * |H next i - Δs| ≤ γ * |H_hat next i|) :
+    |H_hat next i - H next i| ≤ γ * |H_hat next i| := by
+  obtain ⟨Δs, hΔs, hbound⟩ :=
+    higham11_8_fl_aasenComputedHRecurrences_subdiagonal_abs_sub_bound
+      n fp A L H H_hat hcomp hrec i next hnext hvalSum
+  exact hbound.trans (hbudget Δs hΔs)
+
 /-- **Equation (11.14) floating-point scalar update**, relative-error form.
 The computed scalar update `fl(fl(a - s) / h)` equals the exact update
 `(a - s) / h` multiplied by a two-operation relative error bounded by `γ₂`.
