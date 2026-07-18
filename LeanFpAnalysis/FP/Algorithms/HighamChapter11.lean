@@ -95339,6 +95339,98 @@ theorem higham11_8_fl_aasenComputedTRecoveries_relative_error_of_H_subdiagonal_b
       n fp A L H T H_hat L_hat T_hat σ γ hγ hspec hH_eq hcompT hdiag
       hsub_lower hsub_upper
 
+/-- Diagonal computed-`T_hat` relative accuracy from a first-diagonal
+computed-`H` budget plus explicit successor diagonal recovery bounds.  The
+successor bounds are where the rounded `(11.11)` scalar recovery arithmetic
+still enters. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_diagonal_relative_error_of_first_H_budget_and_successor_bounds
+    (n : ℕ) (fp : FPModel)
+    (A L H T H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (σ : Fin n → Fin n) (γ : ℝ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hcompH : higham11_8_fl_aasenComputedHRecurrences n fp A L H H_hat)
+    (hcompT : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat)
+    (hrecDiag : higham11_12_aasenDiagonalEquation n A L H)
+    (hvalDiag : ∀ i : Fin n, gammaValid fp i.val)
+    (hfirst_budget : ∀ i : Fin n, i.val = 0 →
+      let Bsum : ℝ :=
+        gamma fp i.val *
+          ∑ j : Fin i.val,
+            |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+              |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+      ∀ Δs : ℝ, |Δs| ≤ Bsum →
+        Bsum + fp.u * |H i i - Δs| ≤ γ * |H_hat i i|)
+    (hsucc_diag : ∀ prev i : Fin n, i.val = prev.val + 1 →
+      |T_hat i i - T i i| ≤ γ * |T_hat i i|) :
+    ∀ i : Fin n, |T_hat i i - T i i| ≤ γ * |T_hat i i| := by
+  have hcompT_copy := hcompT
+  rcases hcompT_copy with ⟨hfirst, _, _, _, _⟩
+  intro i
+  by_cases hi0 : i.val = 0
+  · have hHrel :
+        |H_hat i i - H i i| ≤ γ * |H_hat i i| :=
+      higham11_8_fl_aasenComputedHRecurrences_diagonal_relative_error_of_budget
+        n fp A L H H_hat hcompH hrecDiag i (hvalDiag i) γ
+        (hfirst_budget i hi0)
+    have hH_T : H i i = T i i := by
+      rw [hH_eq i i]
+      exact higham11_11_AasenSpec_identity_aasenH_diagonal_eq_T_of_zero
+        n A L T σ hspec i hi0
+    have hrewrite : |T_hat i i - T i i| = |H_hat i i - H i i| := by
+      rw [hfirst i hi0, ← hH_T]
+    rw [hrewrite]
+    simpa [hfirst i hi0] using hHrel
+  · let prev : Fin n := ⟨i.val - 1, by omega⟩
+    have hsucc : i.val = prev.val + 1 := by
+      dsimp [prev]
+      omega
+    exact hsucc_diag prev i hsucc
+
+/-- Combined `T_hat` relative accuracy reducer using computed-`H` budgets for
+the first diagonal and all subdiagonal copies, plus explicit successor
+diagonal recovery bounds for the rounded `(11.11)` scalar path. -/
+theorem higham11_8_fl_aasenComputedTRecoveries_relative_error_of_H_budgets_and_successor_diagonal_bounds
+    (n : ℕ) (fp : FPModel)
+    (A L H T H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (σ : Fin n → Fin n) (γ : ℝ) (hγ : 0 ≤ γ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hcompH : higham11_8_fl_aasenComputedHRecurrences n fp A L H H_hat)
+    (hcompT : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat)
+    (hrecDiag : higham11_12_aasenDiagonalEquation n A L H)
+    (hrecSub : higham11_13_aasenSubdiagonalEquation n A L H)
+    (hvalDiag : ∀ i : Fin n, gammaValid fp i.val)
+    (hvalSub : ∀ i next : Fin n, next.val = i.val + 1 →
+      gammaValid fp next.val)
+    (hfirst_budget : ∀ i : Fin n, i.val = 0 →
+      let Bsum : ℝ :=
+        gamma fp i.val *
+          ∑ j : Fin i.val,
+            |L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩| *
+              |H ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ i|
+      ∀ Δs : ℝ, |Δs| ≤ Bsum →
+        Bsum + fp.u * |H i i - Δs| ≤ γ * |H_hat i i|)
+    (hsub_budget : ∀ i next : Fin n, (hnext : next.val = i.val + 1) →
+      let Bsum : ℝ :=
+        gamma fp next.val *
+          ∑ j : Fin next.val,
+            |L next ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩| *
+              |H ⟨j.val, Nat.lt_trans j.isLt next.isLt⟩ i|
+      ∀ Δs : ℝ, |Δs| ≤ Bsum →
+        Bsum + fp.u * |H next i - Δs| ≤ γ * |H_hat next i|)
+    (hsucc_diag : ∀ prev i : Fin n, i.val = prev.val + 1 →
+      |T_hat i i - T i i| ≤ γ * |T_hat i i|) :
+    ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j| := by
+  have hdiag : ∀ i : Fin n, |T_hat i i - T i i| ≤ γ * |T_hat i i| :=
+    higham11_11_fl_aasenComputedTRecoveries_diagonal_relative_error_of_first_H_budget_and_successor_bounds
+      n fp A L H T H_hat L_hat T_hat σ γ hspec hH_eq hcompH hcompT
+      hrecDiag hvalDiag hfirst_budget hsucc_diag
+  exact
+    higham11_8_fl_aasenComputedTRecoveries_relative_error_of_H_subdiagonal_budgets
+      n fp A L H T H_hat L_hat T_hat σ γ hγ hspec hH_eq hcompH hcompT
+      hrecSub hvalSub hdiag hsub_budget
+
 /-- **Equation (11.14) floating-point scalar update**, relative-error form.
 The computed scalar update `fl(fl(a - s) / h)` equals the exact update
 `(a - s) / h` multiplied by a two-operation relative error bounded by `γ₂`.
