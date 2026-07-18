@@ -94624,6 +94624,91 @@ theorem higham11_8_AasenSpec_id_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
   exact higham11_8_AasenSpec_identity_exact_recurrences_of_H_eq_T_subdiagonal_ne_zero
     n A L H T (fun i : Fin n => i) hspec (by intro i; rfl) hH_eq hTnz
 
+/-- **Equation (11.11), first diagonal recovery**.  For `H = T Lᵀ` in an
+`AasenSpec`, the first diagonal `H` entry is the first tridiagonal diagonal
+entry of `T`. -/
+theorem higham11_11_AasenSpec_identity_aasenH_diagonal_eq_T_of_zero
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (i : Fin n) (hi0 : i.val = 0) :
+    higham11_10_aasenH n T L i i = T i i := by
+  unfold higham11_10_aasenH
+  rw [Finset.sum_eq_single i]
+  · simp [hspec.L_diag i]
+  · intro k _ hki
+    have hlt : i.val < k.val := by
+      have hk_ne : k.val ≠ i.val := by
+        intro hk
+        exact hki (Fin.ext hk)
+      omega
+    rw [hspec.L_upper_zero i k hlt, mul_zero]
+  · intro hi
+    exact absurd (Finset.mem_univ i) hi
+
+/-- **Equation (11.11), successor diagonal recovery**.  For `H = T Lᵀ` in an
+`AasenSpec`, the diagonal relation after the first column is
+`H i i = T i i + T i prev * L i prev` when `i = prev+1`. -/
+theorem higham11_11_AasenSpec_identity_aasenH_diagonal_eq_T_add_prev
+    (n : ℕ) (A L T : Fin n → Fin n → ℝ) (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (prev i : Fin n) (hi : i.val = prev.val + 1) :
+    higham11_10_aasenH n T L i i = T i i + T i prev * L i prev := by
+  unfold higham11_10_aasenH
+  let f : Fin n → ℝ := fun k => T i k * L i k
+  change (∑ k : Fin n, f k) = T i i + T i prev * L i prev
+  have hprev_ne_i : prev ≠ i := by
+    intro h
+    have hv : prev.val = i.val := congrArg Fin.val h
+    omega
+  have hsplit :=
+    (Finset.add_sum_erase Finset.univ f (Finset.mem_univ i)).symm
+  rw [hsplit]
+  have hsum_prev : (∑ k ∈ Finset.univ.erase i, f k) = f prev := by
+    rw [Finset.sum_eq_single prev]
+    · intro k hk hkp
+      have hk_ne_i : k ≠ i := Finset.ne_of_mem_erase hk
+      by_cases hlt_prev : k.val < prev.val
+      · have hTzero : T i k = 0 :=
+          hspec.T_tridiag.2 i k (Or.inr (by omega))
+        simp [f, hTzero]
+      · have hLzero : L i k = 0 := by
+          apply hspec.L_upper_zero
+          have hkp_val : k.val ≠ prev.val := by
+            intro hv
+            exact hkp (Fin.ext hv)
+          have hki_val : k.val ≠ i.val := by
+            intro hv
+            exact hk_ne_i (Fin.ext hv)
+          omega
+        simp [f, hLzero]
+    · intro hnot
+      exfalso
+      exact hnot (by simp [hprev_ne_i])
+  rw [hsum_prev]
+  simp [f, hspec.L_diag i]
+
+/-- **Equation (11.11), floating-point diagonal recovery**.  This is the local
+two-operation scalar path used after (11.12)--(11.13): first form
+`fl(β * ℓ)`, then subtract it from the computed `H` diagonal entry. -/
+noncomputable def higham11_11_fl_aasenDiagonalTRecover
+    (fp : FPModel) (h beta ell : ℝ) : ℝ :=
+  fp.fl_sub h (fp.fl_mul beta ell)
+
+/-- **Equation (11.11), floating-point diagonal recovery model**.  The rounded
+scalar recovery `fl(h - fl(βℓ))` exposes the multiplication and subtraction
+relative-error witnesses separately. -/
+theorem higham11_11_fl_aasenDiagonalTRecover_rel_error
+    (fp : FPModel) (h beta ell : ℝ) :
+    ∃ δm δs : ℝ,
+      |δm| ≤ fp.u ∧
+      |δs| ≤ fp.u ∧
+      higham11_11_fl_aasenDiagonalTRecover fp h beta ell =
+        (h - (beta * ell) * (1 + δm)) * (1 + δs) := by
+  obtain ⟨δm, hδm, hmul⟩ := fp.model_mul beta ell
+  obtain ⟨δs, hδs, hsub⟩ := fp.model_sub h (fp.fl_mul beta ell)
+  refine ⟨δm, δs, hδm, hδs, ?_⟩
+  rw [higham11_11_fl_aasenDiagonalTRecover, hsub, hmul]
+
 /-- Source-length floating-point dot product for the prefix sum in Aasen's
 diagonal recurrence (11.12).  The vector has length `i.val`, matching the
 source prefix `j = 0, ..., i-1`. -/
