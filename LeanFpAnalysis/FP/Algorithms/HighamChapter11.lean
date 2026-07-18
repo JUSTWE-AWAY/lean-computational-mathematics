@@ -94778,6 +94778,87 @@ theorem higham11_11_fl_aasenComputedTRecoveries_symTridiagonal
   · exact higham11_11_fl_aasenComputedTRecoveries_tridiagonal
       n fp H_hat L_hat T_hat hcomp
 
+/-- Local diagonal/subdiagonal recovery budgets for the computed `H_hat`
+entries imply the global componentwise `T_hat - T` budget.  The diagonal
+budget is stated directly for the recovered diagonal entries, while the
+subdiagonal and superdiagonal budgets are stated on the corresponding
+`H_hat next i` entry copied into `T_hat`. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_abs_error_of_local_bounds
+    (n : ℕ) (fp : FPModel)
+    (A L H T H_hat L_hat T_hat BT : Fin n → Fin n → ℝ)
+    (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hcomp : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat)
+    (hdiag : ∀ i : Fin n, |T_hat i i - T i i| ≤ BT i i)
+    (hsub_lower : ∀ i next : Fin n, next.val = i.val + 1 →
+      |H_hat next i - H next i| ≤ BT next i)
+    (hsub_upper : ∀ i next : Fin n, next.val = i.val + 1 →
+      |H_hat next i - H next i| ≤ BT i next)
+    (hfar_nonneg : ∀ i j : Fin n,
+      i.val + 1 < j.val ∨ j.val + 1 < i.val → 0 ≤ BT i j) :
+    ∀ i j : Fin n, |T_hat i j - T i j| ≤ BT i j := by
+  rcases hcomp with ⟨_, _, hcopy_sub, hcopy_super, hoff⟩
+  have hHsub :
+      ∀ i next : Fin n, next.val = i.val + 1 → H next i = T next i :=
+    higham11_8_AasenSpec_identity_H_subdiagonal_eq_T_of_H_eq
+      n A L H T σ hspec hH_eq
+  intro i j
+  by_cases hij : i = j
+  · subst j
+    exact hdiag i
+  · by_cases hlt : i.val < j.val
+    · by_cases hsucc : j.val = i.val + 1
+      · have hrewrite :
+            |T_hat i j - T i j| = |H_hat j i - H j i| := by
+          rw [hcopy_super i j hsucc, hspec.T_tridiag.1 i j, ← hHsub i j hsucc]
+        rw [hrewrite]
+        exact hsub_upper i j hsucc
+      · have hfar : i.val + 1 < j.val := by omega
+        have hThat_zero : T_hat i j = 0 := hoff i j (Or.inl hfar)
+        have hT_zero : T i j = 0 := hspec.T_tridiag.2 i j (Or.inl hfar)
+        rw [hThat_zero, hT_zero]
+        simpa using hfar_nonneg i j (Or.inl hfar)
+    · have hval_ne : i.val ≠ j.val := by
+        intro hval
+        exact hij (Fin.ext hval)
+      have hgt : j.val < i.val := by omega
+      by_cases hsucc : i.val = j.val + 1
+      · have hrewrite :
+            |T_hat i j - T i j| = |H_hat i j - H i j| := by
+          rw [hcopy_sub j i hsucc, ← hHsub j i hsucc]
+        rw [hrewrite]
+        exact hsub_lower j i hsucc
+      · have hfar : j.val + 1 < i.val := by omega
+        have hThat_zero : T_hat i j = 0 := hoff i j (Or.inr hfar)
+        have hT_zero : T i j = 0 := hspec.T_tridiag.2 i j (Or.inr hfar)
+        rw [hThat_zero, hT_zero]
+        simpa using hfar_nonneg i j (Or.inr hfar)
+
+/-- Source-shaped relative version of
+`higham11_11_fl_aasenComputedTRecoveries_abs_error_of_local_bounds`: local
+relative bounds on the recovered diagonal entries and copied `H_hat`
+subdiagonal entries give the global relative middle-factor comparison
+`|T_hat-T| ≤ γ |T_hat|`. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_relative_error_of_local_bounds
+    (n : ℕ) (fp : FPModel)
+    (A L H T H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (σ : Fin n → Fin n) (γ : ℝ) (hγ : 0 ≤ γ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hcomp : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat)
+    (hdiag : ∀ i : Fin n, |T_hat i i - T i i| ≤ γ * |T_hat i i|)
+    (hsub_lower : ∀ i next : Fin n, next.val = i.val + 1 →
+      |H_hat next i - H next i| ≤ γ * |T_hat next i|)
+    (hsub_upper : ∀ i next : Fin n, next.val = i.val + 1 →
+      |H_hat next i - H next i| ≤ γ * |T_hat i next|) :
+    ∀ i j : Fin n, |T_hat i j - T i j| ≤ γ * |T_hat i j| := by
+  exact
+    higham11_11_fl_aasenComputedTRecoveries_abs_error_of_local_bounds
+      n fp A L H T H_hat L_hat T_hat (fun i j => γ * |T_hat i j|)
+      σ hspec hH_eq hcomp hdiag hsub_lower hsub_upper
+      (fun i j _ => mul_nonneg hγ (abs_nonneg _))
+
 /-- Source-length floating-point dot product for the prefix sum in Aasen's
 diagonal recurrence (11.12).  The vector has length `i.val`, matching the
 source prefix `j = 0, ..., i-1`. -/
