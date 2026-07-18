@@ -95507,6 +95507,68 @@ theorem higham11_8_fl_aasenComputedTRecoveries_relative_error_of_H_budgets_and_s
       n fp A L H T H_hat L_hat T_hat σ γ hγ hspec hH_eq hcompH hcompT
       hrecSub hvalSub hdiag hsub_budget
 
+/-- Successor diagonal specialization of the scalar `(11.11)` recovery budget.
+For `i = prev+1`, exact Aasen algebra rewrites
+`H i i - T i prev * L i prev` to `T i i`, so the scalar recovery error budget
+becomes a pointwise bound for the recovered diagonal `T_hat i i`. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_successor_diagonal_abs_error_bound
+    (n : ℕ) (fp : FPModel)
+    (A L H T H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (σ : Fin n → Fin n)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hcompT : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat)
+    (prev i : Fin n) (hi : i.val = prev.val + 1) :
+    ∃ δm δs : ℝ,
+      |δm| ≤ fp.u ∧
+      |δs| ≤ fp.u ∧
+      |T_hat i i - T i i| ≤
+        |H_hat i i - H i i| +
+            (|T_hat i prev - T i prev| * |L i prev| +
+              |T_hat i prev| * |L_hat i prev - L i prev|) +
+          fp.u * |T_hat i prev * L_hat i prev| +
+          fp.u * |H_hat i i - (T_hat i prev * L_hat i prev) * (1 + δm)| := by
+  have hcompT_copy := hcompT
+  rcases hcompT_copy with ⟨_, hdiag, _, _, _⟩
+  obtain ⟨δm, δs, hδm, hδs, hbound⟩ :=
+    higham11_11_fl_aasenDiagonalTRecover_abs_error_bound fp
+      (H_hat i i) (H i i) (T_hat i prev) (T i prev)
+      (L_hat i prev) (L i prev)
+  refine ⟨δm, δs, hδm, hδs, ?_⟩
+  have hHdiag : H i i = T i i + T i prev * L i prev := by
+    rw [hH_eq i i]
+    exact higham11_11_AasenSpec_identity_aasenH_diagonal_eq_T_add_prev
+      n A L T σ hspec prev i hi
+  have hexact : H i i - T i prev * L i prev = T i i := by
+    rw [hHdiag]
+    ring
+  rw [hdiag prev i hi]
+  simpa [hexact] using hbound
+
+/-- Relative successor diagonal wrapper for `(11.11)`: if a scalar budget
+dominates the specialized recovery-error bound, then the recovered diagonal
+entry satisfies the source-shaped relative `T_hat` comparison. -/
+theorem higham11_11_fl_aasenComputedTRecoveries_successor_diagonal_relative_error_of_budget
+    (n : ℕ) (fp : FPModel)
+    (A L H T H_hat L_hat T_hat : Fin n → Fin n → ℝ)
+    (σ : Fin n → Fin n) (γ : ℝ)
+    (hspec : higham11_8_AasenSpec n A L T σ)
+    (hH_eq : ∀ i j : Fin n, H i j = higham11_10_aasenH n T L i j)
+    (hcompT : higham11_11_fl_aasenComputedTRecoveries n fp H_hat L_hat T_hat)
+    (prev i : Fin n) (hi : i.val = prev.val + 1)
+    (hbudget : ∀ δm : ℝ, |δm| ≤ fp.u →
+      |H_hat i i - H i i| +
+            (|T_hat i prev - T i prev| * |L i prev| +
+              |T_hat i prev| * |L_hat i prev - L i prev|) +
+          fp.u * |T_hat i prev * L_hat i prev| +
+          fp.u * |H_hat i i - (T_hat i prev * L_hat i prev) * (1 + δm)|
+        ≤ γ * |T_hat i i|) :
+    |T_hat i i - T i i| ≤ γ * |T_hat i i| := by
+  obtain ⟨δm, _δs, hδm, _hδs, hbound⟩ :=
+    higham11_11_fl_aasenComputedTRecoveries_successor_diagonal_abs_error_bound
+      n fp A L H T H_hat L_hat T_hat σ hspec hH_eq hcompT prev i hi
+  exact hbound.trans (hbudget δm hδm)
+
 /-- **Equation (11.14) floating-point scalar update**, relative-error form.
 The computed scalar update `fl(fl(a - s) / h)` equals the exact update
 `(a - s) / h` multiplied by a two-operation relative error bounded by `γ₂`.
