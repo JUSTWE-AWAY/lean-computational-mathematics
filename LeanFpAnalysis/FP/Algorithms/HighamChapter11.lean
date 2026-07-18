@@ -94709,6 +94709,82 @@ theorem higham11_11_fl_aasenDiagonalTRecover_rel_error
   refine ⟨δm, δs, hδm, hδs, ?_⟩
   rw [higham11_11_fl_aasenDiagonalTRecover, hsub, hmul]
 
+/-- **Equation (11.11), scalar diagonal recovery error budget**.  The rounded
+two-operation recovery `fl(h_hat - fl(beta_hat*ell_hat))` differs from the
+exact scalar recovery `h - beta*ell` by the input `h` error, the product-input
+errors, and the two local rounding terms. -/
+theorem higham11_11_fl_aasenDiagonalTRecover_abs_error_bound
+    (fp : FPModel) (h_hat h beta_hat beta ell_hat ell : ℝ) :
+    ∃ δm δs : ℝ,
+      |δm| ≤ fp.u ∧
+      |δs| ≤ fp.u ∧
+      |higham11_11_fl_aasenDiagonalTRecover fp h_hat beta_hat ell_hat -
+          (h - beta * ell)| ≤
+        |h_hat - h| +
+            (|beta_hat - beta| * |ell| + |beta_hat| * |ell_hat - ell|) +
+          fp.u * |beta_hat * ell_hat| +
+          fp.u * |h_hat - (beta_hat * ell_hat) * (1 + δm)| := by
+  obtain ⟨δm, δs, hδm, hδs, hfl⟩ :=
+    higham11_11_fl_aasenDiagonalTRecover_rel_error fp h_hat beta_hat ell_hat
+  let inner : ℝ := h_hat - (beta_hat * ell_hat) * (1 + δm)
+  refine ⟨δm, δs, hδm, hδs, ?_⟩
+  rw [hfl]
+  let a : ℝ := h_hat - h
+  let b : ℝ := beta_hat * ell_hat - beta * ell
+  let c : ℝ := (beta_hat * ell_hat) * δm
+  let d : ℝ := inner * δs
+  have hdecomp :
+      inner * (1 + δs) - (h - beta * ell) = a - b - c + d := by
+    dsimp [inner, a, b, c, d]
+    ring
+  have htri : |a - b - c + d| ≤ |a| + |b| + |c| + |d| := by
+    have hab : |a - b| ≤ |a| + |b| := by
+      simpa [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
+    have habc : |a - b - c| ≤ |a - b| + |c| := by
+      simpa [sub_eq_add_neg, abs_neg] using abs_add_le (a - b) (-c)
+    have habc' : |a - b - c| ≤ |a| + |b| + |c| := by linarith
+    have habcd : |a - b - c + d| ≤ |a - b - c| + |d| :=
+      abs_add_le (a - b - c) d
+    linarith
+  have hprod :
+      |beta_hat * ell_hat - beta * ell| ≤
+        |beta_hat - beta| * |ell| + |beta_hat| * |ell_hat - ell| := by
+    have hsplit :
+        beta_hat * ell_hat - beta * ell =
+          (beta_hat - beta) * ell + beta_hat * (ell_hat - ell) := by ring
+    calc
+      |beta_hat * ell_hat - beta * ell|
+          = |(beta_hat - beta) * ell + beta_hat * (ell_hat - ell)| := by
+              rw [hsplit]
+      _ ≤ |(beta_hat - beta) * ell| + |beta_hat * (ell_hat - ell)| :=
+          abs_add_le _ _
+      _ = |beta_hat - beta| * |ell| + |beta_hat| * |ell_hat - ell| := by
+          rw [abs_mul, abs_mul]
+  have hc : |(beta_hat * ell_hat) * δm| ≤ fp.u * |beta_hat * ell_hat| := by
+    calc
+      |(beta_hat * ell_hat) * δm|
+          = |beta_hat * ell_hat| * |δm| := abs_mul _ _
+      _ ≤ |beta_hat * ell_hat| * fp.u :=
+          mul_le_mul_of_nonneg_left hδm (abs_nonneg _)
+      _ = fp.u * |beta_hat * ell_hat| := by ring
+  have hd : |inner * δs| ≤ fp.u * |inner| := by
+    calc
+      |inner * δs| = |inner| * |δs| := abs_mul _ _
+      _ ≤ |inner| * fp.u := mul_le_mul_of_nonneg_left hδs (abs_nonneg _)
+      _ = fp.u * |inner| := by ring
+  have hbase :
+      |inner * (1 + δs) - (h - beta * ell)| ≤ |a| + |b| + |c| + |d| := by
+    rw [hdecomp]
+    exact htri
+  have hfinal :
+      |inner * (1 + δs) - (h - beta * ell)| ≤
+        |h_hat - h| +
+            (|beta_hat - beta| * |ell| + |beta_hat| * |ell_hat - ell|) +
+          fp.u * |beta_hat * ell_hat| + fp.u * |inner| := by
+    dsimp [a, b, c, d] at hbase
+    linarith
+  simpa [inner] using hfinal
+
 /-- **Equation (11.11), computed tridiagonal recovery structure**.  This
 predicate records the storage rules that recover the computed tridiagonal
 middle factor from the computed intermediate Hessenberg entries: the first
