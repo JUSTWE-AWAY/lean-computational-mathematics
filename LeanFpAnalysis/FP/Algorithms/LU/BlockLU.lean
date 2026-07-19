@@ -61972,6 +61972,102 @@ inductive Higham13Eq1322GlobalTableauSourceChain {r N : ℕ}
       Higham13Eq1322GlobalTableauSourceChain hr hN Aglob Gglob AinvGlob
         hApos n (m + 1) Ablk pivotInv
 
+/-- Higham, 2nd ed., Chapter 13, Problem 13.4 / equation (13.22): the
+fixed-ambient global tableau gives the printed condition comparison for the
+*actual* Algorithm 13.3 Schur tail,
+
+`κ_max(S) ≤ ρ(A,G) κ_max(A)`.
+
+Here `S` is the flattened recursive tail `blockSchur Ablk (pivotInv 0)`,
+`ρ(A,G)` is the one ambient matrix-stage growth factor, and the inverse in
+`κ_max(S)` is the repository's constructive `nonsingInv`.  The proof eliminates
+the successor certificate, identifies its pivot with the exact first-block
+inverse, obtains `‖S‖_max ≤ ρ ‖A‖_max` from tableau containment, and obtains
+`‖S⁻¹‖_max ≤ ‖A⁻¹‖_max` from the lower-right block of the actual parent inverse.
+No condition-number conclusion is assumed. -/
+theorem Higham13Eq1322GlobalTableauSourceChain.head_schur_condition_exact_kappa
+    {r N n m : ℕ} (hr : 0 < r) (hN : 0 < N)
+    (Aglob Gglob AinvGlob : Fin N → Fin N → ℝ)
+    (hApos : 0 < maxEntryNorm hN Aglob)
+    {Ablk : Fin ((m + 1) + 1) → Fin ((m + 1) + 1) →
+      Matrix (Fin r) (Fin r) ℝ}
+    {pivotInv : ℕ → Matrix (Fin r) (Fin r) ℝ}
+    (hcert : Higham13Eq1322GlobalTableauSourceChain
+      hr hN Aglob Gglob AinvGlob hApos n (m + 1) Ablk pivotInv) :
+    let hs : 0 < (m + 1) * r := Nat.mul_pos (Nat.succ_pos m) hr
+    let S : Matrix (Fin ((m + 1) * r)) (Fin ((m + 1) * r)) ℝ :=
+      blockMatrixFlatFin (blockSchur Ablk (pivotInv 0))
+    maxEntryNormRect hs hs S *
+        maxEntryNormRect hs hs (nonsingInv ((m + 1) * r) S) ≤
+      growthFactorEntry hN Aglob Gglob hApos *
+        (maxEntryNormRect hN hN Aglob *
+          maxEntryNormRect hN hN AinvGlob) := by
+  cases hcert with
+  | @succ m Ablk pivotInv instA11 instSchur instFull hpivot hsn hA_le_G
+      hSchur_le_G hAinv_entry hFirstRow hTail =>
+      dsimp only
+      let hs : 0 < (m + 1) * r := Nat.mul_pos (Nat.succ_pos m) hr
+      let A11inv : Matrix (Fin r) (Fin r) ℝ :=
+        @Invertible.invOf (Matrix (Fin r) (Fin r) ℝ) _ _
+          (blockMatrixFirstSplitA11 Ablk) instA11
+      let S : Matrix (Fin ((m + 1) * r)) (Fin ((m + 1) * r)) ℝ :=
+        blockMatrixFlatFin (blockSchur Ablk (pivotInv 0))
+      let Sdisplay : Matrix (Fin ((m + 1) * r)) (Fin ((m + 1) * r)) ℝ :=
+        blockMatrixFirstSplitA22 Ablk -
+          blockMatrixFirstSplitA21 Ablk * A11inv *
+            blockMatrixFirstSplitA12 Ablk
+      have hpivot' : pivotInv 0 = A11inv := by
+        simpa [A11inv] using hpivot
+      have hSeq : S = Sdisplay := by
+        simpa [S, Sdisplay, hpivot'] using
+          (blockMatrixFirstSplit_schur_eq_blockMatrixFlatFin_blockSchur
+            Ablk A11inv).symm
+      have hRho : 0 ≤ growthFactorEntry hN Aglob Gglob hApos := by
+        unfold growthFactorEntry
+        exact div_nonneg (maxEntryNorm_nonneg hN Gglob) (le_of_lt hApos)
+      have hSbound :
+          maxEntryNormRect hs hs S ≤
+            growthFactorEntry hN Aglob Gglob hApos *
+              maxEntryNormRect hN hN Aglob := by
+        exact maxEntryNormRect_le_growthFactorEntry_mul_of_le_maxEntryNorm
+          hN hs Aglob Gglob S hApos
+            (by simpa [hSeq, Sdisplay, A11inv] using hSchur_le_G)
+      have hInvS : Invertible Sdisplay := by
+        simpa [Sdisplay, A11inv] using instSchur
+      let Sinv : Matrix (Fin ((m + 1) * r)) (Fin ((m + 1) * r)) ℝ :=
+        @Invertible.invOf
+          (Matrix (Fin ((m + 1) * r)) (Fin ((m + 1) * r)) ℝ) _ _
+          Sdisplay hInvS
+      have hSinvRight : IsRightInverse ((m + 1) * r) Sdisplay Sinv := by
+        have hmul : Sdisplay * Sinv = 1 := by
+          simpa [Sinv] using hInvS.mul_invOf_self
+        intro i j
+        have hentry := congrArg
+          (fun M : Matrix (Fin ((m + 1) * r)) (Fin ((m + 1) * r)) ℝ => M i j)
+          hmul
+        simpa [Matrix.mul_apply] using hentry
+      have hSinvEq :
+          nonsingInv ((m + 1) * r) S = Sinv := by
+        rw [hSeq]
+        exact nonsingInv_eq_of_isRightInverse Sdisplay Sinv hSinvRight
+      have hSinvbound :
+          maxEntryNormRect hs hs (nonsingInv ((m + 1) * r) S) ≤
+            maxEntryNormRect hN hN AinvGlob := by
+        rw [hSinvEq]
+        letI : Invertible Sdisplay := hInvS
+        letI := instFull
+        simpa [Sinv, Sdisplay, A11inv] using
+          (higham13_problem13_4_Sinv_maxEntryNormRect_from_block_inverse
+            hs
+            (blockMatrixFirstSplitA11 Ablk)
+            (blockMatrixFirstSplitA12 Ablk)
+            (blockMatrixFirstSplitA21 Ablk)
+            (blockMatrixFirstSplitA22 Ablk)
+            hAinv_entry)
+      exact
+        higham13_problem13_4_schur_kappa_maxEntryNormRect_from_certificates
+          hs S (nonsingInv ((m + 1) * r) S) hRho hSbound hSinvbound le_rfl
+
 /-- Higham, 2nd ed., Chapter 13, Problem 13.4 / equation (13.22):
     base case for the fixed-ambient global-tableau source chain.
 
