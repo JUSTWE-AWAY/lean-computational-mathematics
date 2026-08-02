@@ -141,7 +141,7 @@
     },
     "kind": "module_path_tsv"
   },
-  "status": "active",
-  "superseded_by": null,
+  "status": "superseded",
+  "superseded_by": "P0004",
   "wave_id": "W12"
 }
