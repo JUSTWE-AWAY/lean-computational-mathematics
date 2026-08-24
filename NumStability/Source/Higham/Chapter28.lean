@@ -1,7 +1,9 @@
 import NumStability.Source.Higham.Chapter28.Equation02
+import NumStability.Source.Higham.Chapter28.Section01
 import NumStability.Source.Higham.Chapter28.Section01.Cauchy.Cauchy
 import NumStability.Source.Higham.Chapter28.Section01.HilbertConditioning.Cauchy
 import NumStability.Source.Higham.Chapter28.Section01.HilbertConditioning.HilbertCondition
+import NumStability.Source.Higham.Chapter28.Section02
 import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.FiniteExpectation.Ginibre
 import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.FiniteExpectation.GinibreAbsoluteDetRecurrence
 import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.FiniteExpectation.GinibreCharacteristicProduct
@@ -37,26 +39,26 @@ import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.SignedIncidenc
 import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.SignedIncidence.GinibreSignedRank
 import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.SignedIncidence.GinibreSignedRankTransfer
 import NumStability.Source.Higham.Chapter28.Section02.RealGinibre.SignedIncidence.GinibreSignedScalar
+import NumStability.Source.Higham.Chapter28.Section03
 import NumStability.Source.Higham.Chapter28.Section03.RandomSVD.RandsvdNorm
 import NumStability.Source.Higham.Chapter28.Section03.Theorem01.StewartHaar.GaussianQRHaar
 import NumStability.Source.Higham.Chapter28.Section03.Theorem01.StewartHaar.Stewart
 import NumStability.Source.Higham.Chapter28.Section03.Theorem01.StewartHaar.StewartRawFiber
+import NumStability.Source.Higham.Chapter28.Section04
 import NumStability.Source.Higham.Chapter28.Section04.Pascal.Pascal
 import NumStability.Source.Higham.Chapter28.Section04.Pascal.PascalCondition
 import NumStability.Source.Higham.Chapter28.Section04.Pascal.PascalOscillation
 import NumStability.Source.Higham.Chapter28.Section04.Pascal.PascalSpectral
 import NumStability.Source.Higham.Chapter28.Section04.ReciprocalSpectrumSPD.ReciprocalSPD
+import NumStability.Source.Higham.Chapter28.Section05
 import NumStability.Source.Higham.Chapter28.Section05.TridiagonalToeplitz.ToeplitzCondition
 import NumStability.Source.Higham.Chapter28.Section05.TridiagonalToeplitz.ToeplitzGeneral
+import NumStability.Source.Higham.Chapter28.Section06
 import NumStability.Source.Higham.Chapter28.Section06.Companion.Companion
 import NumStability.Source.Higham.Chapter28.Section06.Companion.CompanionSpectral
 
 /-!
-# Higham Chapter 28: Test Matrices
+# Higham Chapter 28
 
-Incremental canonical import-only entry point for source correspondence with
-Chapter 28 of Higham's *Accuracy and Stability of Numerical Algorithms*.
-
-This aggregate is complete over its current physical descendants; it does not
-claim complete formalized coverage of Chapter 28.
+Declaration-free aggregate for the Chapter 28 gallery-of-test-matrices subtree.
 -/
