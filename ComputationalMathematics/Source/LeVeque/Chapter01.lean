@@ -33,6 +33,7 @@ import ComputationalMathematics.Source.LeVeque.Chapter01.Equation08
 import ComputationalMathematics.Source.LeVeque.Chapter01.Equation09
 import ComputationalMathematics.Source.LeVeque.Chapter01.Equation10
 import ComputationalMathematics.Source.LeVeque.Chapter01.Equation10Definition
+import ComputationalMathematics.Source.LeVeque.Chapter01.Equation10RectangleConservation
 import ComputationalMathematics.Source.LeVeque.Chapter01.Equation11
 import ComputationalMathematics.Source.LeVeque.Chapter01.FiniteVolumeCellAverage
 import ComputationalMathematics.Source.LeVeque.Chapter01.FiniteVolumeFluxUpdate
@@ -48,6 +49,7 @@ import ComputationalMathematics.Source.LeVeque.Chapter01.NonlinearShockFormation
 import ComputationalMathematics.Source.LeVeque.Chapter01.OneStepCurrentData
 import ComputationalMathematics.Source.LeVeque.Chapter01.OneStepMethod
 import ComputationalMathematics.Source.LeVeque.Chapter01.RectangleRiemannInterfaceFlux
+import ComputationalMathematics.Source.LeVeque.Chapter01.RiemannHyperbolicProblem
 import ComputationalMathematics.Source.LeVeque.Chapter01.RiemannInitialConfiguration
 import ComputationalMathematics.Source.LeVeque.Chapter01.RiemannInterfaceFlux
 import ComputationalMathematics.Source.LeVeque.Chapter01.RiemannRayZero
