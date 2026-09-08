@@ -4,15 +4,15 @@
    "aggregate": 449,
    "compatibility": 3334,
    "internal": 5,
-   "reusable": 625,
-   "source": 1507,
+   "reusable": 630,
+   "source": 1509,
    "upstream": 5
   },
-  "exact_rules": 4929,
+  "exact_rules": 4934,
   "exact_rules_with_absent_file": 0,
   "prefix_rules": 27,
   "prefix_rules_deciding_nothing": 1,
-  "production_modules": 5925
+  "production_modules": 5932
  },
  "exact": {
   "ComputationalMathematics": "aggregate",
@@ -594,12 +594,15 @@
   "ComputationalMathematics.Analysis.OperatorNorms.Basic": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaw": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.BalanceLaw": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Discontinuity": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Basic": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Conservation": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Jump": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Potential": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Regularity": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingRiemannJump": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingStep": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.StationaryJump": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Hyperbolicity": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Rectangle": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.TemporalDerivative": "reusable",
@@ -624,10 +627,12 @@
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearAcousticsWaveEquation": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearAdvection": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearAdvectionGlobal": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearSystems.CharacteristicPropagation": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearSystems.EigenbasisCoordinates": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.OperatorSplitting": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.SecondOrder.Classification": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.Transport.Characteristics": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.Transport.ClassicalCharacteristics": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.Transport.UniformAdvection": "reusable",
   "ComputationalMathematics.Analysis.Perturbation": "aggregate",
   "ComputationalMathematics.Analysis.Perturbation.LeastSquares": "aggregate",
@@ -22333,6 +22338,26 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Discontinuity",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Discontinuity",
+   "role": "reusable",
+   "rationale": "Reusable mathematical definition, theorem or explicit PDE example; source-independent statement and imports.",
+   "introduction": {
+    "commit": "eed529aaf650561fb72318c5264bb074c1652ce3",
+    "date": "2026-09-08T08:04:40-04:00",
+    "determined_by": "diff_filter_add"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T12:05:12.125138+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/general-propagation-discontinuity-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Basic",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.HuberShock.Basic",
@@ -22433,6 +22458,26 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingRiemannJump",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingRiemannJump",
+   "role": "reusable",
+   "rationale": "Reusable mathematical definition, theorem or explicit PDE example; source-independent statement and imports.",
+   "introduction": {
+    "commit": "eed529aaf650561fb72318c5264bb074c1652ce3",
+    "date": "2026-09-08T08:04:40-04:00",
+    "determined_by": "diff_filter_add"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T12:05:12.125138+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/general-propagation-discontinuity-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingStep",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingStep",
@@ -22448,6 +22493,26 @@
     "status": "accepted",
     "review_date": "2026-09-08T09:00:57.851909+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/production-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.StationaryJump",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.StationaryJump",
+   "role": "reusable",
+   "rationale": "Reusable mathematical definition, theorem or explicit PDE example; source-independent statement and imports.",
+   "introduction": {
+    "commit": "eed529aaf650561fb72318c5264bb074c1652ce3",
+    "date": "2026-09-08T08:04:40-04:00",
+    "determined_by": "diff_filter_add"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T12:05:12.125138+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/general-propagation-discontinuity-organization-review.md"
    },
    "exception": null,
    "file_present": true
@@ -23024,6 +23089,26 @@
    }
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearSystems.CharacteristicPropagation",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearSystems.CharacteristicPropagation",
+   "role": "reusable",
+   "rationale": "Reusable mathematical definition, theorem or explicit PDE example; source-independent statement and imports.",
+   "introduction": {
+    "commit": "eed529aaf650561fb72318c5264bb074c1652ce3",
+    "date": "2026-09-08T08:04:40-04:00",
+    "determined_by": "diff_filter_add"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T12:05:12.125138+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/general-propagation-discontinuity-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearSystems.EigenbasisCoordinates",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.LinearSystems.EigenbasisCoordinates",
@@ -23106,6 +23191,26 @@
     "status": "accepted",
     "review_date": "2026-09-08T09:47:24.647012+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/transport-production-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.Transport.ClassicalCharacteristics",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.Transport.ClassicalCharacteristics",
+   "role": "reusable",
+   "rationale": "Reusable mathematical definition, theorem or explicit PDE example; source-independent statement and imports.",
+   "introduction": {
+    "commit": "eed529aaf650561fb72318c5264bb074c1652ce3",
+    "date": "2026-09-08T08:04:40-04:00",
+    "determined_by": "diff_filter_add"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T12:05:12.125138+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/general-propagation-discontinuity-organization-review.md"
    },
    "exception": null,
    "file_present": true
@@ -119931,7 +120036,7 @@
    },
    "match_kind": "prefix",
    "matches_component_boundary_only": true,
-   "modules_decided": 828,
+   "modules_decided": 830,
    "prefix": "ComputationalMathematics.Source",
    "rationale": "Chapter-specific formalization of the printed source argument.",
    "review": {
