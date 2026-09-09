@@ -4,15 +4,15 @@
    "aggregate": 449,
    "compatibility": 3334,
    "internal": 5,
-   "reusable": 663,
-   "source": 1512,
+   "reusable": 705,
+   "source": 1526,
    "upstream": 5
   },
-  "exact_rules": 4967,
+  "exact_rules": 5009,
   "exact_rules_with_absent_file": 0,
   "prefix_rules": 27,
   "prefix_rules_deciding_nothing": 1,
-  "production_modules": 5968
+  "production_modules": 6024
  },
  "exact": {
   "ComputationalMathematics": "aggregate",
@@ -588,6 +588,7 @@
   "ComputationalMathematics.Analysis.MatrixSpectral": "reusable",
   "ComputationalMathematics.Analysis.Monotonicity": "reusable",
   "ComputationalMathematics.Analysis.Nonassociativity": "reusable",
+  "ComputationalMathematics.Analysis.Normed.Group.SequentialError": "reusable",
   "ComputationalMathematics.Analysis.Norms.Core": "aggregate",
   "ComputationalMathematics.Analysis.OperatorNorms": "aggregate",
   "ComputationalMathematics.Analysis.OperatorNorms.Attainment": "reusable",
@@ -605,6 +606,8 @@
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.MovingStep": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Examples.StationaryJump": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Hyperbolicity": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.LocalLinearAdvection": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.LocalRectangleReference": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Rectangle": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.RectangleBalance": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.RectangleBalanceTemporalDerivative": "reusable",
@@ -613,29 +616,68 @@
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.VariableCoefficient": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConstantCoefficientLinearSystem": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.EigenmodeWaves": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CapacityCoordinateMethod": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CapacityCoordinateSweep": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianCellProjection": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianCoordinateUpdate": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianDirectionalReference": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianGridGeometry": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CellAverage": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CellAverageEstimates": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CellAverageTraceEstimate": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CellVolumeAverage": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CertifiedRiemannRoutineUpdate": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineBalance": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineMethod": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineMethodEstimates": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineSweep": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineVariation": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalMethodSweep": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalReference": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalReferenceError": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.BiasedCertifiedRiemannRoutine": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.BiasedLocalRiemannRoutine": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.CFLUnitShift": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.CellVolumeAverage": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.CoordinateLineBalance": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.HighResolutionAdvectionLine": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.LeftStateCoordinateSweep": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.LeftStateInformationFlux": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.PhysicalIntervalSweep": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.RefiningCartesianBoundary": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.RefiningCartesianGeometry": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.StationaryRiemannField": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.ZeroFluxCartesianRefinement": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteCartesianGeometry": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteCartesianReference": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteLineCoordinates": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalFluxError": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalGeometry": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalReferenceError": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalUpdate": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FluxDifference": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FluxUpdateError": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FluxUpdateErrorBounds": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.HighResolutionCoordinateSweep": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LinearRectangleRiemannInterface": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LinearRiemannFluxAverage": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LinearRiemannSolution": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalCellErrorBounds": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalFluxBalance": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannInformation": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannInformationUpdate": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutine": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutineAccuracy": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutineUpdate": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalCellMesh": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalCoordinateGeometry": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalFluxAverage": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalHighResolutionSweep": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalLineCapacity": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalRefinementQuality": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RectangleRiemannFluxError": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RectangleRiemannInterface": "reusable",
+  "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RefiningLineMethod": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RiemannData": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RiemannDataJump": "reusable",
   "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RiemannDataRegularity": "reusable",
@@ -22204,6 +22246,26 @@
    }
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.Normed.Group.SequentialError",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.Normed.Group.SequentialError",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "exception": null,
    "file_present": true,
    "introduction": {
@@ -22591,6 +22653,46 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.LocalLinearAdvection",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.LocalLinearAdvection",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.LocalRectangleReference",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.LocalRectangleReference",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Rectangle",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.ConservationLaws.Rectangle",
@@ -22765,6 +22867,66 @@
    }
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CapacityCoordinateMethod",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CapacityCoordinateMethod",
+   "role": "reusable",
+   "rationale": "Supplied time-step-dependent conservative line methods, actual admission and optional same-step stability with explicit boundary inputs.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CapacityCoordinateSweep",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CapacityCoordinateSweep",
+   "role": "reusable",
+   "rationale": "Generic successive coordinate execution with stage-dependent boundaries, physical mass balance, locality and conditional net-error propagation.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianCellProjection",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianCellProjection",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianCoordinateUpdate",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianCoordinateUpdate",
@@ -22780,6 +22942,26 @@
     "status": "accepted",
     "review_date": "2026-09-08T14:37:06.582451+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/batch10-foundations-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianDirectionalReference",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CartesianDirectionalReference",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
    },
    "exception": null,
    "file_present": true
@@ -22892,6 +23074,26 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CertifiedRiemannRoutineUpdate",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CertifiedRiemannRoutineUpdate",
+   "role": "reusable",
+   "rationale": "Generic supplied Riemann routine accuracy, certified local finite-volume error comparison or biased admissible example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T20:05:25.404476+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T20:05:25.404476+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-certified-routine/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineBalance",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineBalance",
@@ -22912,6 +23114,46 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineMethod",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineMethod",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineMethodEstimates",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineMethodEstimates",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineSweep",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineSweep",
@@ -22927,6 +23169,146 @@
     "status": "accepted",
     "review_date": "2026-09-08T12:29:07.173151+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/batch8-foundations-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineVariation",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.CoordinateLineVariation",
+   "role": "reusable",
+   "rationale": "Once-per-edge coordinate variation and actual missing-neighbor boundary counts, shared by refining physical quality.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalMethodSweep",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalMethodSweep",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalReference",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalReference",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalReferenceError",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.DirectionalReferenceError",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.BiasedCertifiedRiemannRoutine",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.BiasedCertifiedRiemannRoutine",
+   "role": "reusable",
+   "rationale": "Generic supplied Riemann routine accuracy, certified local finite-volume error comparison or biased admissible example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T20:05:25.404476+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T20:05:25.404476+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-certified-routine/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.BiasedLocalRiemannRoutine",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.BiasedLocalRiemannRoutine",
+   "role": "reusable",
+   "rationale": "Generic numerical Riemann information routine, local error propagation, or biased scalar example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:04:24.432816+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:04:24.432816+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-riemann-routine/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.CFLUnitShift",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.CFLUnitShift",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
    },
    "exception": null,
    "file_present": true
@@ -22972,6 +23354,26 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.HighResolutionAdvectionLine",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.HighResolutionAdvectionLine",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.LeftStateCoordinateSweep",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.LeftStateCoordinateSweep",
@@ -23012,6 +23414,66 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.PhysicalIntervalSweep",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.PhysicalIntervalSweep",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.RefiningCartesianBoundary",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.RefiningCartesianBoundary",
+   "role": "reusable",
+   "rationale": "Reusable concrete Cartesian boundary regions and sound finite lookup, preserving actual neighboring cells.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.RefiningCartesianGeometry",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.RefiningCartesianGeometry",
+   "role": "reusable",
+   "rationale": "Reusable concrete growing Cartesian geometry with actual measured volumes, refining metric mesh and fixed target coverage.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.StationaryRiemannField",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.StationaryRiemannField",
@@ -23027,6 +23489,166 @@
     "status": "accepted",
     "review_date": "2026-09-08T13:13:31.935261+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/batch9-foundations-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.ZeroFluxCartesianRefinement",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.Examples.ZeroFluxCartesianRefinement",
+   "role": "reusable",
+   "rationale": "Concrete complete physical quality family with zero physical/numerical flux and a genuine nonconstant stationary smooth reference; a mathematical example independent of the book wrapper.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteCartesianGeometry",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteCartesianGeometry",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteCartesianReference",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteCartesianReference",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteLineCoordinates",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FiniteLineCoordinates",
+   "role": "reusable",
+   "rationale": "Generic finite coordinate lookup, supplied boundary data and extraction bounds; unchanged existing lookup names move out of the specialized interval-method owner.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalFluxError",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalFluxError",
+   "role": "reusable",
+   "rationale": "General measured-reference weighted net-flux error identity and bound, plus zero physical face-flux mean invariance.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalGeometry",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalGeometry",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalReferenceError",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalReferenceError",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalUpdate",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.FinitePhysicalUpdate",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
    },
    "exception": null,
    "file_present": true
@@ -23099,6 +23721,26 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.HighResolutionCoordinateSweep",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.HighResolutionCoordinateSweep",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LinearRectangleRiemannInterface",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LinearRectangleRiemannInterface",
@@ -23159,6 +23801,26 @@
    "file_present": true
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalCellErrorBounds",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalCellErrorBounds",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "introduction": {
     "commit": "97d24e9298a0fb6aa929ca4ef85cc09fc96d5980",
     "date": "2026-09-01T14:51:52-04:00"
@@ -23186,6 +23848,146 @@
    }
   },
   {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannInformation",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannInformation",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannInformationUpdate",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannInformationUpdate",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutine",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutine",
+   "role": "reusable",
+   "rationale": "Generic numerical Riemann information routine, local error propagation, or biased scalar example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:04:24.432816+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:04:24.432816+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-riemann-routine/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutineAccuracy",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutineAccuracy",
+   "role": "reusable",
+   "rationale": "Generic supplied Riemann routine accuracy, certified local finite-volume error comparison or biased admissible example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T20:05:25.404476+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T20:05:25.404476+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-certified-routine/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutineUpdate",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.LocalRiemannRoutineUpdate",
+   "role": "reusable",
+   "rationale": "Generic numerical Riemann information routine, local error propagation, or biased scalar example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:04:24.432816+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:04:24.432816+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-riemann-routine/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalCellMesh",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalCellMesh",
+   "role": "reusable",
+   "rationale": "Finite maximum of actual metric cell diameters, independent of cell measure and capacity.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalCoordinateGeometry",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalCoordinateGeometry",
+   "role": "reusable",
+   "rationale": "Generic local conservation/error, admitted Riemann information, measured directional reference/sweep API or a concrete example; source-specific statements reside in Source/LeVeque wrappers.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T17:49:03.575382+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T17:49:03.575382+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-local-replacements/REVIEW.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
    "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalFluxAverage",
    "match_kind": "exact",
    "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalFluxAverage",
@@ -23201,6 +24003,66 @@
     "status": "accepted",
     "review_date": "2026-09-08T11:49:38.955132+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/fv-foundations-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalHighResolutionSweep",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalHighResolutionSweep",
+   "role": "reusable",
+   "rationale": "Generic execution and conditional specifications for supplied high-resolution physical coordinate methods with positive admitted substeps; no book-specific contract.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalLineCapacity",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalLineCapacity",
+   "role": "reusable",
+   "rationale": "Actual measured physical capacities and incidence-linked integrated numerical face fluxes, without a common-area or averaged-hyperbolicity premise.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalRefinementQuality",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.PhysicalRefinementQuality",
+   "role": "reusable",
+   "rationale": "General refining measured-geometry method quality using genuine C-infinity physical references, actual cell/boundary averages, uniform order and oscillation; perturbation stability remains separate.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T22:27:01.520584+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root adopting the reviewed twelve-owner physical DIM organization",
+    "status": "accepted",
+    "review_date": "2026-09-08T22:27:01.520584+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/physical-production-promotion/owner-placement-01/receipt.json"
    },
    "exception": null,
    "file_present": true
@@ -23241,6 +24103,26 @@
     "status": "accepted",
     "review_date": "2026-09-08T09:47:24.647012+00:00",
     "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/transport-production-organization-review.md"
+   },
+   "exception": null,
+   "file_present": true
+  },
+  {
+   "rule_id": "exact:ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RefiningLineMethod",
+   "match_kind": "exact",
+   "module": "ComputationalMathematics.Analysis.PartialDifferentialEquations.FiniteVolume.RefiningLineMethod",
+   "role": "reusable",
+   "rationale": "Generic finite measured geometry, local conservation, refining line method quality, coordinate execution, error propagation or advection example; the book-specific contract resides in Source/LeVeque.",
+   "introduction": {
+    "commit": "5e3f63594aa964263469ada134aee2809559d50d",
+    "date": "2026-09-08T19:51:22.011527+00:00",
+    "determined_by": "current_worktree_addition_at_recorded_input_commit"
+   },
+   "review": {
+    "reviewer": "Codex root executing the authorized Chapter 1 organization loop",
+    "status": "accepted",
+    "review_date": "2026-09-08T19:51:22.011527+00:00",
+    "evidence": "gates/leveque-finite-volume/artifacts/session-20260908/unblock-nine-20260908/organization-high-resolution/REVIEW.md"
    },
    "exception": null,
    "file_present": true
@@ -120729,7 +121611,7 @@
    },
    "match_kind": "prefix",
    "matches_component_boundary_only": true,
-   "modules_decided": 833,
+   "modules_decided": 847,
    "prefix": "ComputationalMathematics.Source",
    "rationale": "Chapter-specific formalization of the printed source argument.",
    "review": {
