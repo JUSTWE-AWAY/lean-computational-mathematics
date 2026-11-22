@@ -55,7 +55,7 @@ excerpts and is held privately. Its restoration instructions describe the
 original authoring lane and frozen source revision.
 
 Use released workflow `formalization-workflow-v7.5.4` from
-[formalization-collaboration](https://github.com/VSCL-x-VERITAS/formalization-collaboration).
+[formalization-collaboration](https://github.com/the-numerical-proving-ground/formalization-collaboration).
 The selected prospective full-family audit consumer is 2.2.1, with unchanged
 producer contract and native expression format 2.2.0. New run-local identifiers
 can exceed 999. Existing partial audits retain their original protocols and
