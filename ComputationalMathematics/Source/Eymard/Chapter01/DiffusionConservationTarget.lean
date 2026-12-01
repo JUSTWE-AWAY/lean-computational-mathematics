@@ -41,4 +41,21 @@ def diffusionConservationTarget : Prop :=
         rectangularNumericalFlux M.data values K σ =
           -rectangularNumericalFlux M.data values L σ
 
+/-- The two-point flux (1.9) has opposite outward values on a shared interior face. -/
+theorem diffusionConservation : diffusionConservationTarget := by
+  intro Cell Face _ M values K L σ hKL hK hL
+  cases hKJ : M.data.neighbour K σ with
+  | none =>
+    exact (hKL (M.boundary_incidence K σ L hK hKJ hL).symm).elim
+  | some J =>
+    have hJL : J = L := by
+      rcases M.interior_incidence K σ J L hK hKJ hL with h | h
+      · exact (hKL h.symm).elim
+      · exact h.symm
+    subst J
+    obtain ⟨_, _, _, hLK, _⟩ := M.interior_faces K σ L hK hKJ
+    simp only [rectangularNumericalFlux, hKJ, hLK, rectangleInteriorFlux,
+      dist_comm (M.data.rectangle L).center (M.data.rectangle K).center,
+      ← neg_sub (values L) (values K), mul_neg, neg_neg]
+
 end NumStability.Eymard.Chapter01
